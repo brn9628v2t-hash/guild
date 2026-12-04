@@ -90,6 +90,59 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 #title .thelp{margin-top:20px;font-size:12px;color:#8a7a5a;line-height:1.7;max-width:620px}
 #rotate{display:none;position:fixed;inset:0;z-index:999;background:#0e0a07;color:#e8dcc0;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:20px}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
+
+/* Mobile layout v0.1.01 — actual viewport, original art and game logic */
+#rotate{display:none!important}
+#safeViewport{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);pointer-events:none;visibility:hidden}
+.layoutChoice{font:inherit;font-size:12px;color:#f0d890;background:#39291c;border:1px solid #806548;border-radius:5px;padding:5px;max-width:100%;min-height:30px}
+#title .layoutChoice{font-size:15px;margin-top:10px;min-height:40px}
+#root.optimized #title{padding:14px;overflow:auto;justify-content:safe center}
+#root.optimized #title .tt{font-size:clamp(25px,6vw,42px);letter-spacing:3px}
+#root.optimized #title .ts{margin:5px 0 10px;font-size:13px}
+#root.optimized #title .thelp{margin-top:10px;font-size:12px;line-height:1.45}
+#root.optimized #title .btn{padding:7px;min-height:36px;margin:3px auto;width:min(240px,90%)}
+#root.optimized #scene{width:var(--stage-w);height:var(--stage-h);top:var(--stage-y);left:0}
+#root.optimized #panel{left:var(--stage-w);width:var(--panel-w);height:100%;min-height:0}
+#root.optimized #hud{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-content:center;gap:2px 10px;padding:5px 8px;font-size:12px;flex:none}
+#root.optimized #hud .row{min-width:0;gap:4px;padding:0;white-space:nowrap}
+#root.optimized #hud .row:first-child{grid-column:1/-1}
+#root.optimized #hud .row:last-child{grid-column:1/-1;margin-top:2px!important;justify-content:space-between}
+#root.optimized #hud .big,#root.optimized #hud .rk{font-size:15px}
+#root.optimized #hud .btn{margin:0;min-height:30px;font-size:12px}
+#root.optimized #menu{min-height:0;overscroll-behavior:contain;padding:8px 10px 16px;touch-action:pan-y}
+#root.optimized .btn{min-height:42px;font-size:14px;padding:9px 10px}
+#root.optimized .btn.sm{min-height:36px;padding:7px 9px}
+#root.optimized #menu .sec{font-size:13px;margin-top:9px}
+#root.optimized #menu .ms,#root.optimized #menu .tip,#root.optimized #menu .item,#root.optimized #menu .warnbox{font-size:13px}
+#root.optimized .obj .lbl{font-size:11px;bottom:-13px}
+#root.optimized #drawer .lbl{bottom:auto;top:-12px}
+#root.optimized #bubble{left:auto;right:calc(var(--panel-w) + 8px);top:calc(var(--stage-y) + 6px);width:min(47%, 265px);font-size:13px;line-height:1.35;padding:6px 8px;max-height:var(--bubble-h);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#root.optimized #bubble:before{display:none}
+#root.optimized #toast{left:7px;transform:none;top:calc(var(--stage-y) + 5px);max-width:calc(var(--stage-w) * .42);width:max-content;font-size:12px;overflow-wrap:anywhere}
+#root.optimized #docs .doc{width:var(--doc-w);height:var(--doc-h);padding:5px 8px 20px;font-size:12px;line-height:1.35;overflow:hidden}
+#root.optimized #docs .doc h3{font-size:13px;letter-spacing:1px}
+#root.optimized #docs .doc .k{flex:0 0 55px}
+#root.optimized #docs .doc .v{overflow-wrap:anywhere;min-width:0}
+#root.optimized #docs .doc .pt{width:46px;height:63px}
+#root.optimized #docs .doc .hint{bottom:0;padding:3px 3px;font-size:10px;background:#d6c59c;border-top:1px solid #9b875d;line-height:1.1}
+#root.optimized #docs .doc .seal{width:50px;height:50px;font-size:11px;bottom:20px;right:8px;border-width:3px;background:#d6c59c80}
+#root.optimized #modal{padding:8px}
+#root.optimized .mbox{width:min(880px,100%);max-height:100%;min-height:0}
+#root.optimized #mbody{min-height:0;touch-action:pan-y;overscroll-behavior:contain;font-size:14px;padding:8px 10px 12px}
+#root.optimized .mhead{flex:none;padding:5px 8px;font-size:15px}
+#root.optimized .doc.big{font-size:15px;line-height:1.5;padding:12px 10px 24px;overflow-wrap:anywhere}
+#root.optimized .doc.big .k{flex:0 0 76px}
+#root.optimized .doc.big .pt{width:78px;height:107px}
+#root.optimized .card{flex-wrap:wrap;overflow-wrap:anywhere}
+#root.optimized .tab{min-height:34px}
+#root.portrait #panel{position:static;display:contents}
+#root.portrait #hud{position:absolute;top:0;left:0;width:100%;height:var(--stage-y);border-left:0;grid-template-columns:1fr 1fr 1fr;gap:3px 9px;padding:5px 10px}
+#root.portrait #hud .row:nth-child(n+2):nth-child(-n+4){flex-direction:column;align-items:flex-start;gap:1px}
+#root.portrait #menu{position:absolute;left:0;right:0;top:calc(var(--stage-y) + var(--stage-h));bottom:0;background:#241a12;border-top:2px solid #806548}
+#root.portrait #bubble{right:7px;width:min(55%,240px);font-size:12px}
+#root.portrait #menu .btn.sm{min-height:42px}
+#root.portrait #menu .btn:not(.sm){min-height:44px}
+
 </style>
 </head>
 <body>
@@ -106,6 +159,7 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
   <div id="modal" class="hidden"><div class="mbox"><div class="mhead"><span id="mtitle"></span><button class="btn sm" data-act="close">닫기</button></div><div id="mbody"></div></div></div>
   <div id="title"></div>
 </div>
+<div id="safeViewport" aria-hidden="true"></div>
 <div id="rotate">화면을 가로로 돌려 주세요</div>
 
 <script>
@@ -116,8 +170,9 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
    ===================================================================== */
 
 /* ================= 버전 / 업데이트 내역 ================= */
-const VERSION='0.1.00';
+const VERSION='0.1.01';
 const UPDATE_LOG=[
+ {ver:'0.1.01',date:'2026-12-04',items:['자동·기존 가로·최적화 가로·최적화 세로 화면 비교','모바일 화면에 맞춘 계약서, 창구 도구, 메뉴 및 터치 좌표 조정']},
  {ver:'0.1.00',date:'2026-12-04',items:[
   '첫 프로토타입 제작',
   '창구·길드 내부 배경(저채도 디더링 도트), 등급에 따라 시설·장식 발전',
@@ -494,7 +549,7 @@ function drawObjects(){
 }
 
 /* 매 프레임 그리기 */
-const SC=$('scene').getContext('2d');let WALK=[];
+const sceneSource=document.createElement('canvas');sceneSource.width=240;sceneSource.height=180;const SC=sceneSource.getContext('2d');let WALK=[];
 function updateWalkers(dt){const V=cur();const ids=S.advs.filter(a=>a.status==='idle'&&!(V&&V.advId===a.id)).slice(0,7).map(a=>a.id);
  WALK=WALK.filter(w=>ids.includes(w.id));ids.forEach(id=>{if(!WALK.some(w=>w.id===id))WALK.push({id,x:chance(.5)?-4:244,y:ri(84,104),tx:ri(10,230),ty:ri(84,104),wait:0,f:0});});
  WALK.forEach(w=>{if(w.wait>0){w.wait-=dt;return;}const dx=w.tx-w.x,dy=w.ty-w.y,dd=Math.hypot(dx,dy);if(dd<1){w.wait=1+Math.random()*4;if(chance(.3)){w.tx=ri(18,58);w.ty=ri(81,84);}else{w.tx=ri(8,232);w.ty=ri(84,104);}return;}const sp=10*dt;w.x+=dx/dd*sp;w.y+=dy/dd*sp;w.f+=dt*6;});}
@@ -509,6 +564,7 @@ function drawFrame(t){
  const V=cur();
  if(V&&VA.phase){const p=person(V);if(p){const e=Math.min(1,VA.t/.7),ease=1-Math.pow(1-e,2);let off=0;if(VA.phase==='enter')off=-170*(1-ease);if(VA.phase==='exit')off=170*ease;const bob=VA.phase==='idle'?(Math.floor(t*1.2)%2):(Math.floor(t*8)%2);x.drawImage(sprite(p.look,moodOf(V)),96+Math.round(off),50+bob);}}
  x.drawImage(BGF,0,0);
+ presentScene();
 }
 function moodOf(V){if(!V)return 'calm';if(V.happy)return 'happy';if(!V.pat0)return 'calm';const r=V.patience/V.pat0;return r>.62?'calm':r>.3?'annoyed':'angry';}
 
@@ -552,23 +608,23 @@ function docData(d){
  }
  return{title:'서류',rows:[]};
 }
-function docHTML(d,big){const D=docData(d);let h=`<h3>${esc(D.title)}</h3>`;if(D.pt)h+=`<canvas class="pt" width="48" height="66" data-pt="${D.pt}"></canvas>`;h+=D.rows.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');if(d.stamped)h+=`<div class="seal">길드<br>승인</div>`;if(!big)h+=`<div class="hint">${d.stamped?'탭하거나 서랍으로 끌어서 보관':esc(D.hint||'도장을 찍으면 확정 · 탭하면 크게 보기')}</div>`;return h;}
+function docHTML(d,big){const D=docData(d);let h=`<h3>${esc(D.title)}</h3>`;if(D.pt)h+=`<canvas class="pt" width="48" height="66" data-pt="${D.pt}"></canvas>`;const rows=(!big&&!VIEW.legacy&&d.kind==='quest')?[D.rows[1],D.rows[3],D.rows[4],D.rows[0],...D.rows.filter((_,i)=>![0,1,3,4].includes(i))]:D.rows;h+=rows.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');if(d.stamped)h+=`<div class="seal">길드<br>승인</div>`;if(!big)h+=`<div class="hint">${d.stamped?'탭하거나 서랍으로 끌어서 보관':esc(D.hint||'도장을 찍으면 확정 · 탭하면 크게 보기')}</div>`;return h;}
 const docEl=id=>document.querySelector(`.doc[data-id="${id}"]`);
-const HOME={stamp:[548,396],doc:[196,330]};
-function renderDesk(){const box=$('docs');box.innerHTML='';S.desk.forEach((d,i)=>{const el=document.createElement('div');el.className='doc';el.dataset.id=d.id;const hx=HOME.doc[0]+i*12,hy=HOME.doc[1]+i*8;el.style.left=hx+'px';el.style.top=hy+'px';el.innerHTML=docHTML(d);box.appendChild(el);paintPortraits(el);dragable(el,{tap:()=>docTap(d.id),drop:(x,y)=>docDrop(d.id,el,x,y,hx,hy)});});}
+const HOME={stamp:[548,396],doc:[196,330],stack:[12,8]};
+function renderDesk(){const box=$('docs');box.innerHTML='';S.desk.forEach((d,i)=>{const el=document.createElement('div');el.className='doc';el.dataset.id=d.id;const hx=HOME.doc[0]+i*HOME.stack[0],hy=HOME.doc[1]+i*HOME.stack[1];el.style.left=hx+'px';el.style.top=hy+'px';el.innerHTML=docHTML(d);box.appendChild(el);paintPortraits(el);dragable(el,{tap:()=>docTap(d.id),drop:(x,y)=>docDrop(d.id,el,x,y,hx,hy)});});}
 function dragable(el,o){
  el.addEventListener('pointerdown',e=>{if(!S||modalOpen()||$('title').style.display!=='none')return;if(e.button>0)return;e.preventDefault();audio();try{el.setPointerCapture(e.pointerId);}catch(_){}
   const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;let drag=false;el.classList.remove('ret');
   const mv=ev=>{const dx=(ev.clientX-sx)/SCALE,dy=(ev.clientY-sy)/SCALE;if(!drag&&Math.hypot(dx,dy)>7){drag=true;el.classList.add('dragging');}if(drag){el.style.left=(ox+dx)+'px';el.style.top=(oy+dy)+'px';}};
-  const up=ev=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('dragging');if(drag){const r=$('root').getBoundingClientRect();o.drop((ev.clientX-r.left)/SCALE,(ev.clientY-r.top)/SCALE);}else o.tap();};
+  const up=ev=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('dragging');if(ev.type==='pointercancel'){goHome(el,ox,oy);return;}if(drag){const r=$('root').getBoundingClientRect();o.drop((ev.clientX-r.left)/SCALE,(ev.clientY-r.top)/SCALE);}else o.tap();};
   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);});
 }
 function goHome(el,x,y){el.classList.add('ret');el.style.left=x+'px';el.style.top=y+'px';setTimeout(()=>el.classList.remove('ret'),260);}
 function hit(el,x,y){return x>=el.offsetLeft&&x<=el.offsetLeft+el.offsetWidth&&y>=el.offsetTop&&y<=el.offsetTop+el.offsetHeight;}
-function docTap(id){const d=S.desk.find(x=>x.id===id);if(!d)return;if(d.stamped){const el=docEl(id);el.classList.add('ret','fly');el.style.left='560px';el.style.top='420px';setTimeout(()=>fileDoc(d),230);}else openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);}
+function docTap(id){const d=S.desk.find(x=>x.id===id);if(!d)return;if(d.stamped){const el=docEl(id);el.classList.add('ret','fly');el.style.left=($('drawer').offsetLeft-$('drawer').offsetWidth*.2)+'px';el.style.top=$('drawer').offsetTop+'px';setTimeout(()=>fileDoc(d),230);}else openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);}
 function docDrop(id,el,x,y,hx,hy){const d=S.desk.find(z=>z.id===id);if(!d)return;if(hit($('drawer'),x,y)){if(d.stamped){fileDoc(d);return;}toast('날인하지 않은 서류는 서랍에 넣을 수 없습니다. 먼저 도장을 찍으세요.');}goHome(el,hx,hy);}
 function stampDrop(x,y){const st=$('stamp');const fx=st.offsetLeft+st.offsetWidth/2,fy=st.offsetTop+st.offsetHeight-10;const d=[...S.desk].reverse().find(z=>{const el=docEl(z.id);return el&&(hit(el,x,y)||hit(el,fx,fy));});if(d)stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);}
-function stampTap(){const d=[...S.desk].reverse().find(x=>!x.stamped);if(!d){toast('도장을 찍을 서류가 없습니다.');return;}const el=docEl(d.id),st=$('stamp');if(!el)return;st.classList.add('ret');st.style.left=(el.offsetLeft+230)+'px';st.style.top=(el.offsetTop+70)+'px';setTimeout(()=>{stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);},240);}
+function stampTap(){const d=[...S.desk].reverse().find(x=>!x.stamped);if(!d){toast('도장을 찍을 서류가 없습니다.');return;}const el=docEl(d.id),st=$('stamp');if(!el)return;st.classList.add('ret');st.style.left=(el.offsetLeft+el.offsetWidth*.70-st.offsetWidth*.4)+'px';st.style.top=(el.offsetTop+el.offsetHeight*.35)+'px';setTimeout(()=>{stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);},240);}
 function canStamp(d){const V=cur();if(!V||VA.phase!=='idle'||V.leaving)return '방문객과의 업무 중에만 날인할 수 있습니다.';
  if(d.kind==='dispatch'){const q=d.qid?Q(d.qid):null;if(!q)return '수행할 의뢰가 아직 정해지지 않았습니다. 서랍에서 의뢰를 추천하세요.';if(q.status!=='board')return '이미 처리된 의뢰입니다.';}
  if(d.kind==='inspect'&&!d.rows)return '감찰 절차(장부 제출 또는 협의)를 먼저 마쳐야 합니다.';
@@ -985,7 +1041,7 @@ function newGame(){S={ver:VERSION,day:1,gold:CONFIG.startGold,rep:CONFIG.startRe
 function fixState(){const V=S.current;if(V){if(V.leaving){S.current=null;S.desk=S.desk.filter(d=>d.stamped);}else if(V.place&&V.place.length){V.place.forEach(d=>S.desk.push(d));V.place=[];}}
  VA.phase=S.current?'idle':null;VA.t=0;WALK=[];BGDIRTY=true;renderAll();if(S.current)say(S.current.last||S.current.intro);else hideBubble();}
 function showTitle(){const s=loadSave();const t=$('title');t.style.display='flex';
- t.innerHTML=`<div class="tt">길드 접수처</div><div class="ts">모험가 길드 접수원 시뮬레이션 · 데모 v${VERSION}</div>`+(s?B(`이어하기 (${s.day}일차)`,'tCont','','ok'):'')+B('새로 시작','tNew')+`<div class="thelp">당신은 모험가 길드의 접수원입니다. 종을 눌러 방문객을 부르고, 대화와 협상으로 조건을 정한 뒤 도장을 찍으세요.<br>날인한 서류는 서랍에 넣어 정리해야 다음 방문객을 부를 수 있습니다.<br>PC는 마우스, 아이폰은 터치로 끌거나 탭하면 됩니다.</div>`;}
+ t.innerHTML=`<div class="tt">길드 접수처</div><div class="ts">모험가 길드 접수원 시뮬레이션 · 데모 v${VERSION}</div>`+(s?B(`이어하기 (${s.day}일차)`,'tCont','','ok'):'')+B('새로 시작','tNew')+`<div class="thelp">당신은 모험가 길드의 접수원입니다. 종을 눌러 방문객을 부르고, 대화와 협상으로 조건을 정한 뒤 도장을 찍으세요.<br>날인한 서류는 서랍에 넣어 정리해야 다음 방문객을 부를 수 있습니다.<br>PC는 마우스, 아이폰은 터치로 끌거나 탭하면 됩니다.</div>`+layoutSelect();}
 function startGame(){$('title').style.display='none';audio();BGDIRTY=true;WALK=[];renderAll();if(S.current)say(S.current.last||S.current.intro);else toast('종을 눌러 방문객을 부르세요.');}
 $('title').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='tCont'){S=loadSave();if(!S){showTitle();return;}fixState();startGame();}
@@ -1004,13 +1060,44 @@ $('bell').addEventListener('click',()=>{if(!modalOpen())ringBell();});
 $('ledger').addEventListener('click',()=>{if(S&&!modalOpen())openLedger();});
 $('drawer').addEventListener('click',()=>{if(S&&!modalOpen())openDrawer('view');});
 dragable($('stamp'),{tap:stampTap,drop:stampDrop});
-function fit(){SCALE=Math.min(innerWidth/960,innerHeight/540);$('root').style.transform=`translate(-50%,-50%) scale(${SCALE})`;}
-addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+// Screen modes are UI-only; keep the original save key and game state.
+let layoutMode='auto';try{layoutMode=localStorage.getItem('guild_layout_v1')||'auto';}catch(_){}
+const layoutOptions=[['auto','자동 화면'],['legacy','A 기존 가로'],['landscape','B 가로 최적화'],['portrait','C 세로 최적화']];
+if(!layoutOptions.some(v=>v[0]===layoutMode))layoutMode='auto';
+function layoutSelect(){return `<select class="layoutChoice" aria-label="화면 모드">${layoutOptions.map(([v,t])=>`<option value="${v}"${v===layoutMode?' selected':''}>${t}</option>`).join('')}</select>`;}
+document.addEventListener('change',e=>{if(!e.target.matches('.layoutChoice'))return;layoutMode=e.target.value;try{localStorage.setItem('guild_layout_v1',layoutMode);}catch(_){}document.querySelectorAll('.layoutChoice').forEach(el=>el.value=layoutMode);fit();});
+let VIEW={legacy:true,w:960,h:540,stageW:720,stageH:540,roomH:318};
+function presentScene(){const c=$('scene'),g=c.getContext('2d');g.imageSmoothingEnabled=false;if(VIEW.legacy){g.drawImage(sceneSource,0,0,240,180);return;}
+ const w=c.width,h=c.height,rh=Math.max(1,Math.min(h-1,Math.round(VIEW.roomH/VIEW.stageH*h)));
+ // Stretch the outer architecture, keeping the central visitor close to the original proportions.
+ const mid=Math.min(w*.58,72*rh/106),left=Math.round((w-mid)/2),right=w-left-Math.round(mid),cw=w-left-right;
+ [[0,84,0,left],[84,72,left,cw],[156,84,left+cw,right]].forEach(([sx,sw,dx,dw])=>{if(dw<=0)return;g.drawImage(sceneSource,sx,0,sw,106,dx,0,dw,rh);g.drawImage(sceneSource,sx,106,sw,74,dx,rh,dw,h-rh);});
+}
+function fit(){const root=$('root'),safe=$('safeViewport').getBoundingClientRect(),vv=window.visualViewport;
+ const x0=Math.max(safe.left,vv?vv.offsetLeft:0),y0=Math.max(safe.top,vv?vv.offsetTop:0),x1=Math.min(safe.right,vv?vv.offsetLeft+vv.width:innerWidth),y1=Math.min(safe.bottom,vv?vv.offsetTop+vv.height:innerHeight);
+ const aw=Math.max(1,x1-x0),ah=Math.max(1,y1-y0),mode=layoutMode==='auto'?(aw>=ah?'landscape':'portrait'):layoutMode;
+ let w=aw,h=ah,sy=0,sw=720,sh=540,pw=240,rh=318;
+ if(mode==='legacy'){w=960;h=540;}
+ else if(mode==='landscape'){if(aw<ah){w=820;h=390;}else{w=Math.max(660,aw);h=Math.max(275,ah);}pw=Math.round(Math.min(390,Math.max(248,w*.34)));sw=w-pw;sh=h;rh=Math.round(sh-Math.min(sh*.49,Math.max(130,sh*.41)));}
+ else {if(aw>ah){w=390;h=760;}else{w=Math.max(320,aw);h=Math.max(540,ah);}sy=94;sw=w;pw=0;sh=Math.round(Math.min(440,Math.max(255,Math.min(h-sy-150,h*.43))));rh=Math.round(sh-Math.max(122,sh*.39));}
+ SCALE=Math.min(aw/w,ah/h);VIEW={legacy:mode==='legacy',w,h,stageW:sw,stageH:sh,roomH:rh};
+ root.classList.toggle('optimized',mode!=='legacy');root.classList.toggle('portrait',mode==='portrait');
+ Object.assign(root.style,{left:(x0+aw/2)+'px',top:(y0+ah/2)+'px',width:w+'px',height:h+'px',transform:`translate(-50%,-50%) scale(${SCALE})`});
+ const place=(id,x,y,ww,hh)=>Object.assign($(id).style,{left:Math.round(x)+'px',top:Math.round(y)+'px',width:Math.round(ww)+'px',height:Math.round(hh)+'px'});
+ if(mode==='legacy'){place('bell',20,410,72,60);place('ledger',100,452,90,63);place('stamp',548,396,48,72);place('drawer',590,468,126,66);HOME.stamp=[548,396];HOME.doc=[196,330];HOME.stack=[12,8];}
+ else {const deskY=sy+rh,dh=sh-rh,side=Math.min(94,Math.max(65,sw*.18)),dw=Math.round(Math.min(360,sw-2*side-18)),docX=Math.round((sw-dw)/2),docH=Math.max(95,dh-13),toolW=Math.min(65,side-8),bellH=Math.min(48,dh*.34),ledgerH=Math.min(46,dh*.30),stampH=Math.min(54,dh*.40),drawerH=Math.min(40,dh*.28),stampW=Math.max(44,stampH*.70),drawerW=Math.min(78,side-5),right=sw-side/2;
+ place('bell',(side-toolW)/2,deskY+4,toolW,bellH);place('ledger',(side-toolW)/2,sy+sh-ledgerH-16,toolW,ledgerH);place('stamp',right-stampW/2,deskY+3,stampW,stampH);place('drawer',right-drawerW/2,sy+sh-drawerH-4,drawerW,drawerH);
+ HOME.stamp=[$('stamp').offsetLeft,$('stamp').offsetTop];HOME.doc=[docX,deskY+5];HOME.stack=[3,2];
+ const vars={'stage-w':sw,'stage-h':sh,'stage-y':sy,'panel-w':pw,'doc-w':dw,'doc-h':docH,'bubble-h':Math.max(70,rh*.64)};for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,v+'px');}
+ const c=$('scene');c.width=mode==='legacy'?240:Math.max(1,Math.round(sw/2));c.height=mode==='legacy'?180:Math.max(1,Math.round(sh/2));
+ if(S&&$('title').style.display==='none')renderDesk();if(S)presentScene();
+}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 addEventListener('pagehide',save);
 
 /* HUD에 장부·설정 버튼 */
-const _rh=renderHUD;renderHUD=function(){_rh();$('hud').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:3px">${B('장부·설정','openSys','','sm')}</div>`);};
+const _rh=renderHUD;renderHUD=function(){_rh();$('hud').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:3px">${B('장부·설정','openSys','','sm')}${layoutSelect()}</div>`);};
 
 let last=0,acc=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.1,((ts-last)/1000)||0);last=ts;if(!S)return;
