@@ -145,6 +145,16 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 
 
 .rep-box{display:flex;gap:18px;padding:16px 8px 20px;align-items:center;min-height:260px}.rep-meter{position:relative;flex:0 0 112px;height:230px;margin:12px 0;color:#e8d6b7;font-size:11px}.rep-axis{position:absolute;top:0;bottom:0;left:49px;width:15px;background:#221910;border:1px solid #9b825f}.rep-tick{position:absolute;left:0;width:65px;display:flex;align-items:center;justify-content:space-between;transform:translateY(-50%);z-index:2}.rep-tick span{width:39px;text-align:right}.rep-tick i{width:13px;border-top:1px solid #b4a180}.rep-tick.zero i{border-top:3px solid #eee0b9;width:23px}.rep-tick.zero span{font-weight:bold;color:#fff4d0}.rep-fill{position:absolute;left:50px;width:14px;z-index:1}.rep-pin{position:absolute;left:66px;transform:translateY(-50%);font-weight:bold;color:#f6d38f;white-space:nowrap;font-size:12px;z-index:3}.rep-explain{flex:1;min-width:0;font-size:12px;line-height:1.5}.rep-explain h3{font-size:15px;margin:0 0 6px}.rep-explain p{margin:8px 0}.hag-presets{display:flex;flex-wrap:wrap;gap:4px}.hag-presets .btn{min-width:42px;min-height:34px}.hag-controls{display:grid;gap:8px;margin:12px 0}.hag-controls input[type=number]{width:100%;background:#241a13;border:1px solid #907352;color:#f5e4c6;padding:8px;font-size:16px;border-radius:4px}.hag-controls input[type=range]{accent-color:#c3a66e;min-height:30px}
+
+/* Live, non-blocking training cue */
+#trainCue{position:absolute;z-index:55;left:7px;top:7px;width:min(46%,300px);background:#23190ff5;border:1px solid #d6b76f;border-radius:6px;padding:7px 9px;color:#f7e7c1;font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 2px 8px #0008;overflow-wrap:anywhere}
+#root.optimized #trainCue{top:calc(var(--stage-y) + 6px);width:min(calc(var(--stage-w) * .44),300px);font-size:12px}
+#trainCue strong{display:block;color:#e9c77f;font-size:11px;margin-bottom:3px}
+.train-focus{outline:3px solid #f7d47c!important;outline-offset:2px;box-shadow:0 0 10px #f1c568b0!important;animation:trainGlow 1.5s ease-in-out infinite}
+@keyframes trainGlow{0%,100%{outline-color:#f7d47c}50%{outline-color:#fff5ce}}
+#trainModalHint{padding:8px;margin:0 0 9px;border:1px solid #c9a85d;background:#3a2b18;border-radius:4px;color:#f4deb0;font-size:13px;line-height:1.45}
+#mbody ol.nl{padding-left:24px}#mbody ol.nl li{margin:3px 0}
+@media(prefers-reduced-motion:reduce){.train-focus{animation:none}}
 </style>
 </head>
 <body>
@@ -158,6 +168,7 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
   <div id="stamp" class="obj"><canvas width="16" height="24"></canvas><span class="lbl">길드 도장</span></div>
   <div id="panel"><div id="hud"></div><div id="menu"></div></div>
   <div id="toast" style="opacity:0"></div>
+  <div id="trainCue" class="hidden" aria-live="polite"></div>
   <div id="modal" class="hidden"><div class="mbox"><div class="mhead"><span id="mtitle"></span><button class="btn sm" data-act="close">닫기</button></div><div id="mbody"></div></div></div>
   <div id="title"></div>
 </div>
@@ -172,8 +183,12 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
    ===================================================================== */
 
 /* ================= 버전 / 업데이트 내역 ================= */
-const VERSION='0.1.03';
+const VERSION='0.1.08';
 const UPDATE_LOG=[
+ {ver:'0.1.08',date:'2026-12-04',items:['상단 일반 방문객만 표시, 업무 마감 보고서에 다음 날 예정 사항 추가','장부 일정표 및 상인 재방문 예약, 10일 주기 정기 감찰','불시 감찰·왕실 문서·돌발 방문 예고 제외']},
+ {ver:'0.1.07',date:'2026-12-04',items:['타 길드 장부, 관계·외교·활동 기록, 대리인 서신 및 협정서','경쟁 길드 독립 운영, 영입·공동 의뢰·제보·정보 교류','일반 방문객과 특별 방문객 숫자 분리']},
+ {ver:'0.1.06',date:'2026-12-04',items:['왕실 경계도·브로커·단계별 제재·암흑계 등급 및 복권','일반/암흑계 의뢰 확장 및 직업 적성','최초 가격 기준 흥정, 거래 미합의 차단, 평판에 따른 고객 구성']},
+ {ver:'0.1.04',date:'2026-12-04',items:['실제 조작 순서에 맞춘 단계별 안내 및 대상 강조, 평판·승급 확인 실습','호출 시점 의뢰 재고·모험가 여유에 따른 방문객 가중치 조정']},
  {ver:'0.1.03',date:'2026-12-04',items:['장부 세로 평판 눈금 및 음수 평판·합법 재기/뒷세계 운영','등급별 기준 의뢰비 및 ± 흥정 프리셋·슬라이더·직접 입력','최초 자금 고갈 지원금, 미납금 및 긴급 운영','고등급 동급 성공률 하향, S급 도전 제한, 평판 튜토리얼']},
  {ver:'0.1.02',date:'2026-12-04',items:['0일차 실습 튜토리얼, 협회 승급 신청·심사·다음 날 통지','길드 평판·운영 규모 확대, 모험가 개인별 수행 기록','동급 의뢰 성공률 85% 기준, 숨은 위험 완화, 지원·직업·기간 보정 및 예상 성공률','대성공·부분 성공과 파티원 기록 보정']},
  {ver:'0.1.01',date:'2026-12-04',items:['자동·기존 가로·최적화 가로·최적화 세로 화면 비교','모바일 화면에 맞춘 계약서, 창구 도구, 메뉴 및 터치 좌표 조정']},
@@ -201,6 +216,7 @@ const CONFIG={
  baseTax:0.1,                           // 기본 수수료세
  defShare:0.3,                          // 기본 길드 분배율
  rosterCap:r=>6+r*2,                    // 등급별 모험가 정원
+ regularInspectEvery:10,
  heraldEvery:3,                         // 전령 방문 주기(일)
  inspectTrigger:3, inspectRandom:0.05,  // 미감찰 위반 n건 이상이면 감찰 확률 증가 / 무작위 감찰 확률
  bribeBase:40, bribeGrowth:0.6,         // 뇌물 기본액 / 뇌물 횟수마다 요구액 증가율
@@ -208,7 +224,7 @@ const CONFIG={
  wrongReport:{rep:-6,royal:-2},
  rivalSteal:0.12, rivalPoach:0.12, rivalRumor:0.08,
  exclAff:3,                             // 전속 계약 제안 가능한 친분
- haggleSteps:[-30,-20,-10,-5,-1,0,1,5,10,20,30],
+ haggleSteps:[0,1,5,10,20,30],
  rankReward:[40,70,125,210,380,750,1500],
  sameChance:[.85,.85,.80,.75,.70,.65,.55],
  rescueGrant:100
@@ -398,6 +414,25 @@ const B=(label,act,arg,cls)=>`<button class="btn ${cls||''}" data-act="${act}" d
 const TPL=id=>DATA.quests.find(t=>t.id===id);
 function affWord(v){return v<0?'나쁨':v<1?'보통':v<3?'좋음':'매우 좋음';}
 
+
+const EXPANDED_CATALOG=[[["약초 채집", "하수도 쥐 퇴치", "농장 해충 퇴치", "분실물 수색", "마을 순찰", "목재 운반", "가축 구출", "묘지 조사", "슬라임 토벌", "편지 배달"], ["고블린 토벌", "늑대 무리 토벌", "상단 호위", "실종자 수색", "희귀 약초 채집", "폐가 조사", "광산 경비", "산적 소탕", "폐허 탐색", "마을 축제 경비"], ["오크 정찰대 토벌", "동굴 탐사", "유적 조사", "트롤 사냥", "유령 소탕", "귀족 호위", "수배범 체포", "희귀 광석 채굴", "위험 지역 지도 제작", "광산 구조 작전"], ["오크 부족 토벌", "저주받은 저택 조사", "대규모 상단 호위", "와이번 토벌", "던전 탐사", "마법 유물 회수", "국경 마을 방어", "네크로맨서 추적", "기사단 지원", "감염 지역 조사"], ["리치 토벌", "거대 마수 사냥", "고대 던전 조사", "왕국 사절단 호위", "대규모 마물 소탕", "요새 탈환", "저주받은 숲 정화", "정령 폭주 진압", "고대 병기 회수", "대형 재난 구조"], ["성체 드래곤 토벌", "악마 군단 저지", "왕실 보물 회수", "왕족 호위", "대마법사 구출", "고대 마법 재해 진압", "국경 요새 방어", "마물 군주 토벌", "차원 균열 봉쇄", "전설의 유물 탐색"], ["고룡 토벌", "마왕 토벌", "악신 강림 저지", "세계수 수호", "대륙 규모 마물 침공 저지", "심연의 군주 토벌", "고대 재앙 봉인", "왕국 멸망 위기 해결", "차원 붕괴 저지", "신화급 유물 회수"]], [["불법 도박장 경비", "장물 회수", "빚 독촉", "조직의 심부름", "수상한 편지 전달", "불법 술 운반", "도박 빚 징수", "밀수품 감시", "뒷골목 순찰", "비밀 물품 거래"], ["봉인된 상자 운반", "수배자 도주 지원", "불법 물품 운송", "조직의 장부 회수", "밀수품 호위", "증거물 회수", "불법 투기장 참가", "경쟁 조직 견제", "금지 약물 운반", "비밀 거래 경호"], ["금지된 유물 회수", "귀족의 비밀 의뢰", "죄수 탈옥 지원", "경쟁 조직 습격", "귀족 협박", "금지 마법 연구 지원", "불법 투기장 챔피언 토벌", "암시장 유물 거래", "밀수 조직 보호", "비밀 감옥 경비"], ["왕실 창고 침입", "귀족 암살", "왕실 기밀문서 탈취", "범죄 조직 간 항쟁", "금지된 유적 발굴", "비밀 연구소 호위", "암흑 교단 지원", "귀족 가문 몰락 공작", "불법 마법 유물 거래", "지하세계 분쟁 해결"], ["왕국 요인 납치", "금지된 마법 실험", "대규모 밀수 조직 호위", "적대 조직 본거지 습격", "귀족 연합의 비밀 공작", "금지된 고대 병기 회수", "마물 밀거래", "지하 왕국 탐사", "왕국 기밀 유물 회수", "암흑 교단 성소 방어"], ["왕실 고위 인사 암살", "반란군 지원", "왕실 유물 탈취", "금지된 의식 호위", "왕국 비밀 병기 탈취", "대규모 범죄 연합 지원", "고대 악마 계약", "타국 첩보 조직 지원", "왕실 기사단 교란", "봉인된 마왕의 유물 회수"], ["국왕 암살", "악신 강림 지원", "고대 봉인 해제", "왕국 전복", "고대 마왕 부활", "신성 유물 탈취", "금지된 신격 연구", "심연의 군주 해방", "암흑 제국 건설 지원", "신화급 금지 의식"]]];
+const MISSION_TYPES={
+ combat:{fits:['전사','기사','궁수','용병','마법사'],region:'회색 언덕',q:'대상과 예상 전력은?',lo:'보고된 대상만 상대하면 됩니다.',hi:'예상 밖의 증원과 강력한 지휘 개체가 확인됐습니다.',i:['통상 전력','증원 및 강력한 지휘 개체']},
+ escort:{fits:['기사','전사','용병','궁수'],region:'동쪽 가도',q:'이동 중 위협이 있습니까?',lo:'평소 경로를 이용할 예정입니다.',hi:'최근 습격으로 경로가 위험해졌습니다.',i:['통상 경로','습격 위험 증가']},
+ explore:{fits:['도적','레인저','궁수','마법사'],region:'모래 유적',q:'현장에 대한 기록이 있습니까?',lo:'입구와 목적지는 확인했습니다.',hi:'미확인 통로와 함정이 보고되었습니다.',i:['현장 기록 있음','미확인 통로·함정']},
+ gather:{fits:['연금술사','레인저','성직자'],region:'안개 늪',q:'대상의 상태와 분포는?',lo:'필요량은 확보할 수 있을 겁니다.',hi:'오염과 접근 제한 때문에 확보가 어렵습니다.',i:['필요량 확보 가능','오염·접근 제한']},
+ magic:{fits:['마법사','성직자','연금술사'],region:'모래 유적',q:'마법적 이상이 있습니까?',lo:'기존 기록 범위의 현상입니다.',hi:'알려지지 않은 강력한 마력이 관측됐습니다.',i:['기록된 마력','미확인 강력한 마력']},
+ covert:{fits:['도적','암살자','용병','레인저'],region:'왕도 하수도',q:'관련 세력의 반응은 어떻습니까?',lo:'현재 특별한 움직임은 없습니다.',hi:'상대 세력의 경계가 높아졌다고 합니다.',i:['특별한 움직임 없음','상대 세력 경계 강화']},
+ rescue:{fits:['성직자','레인저','기사','전사'],region:'북쪽 숲',q:'구조 대상의 상태는 어떻습니까?',lo:'마지막 연락 당시에는 무사했습니다.',hi:'연락이 끊겼고 주변 상황이 악화됐습니다.',i:['마지막 연락 무사','연락 두절·상황 악화']}
+};
+function missionType(title,illegal){if(/정화|마법|저주|악신|봉인|신격|의식|균열|차원|부활|정령/.test(title))return 'magic';if(/수색|구출|구조/.test(title))return 'rescue';if(/호위|경비|운반|운송|배달|방어|수호/.test(title))return 'escort';if(/채집|채굴/.test(title))return 'gather';if(/토벌|소탕|사냥|습격|항쟁|진압|탈환|침공|저지|퇴치/.test(title))return 'combat';return illegal?'covert':'explore';}
+DATA.classes.push({id:'기사',s:[3,0,1]},{id:'연금술사',s:[0,1,4]},{id:'암살자',s:[1,4,0]},{id:'용병',s:[3,2,0]});
+DATA.pers['정의로움']={...DATA.pers['성실'],greed:.15};DATA.pers['신앙심']={...DATA.pers['성실'],risk:.3};DATA.pers['잔혹함']={...DATA.pers['탐욕'],risk:.8};
+DATA.kinds['암흑계조직']={...DATA.kinds['수상한인물'],label:'암흑계 조직원',wealth:.85};
+DATA.kinds['밀수업자']={...DATA.kinds['수상한인물'],label:'밀수업자',wealth:.7};
+EXPANDED_CATALOG.forEach((groups,side)=>groups.forEach((names,base)=>names.forEach((title,i)=>{const illegal=!!side;if(DATA.quests.some(t=>t.title===title&&!!t.illegal===illegal))return;const cat=missionType(title,illegal),m=MISSION_TYPES[cat];const legality=!illegal?'legal':/빚|뒷골목|심부름|견제|분쟁/.test(title)?'gray':/수상한 편지|비밀 물품|비밀 거래|비밀 의뢰|장부|밀수/.test(title)?'disguised':'illegal';const actual=illegal&&legality!=='gray';const kinds=illegal?['암흑계조직','수상한인물','밀수업자']:cat==='gather'?['학자','농부']:base>=4?['귀족','왕실관리','학자']:base>=2?['귀족','촌장','학자']:['농부','촌장','상인조합'];DATA.quests.push({id:`extra_${side}_${base}_${i}`,title,base,dmax:Math.min(2,6-base),illegal:actual,dark:illegal,legality,sev:Math.min(5,1+Math.floor(base/2)),kinds,region:m.region,days:[1+Math.floor(base/2),2+Math.floor(base/2)],tags:cat==='escort'?['cargo']:[],pitch:`${title} 건을 맡아 줄 모험가를 찾고 있습니다.`,desc:`${m.region} 일대 ${title} 의뢰`,cond:actual?'의뢰 내용 비밀 유지':'의뢰 목적 달성 및 결과 보고',category:cat,qs:[{q:m.q,lo:m.lo,hi:m.hi,info:m.i},{q:'추가 조건이나 지원이 있습니까?',lo:'기본 계약 조건대로 부탁합니다.',hi:'현지 지원을 기대하기 어려운 상황입니다.',info:['기본 조건','현지 지원 부족']},{q:illegal?'정식 허가를 받은 일입니까?':'현장에 다른 위험은 없습니까?',lo:actual?'…정식 허가는 없습니다.':illegal?'법적 문제는 확인되지 않았습니다.':'현재 추가 보고는 없습니다.',hi:actual?'왕실에 알려져서는 곤란합니다.':'예상하지 못한 문제가 발생했습니다.',info:[actual?'무허가 확인':illegal?'회색지대 의뢰':'추가 보고 없음',actual?'왕실 제재 위험':'추가 위험 가능성']}]});}))); 
+DATA.quests.forEach(t=>{t.category=t.category||missionType(t.title,t.illegal);t.dark=t.dark??!!t.illegal;t.legality=t.legality||(t.illegal?(['box','relic','smuggle'].includes(t.id)?'disguised':'illegal'):'legal');});
+
 /* ================= 상태 ================= */
 let S=null;                         // 저장되는 게임 상태
 const VA={phase:null,t:0};          // 방문객 등장/퇴장 애니메이션 (저장 안 함)
@@ -415,7 +450,16 @@ function financialCrisis(){if(S.gold>0)return;if(!S.grantUsed){S.grantUsed=true;
 function money(a,text){a=Math.round(a);if(!a)return;S.debt=S.debt||0;if(a<0){const paid=Math.min(S.gold,-a),unpaid=-a-paid;cashEntry(-paid,text);if(unpaid){S.debt+=unpaid;note(`${text}: 미납금 +${unpaid} G (총 ${S.debt} G)`);}financialCrisis();}else{cashEntry(a,text);if(S.debt>0){const pay=Math.min(S.debt,Math.floor(a*.30));if(pay){S.debt-=pay;cashEntry(-pay,'미납금 상환 (수입의 최대 30%)');}}}}
 function austerity(){return S.gold===0||(S.debt||0)>0;}
 function repBand(){return S.rep<=-30?'악명 높음':S.rep<0?'불신':S.rep<20?'보통':S.rep<100?'신뢰':S.rep<300?'유명':'명망 높음';}
-function shadyWeight(){return clamp(4+Math.max(0,-S.rep)*.9+Math.max(0,S.crime)*1.5,1,90);}
+function darkState(){S.heat=clamp(Number(S.heat)||0,0,100);S.darkRank=clamp(Number(S.darkRank)||0,0,6);S.darkWins=S.darkWins??S.quests.filter(q=>q.illegal&&q.status==='done').length;S.license=S.license!==false;S.brokerDay=S.brokerDay??-99;S.sanctionLevel=S.sanctionLevel||0;S.viol.forEach(v=>{if(v.detected==null)v.detected=v.audited||(!v.hidden&&v.type!=='illegal');if(!v.detected)v.hidden=true;});}
+function operatingRank(){return Math.max(S.license===false?0:S.rank,S.darkRank||0);}
+function heat(n){S.heat=clamp((S.heat||0)+n,0,100);}
+function shadyWeight(){const pts=[[-200,.95],[-100,.85],[-50,.60],[-20,.35],[0,.15],[20,.10],[50,.05],[100,.02]];let f=pts[0][1];for(let i=1;i<pts.length;i++){if(S.rep>=pts[i][0])f=pts[i][1];else if(S.rep>=pts[i-1][0]){f=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*(S.rep-pts[i-1][0])/(pts[i][0]-pts[i-1][0]);break;}}return clamp(f+Math.max(0,S.crime)*.001,.02,.95);}
+function allowedQuest(q){return q.emergency||q.tutorial||q.dark||q.illegal||(S.license!==false&&!(S.restrict>0));}
+function discovered(){return S.viol.filter(v=>!v.audited&&v.detected);}
+function expose(v){if(!v.detected){v.detected=true;v.hidden=false;heat(Math.ceil(v.sev*5));}}
+function discoverEvidence(){S.viol.filter(v=>!v.audited&&!v.detected).forEach(v=>{if(chance(clamp(.22+(S.heat||0)*.005+v.sev*.03,.1,.85)))expose(v);});}
+function sanctions(extra){const level=Math.min(5,Math.floor((S.heat||0)/20));if(level<=S.sanctionLevel)return;S.sanctionLevel=level;const lines=['','왕실 경고장','집중 감찰 및 가중 벌금','정식 승급·왕실 의뢰 제한','재산 압류·영업 제한·관련 모험가 수배','정식 영업 허가 취소'];extra.push(lines[level]);if(level>=4){S.restrict=Math.max(S.restrict,3);if(S.inv.length){const it=S.inv.shift();extra.push('압류: '+itemLabel(it));}const a=S.advs.find(a=>a.status==='idle'&&!a.wantedId&&S.quests.some(q=>q.illegal&&(q.adv===a.id||q.partner===a.id)));if(a){const w=genWanted(a);if(w){w.received=true;a.wantedId=w.id;extra.push(a.name+' 수배');}}}if(level>=5){S.license=false;S.promotion=null;S.darkRank=Math.max(S.darkRank,0);extra.push('암흑계 및 긴급 재기 의뢰 운영 가능');}note('왕실 제재: '+extra.join(' / '));}
+function heatLabel(){return ['정상','주의','감시','집중 감시','위험','적대'][Math.min(5,Math.floor((S.heat||0)/20))];}
 function baseQuestFee(rank,illegal=false,poor=false){return Math.round(CONFIG.rankReward[clamp(rank,0,6)]*(illegal?1.65:poor?.70:1));}
 
 function logEv(t){S.log.unshift({day:S.day,text:t});if(S.log.length>300)S.log.length=300;}
@@ -425,7 +469,7 @@ function rules(){const r={maxRank:null,regions:[],cargo:false,cats:[],tax:CONFIG
   case 'rank':r.maxRank=r.maxRank==null?d.param:Math.min(r.maxRank,d.param);break;
   case 'region':r.regions.push(d.param);break;case 'cargo':r.cargo=true;break;case 'item':r.cats.push(d.param);break;
   case 'tax':r.tax=d.param;break;case 'punish':r.penalty=1.5;break;case 'qual':r.qual=true;break;}});return r;}
-function addViol(type,text,sev,hidden){S.viol.unshift({id:nid(),day:S.day,type,text,sev:Math.round(sev*rules().penalty*10)/10,audited:false,bribed:0,hidden:!!hidden});}
+function addViol(type,text,sev,hidden){const secret=!!hidden||type==='illegal'||type==='wanted';const v={id:nid(),day:S.day,type,text,sev:Math.round(sev*rules().penalty*10)/10,audited:false,bribed:0,hidden:secret,detected:false};S.viol.unshift(v);if(!secret||chance(.08))expose(v);}
 function mkItem(id,o={}){return{uid:nid(),id,q:Math.round((o.q||(0.85+Math.random()*0.3))*100)/100,stolen:!!(DATA.items[id].stolen||o.stolen),hidden:!!o.hidden,from:o.from||''};}
 const value=it=>Math.round(DATA.items[it.id].value*it.q);
 const itemLabel=it=>DATA.items[it.id].name+(it.q>1.08?'(상품)':it.q<0.92?'(하품)':'');
@@ -454,12 +498,12 @@ function drawPerson(x,cx,top,L,mood){
  const skin=SKIN[L.skin],hair=HAIR[L.hair][1],ty=top+19;
  for(let j=0;j<40;j++){const w=Math.min(46,24+j*2);const lx=cx-(w>>1);for(let i=0;i<w;i++){let c=out;if(i<2||i>=w-2)c=shade(out,.55);else if(i<w*.3&&((i+j)&1))c=shade(out,.75);else if(i>w*.72&&((i+j)&1)===0&&j%2===0)c=shade(out,1.18);P(c,lx+i,ty+j,1,1);}}
  const cls=L.cls;
- if(cls==='전사'){P('#7a7a78',cx-17,ty+4,9,5);P('#7a7a78',cx+8,ty+4,9,5);P('#a8a8a4',cx-16,ty+4,7,1);P('#a8a8a4',cx+9,ty+4,7,1);}
+ if(cls==='전사'||cls==='기사'||cls==='용병'){P('#7a7a78',cx-17,ty+4,9,5);P('#7a7a78',cx+8,ty+4,9,5);P('#a8a8a4',cx-16,ty+4,7,1);P('#a8a8a4',cx+9,ty+4,7,1);}
  if(cls==='궁수'||cls==='레인저'){for(let k=0;k<22;k++)P('#5a3a1e',cx-11+k,ty+1+k,2,1);}
  if(cls==='레인저'){P('#3a5a2a',cx-20,ty+8,4,30);P('#3a5a2a',cx+16,ty+8,4,30);}
- if(cls==='도적')P('#262626',cx-7,ty-1,14,4);
+ if(cls==='도적'||cls==='암살자')P('#262626',cx-7,ty-1,14,4);
  if(cls==='성직자'){P('#e8e0d0',cx-5,ty,10,3);P('#c9a24a',cx-1,ty+8,2,7);P('#c9a24a',cx-3,ty+10,6,2);}
- if(cls==='마법사'){P('#c9a24a',cx-1,ty+6,2,2);}
+ if(cls==='마법사'||cls==='연금술사'){P('#c9a24a',cx-1,ty+6,2,2);}
  if(role==='noble'){P('#c9a24a',cx-8,ty,16,2);P('#c9a24a',cx-1,ty+6,2,2);P('#c9a24a',cx-1,ty+12,2,2);}
  if(role==='herald'){P('#c9a24a',cx-5,ty+8,10,10);P('#24366a',cx-3,ty+10,6,6);P('#c9a24a',cx-1,ty+11,2,4);}
  if(role==='inspector'){P('#d8d8d0',cx-4,ty,8,4);}
@@ -599,24 +643,27 @@ let toastTimer=0;
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2600);}
 function say(text){const V=cur();if(!V)return;V.last=text;const p=person(V);$('bubble').innerHTML=`<div class="nm">${esc(p?p.name:'')}</div>${esc(text)}`;$('bubble').classList.remove('hidden');}
 function hideBubble(){$('bubble').classList.add('hidden');}
-function openModal(title,html){$('mtitle').textContent=title;$('mbody').innerHTML=html;$('modal').classList.remove('hidden');paintPortraits($('mbody'));}
-function closeModal(){$('modal').classList.add('hidden');$('mbody').innerHTML='';}
+function openModal(title,html){$('mtitle').textContent=title;$('mbody').innerHTML=html;$('modal').classList.remove('hidden');paintPortraits($('mbody'));updateTrainingUI();}
+function closeModal(){$('modal').classList.add('hidden');$('mbody').innerHTML='';updateTrainingUI();}
 const modalOpen=()=>!$('modal').classList.contains('hidden');
 function openConfirm(html,fn){PENDING=fn;openModal('확인',`<div style="font-size:15px;margin:6px 0 12px">${html}</div>`+B('예','yes','','ok sm')+B('아니오','close','','sm'));}
 function save(){if(!S)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
-function renderAll(){if(!S)return;renderHUD();renderDesk();renderMenu();save();}
-function renderHUD(){$('hud').innerHTML=`<div class="row"><span class="big">${S.day}일차</span><span class="rk">길드 ${rk(S.rank)}급</span></div><div class="row"><span>보유 골드</span><span style="color:${S.gold===0?'#f09080':'#f0d890'}">${S.gold} G</span></div><div class="row"><span>길드 평판</span><span style="color:${S.rep<0?'#f09080':'#e9d9b9'}">${Math.round(S.rep)}${S.rank<6?`/${CONFIG.rankMinRep[S.rank+1]}`:""}</span></div><div class="row"><span>남은 방문객</span><span>${S.queue.length}명</span></div>`;}
+function renderAll(){if(!S)return;renderHUD();renderDesk();renderMenu();updateTrainingUI();save();}
+function renderHUD(){$('hud').innerHTML=`<div class="row"><span class="big">${S.day}일차</span><span class="rk">${S.license===false?'암흑계 '+rk(operatingRank())+'급':'길드 '+rk(S.rank)+'급'}</span></div><div class="row"><span>보유 골드</span><span style="color:${S.gold===0?'#f09080':'#f0d890'}">${S.gold} G</span></div><div class="row"><span>길드 평판</span><span style="color:${S.rep<0?'#f09080':'#e9d9b9'}">${Math.round(S.rep)}${S.rank<6?`/${CONFIG.rankMinRep[S.rank+1]}`:""}</span></div><div class="row"><span>남은 방문객</span><span>${S.queue.filter(normalGuest).length}명</span></div>`;}
 
 /* ================= 책상 위 서류 ================= */
 function docData(d){
  const V=cur();
  switch(d.kind){
-  case 'quest':{const q=Q(d.qid);return{title:'의뢰 계약서',rows:[['의뢰인',`${q.client} (${DATA.kinds[q.ckind].label})`],['의뢰명',q.title],['의뢰 내용',q.desc],['추정 등급',rk(q.shown)+'급'+(q.shown!==q.claim?` (의뢰인 주장 ${rk(q.claim)}급)`:'')],['의뢰 보상',q.reward+' G'+(q.reward!==q.offer?` (최초 ${q.offer} G)`:'')+` / ${rk(q.shown)}급 기준 ${CONFIG.rankReward[q.shown]} G`],['수행 지역',q.region],['제한 기간',`게시 ${q.limit}일 · 수행 ${q.days}일`],['추가 조건',q.cond],['조사 정보',q.info.length?q.info.join(' / '):'—']]};}
+  case 'quest':{const q=Q(d.qid);return{title:'의뢰 계약서',rows:[['의뢰인',`${q.client} (${DATA.kinds[q.ckind].label})`],['의뢰명',q.title],['의뢰 내용',q.desc],['추정 등급',rk(q.shown)+'급'+(q.shown!==q.claim?` (의뢰인 주장 ${rk(q.claim)}급)`:'')],['의뢰 보상',q.reward+' G'+(q.reward!==q.offer?` (최초 ${q.offer} G)`:'')+` / ${rk(q.shown)}급 기준 ${CONFIG.rankReward[q.shown]} G`],['수행 지역',q.region],['제한 기간',`게시 ${q.limit}일 · 수행 ${q.days}일`],['추가 조건',q.cond],['합법성',q.legality==='disguised'?(q.asked.length?'불법 정황 확인 필요':'미확인'):q.legality==='gray'?'회색지대':q.illegal?'불법':'합법'],['조사 정보',q.info.length?q.info.join(' / '):'—']]};}
   case 'dispatch':{const a=adv(d.advId),q=d.qid?Q(d.qid):null,s=d.share==null?CONFIG.defShare:d.share;const gs=q?Math.round(q.reward*s):0;return{title:'의뢰 수행 계약서',rows:[['모험가',`${a.name} (${rk(a.rank)}급 ${a.cls})`],['의뢰명',q?q.title:'(미정)'],['의뢰 등급',q?rk(q.shown)+'급':'—'],['의뢰 보상',q?q.reward+' G':'—'],['예상 성공률',q?estimateText(a,q,d.partner?adv(d.partner):null,V&&V.advId===a.id?V.support:q.support):'—'],['보상 분배',`길드 ${pct(s)} : 모험가 ${pct(1-s)}`+(q?` (${gs} G : ${q.reward-gs} G)`:'')],['파티',d.partner?(adv(d.partner)||{}).name:'단독'],['지원 물품',d.support&&d.support.length?d.support.join(', '):'없음'],['수행',q?`${q.region} · ${q.days}일`:'—']]};}
   case 'report':{const q=Q(d.qid),a=adv(q.adv),r=q.result||{};const ok=isPaid(r);const total=rewardTotal(q),cut=Math.round(total*q.share),tax=Math.round(cut*rules().tax);return{title:'귀환 보고서',rows:[['모험가',a.name+(q.partner?` 외 ${(adv(q.partner)||{}).name}`:'')],['의뢰명',q.title],['결과',resultLabel(r)],['의뢰 보상',q.reward+' G'+(r.out==='partial'?` (실수령 ${total} G)`:'')],['추가 사례금',(r.bonus||0)+' G'],['길드 몫',ok?`${cut} G (분배 ${pct(q.share)}, 세금 ${tax} G 차감)`:'없음'],['모험가 몫',ok?`${total-cut} G`:'없음'],['비고',r.out==='partial'?'일부 목표 완료 · 보상 50%':ok?'의뢰 완료 확인':'의뢰 실패, 평판 하락']]};}
-  case 'promotionReview':return{title:'길드 승급 심사서',rows:d.rows||[['신청 등급',rk(d.target)+'급'],['안내','장부를 제출하고 심사 결과를 확인하세요.']]};
+  case 'guildAgreement':return{title:'길드 간 협정서',rows:[['상대 길드',guildBy(d.gid)?.name||'—'],['협정 내용',guildActionName(d.action)],['조건',d.terms],['효력','날인 즉시']]};
+  case 'darkNotice':return{title:'암흑계 등급 인정서',rows:[['발행','검은 손 연합'],['인정 등급',rk(d.target)+'급'],['효력','수령 즉시']]};
+ case 'pardon':return{title:'영업 자격 복권 통지서',rows:[['발행','모험가 길드 협회'],['효력','수령 즉시 정식 영업 재개']]};
+ case 'promotionReview':return{title:'길드 승급 심사서',rows:d.rows||[['신청 등급',rk(d.target)+'급'],['안내','장부를 제출하고 심사 결과를 확인하세요.']]};
   case 'promotionNotice':return{title:'공식 승급 통지서',rows:[['발행','모험가 길드 협회'],['승급 등급',rk(d.target)+'급'],['신규 정원',CONFIG.rosterCap(d.target)+'명'],['일일 기본 방문객',CONFIG.visitorsPerDay[d.target]+'명'],['효력','통지서 수령일 즉시']]};
   case 'trade':return{title:'거래 명세서',rows:[['거래 상대',d.who]].concat(d.lines.map((l,i)=>[i?'':'내역',l]))};
   case 'decree':return{title:'왕실 포고문',rows:[['포고',d.dec.title],['내용',d.dec.text],['시행 기간',`수령일부터 ${d.dec.dur}일`],['발행','국왕 폐하의 이름으로']]};
@@ -626,7 +673,7 @@ function docData(d){
  }
  return{title:'서류',rows:[]};
 }
-function docHTML(d,big){const D=docData(d);let h=`<h3>${esc(D.title)}</h3>`;if(D.pt)h+=`<canvas class="pt" width="48" height="66" data-pt="${D.pt}"></canvas>`;const rows=(!big&&!VIEW.legacy&&d.kind==='quest')?[D.rows[1],D.rows[3],D.rows[4],D.rows[0],...D.rows.filter((_,i)=>![0,1,3,4].includes(i))]:D.rows;h+=rows.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');if(d.stamped)h+=`<div class="seal">길드<br>승인</div>`;if(!big)h+=`<div class="hint">${d.stamped?'탭하거나 서랍으로 끌어서 보관':esc(D.hint||'도장을 찍으면 확정 · 탭하면 크게 보기')}</div>`;return h;}
+function docHTML(d,big){const D=docData(d);let h=`<h3>${esc(D.title)}</h3>`;if(D.pt)h+=`<canvas class="pt" width="48" height="66" data-pt="${D.pt}"></canvas>`;const rows=(!big&&!VIEW.legacy&&d.kind==='quest')?[D.rows[1],D.rows[3],D.rows[4],D.rows[0],...D.rows.filter((_,i)=>![0,1,3,4].includes(i))]:D.rows;h+=rows.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');if(!d.stamped&&cur()?.neg&&['quest','dispatch'].includes(d.kind))h+=`<div style="color:#912d25;font-weight:bold">협상 미합의 · 날인 불가</div>`;if(d.stamped)h+=`<div class="seal">길드<br>승인</div>`;if(!big)h+=`<div class="hint">${d.stamped?'탭하거나 서랍으로 끌어서 보관':cur()?.neg&&['quest','dispatch'].includes(d.kind)?'미합의 · 날인 불가':esc(D.hint||'도장을 찍으면 확정 · 탭하면 크게 보기')}</div>`;return h;}
 const docEl=id=>document.querySelector(`.doc[data-id="${id}"]`);
 const HOME={stamp:[548,396],doc:[196,330],stack:[12,8]};
 function renderDesk(){const box=$('docs');box.innerHTML='';S.desk.forEach((d,i)=>{const el=document.createElement('div');el.className='doc';el.dataset.id=d.id;const hx=HOME.doc[0]+i*HOME.stack[0],hy=HOME.doc[1]+i*HOME.stack[1];el.style.left=hx+'px';el.style.top=hy+'px';el.innerHTML=docHTML(d);box.appendChild(el);paintPortraits(el);dragable(el,{tap:()=>docTap(d.id),drop:(x,y)=>docDrop(d.id,el,x,y,hx,hy)});});}
@@ -639,20 +686,24 @@ function dragable(el,o){
 }
 function goHome(el,x,y){el.classList.add('ret');el.style.left=x+'px';el.style.top=y+'px';setTimeout(()=>el.classList.remove('ret'),260);}
 function hit(el,x,y){return x>=el.offsetLeft&&x<=el.offsetLeft+el.offsetWidth&&y>=el.offsetTop&&y<=el.offsetTop+el.offsetHeight;}
-function docTap(id){const d=S.desk.find(x=>x.id===id);if(!d)return;if(d.stamped){const el=docEl(id);el.classList.add('ret','fly');el.style.left=($('drawer').offsetLeft-$('drawer').offsetWidth*.2)+'px';el.style.top=$('drawer').offsetTop+'px';setTimeout(()=>fileDoc(d),230);}else openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);}
+function docTap(id){const d=S.desk.find(x=>x.id===id);if(!d)return;if(d.stamped){const el=docEl(id);el.classList.add('ret','fly');el.style.left=($('drawer').offsetLeft-$('drawer').offsetWidth*.2)+'px';el.style.top=$('drawer').offsetTop+'px';setTimeout(()=>fileDoc(d),230);}else{markTrainingRead(d);openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);}}
 function docDrop(id,el,x,y,hx,hy){const d=S.desk.find(z=>z.id===id);if(!d)return;if(hit($('drawer'),x,y)){if(d.stamped){fileDoc(d);return;}toast('날인하지 않은 서류는 서랍에 넣을 수 없습니다. 먼저 도장을 찍으세요.');}goHome(el,hx,hy);}
 function stampDrop(x,y){const st=$('stamp');const fx=st.offsetLeft+st.offsetWidth/2,fy=st.offsetTop+st.offsetHeight-10;const d=[...S.desk].reverse().find(z=>{const el=docEl(z.id);return el&&(hit(el,x,y)||hit(el,fx,fy));});if(d)stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);}
-function stampTap(){const d=[...S.desk].reverse().find(x=>!x.stamped);if(!d){toast('도장을 찍을 서류가 없습니다.');return;}const el=docEl(d.id),st=$('stamp');if(!el)return;st.classList.add('ret');st.style.left=(el.offsetLeft+el.offsetWidth*.70-st.offsetWidth*.4)+'px';st.style.top=(el.offsetTop+el.offsetHeight*.35)+'px';setTimeout(()=>{stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);},240);}
+function stampTap(){const d=[...S.desk].reverse().find(x=>!x.stamped);if(!d){toast('도장을 찍을 서류가 없습니다.');return;}const el=docEl(d.id),st=$('stamp');if(!el)return;if(canStamp(d)){stampDoc(d);return;}st.classList.add('ret');st.style.left=(el.offsetLeft+el.offsetWidth*.70-st.offsetWidth*.4)+'px';st.style.top=(el.offsetTop+el.offsetHeight*.35)+'px';setTimeout(()=>{if(S.desk.includes(d))stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);},240);}
 function canStamp(d){const V=cur();if(!V||VA.phase!=='idle'||V.leaving)return '방문객과의 업무 중에만 날인할 수 있습니다.';
+ if((d.kind==='quest'||d.kind==='dispatch')&&V.neg)return '합의되지 않은 계약입니다. 조건을 다시 협상하세요.';
+ const trainWhy=trainingStampGuard(d);if(trainWhy)return trainWhy;
+ if(d.kind==='quest'&&!allowedQuest(Q(d.qid)))return '현재 정식 영업 제한 중입니다. 긴급 재기 의뢰 또는 암흑계 의뢰를 이용하세요.';
  if(d.kind==='quest'&&Q(d.qid).tutorial&&!Q(d.qid).asked.length)return '먼저 의뢰인에게 질문을 한 가지 이상 하세요.';
- if(d.kind==='dispatch'){const q=d.qid?Q(d.qid):null;if(!q)return '수행할 의뢰가 아직 정해지지 않았습니다. 서랍에서 의뢰를 추천하세요.';if(q.status!=='board')return '이미 처리된 의뢰입니다.';}
+ if(d.kind==='dispatch'){const q=d.qid?Q(d.qid):null;if(!q)return '수행할 의뢰가 아직 정해지지 않았습니다. 서랍에서 의뢰를 추천하세요.';if(q.status!=='board')return '이미 처리된 의뢰입니다.';if(!allowedQuest(q))return '현재 정식 의뢰 수행 제한 중입니다.';}
+ if(d.kind==='guildAgreement'&&(!V.agreed||V.type!=='guildEnvoy'||!guildActionValid(guildBy(d.gid),d.action)))return '협정 조건이 충족되지 않았습니다. 다시 협상하세요.';
  if(d.kind==='promotionReview'&&!d.rows)return '먼저 협회 심사관에게 장부를 제출하세요.';
  if(d.kind==='inspect'&&!d.rows)return '감찰 절차(장부 제출 또는 협의)를 먼저 마쳐야 합니다.';
  if(d.kind==='report'&&V.loot&&!V.loot.done)return '먼저 전리품 매입 여부를 정하세요.';
  if(d.kind==='report'&&!V.treated)return '먼저 치료비 요청에 답하세요.';
  return null;}
-function stampDoc(d){if(d.stamped){toast('이미 날인된 서류입니다.');return;}const why=canStamp(d);if(why){toast(why);return;}d.stamped=true;sStamp();onStamp(d);renderAll();const el=docEl(d.id);if(el){el.classList.add('shake');setTimeout(()=>el&&el.classList.remove('shake'),300);}}
-function onStamp(d){switch(d.kind){case 'promotionReview':finishPromotionReview(d);break;case 'promotionNotice':receivePromotion(d);break;case 'quest':acceptQuest(Q(d.qid));break;case 'dispatch':dispatch(d);break;case 'report':settleReport(d);break;case 'trade':leave('거래 감사합니다. 또 찾아뵙죠.');break;case 'decree':receiveDecree(d);break;case 'wanted':receiveWanted(d);break;case 'inspect':leave('그럼 이만 돌아가겠소.');break;case 'excl':signExcl(d);break;}}
+function stampDoc(d){if(d.stamped){toast('이미 날인된 서류입니다.');return;}const why=canStamp(d);if(why){toast(why);const V=cur();if(V?.neg&&!V.leaving&&['quest','dispatch'].includes(d.kind)){V.patience-=.65;V.neg.press=(V.neg.press||0)+1;say(V.neg.press>1?'제 동의 없이 계속 도장을 찍으시겠다니요!':'아직 동의하지 않았습니다. 도장을 찍지 마세요.');if(!anger(V))renderAll();}return;}d.stamped=true;sStamp();onStamp(d);renderAll();const el=docEl(d.id);if(el){el.classList.add('shake');setTimeout(()=>el&&el.classList.remove('shake'),300);}}
+function onStamp(d){switch(d.kind){case 'guildAgreement':completeGuildAgreement(d);break;case 'darkNotice':S.darkRank=Math.max(S.darkRank,d.target);S.darkPending=null;BGDIRTY=true;note('암흑계 '+rk(d.target)+'급 등급 인정');leave('연합에서 당신의 영향력을 인정했습니다.');break;case 'pardon':S.license=true;S.pardonPending=false;S.restrict=0;note('협회 정식 영업 자격 복권');leave('오늘부터 정식 영업을 재개하시오.');break;case 'promotionReview':finishPromotionReview(d);break;case 'promotionNotice':receivePromotion(d);break;case 'quest':acceptQuest(Q(d.qid));break;case 'dispatch':dispatch(d);break;case 'report':settleReport(d);break;case 'trade':leave('거래 감사합니다. 또 찾아뵙죠.');break;case 'decree':receiveDecree(d);break;case 'wanted':receiveWanted(d);break;case 'inspect':leave('그럼 이만 돌아가겠소.');break;case 'excl':signExcl(d);break;}}
 function fileDoc(d){if(!d.stamped)return;S.desk=S.desk.filter(x=>x.id!==d.id);const D=docData(d);S.archive.unshift({day:S.day,title:D.title,rows:D.rows});if(S.archive.length>80)S.archive.length=80;sPaper();renderAll();if(!S.desk.length&&!cur())toast(S.queue.length?'종을 눌러 다음 방문객을 부르세요.':'오늘 방문객을 모두 맞았습니다. 종을 눌러 업무를 마감하세요.');}
 
 /* ================= 방문객 흐름 ================= */
@@ -666,15 +717,21 @@ function callNext(){let V=null;while(!V&&S.queue.length){const e=S.queue.shift()
  if(!V){toast('…더 이상 찾아오는 사람이 없습니다.');renderAll();return;}
  S.current=V;VA.phase='enter';VA.t=0;hideBubble();renderAll();}
 function makeVisitor(e){switch(e.type){
+ case 'walkin':return makeWalkin();
+ case 'guildEnvoy':return guildEnvoy(e);
+ case 'guildRefugee':{if(rosterCount()>=CONFIG.rosterCap(operatingRank()))return null;const a=genAdventurer(e.rank,{name:e.name});return mkAdv({advId:a.id});}
+ case 'broker':return brokerVisitor();
+ case 'darkNotice':return darkNoticeVisitor(e);
+ case 'pardon':return pardonVisitor();
  case 'trainer':return {type:'trainer',official:true,person:{name:'전임 접수원 로웬',kind:'길드 인수인계',look:genLook({})},intro:'자네가 새 접수원이군. 오늘은 실제 업무를 연습해 보세. 종, 계약서, 도장, 서랍을 익히는 게 먼저야.',place:[]};
  case 'promotionReview':return promotionVisitor(false,e);
  case 'promotionNotice':return promotionVisitor(true,e);
  case 'client':return mkClient(e);
  case 'adv':return mkAdv(e)||mkClient({});
  case 'report':{const q=Q(e.qid);return q&&q.status==='returning'&&adv(q.adv)?mkReport(e):null;}
- case 'merchant':return mkMerchant(e);
+ case 'merchant':return e.appointment&&e.person?.wantedId&&W(e.person.wantedId)?.caught?null:mkMerchant(e);
  case 'herald':return mkHerald();
- case 'inspector':return mkInspector();
+ case 'inspector':return mkInspector(e);
  case 'thug':return mkThug();
  case 'story':return mkStory(e);
  case 'poach':{const a=adv(e.advId);return a&&a.status==='idle'?mkPoach(e):null;}}
@@ -699,18 +756,18 @@ function anger(V){if(V.patience>0)return false;
 function gv(type){const V=cur();if(!V||V.leaving||VA.phase!=='idle'||(type&&V.type!==type))return null;V.happy=false;return V;}
 
 /* ---- 의뢰 생성 ---- */
-function pickTemplate(illegal){const pool=DATA.quests.filter(t=>!t.special&&!!t.illegal===!!illegal);const target=!illegal&&S.rep<0?Math.max(0,S.rank-(S.rep<=-30?2:1)):S.rank;const limit=Math.min(6,target+(chance(.12)?1:0));let c=pool.filter(t=>t.base<=limit&&t.base>=target-2);if(!c.length)c=pool.filter(t=>t.base<=limit);if(!c.length)c=pool.filter(t=>t.base===Math.min(...pool.map(x=>x.base)));return wpick(c,t=>1/(1+Math.abs(t.base-target)*2));}
+function pickTemplate(illegal){let pool=DATA.quests.filter(t=>!t.special&&!!t.dark===!!illegal);if(!illegal&&(S.heat>=60||S.license===false))pool=pool.filter(t=>t.kinds.some(k=>k!=='왕실관리'));const target=illegal?Math.max(S.darkRank||0,S.license===false?0:S.rank):S.rep<0?Math.max(0,S.rank-(S.rep<=-30?2:1)):S.rank;const limit=Math.min(6,target+(chance(.12)?1:0));let c=pool.filter(t=>t.base<=limit&&t.base>=target-2);if(!c.length)c=pool.filter(t=>t.base<=limit);if(!c.length)c=pool.filter(t=>t.base===Math.min(...pool.map(x=>x.base)));return wpick(c,t=>1/(1+Math.abs(t.base-target)*2));}
 function genQuest(t,client,o={}){let extra=0;if(t.dmax>0){const roll=Math.random();extra=roll<.80?0:roll<.97?1:Math.min(2,t.dmax);}const base=o.base!=null?o.base:t.base;const n=t.qs.length;const idx=shuffle([...Array(n).keys()]).slice(0,Math.min(extra,n));
  const poor=!t.illegal&&!o.emergency&&(o.poor??(S.rep<0&&chance(clamp(.25+(-S.rep)*.01,.25,.85))));const reward=Math.round(baseQuestFee(base,!!t.illegal,poor)*(o.rewardMul||1));if(o.emergency){extra=0;idx.length=0;}
- return{id:nid(),tpl:t.id,title:o.title||t.title,desc:o.desc||t.desc,client:client.name,ckind:client.kind,region:o.region||t.region,claim:base,shown:base,trueRank:clamp(base+extra,0,6),reward,offer:reward,baseFee:baseQuestFee(base,!!t.illegal,poor),poor,emergency:!!o.emergency,days:ri(t.days[0],t.days[1]),limit:ri(4,7),cond:t.cond||'없음',info:[],asked:[],high:idx,hiRev:0,tags:t.tags||[],illegal:!!t.illegal,sev:t.sev||2,status:'new',created:S.day,deadline:0,adv:null,partner:null,share:CONFIG.defShare,support:[],returnDay:0,wantedClient:client.wantedId||null,result:null,extraDays:0,rescueFor:null};}
-function mkClient(e={}){let t=e.emergency?TPL("herb"):e.tplId?TPL(e.tplId):pickTemplate(!!e.illegal);let kind=e.kind||pick(t.kinds);let p;
+ return{id:nid(),tpl:t.id,title:o.title||t.title,desc:o.desc||t.desc,client:client.name,ckind:client.kind,region:o.region||t.region,claim:base,shown:base,trueRank:clamp(base+extra,0,6),reward,offer:reward,baseFee:baseQuestFee(base,!!t.illegal,poor),poor,emergency:!!o.emergency,days:ri(t.days[0],t.days[1]),limit:ri(4,7),cond:t.cond||'없음',info:[],asked:[],high:idx,hiRev:0,tags:t.tags||[],illegal:!!t.illegal,dark:!!t.dark,legality:t.legality||'legal',sev:t.sev||2,status:'new',created:S.day,deadline:0,adv:null,partner:null,share:CONFIG.defShare,support:[],returnDay:0,wantedClient:client.wantedId||null,result:null,extraDays:0,rescueFor:null};}
+function mkClient(e={}){let t=e.emergency?TPL("herb"):e.tplId?TPL(e.tplId):pickTemplate(!!e.illegal);let kind=e.kind||pick(t.kinds.filter(k=>k!=='왕실관리'||(S.heat<60&&S.license!==false)).length?t.kinds.filter(k=>k!=='왕실관리'||(S.heat<60&&S.license!==false)):['귀족']);let p;
  if(e.wid){const w=W(e.wid);if(w&&!w.caught){if(chance(.5)){t=TPL('escape');}kind='수상한인물';p={name:chance(.5)?w.alias:genName(),kind,look:{...w.look,hood:chance(.35),role:null},wantedId:w.id};}}
  const kd=DATA.kinds[kind];
  if(!p){const known=Object.values(S.clients).filter(c=>t.kinds.includes(c.kind));if(known.length&&!e.tplId&&chance(.3)){const c=pick(known);p={name:c.name,kind:c.kind,look:c.look,wantedId:null};}else{let L=genLook({role:kd.role||null,hood:kd.hood||.08});L=maybeLookalike(L);p={name:genName(kind),kind,look:L,wantedId:null};}}
  const q=genQuest(t,p,e.emergency?{emergency:true,base:0,rewardMul:1.5}:e.qopt||{});if(e.emergency){q.title="협회 긴급 재기 의뢰 · 약초 채집";q.days=1;q.limit=4;}if(e.tutorial){q.tutorial=true;q.trueRank=q.claim=q.shown=0;q.high=[];q.days=1;q.reward=q.offer=q.baseFee=40;q.poor=false;}q.rescueFor=e.rescueFor||null;S.quests.push(q);
  const rel=S.clients[p.name];const pat=kd.pat+(rel?rel.aff*.25:0)+ri(-3,3)/10;
  return{type:'client',person:p,qid:q.id,patience:e.tutorial?99:pat,pat0:e.tutorial?99:pat,tries:0,honest:chance(kd.hon),wealth:kd.wealth,urg:chance(.3)?1:0,intro:`${e.emergency?"협회에서 재기를 돕기 위해 안전한 의뢰를 연결했습니다. ":pick(kd.greet)+" "}${e.pitch||t.pitch}${q.poor?" 예산이 넉넉하지는 않습니다.":""}`,place:[{id:nid(),kind:'quest',qid:q.id,stamped:false}]};}
-function acceptQuest(q){const V=cur();q.status='board';q.deadline=S.day+q.limit;
+function acceptQuest(q){const V=cur();q.status='board';q.acceptedDay=S.day;q.deadline=S.day+q.limit;
  if(q.illegal){addViol('illegal',`불법 의뢰 접수: ${q.title}`,q.sev);S.crime+=2;}
  if(q.wantedClient){const w=W(q.wantedClient);if(w&&!w.caught)addViol('wanted',`수배자의 의뢰 접수: ${V.person.name}`,2,true);}
  const rel=S.clients[V.person.name];if(rel)rel.aff+=.5;
@@ -718,20 +775,20 @@ function acceptQuest(q){const V=cur();q.status='board';q.deadline=S.day+q.limit;
  logEv(`의뢰 접수: ${q.title} (${rk(q.shown)}급, ${q.reward} G)`);V.happy=true;leave(pick(['잘 부탁드립니다.','믿고 맡기겠습니다.','좋은 소식 기다리겠습니다.']));}
 
 /* ---- 모험가 ---- */
-function genAdventurer(r,o={}){const cls=pick(DATA.classes);const L=o.look?{...o.look,cls:cls.id}:genLook({cls:cls.id});
- const a={id:nid(),name:o.name||genName(),look:L,rank:r,cls:cls.id,per:o.per||pick(Object.keys(DATA.pers)),st:{힘:ri(1,4)+cls.s[0]+r,민첩:ri(1,4)+cls.s[1]+r,지력:ri(1,4)+cls.s[2]+r},aff:0,exp:0,ok:0,fail:0,status:'idle',excl:null,wantedId:o.wantedId||null,bonus:0,joined:S.day,startRank:r,famous:false,heal:0,back:0};
+function genAdventurer(r,o={}){const cls=wpick(DATA.classes,c=>['암살자','도적','용병'].includes(c.id)?1+shadyWeight()*2:['기사','성직자'].includes(c.id)?1.3-shadyWeight():1);const L=o.look?{...o.look,cls:cls.id}:genLook({cls:cls.id});
+ const a={id:nid(),name:o.name||genName(),look:L,rank:r,cls:cls.id,per:o.per||wpick(Object.keys(DATA.pers),k=>['탐욕','잔혹함'].includes(k)?1+shadyWeight()*3:['정의로움','신앙심','성실'].includes(k)?1.4-shadyWeight():1),st:{힘:ri(1,4)+cls.s[0]+r,민첩:ri(1,4)+cls.s[1]+r,지력:ri(1,4)+cls.s[2]+r},aff:0,exp:0,ok:0,fail:0,status:'idle',excl:null,wantedId:o.wantedId||null,bonus:0,joined:S.day,startRank:r,famous:false,heal:0,back:0};
  S.advs.push(a);return a;}
 const power=a=>a.rank*10+(a.st.힘+a.st.민첩+a.st.지력)/2+(a.excl?2:0);
 function rankUpCheck(a){while(a.rank<6&&a.exp>=(a.rank+1)*5){a.exp-=(a.rank+1)*5;a.rank++;a.st.힘++;a.st.민첩++;a.st.지력++;note(`${a.name}이(가) ${rk(a.rank)}급 모험가로 승급했습니다!`);if(a.rank>=a.startRank+2&&!a.famous){a.famous=true;S.sched.push({day:S.day+ri(1,3),type:'story',sub:'famous',advId:a.id});}}}
-function chooseQuestFor(a){const P=DATA.pers[a.per];const b=S.quests.filter(q=>q.status==='board');if(!b.length)return null;
+function chooseQuestFor(a){const P=DATA.pers[a.per];const b=S.quests.filter(q=>q.status==='board'&&allowedQuest(q)&&!(q.illegal&&['성실','소심','정의로움','신앙심'].includes(a.per)));if(!b.length)return null;
  const emergency=b.find(q=>q.emergency);if(emergency&&(a.rank>=0))return emergency;const q=wpick(b,q=>{const d=Math.max(q.shown,q.claim+q.hiRev)-a.rank;let w=d===0?4:d===-1?2:d< -1?.65:d===1?.25+P.risk*.4:.025+P.risk*.05;w*=1+P.greed*q.reward/(30*(q.shown+1));if(q.illegal)w*=P.greed>.6?1.1:.25;return w;});
  return q&&chance(.04)?null:q;}
 function mkAdv(e={}){let a=null,isNew=false;
  if(e.advId){a=adv(e.advId);if(a&&a.status!=='idle')a=null;}
- if(!a&&e.wid&&S.advs.filter(x=>['idle','away','injured','draft'].includes(x.status)).length<CONFIG.rosterCap(S.rank)){const w=W(e.wid);if(w&&!w.caught){a=genAdventurer(clamp(S.rank+ri(-1,1),0,6),{name:chance(.5)?w.alias:genName(),look:{...w.look,hood:chance(.3)},wantedId:w.id});isNew=true;}}
- if(!a){const idle=S.advs.filter(x=>x.status==='idle'&&!S.visited.includes(x.id));const live=S.advs.filter(x=>['idle','away','injured','draft'].includes(x.status)).length;const canNew=live<CONFIG.rosterCap(S.rank);
+ if(!a&&e.wid&&S.advs.filter(x=>['idle','away','injured','draft'].includes(x.status)).length<CONFIG.rosterCap(operatingRank())){const w=W(e.wid);if(w&&!w.caught){a=genAdventurer(clamp(operatingRank()+ri(-1,1),0,6),{name:chance(.5)?w.alias:genName(),look:{...w.look,hood:chance(.3)},wantedId:w.id});isNew=true;}}
+ if(!a){const idle=S.advs.filter(x=>x.status==='idle'&&!S.visited.includes(x.id));const live=S.advs.filter(x=>['idle','away','injured','draft'].includes(x.status)).length;const canNew=live<CONFIG.rosterCap(operatingRank());
   if(idle.length&&!(canNew&&chance(.25)))a=wpick(idle,x=>1+(x.excl?1.5:0)+Math.max(0,x.aff)*.2);
-  else if(canNew){a=genAdventurer(clamp(S.rank-1+ri(0,2),0,6),{look:maybeLookalike(genLook())});isNew=true;}}
+  else if(canNew){a=genAdventurer(clamp(operatingRank()-1+ri(0,2),0,6),{look:maybeLookalike(genLook())});isNew=true;}}
  if(!a)return null;
  S.visited.push(a.id);a.visits=(a.visits||0)+1;a.lastVisit=S.day;const q=e.tutorial?Q(e.qid):chooseQuestFor(a);const PL=DATA.pers[a.per];const pat=e.tutorial?99:3+PL.obey;
  const V={type:'adv',advId:a.id,qid:q?q.id:null,share:a.excl?a.excl.share:clamp(CONFIG.defShare-a.bonus,.05,.5),support:[],partner:null,patience:pat,pat0:pat,ex:{dur:14,sal:a.rank*3+3,share:.3},place:[],intro:''};
@@ -764,7 +821,7 @@ function mkReport(e){const q=Q(e.qid);const a=adv(q.adv);const r=q.result;
  if(q.rescueFor&&r.out==='success'){const m=adv(q.rescueFor);if(m)V.intro+=` ${m.name}도 찾아서 데려왔어요!`;}
  return V;}
 function settleReport(d){const V=cur(),q=Q(d.qid),a=adv(q.adv),b=q.partner?adv(q.partner):null,r=q.result;
- if(isPaid(r)){const total=rewardTotal(q),cut=Math.round(total*q.share),tax=Math.round(cut*rules().tax);money(cut,`의뢰 수수료: ${q.title}`);if(tax)money(-tax,'왕실 수수료세');if(r.out==='partial'){S.stats.partial=(S.stats.partial||0)+1;S.rep+=0;a.partial=(a.partial||0)+1;if(b)b.partial=(b.partial||0)+1;}else{S.rep+=q.illegal?0:1+q.trueRank+(r.bonus?1:0)+(S.rep<0?1:0);S.stats.ok++;a.ok++;if(b)b.ok++;}a.aff+=.5;q.status=r.out==='partial'?'partial':'done';a.status='idle';if(b){b.status='idle';b.aff+=.3;}if(q.illegal)S.crime+=1;
+ if(isPaid(r)){const total=rewardTotal(q),cut=Math.round(total*q.share),tax=Math.round(cut*rules().tax);money(cut,`의뢰 수수료: ${q.title}`);if(tax)money(-tax,'왕실 수수료세');if(r.out==='partial'){S.stats.partial=(S.stats.partial||0)+1;S.rep+=0;a.partial=(a.partial||0)+1;if(b)b.partial=(b.partial||0)+1;}else{S.rep+=q.illegal?0:1+q.trueRank+(r.bonus?1:0)+(S.rep<0?1:0);S.stats.ok++;a.ok++;if(b)b.ok++;}a.aff+=.5;q.status=r.out==='partial'?'partial':'done';a.status='idle';if(b){b.status='idle';b.aff+=.3;}if(q.illegal||q.dark){S.crime+=r.out==='success'?1+q.trueRank:1;if(r.out==='success')S.darkWins=(S.darkWins||0)+1;}
   if(q.rescueFor&&r.out==='success'){const m=adv(q.rescueFor);if(m&&m.status==='missing'){m.status='injured';m.heal=S.day+2;m.aff+=3;note(`실종됐던 ${m.name}이(가) 구조되어 돌아왔습니다!`);}}
   logEv(`의뢰 ${resultLabel(r)}: ${q.title} (길드 수입 ${cut-tax} G)`);}
  else{S.rep-=2;S.stats.fail++;a.fail++;q.status='failed';if(r.out==='injured'){a.status='injured';a.heal=S.day+(V.healFast?1:2);}else a.status='idle';if(b){b.status='idle';b.fail++;}logEv(`의뢰 실패: ${q.title}`);}
@@ -772,12 +829,13 @@ function settleReport(d){const V=cur(),q=Q(d.qid),a=adv(q.adv),b=q.partner?adv(q
  q.settledDay=S.day;if(q.tutorial&&S.tutorial.active)S.tutorial.stage=4;V.happy=isPaid(r);leave(isPaid(r)?'다음 의뢰도 기대할게요!':'다음엔 꼭 성공하겠습니다.');}
 
 /* ---- 상인 ---- */
-function mkMerchant(e={}){const keys=Object.keys(DATA.merchants).filter(k=>(DATA.merchants[k].minRank||0)<=S.rank);
- const mt=e.wid?pick(['black','smuggler','wander'].filter(k=>keys.includes(k))):wpick(keys,k=>DATA.merchants[k].w+(k==='black'?S.crime*.4:0));const md=DATA.merchants[mt];
+function mkMerchant(e={}){const keys=Object.keys(DATA.merchants).filter(k=>(DATA.merchants[k].minRank||0)<=operatingRank());
+ const mt=e.appointment&&DATA.merchants[e.mt]?e.mt:e.wid?pick(['black','smuggler','wander'].filter(k=>keys.includes(k))):wpick(keys,k=>Math.max(.1,DATA.merchants[k].w*(DATA.merchants[k].illegal?1+shadyWeight()*4:(S.heat>=80||S.license===false?.15:1))+(k==='black'?S.crime*.4:0)));const md=DATA.merchants[mt];
  const pool=md.stock==='any'?Object.keys(DATA.items).filter(k=>DATA.items[k].cat!=='forbidden'&&!DATA.items[k].stolen):md.stock;
  const stock=shuffle([...pool]).slice(0,Math.min(4,pool.length)).map(id=>{const it=mkItem(id,{from:md.name,hidden:mt==='smuggler'&&chance(.7)});return{it,price:Math.max(2,Math.round(value(it)*md.sell*(.9+Math.random()*.25))),hag:0,sold:false};});
  let p;const w=e.wid?W(e.wid):null;
- if(w&&!w.caught)p={name:chance(.5)?w.alias:genName(),kind:md.name,look:{...w.look,hood:chance(.4),role:null},wantedId:w.id};
+ if(e.appointment&&e.person)p={...e.person,look:{...e.person.look}};
+ else if(w&&!w.caught)p={name:chance(.5)?w.alias:genName(),kind:md.name,look:{...w.look,hood:chance(.4),role:null},wantedId:w.id};
  else{const shady=md.illegal||md.hidden;p={name:genName(),kind:md.name,look:maybeLookalike(genLook({role:shady?null:'merchant',hood:shady?.7:.05})),wantedId:null};}
  const pat=md.pat||3;return{type:'merchant',mt,person:p,stock,patience:pat,pat0:pat,trades:[],tries:0,intro:md.greet,place:[]};}
 function buyPrice(md,it){const c=DATA.items[it.id].cat;const m=md.buy[c];if(m==null)return null;if(c==='forbidden'&&!md.illegal)return null;return Math.max(1,Math.round(value(it)*m));}
@@ -816,24 +874,24 @@ function receiveWanted(d){const w=W(d.wid);w.received=true;
  logEv(`수배지 수령: ${w.name} (${w.crime}, 현상금 ${w.bounty} G)`);leave('수배자를 보면 즉시 신고하시오.');}
 
 /* ---- 감찰관 ---- */
-function mkInspector(){const integ=Math.random();const p={name:'감찰관 '+genName(),kind:'왕실 감찰관',look:genLook({role:'inspector'})};const un=S.viol.filter(v=>!v.audited).length;
- const intro=(un>=CONFIG.inspectTrigger?'요즘 이 길드에 관한 좋지 않은 기록이 들어왔소. ':'')+(integ>.7?'왕실 감찰청이오. 장부를 규정대로 철저히 확인하겠소.':integ>.4?'정기 감찰이오. 협조해 주시오.':'감찰 나왔소. 뭐… 서로 피곤하지 않게 하는 게 좋지 않겠소? (의미심장하게 웃는다)');
+function mkInspector(e={}){const integ=Math.random();const p={name:'감찰관 '+genName(),kind:'왕실 감찰관',look:genLook({role:'inspector'})};const un=discovered().length;
+ const intro=e.regular?'예고한 정기 감찰을 위해 왔소. 장부를 준비해 주시오.':(un>=CONFIG.inspectTrigger?'요즘 이 길드에 관한 좋지 않은 기록이 들어왔소. ':'')+(integ>.7?'왕실 감찰청이오. 장부를 규정대로 철저히 확인하겠소.':integ>.4?'불시 감찰이오. 협조해 주시오.':'감찰 나왔소. 뭐… 서로 피곤하지 않게 하는 게 좋지 않겠소? (의미심장하게 웃는다)');
  return{type:'inspector',person:p,integ,stage:0,tries:0,patience:3,pat0:3,intro,place:[{id:nid(),kind:'inspect',stamped:false}],official:true};}
-const unSev=()=>S.viol.filter(v=>!v.audited).reduce((s,v)=>s+v.sev,0);
+const unSev=()=>discovered().reduce((s,v)=>s+v.sev,0);
 const bribeNeed=()=>Math.round((CONFIG.bribeBase+unSev()*12)*(1+S.bribes*CONFIG.bribeGrowth));
-function formal(V){const un=S.viol.filter(v=>!v.audited);const sev=un.reduce((s,v)=>s+v.sev,0);let rows;
- if(!un.length){S.rep+=2;S.royal+=1;rows=[['결과','이상 없음'],['조치','모범 운영 길드로 기록']];say('장부가 깨끗하군. 앞으로도 이렇게 운영하시오.');V.happy=true;}
- else{const fine=Math.round(sev*CONFIG.finePerSev);money(-fine,'감찰 벌금');const rl=Math.round(sev*1.5);S.rep-=rl;S.royal-=1;const extra=[];
+function formal(V){discoverEvidence();const un=discovered();const sev=un.reduce((s,v)=>s+v.sev,0);let rows;
+ if(!un.length){S.rep+=2;S.royal+=1;heat(-5);rows=[['결과','이상 없음'],['조치','모범 운영 길드로 기록']];say('장부가 깨끗하군. 앞으로도 이렇게 운영하시오.');V.happy=true;}
+ else{const fine=Math.round(sev*CONFIG.finePerSev*(S.heat>=40?1.5:1));money(-fine,'감찰 벌금');const rl=Math.round(sev*1.5);S.rep-=rl;S.royal-=1;const extra=[];
   if(sev>=8){S.restrict=2;extra.push('영업 제한 2일');}
   if(sev>=12&&S.rank>0){S.rank--;BGDIRTY=true;extra.push(`길드 등급 강등 → ${rk(S.rank)}급`);note(`감찰 처분으로 길드 등급이 ${rk(S.rank)}급으로 강등되었습니다.`);}
-  un.forEach(v=>{v.audited=true;v.hidden=false;});
+  un.forEach(v=>{v.audited=true;v.hidden=false;});sanctions(extra);if(S.heat>=80){const a=S.advs.find(a=>a.status==='idle'&&a.wantedId&&W(a.wantedId)?.received&&W(a.wantedId).day<S.day&&!W(a.wantedId)?.caught);if(a){a.status='jailed';a.excl=null;W(a.wantedId).caught=true;extra.push(a.name+' 구금');}}
   rows=[['적발 건수',un.length+'건'],['적발 내용',[...new Set(un.map(v=>VTYPE[v.type]))].join(', ')],['벌금',fine+' G'],['평판',`-${rl}`],['추가 처분',extra.join(', ')||'없음']];
   say(sev>=8?'중대한 위반이 여럿이오! 엄중히 처분하겠소.':'위반 사항이 있군. 규정대로 처분하겠소.');}
  V.stage=1;const d=S.desk.find(x=>x.kind==='inspect');if(d)d.rows=rows;S.insp.unshift({day:S.day,name:V.person.name,text:rows.map(r=>r[0]+': '+r[1]).join(' / ')});}
 
 /* ---- 연쇄 사건 방문객 ---- */
 function mkThug(){return{type:'thug',person:{name:'검은 손 조직원',kind:'범죄 조직',look:genLook({role:'thug'})},demand:ri(40,90)+S.rank*20,intro:'경비대에 우리 쪽 사람을 넘긴 게 이 길드라지? 대가를 치러야겠어.',place:[]};}
-function mkPoach(e){const a=adv(e.advId);return{type:'poach',advId:a.id,patience:3,pat0:3,intro:`저… ${S.rival.name}에서 저를 데려가고 싶다고 하네요. 분배율도 더 쳐준대요. 솔직히 마음이 흔들립니다.`,place:[]};}
+function mkPoach(e){const a=adv(e.advId),g=guildBy(e.gid)||S.rival;return{type:'poach',gid:g.id,advId:a.id,patience:3,pat0:3,intro:`저… ${g.name}에서 저를 데려가고 싶다고 하네요. 분배율도 더 쳐준대요. 솔직히 마음이 흔들립니다.`,place:[]};}
 function mkStory(e){let p,text,eff={};
  switch(e.sub){
   case 'village':p={name:'피난 온 마을 사람',kind:'마을 주민',look:genLook()};text=`지난번에 거절하셨던 '${e.title}' 기억하세요? …결국 마을이 습격당했어요. 다들 이 길드를 원망하고 있어요.`;eff={rep:-4};break;
@@ -855,7 +913,7 @@ function missionChance(a,q,b,items=[],rank=q.trueRank){if(!a||!q)return 0;const 
  if(other)ps+=clamp(.20+(other.rank-lead.rank)*.035,.04,.20);
  const gear=items.filter(it=>['weapon','armor'].includes(DATA.items[it.id]?.cat));ps+=Math.min(.16,gear.reduce((v,it)=>v+.08*(it.q||1),0));if(items.some(it=>DATA.items[it.id]?.cat==='potion'))ps+=.05;
  ps+=Math.min(.10,(q.extraDays||0)*.025);
- const fits={wolf:['전사','궁수','레인저'],herb:['레인저','성직자'],rats:['전사','도적'],escort:['전사','궁수'],goblin:['전사','마법사'],search:['레인저','성직자'],ruins:['마법사','도적'],ogre:['전사','마법사'],lady:['전사','성직자'],supply:['전사','레인저'],bandit:['궁수','도적'],wyvern:['궁수','마법사'],dragon:['레인저','마법사'],ring:['도적','레인저'],rescue:['레인저','성직자'],calamity:['전사','마법사','성직자']};if((fits[q.tpl]||[]).some(c=>c===a.cls||c===b?.cls))ps+=.05;
+ const fits={wolf:['전사','궁수','레인저'],herb:['레인저','성직자'],rats:['전사','도적'],escort:['전사','궁수'],goblin:['전사','마법사'],search:['레인저','성직자'],ruins:['마법사','도적'],ogre:['전사','마법사'],lady:['전사','성직자'],supply:['전사','레인저'],bandit:['궁수','도적'],wyvern:['궁수','마법사'],dragon:['레인저','마법사'],ring:['도적','레인저'],rescue:['레인저','성직자'],calamity:['전사','마법사','성직자']};if((fits[q.tpl]||MISSION_TYPES[TPL(q.tpl)?.category]?.fits||[]).some(c=>c===a.cls||c===b?.cls))ps+=.05;
  let cap=.98;if(gap===0)cap=[.98,.98,.96,.93,.89,.85,.78][rank];if(gap<0&&rank===6)cap=gap===-1?.06:gap===-2?.03:.01;else if(gap<0&&rank===5)cap=gap===-1?.48:gap===-2?.23:.08;else if(gap<0&&rank===4)cap=gap===-1?.60:gap===-2?.36:.12;return clamp(ps,.01,cap);}
 function estimate(a,q,b,items=[]){if(q.tutorial)return {lo:1,hi:1,trust:'연습'};const t=TPL(q.tpl),known=Math.min(6,q.claim+q.hiRev),left=Math.max(0,t.dmax-q.hiRev),remaining=Math.max(0,t.qs.length-q.asked.length);const unclear=remaining>0||q.info.some(x=>x.includes('머뭇거림'));const upper=clamp(Math.max(q.shown,known),0,6);const worst=clamp(Math.max(upper,known+(unclear?Math.min(left,remaining||left):0)),0,6);const best=missionChance(a,q,b,items,known),low=missionChance(a,q,b,items,worst);return{lo:Math.min(best,low),hi:Math.max(best,low),trust:unclear?'정보 부족':'높음'};}
 function estimateText(a,q,b,items){const e=estimate(a,q,b,items||[]);return (Math.round(e.lo*100)===Math.round(e.hi*100)?pct(e.hi):pct(e.lo)+'~'+pct(e.hi))+' · '+e.trust;}
@@ -863,17 +921,53 @@ function estimateHTML(a,q,b,items){const e=estimate(a,q,b,items);return `<div cl
 function recordMission(q,a,b){[a,b].filter(Boolean).forEach(x=>{x.history=x.history||[];if(!x.history.includes(q.id))x.history.push(q.id);});}
 function showAdvDetail(id){const a=adv(id);if(!a)return;const qs=S.quests.filter(q=>q.adv===id||q.partner===id).sort((x,y)=>(y.resolvedDay??y.returnDay)-(x.resolvedDay??x.returnDay));const resolved=qs.filter(q=>q.result),wins=resolved.filter(q=>q.result.out==='success').length,partial=resolved.filter(q=>q.result.out==='partial').length;let h=`<div class="card"><canvas width="48" height="66" data-pt="a:${a.id}"></canvas><div><b>${esc(a.name)} · ${rk(a.rank)}급 ${esc(a.cls)}</b><br>${esc(a.per)} · ${STATUS[a.status]} · 친분 ${affWord(a.aff)}<br>등록 ${a.joined}일차 · 방문 ${a.visits||0}회 (이번 버전부터)<br>힘 ${a.st.힘} · 민첩 ${a.st.민첩} · 지력 ${a.st.지력}<br>경험치 ${a.rank===6?'최고 등급':a.exp+'/'+((a.rank+1)*5)}</div></div><div class="tip">기록 기준 완료 ${resolved.length}건 · 성공 ${wins} · 부분 성공 ${partial} · 실패 ${resolved.length-wins-partial}<br>성공률 ${resolved.length?pct(wins/resolved.length):'—'}</div><div class="sec">임무 수행 내역</div>`;h+=qs.length?qs.map(q=>`<div class="card"><div><b>${esc(q.title)}</b> · ${rk(q.result?q.trueRank:q.shown)}급<br><small>${q.dispatchDay??Math.max(q.created,q.returnDay-q.days)}일차 배정 · ${q.resolvedDay??q.returnDay}일차 ${q.result?'결과':'귀환 예정'}</small><br>${q.adv===id? '담당':'파티원'} · ${q.reward} G · ${q.result?(q.partner===id&&['dead','missing','betray','flee'].includes(q.result.out)?'실패 · 부상 귀환 (담당: '+resultLabel(q.result)+')':resultLabel(q.result)):'수행 중'}</div></div>`).join(''):'<p>아직 수행 기록이 없습니다.</p>';openModal('모험가 상세 기록',h+B('모험가 명부','ledgerTab','adv','sm'));}
 const rosterCount=()=>S.advs.filter(a=>['idle','away','injured','draft'].includes(a.status)).length;
-function promotionRequirements(target=S.rank+1){if(target>6)return[];return [{label:'길드 평판',have:Math.round(S.rep),need:CONFIG.rankMinRep[target]},{label:'누적 의뢰 성공',have:S.stats.ok,need:CONFIG.rankWins[target]},{label:'심사 비용 (G)',have:S.gold,need:CONFIG.rankFee[target]},{label:'미납금 정리 (완료=1)',have:S.debt>0?0:1,need:1}];}
-function promotionHTML(){let h=`<div class="tip"><b>현재 ${rk(S.rank)}급 길드</b> · 등록 ${rosterCount()}/${CONFIG.rosterCap(S.rank)}명 · 기본 방문객 ${CONFIG.visitorsPerDay[S.rank]}명/일</div>`;if(S.rank<6){const t=S.rank+1,p=S.promotion,req=promotionRequirements(t);h+=`<div class="sec">${rk(t)}급 승급 신청 조건</div>`+req.map(x=>`<div class="item ${x.have>=x.need?'plus':''}">${x.have>=x.need?'✓':'○'} ${x.label} ${x.have} / ${x.need}</div>`).join('');h+=`<div class="tip">심사 통과 후 다음 날 협회 전령이 통지서를 전달합니다. 미처분 위반 또는 영업 제한이 있으면 심사가 반려됩니다. 심사 비용은 반환되지 않습니다.</div>`;if(p)h+=`<div class="item">${p.status==='pending'?'심사관 방문 대기':p.status==='approved'?'승급 승인 · 통지 대기':'심사 결과 날인 대기'} · ${rk(p.target)}급</div>`;else if(S.day<(S.promoRetry||0))h+=`<div class="tip">${S.promoRetry}일차부터 재신청 가능</div>`;else if(req.every(x=>x.have>=x.need)&&!S.tutorial?.active)h+=B('승급 신청서 작성·날인','promoApply','','ok');else h+='<div class="tip">아직 신청 조건을 충족하지 못했습니다.</div>';}else h+='<div class="tip">최고 등급에 도달했습니다.</div>';h+='<div class="sec">등급별 운영 규모</div><table class="t"><tr><th>등급</th><th>모험가 정원</th><th>방문객/일</th><th>평판</th><th>성공</th><th>비용</th></tr>'+RANKS.map((r,i)=>`<tr><td>${r}${i===S.rank?' (현재)':''}</td><td>${CONFIG.rosterCap(i)}</td><td>${CONFIG.visitorsPerDay[i]}</td><td>${CONFIG.rankMinRep[i]}</td><td>${CONFIG.rankWins[i]}</td><td>${CONFIG.rankFee[i]}</td></tr>`).join('')+'</table><div class="tip">길드 등급이 높아지면 높은 등급 의뢰·모험가와 보수가 증가합니다. 드물게 한 단계 높은 의뢰도 방문합니다.</div>';return h;}
+function promotionRequirements(target=S.rank+1){if(target>6)return[];return [{label:'길드 평판',have:Math.round(S.rep),need:CONFIG.rankMinRep[target]},{label:'누적 의뢰 성공',have:S.stats.ok,need:CONFIG.rankWins[target]},{label:'심사 비용 (G)',have:S.gold,need:CONFIG.rankFee[target]},{label:'미납금 정리 (완료=1)',have:S.debt>0?0:1,need:1},{label:'정식 승급 자격',have:S.license!==false&&S.heat<60?1:0,need:1}];}
+function promotionHTML(){let h=`<div class="tip"><b>현재 ${rk(S.rank)}급 길드</b> · 등록 ${rosterCount()}/${CONFIG.rosterCap(operatingRank())}명 · 기본 방문객 ${CONFIG.visitorsPerDay[operatingRank()]}명/일</div>`;if(S.rank<6){const t=S.rank+1,p=S.promotion,req=promotionRequirements(t);h+=`<div class="sec">${rk(t)}급 승급 신청 조건</div>`+req.map(x=>`<div class="item ${x.have>=x.need?'plus':''}">${x.have>=x.need?'✓':'○'} ${x.label} ${x.have} / ${x.need}</div>`).join('');h+=`<div class="tip">심사 통과 후 다음 날 협회 전령이 통지서를 전달합니다. 미처분 위반 또는 영업 제한이 있으면 심사가 반려됩니다. 심사 비용은 반환되지 않습니다.</div>`;if(p)h+=`<div class="item">${p.status==='pending'?'심사관 방문 대기':p.status==='approved'?'승급 승인 · 통지 대기':'심사 결과 날인 대기'} · ${rk(p.target)}급</div>`;else if(S.day<(S.promoRetry||0))h+=`<div class="tip">${S.promoRetry}일차부터 재신청 가능</div>`;else if(req.every(x=>x.have>=x.need)&&!S.tutorial?.active)h+=B('승급 신청서 작성·날인','promoApply','','ok');else h+='<div class="tip">아직 신청 조건을 충족하지 못했습니다.</div>';}else h+='<div class="tip">최고 등급에 도달했습니다.</div>';h+='<div class="sec">등급별 운영 규모</div><table class="t"><tr><th>등급</th><th>모험가 정원</th><th>방문객/일</th><th>평판</th><th>성공</th><th>비용</th></tr>'+RANKS.map((r,i)=>`<tr><td>${r}${i===S.rank?' (현재)':''}</td><td>${CONFIG.rosterCap(i)}</td><td>${CONFIG.visitorsPerDay[i]}</td><td>${CONFIG.rankMinRep[i]}</td><td>${CONFIG.rankWins[i]}</td><td>${CONFIG.rankFee[i]}</td></tr>`).join('')+'</table><div class="tip">길드 등급이 높아지면 높은 등급 의뢰·모험가와 보수가 증가합니다. 드물게 한 단계 높은 의뢰도 방문합니다.</div>';return h;}
 function applyPromotion(){const target=S.rank+1;if(target>6||S.promotion||S.tutorial?.active||S.day<(S.promoRetry||0)||!promotionRequirements(target).every(x=>x.have>=x.need))return;openConfirm(`${rk(target)}급 승급 신청서를 협회에 제출하고 심사 비용 ${CONFIG.rankFee[target]} G를 납부할까요?`,()=>{if(S.promotion||!promotionRequirements(target).every(x=>x.have>=x.need))return;money(-CONFIG.rankFee[target],'협회 승급 심사 비용');S.promotion={target,applied:S.day,status:'pending'};S.sched.push({day:S.day+1,type:'promotionReview',target});logEv(`${rk(target)}급 승급 신청서 날인·제출`);S.archive.unshift({day:S.day,title:'길드 승급 신청서',rows:[['신청 등급',rk(target)+'급'],['심사비',CONFIG.rankFee[target]+' G']]});renderAll();openLedger('rank');});}
 function promotionVisitor(notice,e){const p=S.promotion;if(!p||p.target!==e.target||p.status!==(notice?'approved':'pending'))return null;return{type:notice?'promotionNotice':'promotionReview',official:true,stage:0,person:{name:notice?'협회 전령 '+genName():'협회 심사관 '+genName(),kind:'모험가 길드 협회',look:genLook({role:notice?'herald':'inspector'})},intro:notice?`협회 심사 결과를 전달하러 왔습니다. ${rk(p.target)}급 승급이 승인되었습니다. 통지서를 수령해 주십시오.`:`${rk(p.target)}급 승급 신청을 접수했습니다. 장부를 확인하겠습니다.`,place:[{id:nid(),kind:notice?'promotionNotice':'promotionReview',target:p.target,stamped:false}]};}
-function submitPromotion(){const V=gv('promotionReview'),p=S.promotion;if(!V||!p||V.stage)return;const problems=[];if(S.rank+1!==p.target)problems.push('현재 등급 변경');if(S.rep<CONFIG.rankMinRep[p.target])problems.push('평판 부족');if(S.stats.ok<CONFIG.rankWins[p.target])problems.push('실적 부족');if(S.viol.some(v=>!v.audited))problems.push('미처분 위반 기록');if(S.restrict>0)problems.push('영업 제한 중');if(S.debt>0)problems.push('미납금 남음');p.approved=!problems.length;p.reason=problems.join(', ');p.status='reviewed';V.stage=1;const d=S.desk.find(x=>x.kind==='promotionReview');if(d)d.rows=[['신청 등급',rk(p.target)+'급'],['심사 결과',p.approved?'승인':'반려'],['사유',p.reason||'운영 기준 충족'],['안내',p.approved?'다음 날 공식 통지서 전달':'3일 뒤 재신청 가능']];say(p.approved?'운영 실적이 기준에 부합합니다. 내일 공식 통지서를 보내겠습니다.':`안타깝지만 ${p.reason} 때문에 승급을 반려합니다.`);renderAll();}
+function submitPromotion(){const V=gv('promotionReview'),p=S.promotion;if(!V||!p||V.stage)return;const problems=[];if(S.rank+1!==p.target)problems.push('현재 등급 변경');if(S.rep<CONFIG.rankMinRep[p.target])problems.push('평판 부족');if(S.stats.ok<CONFIG.rankWins[p.target])problems.push('실적 부족');if(discovered().length)problems.push('미처분 위반 기록');if(S.heat>=60||S.license===false)problems.push('왕실 제재 또는 자격 박탈');if(S.restrict>0)problems.push('영업 제한 중');if(S.debt>0)problems.push('미납금 남음');p.approved=!problems.length;p.reason=problems.join(', ');p.status='reviewed';V.stage=1;const d=S.desk.find(x=>x.kind==='promotionReview');if(d)d.rows=[['신청 등급',rk(p.target)+'급'],['심사 결과',p.approved?'승인':'반려'],['사유',p.reason||'운영 기준 충족'],['안내',p.approved?'다음 날 공식 통지서 전달':'3일 뒤 재신청 가능']];say(p.approved?'운영 실적이 기준에 부합합니다. 내일 공식 통지서를 보내겠습니다.':`안타깝지만 ${p.reason} 때문에 승급을 반려합니다.`);renderAll();}
 function finishPromotionReview(d){const p=S.promotion;if(!p)return;if(p.approved){p.status='approved';S.sched.push({day:S.day+1,type:'promotionNotice',target:p.target});logEv(`${rk(p.target)}급 승급 심사 승인`);}else{S.promoRetry=S.day+3;logEv(`승급 심사 반려: ${p.reason}`);S.promotion=null;}leave('심사는 종료되었습니다.');}
-function receivePromotion(d){const p=S.promotion;if(!p||p.status!=='approved')return;if(S.rank+1===d.target){S.rank=d.target;BGDIRTY=true;note(`협회 공식 승인: 길드 ${rk(S.rank)}급 승급! 정원 ${CONFIG.rosterCap(S.rank)}명, 방문객 ${CONFIG.visitorsPerDay[S.rank]}명.`);leave(`축하드립니다. 금일부터 ${rk(S.rank)}급 길드입니다.`);}else{note('등급 변동으로 승급 통지가 취소되었습니다.');leave('현재 등급이 바뀌어 승급을 다시 신청해야 합니다.');}S.promotion=null;}
-function trainingHint(){switch(S.tutorial?.stage){case 0:return '종으로 전임 접수원을 호출하세요.';case 1:return '계약서를 탭하여 읽고 질문을 하나 이상 하세요. 보상·등급을 검토한 뒤 도장, 서랍 순서로 처리합니다.';case 2:return '모험가의 등급과 예상 성공률을 확인하고 분배율·장비를 검토하세요. 수행 계약서에 날인합니다.';case 3:return '연습 임무는 성공 확정입니다. 귀환 보고서에 도장을 찍어 수수료를 정산합니다.';default:return '장부의 평판 눈금(0 중립, 음수 불신)과 승급 조건을 확인하고 종을 눌러 0일차를 마감하세요.';}}
-function showGuide(first){openModal(first?'0일차 · 업무 인수인계':'업무 안내 다시 보기',`<div class="tip">전임 접수원 로웬: “이제부터 자네가 이 길드를 맡게 되었군. 업무를 직접 연습해 보세.”</div><div class="item">${esc(S.tutorial?.active?trainingHint():'종을 눌러 방문객을 호출하세요.')}</div><ol class="nl"><li>종: 방문객 호출 / 업무 마감</li><li>계약서 탭: 확대해서 정보 확인</li><li>질문·등급·보상·기간 협상</li><li>도장 탭 또는 끌기: 계약 확정</li><li>날인 서류 탭 또는 서랍에 끌기: 보관</li><li>모험가 배정: 예상 성공률·장비·파티 확인</li><li>귀환 보고서 정산: 골드와 평판 상승</li><li>장부 → 평판: 0이 중립이며 음수도 가능. 합법 의뢰 성공으로 신뢰를 회복하고, 불법 의뢰는 왕실 제재에 유의</li><li>보상 흥정: 현재 금액 기준 ±% 선택 또는 직접 입력</li><li>0 G: 최초 1회 협회 지원금, 이후 미납·긴급 운영으로 재기</li><li>장부 → 길드 승급에서 신청 조건 확인</li></ol>`+B(first?'실습 시작':'닫기','close','','ok')+(S.tutorial?.active?B('0일차 실습 건너뛰기','skipTraining','','warn'):'')+B('평판 눈금 확인','ledgerTab','rep','sm')+B('승급 조건 확인','ledgerTab','rank','sm'));}
-function finishTraining(){if(S.tutorial.stage<4){toast('아직 연습 업무가 끝나지 않았습니다.');return;}S.tutorial.active=false;S.day=1;S.visited=[];S.notes=[];S.dIn=0;S.dOut=0;S.quests.filter(q=>q.status==='board').forEach(q=>q.deadline=Math.max(q.deadline,1+q.limit));buildQueue();renderAll();openModal('인수인계 완료','<div class="tip">첫 의뢰 성공과 정산을 마쳤습니다. 연습 결과는 실제 길드에 반영됩니다. 이제 1일차 업무를 시작합니다.</div>'+B('1일차 시작','close','','ok')+B('승급 조건 확인','ledgerTab','rank','sm'));}
-function migrateState(){S.ver=VERSION;S.debt=Math.max(0,Number(S.debt)||0);S.grantUsed=!!S.grantUsed;S.quests.forEach(q=>{if(q.baseFee==null)q.baseFee=q.offer;});if(S.gold<0){S.debt+=-S.gold;S.gold=0;}if(S.gold===0)financialCrisis();if(!S.tutorial)S.tutorial={active:false,stage:4};if(!('promotion' in S))S.promotion=null;if(!S.promoRetry)S.promoRetry=0;if(S.stats.partial==null)S.stats.partial=0;S.advs.forEach(a=>{a.history=S.quests.filter(q=>q.result&&(q.adv===a.id||q.partner===a.id)).map(q=>q.id);a.visits=a.visits||0;a.partial=a.partial||0;});}
+function receivePromotion(d){const p=S.promotion;if(!p||p.status!=='approved')return;if(S.rank+1===d.target){S.rank=d.target;BGDIRTY=true;note(`협회 공식 승인: 길드 ${rk(S.rank)}급 승급! 정원 ${CONFIG.rosterCap(operatingRank())}명, 방문객 ${CONFIG.visitorsPerDay[operatingRank()]}명.`);leave(`축하드립니다. 금일부터 ${rk(S.rank)}급 길드입니다.`);}else{note('등급 변동으로 승급 통지가 취소되었습니다.');leave('현재 등급이 바뀌어 승급을 다시 신청해야 합니다.');}S.promotion=null;}
+function markTrainingRead(d){if(!S?.tutorial?.active||!d||d.stamped)return;const t=S.tutorial;
+ if(d.kind==='quest'&&Q(d.qid)?.tutorial)t.clientRead=true;
+ if(d.kind==='dispatch'&&Q(d.qid)?.tutorial)t.dispatchRead=true;
+ if(d.kind==='report'&&Q(d.qid)?.tutorial)t.reportRead=true;save();}
+function trainingStampGuard(d){const t=S.tutorial;if(!t?.active||!Q(d.qid)?.tutorial)return null;
+ if(d.kind==='quest'&&!t.clientRead)return '먼저 계약서를 탭하여 내용을 확인하세요.';
+ if(d.kind==='quest'&&!t.haggleDone)return '먼저 질문한 뒤 보상 흥정을 연습하세요.';
+ if(d.kind==='dispatch'&&!t.dispatchRead)return '먼저 수행 계약서를 읽으세요.';
+ if(d.kind==='dispatch'&&!t.shareDone)return '먼저 보상 분배율 협상을 연습하세요.';
+ if(d.kind==='report'&&!t.reportRead)return '먼저 귀환 보고서를 읽으세요.';return null;}
+function trainingStep(){const t=S?.tutorial,V=S?.current;if(!t?.active)return null;
+ const st=(id,msg,sel)=>({id,msg,sel});const doc=S.desk.find(d=>d.stamped)||S.desk.find(d=>!d.stamped),ds=doc?`.doc[data-id="${doc.id}"]`:null;
+ if(doc?.stamped)return st('file','날인된 서류를 서랍으로 끌거나 서류를 탭해 보관하게.',ds+',#drawer');
+ if(V?.leaving||VA.phase==='enter'||VA.phase==='exit')return st('wait','방문객이 이동 중이네. 잠시 후 다음 업무를 진행하게.');
+ if(!V){if(t.stage===4){if(!t.repSeen)return st('rep','장부를 열고 평판 눈금을 확인하게. 0은 중립, 음수는 불신일세.','#ledger');if(!t.rankSeen)return st('rank','장부의 길드 승급에서 다음 등급의 신청 조건을 확인하게.','#ledger');return st('end','정산과 장부 확인을 마쳤네. 종을 눌러 0일차 업무를 마감하게.','#bell');}
+ return st('bell'+t.stage,t.stage===0?'책상 위 호출 종을 눌러 전임 접수원을 부르게.':t.stage===1?'종을 눌러 첫 의뢰인을 부르게.':t.stage===2?'종을 눌러 의뢰를 수행할 모험가를 부르게.':'종을 눌러 돌아온 모험가의 보고를 받게.','#bell');}
+ if(V.type==='trainer')return st('ready','인수인계를 받아 보게. 업무는 실제로 하나씩 연습할 걸세.','[data-act="trainReady"]');
+ if(V.type==='client'){const q=Q(V.qid);if(!t.clientRead)return st('clientRead','책상 위 의뢰 계약서를 탭해서 내용과 보상을 확인하게.',ds);if(!q.asked.length)return st('ask','의뢰인에게 질문을 하나 해 보게. 숨은 위험을 알 수 있지.','#menu [data-act="ask"]');if(!t.haggleDone)return st('haggle','보상 흥정을 열고 증감률을 선택해 제안하게. 0%로 유지해도 좋네.','#menu [data-act="haggleMenu"]');return st('stampQuest','의뢰 계약서에 도장을 끌어다 찍거나 도장을 탭하게.','#stamp');}
+ if(V.type==='adv'){if(!t.dispatchRead)return st('dispatchRead','수행 계약서를 탭해 모험가 등급과 예상 성공률을 확인하게.',ds);if(!t.shareDone)return st('share','보상 분배율을 협상해 길드가 받을 몫을 정하게.','#menu [data-act="shareMenu"]');return st('stampDispatch','도장을 찍어 모험가에게 의뢰를 맡기게.','#stamp');}
+ if(V.type==='report'){if(!t.reportRead)return st('reportRead','귀환 보고서를 탭해 성공 결과와 길드 수수료를 확인하게.',ds);return st('stampReport','보고서에 날인해 골드와 평판을 정산하게.','#stamp');}
+ return st('other','방문객의 업무를 마무리하게.');}
+function trainingHint(){return trainingStep()?.msg||'';}
+let lastTrainingTarget='';
+function updateTrainingUI(){const cue=$('trainCue');if(!cue)return;document.querySelectorAll('.train-focus').forEach(e=>e.classList.remove('train-focus'));
+ if(!S?.tutorial?.active||$('title').style.display!=='none'){cue.classList.add('hidden');return;}
+ const step=trainingStep();if(!step)return;let msg=step.msg,sel=step.sel,scope=document;
+ if(modalOpen()){cue.classList.add('hidden');const title=$('mtitle').textContent;const body=$('mbody');scope=$('modal');
+  if(title==='길드 장부'&&S.tutorial.stage===4){if(LTAB==='rep'){msg='평판은 0을 기준으로 오르거나 내려가네. 음수면 암흑계 의뢰가 늘고, 적발되면 왕실 경계도가 오르네. 경계도는 평판과 별도일세. 다음은 승급 조건을 보게.';sel='[data-act="ledgerTab"][data-arg="rank"]';}else if(LTAB==='rank'&&S.tutorial.repSeen){msg='평판과 실적, 비용을 충족하면 승급 심사를 신청할 수 있네. 장부를 닫고 종을 누르게.';sel='[data-act="close"]';}else{msg='장부의 평판 탭에서 눈금을 먼저 확인하게.';sel='[data-act="ledgerTab"][data-arg="rep"]';}}
+  else if(title.includes('보상')&&title.includes('흥정')){msg='인상률 버튼이나 슬라이더를 조절한 뒤 이 금액으로 제안하게.';sel='[data-act="haggleCommit"]';}
+  else if(title.includes('분배율')){msg='길드와 모험가의 보상 분배율을 하나 골라 보게.';sel='[data-act="shareProp"]';}
+  else if(title==='확인'){msg='확인하면 선택한 업무를 진행하네.';sel='[data-act="yes"]';}
+  else{msg='내용을 확인했다면 닫기를 눌러 다음 업무를 진행하게.';sel='[data-act="close"]';}
+  let h=$('trainModalHint');if(!h){h=document.createElement('div');h.id='trainModalHint';body.prepend(h);}h.textContent=msg;
+ }else{cue.classList.remove('hidden');cue.innerHTML='<strong>0일차 · 로웬의 업무 실습</strong>'+esc(msg);}
+ if(sel){const targets=[...scope.querySelectorAll(sel)];targets.forEach(e=>e.classList.add('train-focus'));const e=targets[0];const key=step.id+':'+sel+':'+modalOpen();if(e&&e.closest('#menu')&&key!==lastTrainingTarget){const m=$('menu');const r=e.getBoundingClientRect(),mr=m.getBoundingClientRect();if(r.top<mr.top||r.bottom>mr.bottom)m.scrollTop+=(r.top-mr.top)/SCALE-8;}lastTrainingTarget=key;}else lastTrainingTarget='';
+}
+function oldTrainingHint(){switch(S.tutorial?.stage){case 0:return '종으로 전임 접수원을 호출하세요.';case 1:return '계약서를 탭하여 읽고 질문을 하나 이상 하세요. 보상·등급을 검토한 뒤 도장, 서랍 순서로 처리합니다.';case 2:return '모험가의 등급과 예상 성공률을 확인하고 분배율·장비를 검토하세요. 수행 계약서에 날인합니다.';case 3:return '연습 임무는 성공 확정입니다. 귀환 보고서에 도장을 찍어 수수료를 정산합니다.';default:return '장부의 평판 눈금(0 중립, 음수 불신)과 승급 조건을 확인하고 종을 눌러 0일차를 마감하세요.';}}
+function showGuide(first){if(S.tutorial?.active){closeModal();updateTrainingUI();return;}openModal(first?'0일차 · 업무 인수인계':'업무 안내 다시 보기',`<div class="tip">전임 접수원 로웬: “이제부터 자네가 이 길드를 맡게 되었군. 업무를 직접 연습해 보세.”</div><div class="item">${esc(S.tutorial?.active?trainingHint():'종을 눌러 방문객을 호출하세요.')}</div><ol class="nl"><li>종: 방문객 호출 / 업무 마감</li><li>계약서 탭: 확대해서 정보 확인</li><li>질문·등급·보상·기간 협상</li><li>도장 탭 또는 끌기: 계약 확정</li><li>날인 서류 탭 또는 서랍에 끌기: 보관</li><li>모험가 배정: 예상 성공률·장비·파티 확인</li><li>귀환 보고서 정산: 골드와 평판 상승</li><li>장부 → 평판: 0이 중립이며 음수도 가능. 합법 의뢰 성공으로 신뢰를 회복하고, 불법 의뢰는 왕실 제재에 유의</li><li>보상 흥정: 최초 제시 금액 기준 +% 선택 또는 직접 입력</li><li>0 G: 최초 1회 협회 지원금, 이후 미납·긴급 운영으로 재기</li><li>장부 → 길드 승급에서 신청 조건 확인</li></ol>`+B(first?'실습 시작':'닫기','close','','ok')+(S.tutorial?.active?B('0일차 실습 건너뛰기','skipTraining','','warn'):'')+B('평판 눈금 확인','ledgerTab','rep','sm')+B('승급 조건 확인','ledgerTab','rank','sm'));}
+function finishTraining(){if(S.tutorial.stage>=4&&(!S.tutorial.repSeen||!S.tutorial.rankSeen)){toast('장부의 평판과 길드 승급 조건을 먼저 확인하세요.');updateTrainingUI();return;}if(S.tutorial.stage<4){toast('아직 연습 업무가 끝나지 않았습니다.');return;}S.tutorial.active=false;S.day=1;S.visited=[];S.notes=[];S.dIn=0;S.dOut=0;S.quests.filter(q=>q.status==='board').forEach(q=>q.deadline=Math.max(q.deadline,1+q.limit));buildQueue();renderAll();openModal('인수인계 완료','<div class="tip">첫 의뢰 성공과 정산을 마쳤습니다. 연습 결과는 실제 길드에 반영됩니다. 이제 1일차 업무를 시작합니다.</div>'+B('1일차 시작','close','','ok')+B('승급 조건 확인','ledgerTab','rank','sm'));}
+function migrateState(){initGuilds();darkState();for(const e of [...(S.sched||[]),...(S.queue||[])])if(e.type==='guildEnvoy'&&e.announced==null){const g=guildBy(e.gid);const req=g?.logs?.find(l=>l.text==='외교 서신 발송: '+guildActionName(e.action));e.announced=!!req&&req.day>=S.day-3;}S.quests.forEach(q=>{q.dark=q.dark??!!q.illegal;q.legality=q.legality||TPL(q.tpl)?.legality||'legal';});S.ver=VERSION;S.debt=Math.max(0,Number(S.debt)||0);S.grantUsed=!!S.grantUsed;S.quests.forEach(q=>{if(q.baseFee==null)q.baseFee=q.offer;});if(S.gold<0){S.debt+=-S.gold;S.gold=0;}if(S.gold===0)financialCrisis();if(!S.tutorial)S.tutorial={active:false,stage:4};if(!('promotion' in S))S.promotion=null;if(!S.promoRetry)S.promoRetry=0;if(S.stats.partial==null)S.stats.partial=0;S.advs.forEach(a=>{a.history=S.quests.filter(q=>q.result&&(q.adv===a.id||q.partner===a.id)).map(q=>q.id);a.visits=a.visits||0;a.partial=a.partial||0;});}
 
 function resolveQuest(q){const a=adv(q.adv),b=q.partner?adv(q.partner):null;if(!a)return;const P=DATA.pers[a.per];
  const pot=q.support.some(it=>DATA.items[it.id].cat==='potion');
@@ -883,6 +977,7 @@ function resolveQuest(q){const a=adv(q.adv),b=q.partner?adv(q.partner):null;if(!
  else if(chance(ps))out='success';
  else if(!q.rescueFor&&chance(q.trueRank===6&&gap>0?Math.max(.01,.06-gap*.015):.30))out='partial';
  else{const dp=clamp(.01+Math.max(0,gap)*.035,.01,.23)*(pot?.5:1);const mp=clamp(.02+Math.max(0,gap)*.045,.02,.28);out=chance(dp)?'dead':chance(mp)?'missing':chance(gap>0?.45:.25)?'injured':'fail';}
+ if(q.illegal&&out!=='success'&&chance(.65)){const v=S.viol.find(v=>!v.detected&&v.text.includes(q.title));if(v)expose(v);}
  const r={out,bonus:0,lootId:null,chance:ps};q.result=r;q.resolvedDay=S.day;recordMission(q,a,b);
  if(out==='success'){a.exp+=q.trueRank+1;if(b){b.exp+=q.trueRank+1;rankUpCheck(b);}if(!q.tutorial&&chance(.15))r.bonus=Math.round(q.reward*.3);const L=DATA.loot[q.tpl];if(!q.tutorial&&L&&chance(.6))r.lootId=pick(L);rankUpCheck(a);}
  if(out==='partial'){a.exp++;if(b){b.exp++;rankUpCheck(b);}rankUpCheck(a);}
@@ -896,65 +991,106 @@ function resolveQuest(q){const a=adv(q.adv),b=q.partner?adv(q.partner):null;if(!
 function endDay(){const d=S.day;if(S.tutorial&&S.tutorial.active){finishTraining();return;}
  S.quests.filter(q=>q.status==='active'&&q.returnDay<=d+1).forEach(resolveQuest);
  S.quests.filter(q=>q.status==='board'&&q.deadline<=d).forEach(q=>{q.status='expired';S.rep-=1;note(`'${q.title}' 의뢰가 기한 내 배정되지 않아 취소되었습니다. (평판 -1)`);if(q.tags.includes('village')&&q.trueRank>q.claim)S.sched.push({day:d+ri(2,3),type:'story',sub:'village',title:q.title});});
- const sh=S.rival.rep/(S.rival.rep+Math.max(5,S.rep));
- S.quests.filter(q=>q.status==='board').forEach(q=>{if(chance(CONFIG.rivalSteal*sh*2)){q.status='stolen';note(`${S.rival.name}이(가) '${q.title}' 의뢰를 가로챘습니다.`);}});
- const po=S.advs.filter(a=>a.status==='idle'&&a.aff<2&&!S.sched.some(s=>s.type==='poach'&&s.advId===a.id));
- if(po.length&&chance(CONFIG.rivalPoach*(1+sh))){const a=pick(po);if(!a.excl||chance(.4))S.sched.push({day:d+1,type:'poach',advId:a.id});}
- if(chance(CONFIG.rivalRumor)){S.rep-=2;note(`${S.rival.name}이(가) 우리 길드에 대한 악성 소문을 퍼뜨렸습니다. (평판 -2)`);}
- S.rival.rep+=ri(0,2);
+ simulateGuilds(d);
  S.advs.forEach(a=>{if(!a.excl)return;if(['dead','missing','gone','jailed','rival'].includes(a.status)){a.excl=null;return;}money(-a.excl.sal,`전속 급여: ${a.name}`);if(a.excl.until<=d){a.excl=null;note(`${a.name}의 전속 계약이 만료되었습니다.`);}});
  S.advs.forEach(a=>{if(a.status==='injured'&&a.heal<=d+1)a.status='idle';if(a.status==='draft'&&a.back<=d+1){a.status='idle';a.exp+=2;rankUpCheck(a);note(`${a.name}이(가) 왕실 동원에서 복귀했습니다.`);}});
  S.decrees.forEach(x=>{if(x.received&&x.until===d)note(`포고문 '${x.title}'의 시행 기간이 끝났습니다.`);});
- money(-(austerity()||S.gold<CONFIG.upkeep[S.rank]?Math.min(4,CONFIG.upkeep[S.rank]):CONFIG.upkeep[S.rank]),austerity()||S.gold<CONFIG.upkeep[S.rank]?'긴급 축소 운영 유지비':'길드 유지비');
- const un=S.viol.filter(v=>!v.audited).length;
- if(!S.sched.some(s=>s.type==='inspector')&&((un>=CONFIG.inspectTrigger&&chance(.55))||chance(CONFIG.inspectRandom)))S.sched.push({day:d+1,type:'inspector'});
+ money(-(austerity()||S.gold<CONFIG.upkeep[operatingRank()]?Math.min(4,CONFIG.upkeep[operatingRank()]):CONFIG.upkeep[operatingRank()]),austerity()||S.gold<CONFIG.upkeep[operatingRank()]?'긴급 축소 운영 유지비':'길드 유지비');
+ const un=discovered().length; if(chance(.12)&&S.viol.some(v=>!v.audited&&!v.detected)){expose(pick(S.viol.filter(v=>!v.audited&&!v.detected)));note('경비대에 의뢰 관련 신고가 접수됐습니다.');}if(!un)heat(-2);S.sanctionLevel=Math.min(S.sanctionLevel,Math.floor(S.heat/20));
+ if((d+1)%CONFIG.regularInspectEvery!==0&&!S.sched.some(s=>s.type==='inspector')&&((un>=CONFIG.inspectTrigger&&chance(.55))||chance(CONFIG.inspectRandom+S.heat*.006)))S.sched.push({day:d+1,type:'inspector',regular:false});
  if(S.restrict>0)S.restrict--;
- const rep={day:d,notes:S.notes.slice(),inc:S.dIn,out:S.dOut};
+ const settled=S.quests.filter(q=>q.settledDay===d&&q.result);
+ const rep={day:d,notes:S.notes.slice(),inc:S.dIn,out:S.dOut,repDelta:Number.isFinite(S.dayStartRep)?S.rep-S.dayStartRep:null,accepted:S.quests.filter(q=>q.acceptedDay===d).length,assigned:S.quests.filter(q=>q.dispatchDay===d).length,success:settled.filter(q=>q.result.out==='success').length,partial:settled.filter(q=>q.result.out==='partial').length,fail:settled.filter(q=>!['success','partial'].includes(q.result.out)).length};
  S.day++;S.notes=[];S.dIn=0;S.dOut=0;S.visited=[];
  buildQueue();renderAll();BGDIRTY=true;showDayReport(rep);}
-function buildQueue(){const d=S.day;const due=S.sched.filter(s=>s.day<=d);S.sched=S.sched.filter(s=>s.day>d);const q=due.slice();
+function walkinWeights(){
+ const board=S.quests.filter(x=>x.status==='board'&&allowedQuest(x)).length;
+ const idle=S.advs.filter(a=>a.status==='idle'&&!S.visited.includes(a.id)).length;
+ const room=Math.max(0,CONFIG.rosterCap(operatingRank())-rosterCount());
+ const supply=idle+room;let client,adventure,merchant=10;
+ if(board===0){client=85;adventure=5;}
+ else if(board<=2){client=55;adventure=35;}
+ else if(board>=5||board>Math.max(2,supply)*1.5){client=15;adventure=75;}
+ else{client=35;adventure=55;}
+ if(!supply){adventure=0;merchant=board>=3?30:15;client=100-merchant;}
+ if((S.walkinMerchants||0)>=2){const total=client+adventure;client=100*client/total;adventure=100*adventure/total;merchant=0;}
+ const illegal=(S.license===false||S.restrict>0)?.95:shadyWeight();
+ return {board,idle,room,client:client*(1-illegal),shady:client*illegal,adv:adventure,merchant};
+}
+function makeWalkin(){const w=walkinWeights(),t=wpick(['client','shady','adv','merchant'],k=>w[k]);
+ if(t==='merchant'){S.walkinMerchants=(S.walkinMerchants||0)+1;return mkMerchant({});}
+ if(t==='adv')return mkAdv({})||mkClient({illegal:S.license===false||S.restrict>0});
+ return mkClient({illegal:t==='shady'||S.license===false||S.restrict>0});
+}
+function buildQueue(){const d=S.day;S.dayStartRep=S.rep;const due=S.sched.filter(s=>s.day<=d);S.sched=S.sched.filter(s=>s.day>d);const q=due.slice();
+ if(d>0&&d%CONFIG.regularInspectEvery===0){const e=q.find(s=>s.type==='inspector');if(e)e.regular=true;else q.push({type:'inspector',day:d,regular:true});}
  if(d-S.lastHerald>=CONFIG.heraldEvery&&!q.some(s=>s.type==='herald'))q.push({type:'herald'});
- const nextRank=q.some(e=>e.type==='promotionNotice')?Math.min(6,S.rank+1):S.rank;const n=Math.max(3,CONFIG.visitorsPerDay[nextRank]-(S.restrict>0?2:0)-(austerity()?1:0));let m=0;
- if(S.rep<0||austerity()||S.gold<20){if(!S.quests.some(x=>x.emergency&&['board','active','returning'].includes(x.status))&&!q.some(x=>x.emergency))q.push({type:'client',emergency:true});const existingAdv=q.find(x=>x.type==='adv'&&!x.advId&&!x.wid);if(existingAdv)existingAdv.recovery=true;else q.push({type:'adv',recovery:true});}
- while(q.length<n){const idle=S.advs.filter(a=>a.status==='idle').length;const t=wpick(['client','adv','merchant','shady'],k=>({client:33,adv:idle?42:12,merchant:m<2?10:0,shady:shadyWeight()})[k]);if(t==='merchant')m++;q.push(t==='shady'?{type:'client',illegal:true}:{type:t});}
- const priority=s=>['promotionNotice','promotionReview','report'].includes(s.type)||s.emergency||s.recovery;const order=s=>s.emergency?3:s.recovery?4:['promotionNotice','promotionReview','report'].indexOf(s.type);const head=q.filter(priority).sort((a,b)=>order(a)-order(b)),rest=shuffle(q.filter(s=>!priority(s)));S.queue=head.concat(rest);}
-function showDayReport(r){let h=`<div class="tip">수입 +${r.inc} G · 지출 -${r.out} G · 현재 보유 ${S.gold} G · 평판 ${Math.round(S.rep)} · 길드 ${rk(S.rank)}급</div>`;
- h+=r.notes.length?'<ul class="nl">'+r.notes.map(n=>`<li>${esc(n)}</li>`).join('')+'</ul>':'<p>특별한 일은 없었습니다.</p>';
- if(austerity())h+=`<div class="warnbox">긴급 운영 중 · 보유 ${S.gold} G · 미납 ${S.debt||0} G. 수입의 최대 30%가 미납금 상환에 사용되며 유지비와 일반 방문객을 줄입니다.</div>`;
- h+=`<p style="margin:10px 0">${S.day}일차 예상 방문객: ${S.queue.length}명</p>`+B(`${S.day}일차 업무 시작`,'close','','ok sm');
+ const nextRank=q.some(e=>e.type==='promotionNotice')?Math.max(operatingRank(),Math.min(6,S.rank+1)):operatingRank();const n=CONFIG.visitorsPerDay[nextRank];if(S.heat>=15&&d-(S.brokerDay||-99)>=3&&!q.some(e=>e.type==='broker')&&chance(.65))q.push({type:'broker'});let m=0;
+ if(S.rep<0||austerity()||S.gold<20||S.license===false||S.restrict>0){if(!S.quests.some(x=>x.emergency&&['board','active','returning'].includes(x.status))&&!q.some(x=>x.emergency))q.push({type:'client',emergency:true});const existingAdv=q.find(x=>x.type==='adv'&&!x.advId&&!x.wid);if(existingAdv)existingAdv.recovery=true;else q.push({type:'adv',recovery:true});}
+ S.walkinMerchants=q.filter(e=>e.type==='merchant').length;while(q.filter(e=>normalGuest(e)).length<n)q.push({type:'walkin'});
+ const priority=s=>['darkNotice','pardon','promotionNotice','promotionReview','report'].includes(s.type)||s.emergency||s.recovery;const order=s=>s.emergency?5:s.recovery?6:['darkNotice','pardon','promotionNotice','promotionReview','report'].indexOf(s.type);const head=q.filter(priority).sort((a,b)=>order(a)-order(b)),rest=shuffle(q.filter(s=>!priority(s)));S.queue=head.concat(rest);}
+// Public appointments only. Hidden queue events never enter the calendar.
+function publicSchedule(){const entries=[],seen=new Set();const add=(day,key,title,detail='',warn=false)=>{day=Number(day);if(!Number.isFinite(day)||day<S.day||seen.has(key))return;seen.add(key);entries.push({day,key,title,detail,warn});};
+ const planned=[...S.queue.map(e=>({...e,day:S.day})),...S.sched];
+ for(const e of planned){const day=e.day;switch(e.type){
+ case 'report':{const q=Q(e.qid),a=q&&adv(q.adv);if(q&&a&&q.status==='returning')add(day,'return:'+q.id,'모험가 귀환 보고 예정',a.name+(q.partner?' · '+(adv(q.partner)?.name||'동료'):'')+' · '+q.title);break;}
+ case 'guildEnvoy':{const g=guildBy(e.gid);if(e.announced&&g&&!g.closed)add(day,'envoy:'+g.id,'타 길드 대리인 방문',g.name+' · '+guildActionName(e.action));break;}
+ case 'promotionReview':if(S.promotion?.status==='pending')add(day,'promo:review','길드 협회 심사관 방문',rk(e.target)+'급 승급 심사');break;
+ case 'promotionNotice':if(S.promotion?.status==='approved')add(day,'promo:notice','길드 협회 전령 방문',rk(e.target)+'급 승급 결과 통지');break;
+ case 'darkNotice':if(S.darkPending!=null)add(day,'dark:notice','암흑계 사절 방문',rk(e.target)+'급 등급 인정 통지');break;
+ case 'pardon':if(S.pardonPending)add(day,'pardon','복권 담당 전령 방문','공식 영업 자격 복권 통지');break;
+ case 'merchant':if(e.appointment)add(day,'merchant:'+e.person?.name,'예약 상인 방문',(e.person?.name||'상인')+' · '+(DATA.merchants[e.mt]?.name||'거래'));break;
+ case 'inspector':if(e.regular)add(day,'inspect:'+day,'정기 감찰','왕실 감찰청의 예정 방문');break;
+ }}
+ for(const q of S.quests){if(['active','joint'].includes(q.status)&&q.returnDay){const a=adv(q.adv);if(a)add(Math.max(S.day,q.returnDay+(q.status==='joint'?1:0)),'return:'+q.id,'모험가 귀환 예정',a.name+(q.partner?' · '+(adv(q.partner)?.name||'동료'):'')+' · '+q.title+(q.jointGuild?' (공동 의뢰)':''));}if(q.status==='board'&&q.deadline)add(q.deadline,'deadline:'+q.id,'의뢰 기한 만료 예정',q.title+' · '+rk(q.shown)+'급 · 미배정',true);}
+ for(const g of S.guilds||[])if(!g.closed&&g.until>0&&g.until>=S.day)add(g.until,'peace:'+g.id,'불가침 협정 마지막 날',g.name,true);
+ for(const a of S.advs){if(a.excl&&a.excl.until>=S.day)add(a.excl.until,'contract:'+a.id,'전속 계약 만료 예정',a.name,true);if(a.status==='injured'&&a.heal>=S.day)add(a.heal,'heal:'+a.id,'모험가 치료 종료 예정',a.name);if(a.status==='draft'&&a.back>=S.day)add(a.back,'draft:'+a.id,'왕실 동원 복귀 예정',a.name);}
+ for(const d of S.decrees)if(d.received&&d.until>=S.day)add(d.until,'decree:'+d.id,'시행 중인 포고문 만료 예정',d.title,true);
+ if(S.day>0){const next=(Math.floor(S.day/CONFIG.regularInspectEvery)+1)*CONFIG.regularInspectEvery;add(next,'inspect:'+next,'정기 감찰','왕실 감찰청의 예정 방문');}
+ return entries.sort((a,b)=>a.day-b.day||Number(a.warn)-Number(b.warn)||a.title.localeCompare(b.title,'ko'));}
+function scheduleHTML(from,to=Infinity,ledger=false){const rows=publicSchedule().filter(x=>x.day>=from&&x.day<=to);let h=ledger?'<div class="tip">확정된 방문과 업무 기한만 표시합니다. 귀환은 임무 결과에 따라 달라질 수 있으며, 불시 감찰·포고문·수배지 등 돌발 방문은 예고하지 않습니다.</div>':'';let last=-1;for(const e of rows){if(ledger&&last!==e.day){h+=`<div class="sec">${e.day}일차${e.day===S.day?' · 오늘':e.day===S.day+1?' · 내일':''}</div>`;last=e.day;}h+=`<div class="item"><b class="${e.warn?'minus':''}">${esc(e.title)}</b>${e.detail?'<br><small>'+esc(e.detail)+'</small>':''}</div>`;}return h+(rows.length?'':'<div class="tip">공개된 예정 사항이 없습니다.</div>');}
+function showDayReport(r){const signed=n=>(n>0?'+':'')+n;const net=r.inc-r.out;let h=`<div class="tip">수입 +${r.inc} G · 지출 −${r.out} G<br>순수입 <b class="${net>=0?'plus':'minus'}">${signed(net)} G</b> · 현재 보유 ${S.gold} G<br>평판 ${Math.round(S.rep)}${r.repDelta!=null?' ('+signed(Math.round(r.repDelta))+')':''} · 길드 ${rk(operatingRank())}급</div>`;
+ if(r.accepted!=null)h+=`<div class="item">의뢰 접수 ${r.accepted}건 · 배정 ${r.assigned}건<br>정산 성공 ${r.success}건 · 부분 성공 ${r.partial}건 · 실패 ${r.fail}건</div>`;
+ h+=r.notes.length?'<div class="sec">오늘의 사건</div><ul class="nl">'+r.notes.map(n=>`<li>${esc(n)}</li>`).join('')+'</ul>':'<p>특별한 일은 없었습니다.</p>';
+ if(austerity())h+=`<div class="warnbox">긴급 운영 중 · 보유 ${S.gold} G · 미납 ${S.debt||0} G. 수입의 최대 30%가 미납금 상환에 사용되며 유지비를 줄입니다.</div>`;
+ h+=`<div class="sec">${S.day}일차 예정 사항</div>`+scheduleHTML(S.day,S.day)+`<div class="tip">일반 방문객 예상 ${S.queue.filter(normalGuest).length}명 · 돌발 방문은 예고하지 않습니다.</div>`+B('전체 일정표 보기','ledgerTab','schedule','sm')+B(`${S.day}일차 업무 시작`,'close','','ok sm');
  openModal(`${r.day}일차 업무 마감`,h);}
 
 /* ================= 우측 메뉴 ================= */
 function renderMenu(){const m=$('menu'),V=cur();if(!V||VA.phase!=='idle'){m.innerHTML='';return;}const p=person(V);
  let h=`<div class="mh">${esc(p.name)}</div><div class="ms">${esc(V.type==='client'?DATA.kinds[p.kind].label:p.kind)}</div>`;
  if(V.leaving){m.innerHTML=h;return;}
- h+=(MENUS[V.type]||(()=>''))(V);if(V.eventHelp)h='<div class="tip">'+esc(V.eventHelp)+'</div>'+h;if(S.tutorial&&S.tutorial.active)h='<div class="tip">'+esc(trainingHint())+'</div>'+h;
+ h+=(MENUS[V.type]||(()=>''))(V);if(V.eventHelp)h='<div class="tip">'+esc(V.eventHelp)+'</div>'+h;
  if(!V.official&&!(S.tutorial&&S.tutorial.active))h+=`<div class="sec">기타</div>`+B('왕실 경비대에 신고','report','','warn');
  m.innerHTML=h;}
 const MENUS={
- trainer(){return '<div class="tip">종으로 호출 → 계약서 확인 → 질문 및 협상 → 도장 → 서랍 보관 순서로 진행합니다.</div>'+B('인수인계 받기','trainReady','','ok');},
+ guildEnvoy(V){return guildEnvoyMenu(V);},
+ broker(V){return '<div class="tip">왕실 경계도 '+S.heat+' / 100 · 의뢰 비용 '+V.fee+' G<br>경계도 최대 20 감소. 적발 기록, 벌금, 자격 박탈은 그대로입니다.</div>'+B('중재 비용 지불','brokerPay','','ok')+B('거절','brokerNo','','warn');},
+ darkNotice(){return '<div class="tip">등급 인정서에 도장을 찍고 보관하세요.</div>';},
+ pardon(){return '<div class="tip">복권 통지서에 도장을 찍고 보관하세요.</div>';},
+ trainer(){return B('인수인계 받기','trainReady','','ok');},
  promotionReview(V){return V.stage?'<div class="tip">심사 결과서에 날인한 후 서랍에 보관하세요.</div>':B('장부 제출 및 승급 심사','promotionSubmit','','ok');},
  promotionNotice(){return '<div class="tip">통지서에 도장을 찍으면 새 길드 등급이 적용됩니다.</div>'+B('통지서 크게 보기','zoomTop');},
  client(V){const q=Q(V.qid),t=TPL(q.tpl);let h='<div class="sec">질문하기</div>';t.qs.forEach((x,i)=>{if(!q.asked.includes(i))h+=B(x.q,'ask',i);});if(q.asked.length===t.qs.length)h+='<div class="ms">더 물어볼 것이 없습니다.</div>';
   h+=`<div class="sec">등급 재판정 · 현재 ${rk(q.shown)}급</div>`+B('▲ 올리기','rankUp','','sm')+B('▼ 내리기','rankDn','','sm');
-  h+=`<div class="sec">보상 흥정 · 현재 ${q.reward} G</div><div class="ms">${rk(q.shown)}급 일반 기준 ${CONFIG.rankReward[q.shown]} G · 최초 제시 ${q.offer} G${q.poor?' · 저가 의뢰':''}${q.emergency?' · 협회 긴급 의뢰':''}</div>`+B('보상 흥정 (±% / 직접 조절)','haggleMenu','','ok')+B('수행 기간 연장 요청 (+2일)','extend');
-  h+='<div class="sec">결정</div><div class="tip">합의되면 책상 위 계약서에 도장을 찍으세요.</div>'+(!q.tutorial?B('의뢰 거절','refuse','','warn'):'');return h;},
+  h+=`<div class="sec">보상 흥정 · 현재 ${q.reward} G</div><div class="ms">${rk(q.shown)}급 일반 기준 ${CONFIG.rankReward[q.shown]} G · 최초 제시 ${q.offer} G${q.poor?' · 저가 의뢰':''}${q.emergency?' · 협회 긴급 의뢰':''}</div>`+B('보상 흥정 (+% / 직접 조절)','haggleMenu','','ok')+B('수행 기간 연장 요청 (+2일)','extend');
+  h+='<div class="sec">결정</div>'+(V.neg?'<div class="warnbox">협상 미합의 · 날인 불가. 보상을 다시 제안하거나 의뢰를 거절하세요.</div>': '<div class="tip">합의되면 책상 위 계약서에 도장을 찍으세요.</div>')+(!q.tutorial?B('의뢰 거절','refuse','','warn'):'');return h;},
  adv(V){const a=adv(V.advId),q=V.qid?Q(V.qid):null;let h=`<div class="ms">성격 ${a.per} · 친분 ${affWord(a.aff)}${a.excl?' · <b>전속</b>':''} · 성공 ${a.ok} / 실패 ${a.fail}</div>`;
   h+=B('모험가 상세 기록','advDetail',a.id,'sm');if(q){h+=estimateHTML(a,q,V.partner?adv(V.partner):null,V.support);const w=questViolations(q,a).filter(v=>v[0]==='decree');if(w.length)h+=`<div class="warnbox">포고문 저촉: ${w.map(v=>esc(v[1])).join('<br>')}</div>`;if(q.shown-a.rank>=2)h+='<div class="warnbox">모험가 등급보다 의뢰 등급이 크게 높습니다.</div>';}
   else h+='<div class="tip">가져온 의뢰가 없습니다. 서랍에서 의뢰를 추천해 보세요.</div>';
   h+='<div class="sec">의뢰</div>'+(!(S.tutorial&&S.tutorial.active)?B('서랍에서 다른 의뢰 추천','recommend'):'');
   h+='<div class="sec">조건</div>'+B(`보상 분배율 협상 · 길드 ${pct(V.share)}`,'shareMenu')+B(`장비·소모품 지원${V.support.length?` · ${V.support.length}개`:''}`,'supportMenu')+B(`파티 구성 제안${V.partner?` · ${esc((adv(V.partner)||{}).name)}`:''}`,'partyMenu')+(a.excl?'':B('전속 계약 제안','exclMenu'));
-  h+='<div class="sec">결정</div><div class="tip">합의되면 수행 계약서에 도장을 찍으세요.</div>'+(!(S.tutorial&&S.tutorial.active)?B('돌려보내기','sendBack','','warn'):'');return h;},
+  h+='<div class="sec">결정</div>'+(V.neg?`<div class="warnbox">협상 미합의 · 날인 불가.${V.neg.kind==='rec'?(V.neg.hard?' 해당 의뢰는 거절했습니다. 다른 의뢰를 추천하세요.':` 모험가 몫 ${pct(1-V.neg.maxShare)} 이상 요구.`):' 분배율을 다시 제안하세요.'}</div>`+B('분배율 다시 협상','shareMenu','','sm')+(V.neg.kind==='rec'&&V.neg.oldQ?B('기존 의뢰 조건 다시 제안','restoreAssignment','','sm'):'') : '<div class="tip">합의되면 수행 계약서에 도장을 찍으세요.</div>')+(!(S.tutorial&&S.tutorial.active)?B('돌려보내기','sendBack','','warn'):'');return h;},
  report(V){const q=Q(V.qid),a=adv(V.advId);let h=B('모험가 상세 기록','advDetail',a.id,'sm');
-  if(V.loot&&!V.loot.done)h+=`<div class="sec">전리품 매입</div><div class="item"><b>${esc(DATA.items[V.loot.id].name)}</b> · 요구가 ${V.loot.price} G</div>`+B('매입하기','lootBuy','','ok')+(V.loot.hag?'':B('값 깎기 (-20%)','lootHaggle'))+B('사양하기','lootNo');
+  if(V.loot&&!V.loot.done)h+=`<div class="sec">전리품 매입</div><div class="item"><b>${esc(DATA.items[V.loot.id].name)}</b> · 요구가 ${V.loot.price} G${V.loot.blocked?' · 미합의':''}</div>`+B('매입하기','lootBuy','','ok')+B('매입가 흥정','lootHaggle')+B('사양하기','lootNo');
   if(!V.treated){const c=15+a.rank*5;h+=`<div class="sec">치료비 요청</div>`+B(`치료비 지원 (${c} G)`,'treat','','ok')+B('거절하기','noTreat','','warn');}
   h+='<div class="tip">정리가 끝나면 귀환 보고서에 도장을 찍어 정산하세요.</div>';return h;},
  merchant(V){const md=DATA.merchants[V.mt];let h='';
   if(V.docOut)return '<div class="tip">거래 명세서에 도장을 찍으면 거래가 마무리됩니다.</div>';
-  h+='<div class="sec">판매 물품</div>';V.stock.forEach((s,i)=>{h+=`<div class="item"><b>${esc(itemLabel(s.it))}</b> · ${CAT[DATA.items[s.it.id].cat]} · ${s.sold?'판매 완료':s.price+' G'}<br>`+(s.sold?'':B('구매','buy',i,'sm')+(s.hag<2?B('흥정 -15%','mhaggle',i,'sm'):''))+'</div>';});
+  h+='<div class="sec">판매 물품</div>';V.stock.forEach((s,i)=>{h+=`<div class="item"><b>${esc(itemLabel(s.it))}</b> · ${CAT[DATA.items[s.it.id].cat]} · ${s.sold?'판매 완료':s.price+' G'+(s.blocked?' · 미합의':'')}<br>`+(s.sold?'':B('구매','buy',i,'sm')+B('구매가 흥정','mhaggle',i,'sm'))+'</div>';});
   h+='<div class="sec">길드 창고 물품 팔기</div>';const inv=S.inv.slice(0,10);if(!inv.length)h+='<div class="ms">팔 물건이 없습니다.</div>';
-  inv.forEach(it=>{const p=buyPrice(md,it);h+=`<div class="item">${esc(itemLabel(it))}${it.stolen?' <span class="minus">(장물)</span>':''} · ${p==null?'매입 안 함':p+' G'}`+(p==null?'':' '+B('판매','sell',it.uid,'sm'))+'</div>';});
-  h+='<div class="sec">결정</div>'+B(V.trades.length?'거래 마치기 (명세서 작성)':'거래 없이 보내기','finish','','ok');return h;},
+  inv.forEach(it=>{const p=V.sellNeg?.[it.uid]?.price??buyPrice(md,it);h+=`<div class="item">${esc(itemLabel(it))}${it.stolen?' <span class="minus">(장물)</span>':''} · ${p==null?'매입 안 함':p+' G'+(V.sellNeg?.[it.uid]?.blocked?' · 미합의':'')}`+(p==null?'':' '+B('판매','sell',it.uid,'sm')+B('판매가 흥정','sellHaggle',it.uid,'sm'))+'</div>';});
+  h+='<div class="sec">결정</div>'+(!V.appointmentBooked?B('다음 방문 예약 (3일 후)','bookMerchant','','sm'):'<div class="tip">재방문 예약 완료</div>')+B(V.trades.length?'거래 마치기 (명세서 작성)':'거래 없이 보내기','finish','','ok');return h;},
  herald(){return '<div class="tip">책상 위 서류에 도장을 찍어 수령을 확인하세요. 수령한 서류는 서랍에서 언제든 다시 볼 수 있습니다.</div>'+B('서류 크게 보기','zoomTop');},
  inspector(V){if(V.stage)return '<div class="tip">감찰 결과서에 도장을 찍으면 감찰관이 돌아갑니다.</div>';return '<div class="sec">감찰 대응</div>'+B('장부 제출 (정식 감찰)','submit')+B('뇌물 제안','bribeMenu','','warn')+'<div class="tip">위반 기록이 없다면 정식 감찰로 무난히 통과합니다.</div>';},
  thug(V){return '<div class="sec">대응</div>'+B(`돈을 건넨다 (${V.demand} G)`,'thugPay')+B('거절한다','thugNo','','warn');},
@@ -968,21 +1104,24 @@ function openDrawer(mode){DMODE=mode||'view';if(DMODE==='rec')DTAB='board';rende
 function renderDrawer(){const tabs=[['board','게시 중 의뢰서'],['active','진행 중 의뢰'],['decree','왕실 포고문'],['wanted','수배지'],['arch','보관 문서']];let h='';
  if(DMODE==='rec')h+='<div class="tip">모험가에게 추천할 의뢰서를 고르세요.</div>';else h+='<div class="tabs">'+tabs.map(t=>`<span class="tab ${DTAB===t[0]?'on':''}" data-act="drawerTab" data-arg="${t[0]}">${t[1]}</span>`).join('')+'</div>';
  if(DTAB==='board'){const b=S.quests.filter(q=>q.status==='board');h+=b.length?b.map(q=>qCard(q,DMODE==='rec'?B('이 의뢰 추천','recPick',q.id,'sm ok'):'')).join(''):'<p>게시 중인 의뢰가 없습니다.</p>';}
- if(DTAB==='active'){const b=S.quests.filter(q=>q.status==='active'||q.status==='returning');h+=b.length?b.map(q=>qCard(q)).join(''):'<p>진행 중인 의뢰가 없습니다.</p>';}
+ if(DTAB==='active'){const b=S.quests.filter(q=>q.status==='active'||q.status==='returning'||q.status==='joint');h+=b.length?b.map(q=>qCard(q)).join(''):'<p>진행 중인 의뢰가 없습니다.</p>';}
  if(DTAB==='decree'){h+=S.decrees.length?S.decrees.map(d=>`<div class="card poster"><div><b>${esc(d.title)}</b> ${d.until>=S.day?'<span style="color:#7a2a1a">[시행 중 · ${d.until}일차까지]</span>':'<small>[만료]</small>'}<br>${esc(d.text)}<br><small>${d.day}일차 수령</small></div></div>`).join(''):'<p>보관된 포고문이 없습니다.</p>';}
  if(DTAB==='wanted'){const ws=S.wanted.filter(w=>w.received);h+=ws.length?ws.map(w=>`<div class="card poster"><canvas width="48" height="66" data-pt="w:${w.id}"></canvas><div><b>${esc(w.name)}</b> ${w.caught?'<span style="color:#2a6a2a">[체포됨]</span>':`<span style="color:#7a2a1a">[현상금 ${w.bounty} G]</span>`}<br><small>가명</small> ${esc(w.alias)} · <small>혐의</small> ${esc(w.crime)}<br><small>인상착의</small> ${esc(lookFeatures(w.look,true).join(', '))}<br><small>${esc(w.notice)} (${w.day}일차 수령)</small></div></div>`).join(''):'<p>보관된 수배지가 없습니다.</p>';}
  if(DTAB==='arch'){h+=S.archive.length?S.archive.slice(0,40).map(a=>`<div class="card"><div><b>${esc(a.title)}</b> <small>${a.day}일차</small><br><small>${esc(a.rows.map(r=>r[0]?r[0]+': '+r[1]:r[1]).join(' / '))}</small></div></div>`).join(''):'<p>보관된 문서가 없습니다.</p>';}
  openModal(DMODE==='rec'?'서랍 — 추천할 의뢰서':'서랍',h);}
-function openLedger(t){if(t)LTAB=t;const tabs=[['fin','재정'],['rep','평판'],['rank','길드 승급'],['quest','의뢰'],['adv','모험가 명부'],['trade','거래·물품'],['rule','규제·위반'],['insp','감찰·신고'],['log','사건 기록'],['sys','저장·설정']];
+function openLedger(t){if(t)LTAB=t;if(S.tutorial?.active&&S.tutorial.stage===4){if(LTAB==='rep')S.tutorial.repSeen=true;if(LTAB==='rank')S.tutorial.rankSeen=true;save();}const tabs=[['fin','재정'],['rep','평판'],['rank','길드 승급'],['under','암흑계·왕실'],['quest','의뢰'],['adv','모험가 명부'],['guilds','타 길드'],['schedule','일정표'],['trade','거래·물품'],['rule','규제·위반'],['insp','감찰·신고'],['log','사건 기록'],['sys','저장·설정']];
  openModal('길드 장부','<div class="tabs">'+tabs.map(x=>`<span class="tab ${LTAB===x[0]?'on':''}" data-act="ledgerTab" data-arg="${x[0]}">${x[1]}</span>`).join('')+'</div>'+LEDGER[LTAB]());}
-function reputationHTML(){const target=CONFIG.rankMinRep[Math.min(6,S.rank+1)],maxAbs=Math.max(100,Math.abs(S.rep),target),unit=maxAbs<=100?25:maxAbs<=200?50:maxAbs<=500?125:Math.ceil(maxAbs/400)*100,lim=unit*4;const pos=50-S.rep/(2*lim)*100;const marks=Array.from({length:9},(_,i)=>lim-i*unit);return `<div class="rep-box"><div class="rep-meter" role="img" aria-label="길드 평판 ${S.rep}, 범위 마이너스 ${lim}부터 플러스 ${lim}"><div class="rep-axis"></div>${marks.map((v,i)=>`<div class="rep-tick ${v===0?'zero':''}" style="top:${i*12.5}%"><span>${v>0?'+':''}${v}</span><i></i></div>`).join('')}<div class="rep-fill" style="top:${Math.min(50,pos)}%;height:${Math.abs(50-pos)}%;background:${S.rep<0?'#bb6252':'#79a36c'}"></div><div class="rep-pin" style="top:${pos}%">◀ ${S.rep>0?'+':''}${Math.round(S.rep)}</div></div><div class="rep-explain"><h3>길드 평판 ${S.rep>0?'+':''}${Math.round(S.rep)}</h3><b>${repBand()}</b><p>0은 중립. 양수는 신뢰와 명성을, 음수는 불신과 악명을 나타냅니다. 눈금은 성장에 따라 대칭 확장됩니다.</p><p>음수에서는 저가·하급 의뢰와 수상한 방문객이 증가합니다. 불법 의뢰는 보수가 높지만 왕실 감찰·벌금·영업 제한 위험이 있습니다.</p><p>협회 긴급 의뢰와 합법 의뢰 성공으로 재기할 수 있습니다. 음수 평판일 때 합법 성공은 추가 +1을 받습니다.</p><p>왕실 신뢰 ${S.royal} · 뒷세계 평판 ${Math.round(S.crime)} (별도)</p></div></div>`;}
+function reputationHTML(){const target=CONFIG.rankMinRep[Math.min(6,S.rank+1)],maxAbs=Math.max(100,Math.abs(S.rep),target),unit=maxAbs<=100?25:maxAbs<=200?50:maxAbs<=500?125:Math.ceil(maxAbs/400)*100,lim=unit*4;const pos=50-S.rep/(2*lim)*100;const marks=Array.from({length:9},(_,i)=>lim-i*unit);return `<div class="rep-box"><div class="rep-meter" role="img" aria-label="길드 평판 ${S.rep}, 범위 마이너스 ${lim}부터 플러스 ${lim}"><div class="rep-axis"></div>${marks.map((v,i)=>`<div class="rep-tick ${v===0?'zero':''}" style="top:${i*12.5}%"><span>${v>0?'+':''}${v}</span><i></i></div>`).join('')}<div class="rep-fill" style="top:${Math.min(50,pos)}%;height:${Math.abs(50-pos)}%;background:${S.rep<0?'#bb6252':'#79a36c'}"></div><div class="rep-pin" style="top:${pos}%">◀ ${S.rep>0?'+':''}${Math.round(S.rep)}</div></div><div class="rep-explain"><h3>길드 평판 ${S.rep>0?'+':''}${Math.round(S.rep)}</h3><b>${repBand()}</b><p>0은 중립. 양수는 신뢰와 명성을, 음수는 불신과 악명을 나타냅니다. 눈금은 성장에 따라 대칭 확장됩니다.</p><p>음수에서는 저가·하급 의뢰와 암흑계 방문객이 증가합니다. 일반 방문객 수는 길드 운영 등급 기준을 유지합니다. 불법 의뢰는 보수가 높지만 왕실 감찰·벌금·영업 제한 위험이 있습니다.</p><p>협회 긴급 의뢰와 합법 의뢰 성공으로 재기할 수 있습니다. 음수 평판일 때 합법 성공은 추가 +1을 받습니다.</p><p>왕실 신뢰 ${S.royal} · 뒷세계 평판 ${Math.round(S.crime)} · 왕실 경계도 ${S.heat}/100 (각각 별도)</p></div></div>`;}
 const LEDGER={
- rep(){return reputationHTML()+B('길드 승급 조건','ledgerTab','rank','sm');},
+ schedule(){return scheduleHTML(S.day,Infinity,true);},
+ guilds(){return guildLedger();},
+ under(){return underHTML();},
+ rep(){return reputationHTML()+B('왕실 경계도·암흑계','ledgerTab','under','sm')+B('길드 승급 조건','ledgerTab','rank','sm');},
  rank(){return promotionHTML();},
- fin(){let h=`<div class="tip">보유 골드 <b>${S.gold} G</b> · 길드 평판 ${Math.round(S.rep)} · 왕실 신뢰 ${S.royal} · 뒷세계 평판 ${Math.round(S.crime)}<br>길드 ${rk(S.rank)}급 · 의뢰 성공 ${S.stats.ok} · 부분 성공 ${S.stats.partial||0} · 실패 ${S.stats.fail}<br>등록 ${rosterCount()} / ${CONFIG.rosterCap(S.rank)}명 · 하루 유지비 ${CONFIG.upkeep[S.rank]} G · 수수료세 ${pct(rules().tax)} · 경쟁: ${esc(S.rival.name)} (평판 ${S.rival.rep})</div>`+B('길드 승급 조건 확인','ledgerTab','rank','sm ok');
+ fin(){let h=`<div class="tip">보유 골드 <b>${S.gold} G</b> · 길드 평판 ${Math.round(S.rep)} · 왕실 신뢰 ${S.royal} · 뒷세계 평판 ${Math.round(S.crime)}<br>길드 ${rk(S.rank)}급 · 의뢰 성공 ${S.stats.ok} · 부분 성공 ${S.stats.partial||0} · 실패 ${S.stats.fail}<br>등록 ${rosterCount()} / ${CONFIG.rosterCap(operatingRank())}명 · 하루 유지비 ${CONFIG.upkeep[operatingRank()]} G · 수수료세 ${pct(rules().tax)} · 경쟁: ${esc(S.rival.name)} (평판 ${S.rival.rep})</div>`+B('길드 승급 조건 확인','ledgerTab','rank','sm ok');
   return h+`<div class="tip">미납금 ${S.debt||0} G · 최초 지원금 ${S.grantUsed?'수령 완료':'미사용'} · ${austerity()?'긴급 축소 운영 중 (유지비 최대 4 G)':'정상 운영'}<br>미납금은 수입의 최대 30%로 상환하며, 미납 중 승급할 수 없습니다.</div>`+B('평판 눈금 보기','ledgerTab','rep','sm')+'<table class="t"><tr><th>일차</th><th>내역</th><th>금액</th></tr>'+S.money.slice(0,80).map(m=>`<tr><td>${m.day}</td><td>${esc(m.text)}</td><td class="${m.amt>0?'plus':'minus'}">${m.amt>0?'+':''}${m.amt} G</td></tr>`).join('')+'</table>';},
- quest(){const fees='<div class="sec">일반 의뢰 기준 보상</div><div class="tip">'+RANKS.map((r,i)=>r+'급 '+CONFIG.rankReward[i]+' G').join(' · ')+'<br>저가 의뢰 70%, 불법 의뢰 165%, 긴급 재기 의뢰 60 G. 접수 후 흥정으로 조정.</div>';const g=(t,f)=>{const l=S.quests.filter(f);return `<div class="sec">${t} (${l.length})</div>`+(l.length?l.slice(0,30).map(q=>qCard(q)).join(''):'<p>없음</p>');};const ST={done:'완료',failed:'실패',expired:'만료',stolen:'가로채임',cancel:'결렬',refused:'거절'};
-  return fees+g('접수(게시 중)',q=>q.status==='board')+g('진행 중',q=>q.status==='active'||q.status==='returning')+g('완료',q=>q.status==='done')+g('부분 성공',q=>q.status==='partial')+`<div class="sec">실패·취소</div><table class="t">`+S.quests.filter(q=>['failed','expired','stolen','cancel','refused'].includes(q.status)).slice(-40).reverse().map(q=>`<tr><td>${esc(q.title)}</td><td>${ST[q.status]}</td><td>${esc(q.client)}</td></tr>`).join('')+'</table>';},
+ quest(){const fees='<div class="sec">일반 의뢰 기준 보상</div><div class="tip">'+RANKS.map((r,i)=>r+'급 '+CONFIG.rankReward[i]+' G').join(' · ')+'<br>저가 의뢰 70%, 불법 의뢰 165%, 긴급 재기 의뢰 60 G. 접수 후 흥정으로 조정.</div>';const g=(t,f)=>{const l=S.quests.filter(f);return `<div class="sec">${t} (${l.length})</div>`+(l.length?l.slice(0,30).map(q=>qCard(q)).join(''):'<p>없음</p>');};const ST={done:'완료',failed:'실패',expired:'만료',stolen:'가로채임',transferred:'타 길드 양도',cancel:'결렬',refused:'거절'};
+  return `<div class="tip">현재 게시 의뢰 ${walkinWeights().board}건 · 오늘 방문 가능한 기존 대기 모험가 ${walkinWeights().idle}명 · 신규 등록 여유 ${walkinWeights().room}명<br>일반 방문객은 호출할 때 현재 재고를 기준으로 무작위 결정됩니다. 의뢰 부족 시 의뢰인이, 적체 시 모험가가 더 자주 찾아옵니다.</div>`+fees+g('접수(게시 중)',q=>q.status==='board')+g('진행 중',q=>q.status==='active'||q.status==='returning')+g('완료',q=>q.status==='done')+g('부분 성공',q=>q.status==='partial')+`<div class="sec">실패·취소</div><table class="t">`+S.quests.filter(q=>['failed','expired','stolen','cancel','refused','transferred'].includes(q.status)).slice(-40).reverse().map(q=>`<tr><td>${esc(q.title)}</td><td>${ST[q.status]}</td><td>${esc(q.client)}</td></tr>`).join('')+'</table>';},
  adv(){const l=S.advs.slice().sort((a,b)=>(a.status==='idle'?0:1)-(b.status==='idle'?0:1));return l.map(a=>`<div class="card"><canvas width="48" height="66" data-pt="a:${a.id}"></canvas><div><b>${esc(a.name)}</b> · ${rk(a.rank)}급 ${a.cls} · ${a.per}${a.excl?` · <span style="color:#f0c070">전속 (${a.excl.until}일차까지, 일급 ${a.excl.sal} G, 길드 ${pct(a.excl.share)})</span>`:''}<br><small>상태</small> ${STATUS[a.status]} · <small>친분</small> ${affWord(a.aff)} · <small>힘/민첩/지력</small> ${a.st.힘}/${a.st.민첩}/${a.st.지력} · <small>성공 ${a.ok} 실패 ${a.fail}</small><br><small>${a.joined}일차 등록 · 외형: ${esc(lookFeatures({...a.look,hood:false},true).join(', '))}</small><br>${B('수행 기록','advDetail',a.id,'sm')}</div></div>`).join('')||'<p>등록된 모험가가 없습니다.</p>';},
  trade(){let h='<div class="sec">길드 창고</div><table class="t"><tr><th>물품</th><th>분류</th><th>기준가</th><th>출처</th></tr>'+S.inv.map(it=>`<tr><td>${esc(itemLabel(it))}${it.stolen?' <span class="minus">(장물)</span>':''}</td><td>${CAT[DATA.items[it.id].cat]}</td><td>${value(it)} G</td><td>${esc(it.from)}</td></tr>`).join('')+'</table>';
   return h+'<div class="sec">거래 내역</div><table class="t">'+S.trades.slice(0,60).map(t=>`<tr><td>${t.day}일차</td><td>${t.kind}</td><td>${esc(t.name)}</td><td>${t.price} G</td><td>${esc(t.who)}</td></tr>`).join('')+'</table>';},
@@ -990,14 +1129,33 @@ const LEDGER={
   const vs=S.viol.filter(v=>!v.hidden);return h+'<div class="sec">위반 기록</div><table class="t"><tr><th>일차</th><th>분류</th><th>내용</th><th>심각도</th><th>감찰</th></tr>'+vs.map(v=>`<tr><td>${v.day}</td><td>${VTYPE[v.type]}</td><td>${esc(v.text)}</td><td>${v.sev}</td><td>${v.audited?'처분 완료':v.bribed?'무마(기록 남음)':'미감찰'}</td></tr>`).join('')+'</table>';},
  insp(){return '<div class="sec">감찰 기록</div><table class="t">'+S.insp.map(i=>`<tr><td>${i.day}일차</td><td>${esc(i.name)}</td><td>${esc(i.text)}</td></tr>`).join('')+'</table><div class="sec">신고 기록</div><table class="t">'+S.reports.map(r=>`<tr><td>${r.day}일차</td><td class="${r.ok?'plus':'minus'}">${r.ok?'적중':'오인 신고'}</td><td>${esc(r.text)}</td></tr>`).join('')+'</table>';},
  log(){return '<table class="t">'+S.log.slice(0,150).map(l=>`<tr><td>${l.day}일차</td><td>${esc(l.text)}</td></tr>`).join('')+'</table>';},
- sys(){return `<div class="tip">게임은 행동할 때마다 이 브라우저에 자동 저장됩니다.</div>`+B('튜토리얼 다시 보기','guide','','sm')+(S.tutorial&&S.tutorial.active?B('튜토리얼 건너뛰기','skipTraining','','sm warn'):'')+B('지금 저장하기','saveNow','','sm')+B('마지막 저장 불러오기','loadNow','','sm')+B('처음부터 다시 (초기화)','resetAsk','','sm warn')+`<div class="sec">조작 방법</div><div class="ms" style="font-size:13px;line-height:1.7">· 호출 종: 다음 방문객 부르기 / 방문객이 없으면 하루 마감<br>· 도장: 계약서 위로 끌거나 탭해서 날인<br>· 계약서: 날인 후 탭하거나 서랍으로 끌어서 보관 · 날인 전 탭하면 크게 보기<br>· 서랍: 의뢰서·포고문·수배지·문서 확인 / 장부: 각종 기록</div><div class="sec">버전 ${VERSION} · 업데이트 내역</div>`+UPDATE_LOG.map(u=>`<div class="item"><b>${u.ver}</b> (${u.date})<ul class="nl">${u.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');}
+ sys(){return `<div class="tip">게임은 행동할 때마다 이 브라우저에 자동 저장됩니다.</div>`+B('튜토리얼 다시 보기','guide','','sm')+(S.tutorial&&S.tutorial.active?B('튜토리얼 건너뛰기','skipTraining','','sm warn'):'')+B('지금 저장하기','saveNow','','sm')+B('마지막 저장 불러오기','loadNow','','sm')+B('처음부터 다시 (초기화)','resetAsk','','sm warn')+`<div class="sec">조작 방법</div><div class="ms" style="font-size:13px;line-height:1.7">· 호출 종: 다음 방문객 부르기 / 방문객이 없으면 하루 마감<br>· 도장: 계약서 위로 끌거나 탭해서 날인<br>· 계약서: 날인 후 탭하거나 서랍으로 끌어서 보관 · 날인 전 탭하면 크게 보기<br>· 서랍: 의뢰서·포고문·수배지·문서 확인 / 장부: 각종 기록 및 일정표</div><div class="sec">버전 ${VERSION} · 업데이트 내역</div>`+UPDATE_LOG.map(u=>`<div class="item"><b>${u.ver}</b> (${u.date})<ul class="nl">${u.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');}
 };
 
 /* ================= 행동 (버튼) ================= */
-function lose(a,text){a.status='rival';if(a.excl){a.excl=null;note(`${a.name}이(가) 전속 계약을 깨고 ${S.rival.name}(으)로 떠났습니다.`);}else note(`${a.name}이(가) ${S.rival.name}(으)로 이적했습니다.`);S.rival.power+=3;S.rival.rep+=2;leave(text);}
-function haggleAmount(q,n){return Math.max(1,Math.round(q.reward*(1+n/100)));}
-function setHaggle(v,q){const n=clamp(Math.round(Number(v)||0),-90,100);$('hagRange').value=n;$('hagNumber').value=n;$('hagPreview').textContent=`제안 보상: ${haggleAmount(q,n)} G (${n>0?'+':''}${n}%)`;}
+function lose(a,text){const g=guildBy(cur()?.gid)||S.rival;a.status='rival';a.excl=null;note(`${a.name}이(가) ${g.name}(으)로 이적했습니다.`);g.members.push({id:'p'+a.id,name:a.name,rank:a.rank,exp:a.exp||0,playerId:a.id});g.power+=3;g.rep+=2;guildLog(g,`${a.name} 영입`,-5);leave(text);}
+function brokerVisitor(){S.brokerDay=S.day;return{type:'broker',person:{name:'중개인 '+genName(),kind:'암흑계 브로커',look:genLook({role:'merchant',hood:.85})},intro:'왕실의 관심이 부담스럽다면 중재해 드릴 수 있지요. 대가는 필요합니다.',fee:Math.round(25+S.heat*1.5+operatingRank()*15),place:[]};}
+function darkNoticeVisitor(e){if(S.darkPending!==e.target)return null;return{type:'darkNotice',official:true,person:{name:'검은 손 연합 사절',kind:'암흑계 연합',look:genLook({role:'thug',hood:.8})},intro:'연합에서 귀 길드의 실적을 인정했습니다. 이 문서를 받으시오.',place:[{id:nid(),kind:'darkNotice',target:e.target,stamped:false}]};}
+function pardonVisitor(){if(!S.pardonPending)return null;return{type:'pardon',official:true,person:{name:'협회 전령',kind:'모험가 길드 협회',look:genLook({role:'herald'})},intro:'사면 심사를 통과했습니다. 복권 통지서를 수령하십시오.',place:[{id:nid(),kind:'pardon',stamped:false}]};}
+function canPardon(){return S.license===false&&!S.pardonPending&&S.heat<=20&&S.rep>=0&&S.debt===0&&S.gold>=100&&!discovered().length;}
+function pardonApply(){if(!canPardon())return;openConfirm('복권 신청 비용 100 G를 납부할까요?',()=>{if(!canPardon())return;money(-100,'공식 영업 자격 복권 신청');S.pardonPending=true;S.sched.push({type:'pardon',day:S.day+1});renderAll();});}
+function darkReq(){const t=(S.darkRank||0)+1;return t<=6?{t,rep:CONFIG.rankMinRep[t],wins:CONFIG.rankWins[t],fee:Math.round(CONFIG.rankFee[t]*.8)}:null;}
+function canDark(){const d=darkReq();return d&&!S.darkPending&&!S.tutorial?.active&&S.crime>=d.rep&&S.darkWins>=d.wins&&S.gold>=d.fee;}
+function darkApply(){if(!canDark())return;const d=darkReq();openConfirm('암흑계 등급 심사 비용 '+d.fee+' G를 지불할까요?',()=>{if(!canDark())return;money(-d.fee,'암흑계 등급 인정 신청');S.darkPending=d.t;S.sched.push({day:S.day+1,type:'darkNotice',target:d.t});renderAll();});}
+function underHTML(){const d=darkReq();return `<div class="tip"><b>왕실 경계도 ${S.heat}/100 · ${heatLabel()}</b><div style="background:#4b3928;height:14px;margin:8px 0"><div style="background:#b66050;height:100%;width:${S.heat}%"></div></div>정식 영업 자격: ${S.license===false?'박탈':'유효'} · 공식 ${rk(S.rank)}급 · 암흑계 ${rk(S.darkRank)}급 (${["뒷골목 길드","암흑계 협력자","지하 조직","범죄 연합","암흑계 실력자","지하세계 지배자","암흑왕"][S.darkRank]})<br>왕실 신뢰 ${S.royal} · 뒷세계 평판 ${S.crime} · 암흑계 성공 ${S.darkWins}건<br>운영 정원 ${CONFIG.rosterCap(operatingRank())}명 · 기본 방문객 ${CONFIG.visitorsPerDay[operatingRank()]}명</div><div class="sec">왕국 대응 단계</div><div class="tip">20 경고 / 40 가중 벌금 / 60 승급·왕실 의뢰 제한 / 80 압류·영업 제한·수배 / 100 공식 자격 박탈. 감찰에서 적발될 때 처분됩니다. 브로커는 경계도를 낮추지만 위반 기록과 처분은 지우지 않습니다.</div><div class="sec">암흑계 등급 인정</div>`+(d?`<div class="item">다음 ${rk(d.t)}급 · 뒷세계 평판 ${S.crime}/${d.rep} · 성공 ${S.darkWins}/${d.wins} · 비용 ${d.fee} G</div>`:'<div class="tip">최고 등급</div>')+(S.darkPending?'<div class="tip">연합 사절 방문 대기</div>':canDark()?B('암흑계 등급 인정 신청','darkApply','','ok'):'')+`<div class="sec">정식 자격 복권</div><div class="tip">경계도 20 이하, 길드 평판 0 이상, 미납 및 적발 미처분 없음, 100 G. 긴급 재기 의뢰를 이용할 수 있습니다.</div>`+(S.pardonPending?'<div class="tip">복권 통지 대기</div>':canPardon()?B('복권 신청','pardonApply','','ok'):'')+`<div class="sec">암흑계 업무 장부</div><div class="tip">플레이어 전용 기록. 왕실 감찰의 적발 여부와 별도입니다.</div>`+S.quests.filter(q=>q.dark||q.illegal).slice(-30).reverse().map(q=>`<div class="item">${esc(q.title)} · ${rk(q.shown)}급 · ${q.reward} G · ${q.status==='done'?'성공':q.status==='partial'?'부분 성공':q.status==='board'?'게시 중':q.status==='active'?'진행 중':q.status==='returning'?'귀환 대기':q.status==='new'?'협상 중':'종료'}</div>`).join('')+`<div class="sec">비공개 위반 기록</div>`+S.viol.filter(v=>v.hidden&&!v.detected).slice(0,30).map(v=>`<div class="item">${v.day}일차 · ${esc(v.text)} · 미발각</div>`).join('');}
+let TRADEH=null;
+function tradeHaggle(kind,id){const V=gv(kind==='loot'?'report':'merchant');if(!V)return;let o;if(kind==='buy')o=V.stock[+id];else if(kind==='loot')o=V.loot;else {const it=S.inv.find(x=>x.uid===+id);if(!it)return;const price=buyPrice(DATA.merchants[V.mt],it);if(price==null)return;V.sellNeg=V.sellNeg||{};o=V.sellNeg[id]||(V.sellNeg[id]={price});}if(!o||o.sold||o.done)return;o.initial=o.initial??o.price;TRADEH={kind,id,o,V};openModal('가격 흥정',`<div class="tip">최초 ${o.initial} G · 현재 합의 ${o.price} G · ${kind==='sell'?'매입가 인상':'구매가 할인'}${o.blocked?' · 미합의':''}</div><div class="hag-presets">${[0,1,5,10,20,30].map(n=>B((kind==='sell'?'+':'−')+n+'%','tradePreset',n,'sm')).join('')}</div><input id="tradeRange" type="range" min="0" max="100" value="0" style="width:100%"><input id="tradePct" type="number" min="0" max="100" value="0" style="width:100%"><div id="tradePreview" class="tip"></div>`+B('제안','tradeCommit','','ok')+B('취소','close'));$('tradeRange').oninput=e=>setTradeHaggle(+e.target.value);$('tradePct').oninput=e=>{if(e.target.value!=='')setTradeHaggle(+e.target.value);};setTradeHaggle(0);}
+function tradeQuote(n){return Math.max(1,Math.round(TRADEH.o.initial*(1+(TRADEH.kind==='sell'?1:-1)*n/100)));}
+function setTradeHaggle(n){n=clamp(Math.round(n||0),0,100);$('tradeRange').value=n;$('tradePct').value=n;$('tradePreview').textContent='제안 가격 '+tradeQuote(n)+' G';}
+function commitTrade(n){const H=TRADEH;if(!H||cur()!==H.V)return;const {o,V}=H;const quote=tradeQuote(n);const aff=V.advId?adv(V.advId).aff:0;const ok=n===0||(o.rejected==null||n<o.rejected)&&chance(clamp(.95-n*.022+S.rep*.001+aff*.04-(V.tries||0)*.08,.02,.98));if(ok){o.price=quote;o.blocked=false;say(n===0?'처음 제시한 가격으로 거래하겠습니다.':'좋습니다. 그 가격으로 합의하죠.');}else{o.rejected=Math.min(o.rejected??100,n);o.blocked=true;V.tries=(V.tries||0)+1;V.patience-=.8;say('그 가격은 받아들일 수 없습니다.');}if(!anger(V))renderAll();}
+function haggleAmount(q,n){return Math.max(1,Math.round(q.offer*(1+n/100)));}
+function setHaggle(v,q){const n=clamp(Math.round(Number(v)||0),0,100);$('hagRange').value=n;$('hagNumber').value=n;$('hagPreview').textContent=`제안 보상: ${haggleAmount(q,n)} G (${n>0?'+':''}${n}%)`;}
 const ACT={
+ guildDetail(id){showGuild(id);},guildTab(tab){GUILD_TAB=tab;showGuild(GUILD_ID);},guildRequest(arg){const [id,action]=arg.split(":");requestGuild(id,action);},guildNegotiate(){negotiateGuild();},guildDecline(){const V=gv('guildEnvoy');if(!V)return;const g=guildBy(V.gid);if(g)guildLog(g,'협상 결렬',-2);leave('그럼 다음 기회에 뵙겠습니다.');},
+ brokerPay(){const V=gv('broker');if(!V)return;if(S.gold<V.fee){toast('골드가 부족합니다.');return;}money(-V.fee,'브로커 중재 비용');heat(-20);S.sanctionLevel=Math.min(S.sanctionLevel,Math.floor(S.heat/20));note('브로커 중재로 왕실 경계도 감소');leave('중재는 끝났습니다. 기록과 처분 자체는 바뀌지 않습니다.');},
+ brokerNo(){if(gv('broker'))leave('필요하면 다시 찾아오겠습니다.');},
+ darkApply(){darkApply();},
+ pardonApply(){pardonApply();},
  guide(){showGuide(false);},
  skipTraining(){openConfirm('0일차 연습을 종료하고 1일차 새 게임을 시작할까요? 연습 중 변경 사항은 초기화됩니다.',()=>{newGame(false);VA.phase=null;hideBubble();BGDIRTY=true;WALK=[];renderAll();toast('1일차 업무를 시작합니다.');});},
  trainReady(){if(!gv('trainer'))return;S.tutorial.stage=1;S.queue.push({type:'client',tplId:'herb',kind:'농부',tutorial:true});leave('자, 첫 의뢰인이 기다리고 있네. 종을 눌러 보게.');},
@@ -1013,19 +1171,19 @@ const ACT={
  saveNow(){save();toast('저장했습니다.');},
  loadNow(){const s=loadSave();if(!s){toast('저장된 데이터가 없습니다.');return;}S=s;fixState();closeModal();toast('마지막 저장을 불러왔습니다.');},
  resetAsk(){openConfirm('모든 진행 상황을 지우고 1일차부터 다시 시작할까요?',()=>{clearSave();newGame();VA.phase=null;hideBubble();BGDIRTY=true;WALK=[];renderAll();toast('새 게임을 시작했습니다. 종을 눌러 첫 방문객을 부르세요.');showGuide(true);});},
- zoomTop(){const d=S.desk.find(x=>!x.stamped)||S.desk[S.desk.length-1];if(d)openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);},
+ zoomTop(){const d=S.desk.find(x=>!x.stamped)||S.desk[S.desk.length-1];if(d){markTrainingRead(d);openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);}},
  /* 의뢰인 */
  ask(i){const V=gv('client');if(!V)return;i=+i;const q=Q(V.qid),t=TPL(q.tpl);if(q.asked.includes(i))return;q.asked.push(i);const x=t.qs[i];let ans,info;
   if(q.high.includes(i)){if(!V.honest&&chance(.55)){ans=x.lo+' '+pick(LINES.tells);info=x.info[0]+'(머뭇거림)';}else{ans=x.hi;info=x.info[1];q.hiRev++;}}else{ans=x.lo;info=x.info[0];}
   q.info.push(info);V.patience-=V.person.kind==='귀족'?.35:.15;say(ans);if(!anger(V))renderAll();},
  rankUp(){const V=gv('client');if(!V)return;const q=Q(V.qid);if(q.shown>=6)return;q.shown++;if(q.shown>q.claim+q.hiRev){V.patience-=.35;say(pick(['등급을 올리신다고요? 그렇게까지 위험한 일은 아닙니다.','괜히 보수를 더 받으려는 속셈 아닙니까?','(못마땅한 표정) …그건 과한 판정이에요.']));}else say(pick(['…역시 그 정도로 보시는군요.','그렇게 위험한 줄은 몰랐네요.']));if(!anger(V))renderAll();},
  rankDn(){const V=gv('client');if(!V)return;const q=Q(V.qid);if(q.shown<=0)return;q.shown--;if(q.shown<q.claim){V.happy=true;say('그렇죠! 별일 아니라니까요.');}else say('음, 그렇게 보신다면야.');renderAll();},
- haggleMenu(){const V=gv('client');if(!V)return;const q=Q(V.qid);openModal('의뢰 보상 흥정',`<div class="tip">현재 합의 보상 ${q.reward} G · ${rk(q.shown)}급 일반 기준 ${CONFIG.rankReward[q.shown]} G<br>현재 보상 기준 증감률을 정한 후 제안하세요.</div><div class="hag-presets">${CONFIG.haggleSteps.map(n=>B((n>0?'+':'')+n+'%','hagglePreset',n,'sm')).join('')}</div><div class="hag-controls"><label for="hagRange">증감률 슬라이더</label><input id="hagRange" type="range" min="-90" max="100" step="1" value="0" style="width:100%;touch-action:pan-y"><label for="hagNumber">직접 입력 (%)</label><input id="hagNumber" type="number" inputmode="decimal" min="-90" max="100" step="1" value="0"><div id="hagPreview" class="tip"></div></div>`+B('이 금액으로 제안','haggleCommit','','ok')+B('취소','close'));const update=v=>setHaggle(v,q);$('hagRange').addEventListener('input',e=>update(e.target.value));$('hagNumber').addEventListener('input',e=>{if(e.target.value!==''&&e.target.value!=='-'){const n=clamp(Number(e.target.value)||0,-90,100);$('hagRange').value=n;$('hagPreview').textContent=`제안 보상: ${haggleAmount(q,n)} G (${n>0?'+':''}${n}%)`;}});update(0);},
+ haggleMenu(){const V=gv('client');if(!V)return;const q=Q(V.qid);openModal('의뢰 보상 흥정',`<div class="tip">현재 합의 보상 ${q.reward} G · ${rk(q.shown)}급 일반 기준 ${CONFIG.rankReward[q.shown]} G<br>최초 제시 ${q.offer} G 기준 인상률을 정한 후 제안하세요.</div><div class="hag-presets">${CONFIG.haggleSteps.map(n=>B((n>0?'+':'')+n+'%','hagglePreset',n,'sm')).join('')}</div><div class="hag-controls"><label for="hagRange">증감률 슬라이더</label><input id="hagRange" type="range" min="0" max="100" step="1" value="0" style="width:100%;touch-action:pan-y"><label for="hagNumber">직접 입력 (%)</label><input id="hagNumber" type="number" inputmode="decimal" min="0" max="100" step="1" value="0"><div id="hagPreview" class="tip"></div></div>`+B('이 금액으로 제안','haggleCommit','','ok')+B('취소','close'));const update=v=>setHaggle(v,q);$('hagRange').addEventListener('input',e=>update(e.target.value));$('hagNumber').addEventListener('input',e=>{if(e.target.value!==''&&e.target.value!=='-'){const n=clamp(Number(e.target.value)||0,0,100);$('hagRange').value=n;$('hagPreview').textContent=`제안 보상: ${haggleAmount(q,n)} G (${n>0?'+':''}${n}%)`;}});update(0);},
  hagglePreset(n){const V=gv('client');if(V)setHaggle(+n,Q(V.qid));},
- haggleCommit(){const n=$('hagNumber');if(!n)return;if(n.value.trim()===''||!Number.isFinite(Number(n.value))){toast('증감률을 입력하세요.');return;}const v=clamp(Number(n.value),-90,100);closeModal();ACT.haggle(v);},
- haggle(i){const V=gv('client');if(!V)return;const q=Q(V.qid),s=clamp(Number(i)||0,-90,100),ask=haggleAmount(q,s);if(ask===q.reward){say('현재 합의한 보상을 유지하겠습니다.');renderAll();return;}const sup=q.claim+q.hiRev;const fair=q.offer*CONFIG.rankReward[clamp(Math.min(q.shown,sup),0,6)]/CONFIG.rankReward[q.claim];const pr=(ask-fair)/fair;const rel=S.clients[V.person.name],aff=rel?rel.aff:0;
+ haggleCommit(){const n=$('hagNumber');if(!n)return;if(n.value.trim()===''||!Number.isFinite(Number(n.value))){toast('증감률을 입력하세요.');return;}const v=clamp(Number(n.value),0,100);closeModal();ACT.haggle(v);},
+ haggle(i){const V=gv('client');if(!V)return;const q=Q(V.qid),s=clamp(Number(i)||0,0,100),ask=haggleAmount(q,s);if(ask===q.reward){if(S.tutorial?.active&&q.tutorial)S.tutorial.haggleDone=true;V.neg=null;V.happy=true;say('좋습니다. 이전에 합의한 보상으로 계약하겠습니다.');renderAll();return;}const sup=q.claim+q.hiRev;const fair=q.offer*CONFIG.rankReward[clamp(Math.min(q.shown,sup),0,6)]/CONFIG.rankReward[q.claim];const pr=(ask-fair)/fair;const rel=S.clients[V.person.name],aff=rel?rel.aff:0;
   const p=ask<q.reward||pr<=.05?1:clamp(.92-pr*(1.7-V.wealth)+clamp(S.rep*.003,-.35,.35)+aff*.05+V.urg*.12-V.tries*.08,.03,.95);
-  if(chance(p)){q.reward=ask;V.patience-=.15+Math.max(0,pr)*.4;V.happy=true;say(pick(LINES.hagOk));}else{V.tries++;V.patience-=.45+Math.max(0,pr)*1.2;say(pick(moodOf(V)==='calm'?LINES.hagNo1:LINES.hagNo2));}
+  if((q.tutorial&&s<=10)||((V.rejectedFee==null||ask<V.rejectedFee)&&chance(p))){const previous=q.reward;q.reward=ask;if(S.tutorial?.active&&q.tutorial)S.tutorial.haggleDone=true;V.neg=null;V.patience-=.15+Math.max(0,pr)*.4;V.happy=true;say(ask<previous?"그 정도라면 마련할 수 있겠습니다.":pr>.2?"큰 출혈이지만, 좋습니다.":"그 정도라면 괜찮습니다.");}else{V.rejectedFee=Math.min(V.rejectedFee??Infinity,ask);V.neg={kind:'fee',amount:ask};V.tries++;V.patience-=.65+Math.max(0,pr)*1.2;say((V.tries>=2?'같은 조건은 받을 수 없다고 말씀드렸습니다. ': '')+pick(moodOf(V)==='calm'?LINES.hagNo1:LINES.hagNo2));}
   if(!anger(V))renderAll();},
  extend(){const V=gv('client');if(!V)return;const q=Q(V.qid);if(q.extraDays>=4){say('더 늘려 드릴 수는 없어요.');return;}if(chance(clamp(.65-V.urg*.35-V.tries*.05,.1,.9))){q.days+=2;q.extraDays+=2;say('기간이 그렇게 필요하다면… 알겠습니다.');}else{V.patience-=.3;V.tries++;say(V.urg?'급하다고 말씀드렸잖아요!':'그렇게 오래는 못 기다립니다.');}if(!anger(V))renderAll();},
  refuse(){const V=gv('client');if(!V)return;const q=Q(V.qid);q.status='refused';const rel=S.clients[V.person.name];if(rel)rel.aff-=.5;if(q.illegal)S.crime=Math.max(0,S.crime-1);
@@ -1034,15 +1192,20 @@ const ACT={
   logEv(`의뢰 거절: ${q.title} (${V.person.name})`);leave(q.illegal?'…후회할 거요.':'…알겠습니다. 다른 데를 알아보죠.');},
  /* 모험가 */
  recommend(){if(gv('adv'))openDrawer('rec');},
- recPick(id){const V=gv('adv');closeModal();if(!V)return;const q=Q(+id),a=adv(V.advId);if(!q||q.status!=='board')return;if(q.id===V.qid){say('그건 제가 가져온 의뢰잖아요.');return;}
-  const P=DATA.pers[a.per],d=q.shown-a.rank;let p=.2+P.obey*.6+a.aff*.05;if(d>1)p-=.45*(1-P.risk);if(d>0)p-=.15*(1-P.risk);if(d<-1)p-=.35*P.greed;if(q.illegal&&(a.per==='성실'||a.per==='소심'))p-=.45;if(q.illegal&&P.greed>.7)p+=.1;if(a.excl)p+=.15;
-  if(chance(clamp(p,.05,.97))){V.qid=q.id;syncDispatch(V);V.happy=true;say(pick(['좋아요, 그걸로 하죠.','추천해 주신다면 해 보겠습니다.','오, 괜찮은데요?']));}
-  else{V.patience-=.6;say(d>1?'그건 제 실력으론 무리예요.':d<-1?'그런 시시한 일은 사양하겠어요.':q.illegal?'…그런 수상한 일은 안 합니다.':'음… 그건 끌리지 않네요.');}
+ recPick(id){const V=gv('adv');closeModal();if(!V)return;const q=Q(+id),a=adv(V.advId);if(!q||q.status!=='board')return;
+  if(q.id===V.qid){if(V.neg){V.patience-=.7;say('아직 합의하지 않았습니다. 조건을 바꾸어 주세요.');if(!anger(V))renderAll();}else say('그건 제가 가져온 의뢰잖아요.');return;}
+  const P=DATA.pers[a.per],d=q.shown-a.rank;let p=.2+P.obey*.6+a.aff*.05;if(d>1)p-=.45*(1-P.risk);if(d>0)p-=.15*(1-P.risk);if(d<-1)p-=.35*P.greed;if(q.illegal&&(['성실','소심','정의로움','신앙심'].includes(a.per)))p-=.45;if(q.illegal&&P.greed>.7)p+=.1;if(a.excl)p+=.15;
+  V.recRefused=V.recRefused||{};const oldQ=V.neg?.kind==='rec'?V.neg.oldQ:(!V.neg?V.qid:null);const previous=V.recRefused[q.id];const hard=previous?.hard||d>=3||(q.shown===6&&a.rank<6)||(q.illegal&&(['성실','소심','정의로움','신앙심'].includes(a.per)));
+  if(!hard&&!previous&&chance(clamp(p,.05,.97))){V.qid=q.id;V.neg=null;V.rejectedShare=null;syncDispatch(V);V.happy=true;say(pick(['좋아요, 그걸로 하죠.','추천해 주신다면 해 보겠습니다.','오, 괜찮은데요?']));}
+  else {const maxShare=previous?.maxShare??Math.max(.05,Math.min(.25,Math.round((V.share-.10)*100)/100));V.recRefused[q.id]={hard:!!hard,maxShare};V.neg={kind:'rec',oldQ,qid:q.id,hard:!!hard,maxShare};V.qid=q.id;syncDispatch(V);V.patience-=.75;say(hard?'그 의뢰는 맡지 않겠습니다. 다른 일을 알아봐 주세요.':`그 일은 조건이 맞지 않네요. 제 몫을 ${pct(1-maxShare)} 이상 주신다면 맡겠습니다.`);}
   if(!anger(V))renderAll();},
- shareMenu(){const V=gv('adv');if(!V)return;openModal('보상 분배율 협상',`<div class="tip">길드가 가져갈 몫을 제안하세요. 현재 길드 ${pct(V.share)} : 모험가 ${pct(1-V.share)}. 장비를 지원하면 더 높은 몫을 요구하기 쉬워집니다.</div>`+[.1,.15,.2,.25,.3,.35,.4,.5].map(s=>B(`길드 ${pct(s)} : 모험가 ${pct(1-s)}`,'shareProp',s,'sm'+(Math.abs(s-V.share)<.001?' on':''))).join(''));},
- shareProp(s){const V=gv('adv');closeModal();if(!V)return;s=+s;const a=adv(V.advId),lim=advLimit(a,V);const ok=s<=V.share+1e-9||s<=lim+1e-9||chance(clamp(1-(s-lim)*7,0,1));
-  if(ok){V.share=s;V.happy=s<=CONFIG.defShare;syncDispatch(V);say(s<=lim?pick(['좋아요, 그 조건이면 됩니다.','공정하네요.']):'…좋아요. 이번만 그 조건으로 하죠.');}
-  else{V.patience-=.8;say(pick(['길드가 그렇게 많이 떼어 가면 남는 게 없어요!','그 비율은 받아들일 수 없어요.','다른 길드는 그렇게 안 떼던데요.']));}
+ restoreAssignment(){const V=gv('adv');if(!V||V.neg?.kind!=='rec')return;const q=Q(V.neg.oldQ);if(!q||q.status!=='board')return;V.qid=q.id;V.neg=null;V.rejectedShare=null;syncDispatch(V);say('그럼 원래 가져온 의뢰를 기존 분배율로 맡겠습니다.');renderAll();},
+ shareMenu(){const V=gv('adv');if(!V)return;openModal('보상 분배율 협상',`<div class="tip">길드가 가져갈 몫을 제안하세요. 현재 길드 ${pct(V.share)} : 모험가 ${pct(1-V.share)}. 장비를 지원하면 더 높은 몫을 요구하기 쉬워집니다.</div>`+[.05,.1,.15,.2,.25,.3,.35,.4,.5].map(s=>B(`길드 ${pct(s)} : 모험가 ${pct(1-s)}`,'shareProp',s,'sm'+(Math.abs(s-V.share)<.001?' on':''))).join(''));},
+ shareProp(s){const V=gv('adv');closeModal();if(!V)return;s=+s;const a=adv(V.advId),lim=advLimit(a,V),n=V.neg;let ok;
+  if(n?.kind==='rec')ok=!n.hard&&s<=n.maxShare+1e-9;
+  else ok=!!(S.tutorial?.active&&Q(V.qid)?.tutorial&&s<=CONFIG.defShare)||s<=V.share+1e-9||((V.rejectedShare==null||s<V.rejectedShare)&& (s<=lim+1e-9||chance(clamp(1-(s-lim)*7,0,1))));
+  if(ok){V.share=s;V.neg=null;if(S.tutorial?.active&&Q(V.qid)?.tutorial)S.tutorial.shareDone=true;V.happy=true;syncDispatch(V);say('좋습니다. 이 분배율로 계약하겠습니다.');}
+  else{if(n?.kind!=='rec'){V.rejectedShare=Math.min(V.rejectedShare??1,s);V.neg={kind:'share'};}V.patience-=.85;say(n?.kind==='rec'?(n.hard?'보상이 문제가 아닙니다. 그 의뢰는 하지 않겠습니다.':`제 몫이 ${pct(1-n.maxShare)} 이상이어야 맡겠습니다.`):'그 분배율은 받아들일 수 없어요. 제 몫을 더 높여 주세요.');}
   if(!anger(V))renderAll();},
  supportMenu(){const V=gv('adv');if(!V)return;const usable=S.inv.filter(it=>['weapon','armor','potion'].includes(DATA.items[it.id].cat));let h='<div class="tip">장비는 의뢰가 끝나면 돌려받고(사망·실종 시 분실), 물약은 소모됩니다. 지원하면 성공률이 오르고 친분도 쌓입니다.</div>';
   if(V.support.length)h+='<div class="sec">지원 중</div>'+V.support.map(it=>`<div class="item">${esc(itemLabel(it))} `+B('회수','takeBack',it.uid,'sm')+'</div>').join('');
@@ -1063,17 +1226,21 @@ const ACT={
   if(!anger(V))renderAll();},
  sendBack(){const V=gv('adv');if(!V)return;adv(V.advId).aff-=.3;leave(pick(['…알겠어요. 다음에 올게요.','쳇, 시간 낭비였네.']));},
  /* 귀환 보고 */
- lootBuy(){const V=gv('report');if(!V||!V.loot||V.loot.done)return;if(S.gold<V.loot.price){toast('골드가 부족합니다.');return;}const a=adv(V.advId),it=mkItem(V.loot.id,{from:a.name});S.inv.push(it);money(-V.loot.price,`전리품 매입: ${itemLabel(it)}`);S.trades.unshift({day:S.day,kind:'매입',name:itemLabel(it),price:V.loot.price,who:a.name});tradeViol(it,'매입',V);V.loot.done=true;a.aff+=.2;sCoin();V.happy=true;say('거래 고마워요!');renderAll();},
- lootHaggle(){const V=gv('report');if(!V||!V.loot)return;V.loot.hag=true;const a=adv(V.advId);if(chance(.55+a.aff*.05)){V.loot.price=Math.max(1,Math.round(V.loot.price*.8));say('에이, 길드 사정도 있으니… 그 값에 드릴게요.');}else{V.patience-=.5;say('그건 너무 깎으시는데요.');}renderAll();},
+ lootBuy(){const V=gv('report');if(!V||!V.loot||V.loot.done)return;if(V.loot.blocked){say('가격에 먼저 합의해 주세요.');return;}if(S.gold<V.loot.price){toast('골드가 부족합니다.');return;}const a=adv(V.advId),it=mkItem(V.loot.id,{from:a.name});S.inv.push(it);money(-V.loot.price,`전리품 매입: ${itemLabel(it)}`);S.trades.unshift({day:S.day,kind:'매입',name:itemLabel(it),price:V.loot.price,who:a.name});tradeViol(it,'매입',V);V.loot.done=true;a.aff+=.2;sCoin();V.happy=true;say('거래 고마워요!');renderAll();},
+ lootHaggle(){tradeHaggle('loot',0);},
  lootNo(){const V=gv('report');if(!V||!V.loot)return;V.loot.done=true;say('그럼 다른 상인에게 팔죠.');renderAll();},
  treat(){const V=gv('report');if(!V)return;const a=adv(V.advId),c=15+a.rank*5;if(S.gold<c){toast('골드가 부족합니다.');return;}money(-c,`치료비 지원: ${a.name}`);a.aff+=1.5;V.treated=true;V.healFast=true;V.happy=true;say('정말 고맙습니다… 이 은혜 잊지 않을게요.');renderAll();},
  noTreat(){const V=gv('report');if(!V)return;adv(V.advId).aff-=.5;V.treated=true;say('…그렇군요.');renderAll();},
  /* 상인 */
- buy(i){const V=gv('merchant');if(!V||V.docOut)return;const s=V.stock[+i];if(!s||s.sold)return;if(S.gold<s.price){say('돈이 모자라신 것 같은데요?');return;}
+ bookMerchant(){const V=gv('merchant');if(!V||V.docOut||V.appointmentBooked)return;if(S.sched.some(e=>e.type==='merchant'&&e.appointment&&e.person?.name===V.person.name)){toast('이미 재방문 일정이 있습니다.');return;}const day=S.day+3;S.sched.push({type:'merchant',day,appointment:true,mt:V.mt,person:{...V.person,look:{...V.person.look}}});V.appointmentBooked=true;say(`${day}일차에 다시 들르겠습니다.`);renderAll();},
+ buy(i){const V=gv('merchant');if(!V||V.docOut)return;const s=V.stock[+i];if(!s||s.sold)return;if(s.blocked){say('가격에 먼저 합의해 주십시오.');return;}if(S.gold<s.price){say('돈이 모자라신 것 같은데요?');return;}
   money(-s.price,`구매: ${itemLabel(s.it)} (${V.person.name})`);S.inv.push(s.it);s.sold=true;V.trades.push(`[구매] ${itemLabel(s.it)} ${s.price} G`);S.trades.unshift({day:S.day,kind:'구매',name:itemLabel(s.it),price:s.price,who:`${V.person.name} (${DATA.merchants[V.mt].name})`});
   tradeViol(s.it,'구매',V);if(s.it.hidden)S.sched.push({day:S.day+ri(2,4),type:'story',sub:'stolen',uid:s.it.uid,name:itemLabel(s.it)});sCoin();V.happy=true;say(pick(['좋은 선택이십니다.','감사합니다!','눈이 높으시군요.']));renderAll();},
- mhaggle(i){const V=gv('merchant');if(!V||V.docOut)return;const s=V.stock[+i];if(!s||s.sold||s.hag>=2)return;s.hag++;if(chance(clamp(.55+S.rep*.003-V.tries*.1-(s.hag-1)*.18,.08,.85))){s.price=Math.max(1,Math.round(s.price*.85));say('…좋습니다, 그 값에 드리죠.');}else{V.tries++;V.patience-=.8;say(moodOf(V)==='calm'?'그 값엔 곤란합니다.':'자꾸 깎으시면 장사 못 합니다!');}if(!anger(V))renderAll();},
- sell(uid){const V=gv('merchant');if(!V||V.docOut)return;const i=S.inv.findIndex(x=>x.uid===+uid);if(i<0)return;const it=S.inv[i],md=DATA.merchants[V.mt],p=buyPrice(md,it);if(p==null){say('그건 안 삽니다.');return;}
+ mhaggle(i){tradeHaggle('buy',i);},
+ sellHaggle(uid){tradeHaggle('sell',uid);},
+ tradePreset(n){setTradeHaggle(+n);},
+ tradeCommit(){const el=$('tradePct');if(!el||el.value===''||!Number.isFinite(+el.value))return;const n=clamp(+el.value,0,100);closeModal();commitTrade(n);},
+ sell(uid){const V=gv('merchant');if(!V||V.docOut)return;const i=S.inv.findIndex(x=>x.uid===+uid);if(i<0)return;const it=S.inv[i],md=DATA.merchants[V.mt],neg=V.sellNeg?.[uid],p=neg?.price??buyPrice(md,it);if(neg?.blocked){say('매입가에 먼저 합의해 주십시오.');return;}if(p==null){say('그건 안 삽니다.');return;}
   if(it.stolen&&!md.buysStolen&&chance(.7)){say('이거… 장물 아니오? 난 손 안 대겠소.');return;}
   S.inv.splice(i,1);money(p,`판매: ${itemLabel(it)} (${V.person.name})`);V.trades.push(`[판매] ${itemLabel(it)} ${p} G`);S.trades.unshift({day:S.day,kind:'판매',name:itemLabel(it),price:p,who:`${V.person.name} (${md.name})`});tradeViol(it,'판매',V);sCoin();V.happy=true;say('좋은 물건이군요. 사겠습니다.');renderAll();},
  finish(){const V=gv('merchant');if(!V)return;if(!V.trades.length){leave('다음에 또 들르겠습니다.');return;}if(V.docOut)return;V.docOut=true;S.desk.push({id:nid(),kind:'trade',who:`${V.person.name} (${DATA.merchants[V.mt].name})`,lines:V.trades.slice(),stamped:false});sPaper();say('거래 명세서에 날인 부탁드립니다.');renderAll();},
@@ -1082,7 +1249,7 @@ const ACT={
  bribeMenu(){const V=gv('inspector');if(!V||V.stage)return;const n=bribeNeed();openModal('뇌물 제안',`<div class="tip">얼마를 건넬까요? (보유 ${S.gold} G)<br>뇌물로 감찰을 넘겨도 위반 기록은 그대로 남고, 뇌물을 줄수록 다음 요구액이 커집니다.</div>`+[.5,.8,1,1.3].map(f=>{const v=Math.max(10,Math.round(n*f/5)*5);return B(v+' G','bribe',v,'sm');}).join(''));},
  bribe(amt){const V=gv('inspector');closeModal();if(!V||V.stage)return;amt=+amt;if(S.gold<amt){toast('골드가 부족합니다.');return;}
   if(V.integ>.72){addViol('bribe','감찰관 매수 시도',3);say('감히 왕실 감찰관을 매수하려 들다니! 이 일도 기록하겠소.');setTimeout(()=>{if(cur()===V&&!V.stage){formal(V);renderAll();}},1400);renderAll();return;}
-  const un=S.viol.filter(v=>!v.audited);if(amt>=bribeNeed()*(.75+V.integ*.5)){money(-amt,'기타 지출');S.bribes++;un.forEach(v=>v.bribed++);V.stage=1;const d=S.desk.find(x=>x.kind==='inspect');if(d)d.rows=[['결과','이상 없음'],['비고','—']];S.insp.unshift({day:S.day,name:V.person.name,text:`뇌물 ${amt} G로 감찰 무마 (위반 기록은 남아 있음)`});V.happy=true;say(un.length?'흠, 장부는… 깨끗하군. (돈주머니를 슬쩍 챙긴다)':'원래 깨끗한 장부였지만, 고맙게 받겠소.');}
+  const un=discovered();if(amt>=bribeNeed()*(.75+V.integ*.5)){money(-amt,'기타 지출');S.bribes++;un.forEach(v=>v.bribed++);V.stage=1;const d=S.desk.find(x=>x.kind==='inspect');if(d)d.rows=[['결과','이상 없음'],['비고','—']];S.insp.unshift({day:S.day,name:V.person.name,text:`뇌물 ${amt} G로 감찰 무마 (위반 기록은 남아 있음)`});V.happy=true;say(un.length?'흠, 장부는… 깨끗하군. (돈주머니를 슬쩍 챙긴다)':'원래 깨끗한 장부였지만, 고맙게 받겠소.');}
   else{V.tries++;if(V.tries>=2){say('날 거지 취급하는군. 정식으로 감찰하겠소.');formal(V);}else say('이걸로는 눈이 잘 안 감기는군.');}
   renderAll();},
  /* 범죄 조직 */
@@ -1105,17 +1272,60 @@ function doReport(){const V=gv();if(!V)return;const p=person(V);const w=p.wanted
  else{S.rep+=CONFIG.wrongReport.rep;S.royal+=CONFIG.wrongReport.royal;S.reports.unshift({day:S.day,ok:false,text:`무고한 ${p.name} 신고`});if(V.advId){const a=adv(V.advId);a.aff-=3;if(chance(.5)){a.status='gone';note(`억울하게 신고당한 ${a.name}이(가) 길드를 떠났습니다.`);}}else if(S.clients[p.name])S.clients[p.name].aff-=3;if(V.type==='client'){const q=Q(V.qid);if(q&&q.status==='new')q.status='cancel';}say('(경비대가 조사 후 풀어 준다) "무고한 사람을 범죄자로 몰다니! 두고 보겠소!"');}
  leave(null,{delay:1800});}
 
+
+/* ================= 독립 길드 및 외교 ================= */
+const GUILD_DEFS=[['wolf','은빛 늑대 길드','로렌스 울프','공격적 · 이익 중시','🐺',0,1],['lion','황금 사자 길드','레온 아르덴','귀족 후원 · 자금력','🦁',1,8],['sun','백야의 기사단','세드릭 베일','명예 · 질서','☀',2,16],['raven','검은 까마귀 길드','모르간 크로우','암흑계 · 비밀 거래','◆',2,24],['axe','강철 도끼 길드','브란 아이언','용병 · 전투','⚒',3,32]];
+let GUILD_ID='wolf',GUILD_TAB='정보';
+function normalGuest(e){return ['walkin','client','adv','merchant'].includes(e.type)&&!e.emergency&&!e.recovery&&!e.rescueFor;}
+function initGuilds(){if(!S.guilds){const old=S.rival||{};S.guilds=[makeGuild(GUILD_DEFS[0],old)];}S.rival=S.guilds[0];}
+function makeGuild(def,old={}){const [id,name,leader,style,mark,rank]=def;const g={id,name,leader,style,mark,rank,rep:id==='raven'?-25:18+rank*20,power:20+rank*10,gold:220+rank*180,rel:id==='wolf'?-15:0,heat:0,crime:0,wins:0,losses:0,until:0,logs:[],members:[],jobs:[],evidence:0,knownUntil:0,closed:false,arrears:0,violations:0,...old};if(!g.members.length)for(let i=0;i<3+rank;i++)g.members.push(guildMember(g));return g;}
+function guildMember(g){return{id:'n'+nid(),name:genName(),rank:clamp(g.rank+ri(-1,1),0,6),exp:0};}
+function guildBy(id){initGuilds();return S.guilds.find(g=>g.id===id);}
+function guildLog(g,text,delta=0){g.rel=clamp(g.rel+delta,-100,100);g.logs.unshift({day:S.day,text,delta});if(g.logs.length>100)g.logs.length=100;logEv(`${g.name}: ${text}`);}
+function guildRelation(g){return g.rel>=70?'동맹':g.rel>=30?'우호':g.rel>=-29?'중립':g.rel>=-69?'경쟁':'적대';}
+function guildBusy(g,m){return g.jobs.some(j=>j.mid===m.id);}
+function simulateGuilds(day){initGuilds();for(const def of GUILD_DEFS.slice(1)){if(!S.guilds.some(g=>g.id===def[0])&&(day>=def[6]||operatingRank()>=def[5])){const g=makeGuild(def);S.guilds.push(g);note(`새 경쟁 길드 등록: ${g.name}`);}}
+ for(const g of S.guilds){if(g.closed)continue;
+ for(const j of g.jobs.filter(j=>j.due<=day)){const m=g.members.find(x=>x.id===j.mid);const ok=chance(j.chance);if(j.qid){const q=Q(j.qid),a=q&&adv(q.adv);if(q&&a&&q.status==='joint'){q.result={out:ok?'success':'fail',bonus:0,lootId:null,chance:j.chance};q.resolvedDay=day;recordMission(q,a,null);if(ok){a.exp+=q.trueRank+1;rankUpCheck(a);}q.status='returning';S.sched.push({day:day+1,type:'report',qid:q.id});note(`공동 의뢰 '${q.title}' 귀환 보고 예정`);}}if(ok){g.wins++;g.gold+=Math.round(j.fee*(j.joint?CONFIG.defShare/2:.3));g.rep+=j.dark?-1:j.rank+1;if(j.dark){g.crime+=j.rank+1;g.violations++;if(chance(.18))g.heat+=8;}if(m){m.exp+=j.rank+1;if(m.rank<6&&m.exp>=(m.rank+1)*5){m.exp=0;m.rank++;}}guildLog(g,`${j.title} 성공`);if(j.joint&&!j.qid){money(Math.round(j.fee*.15),'공동 의뢰 소개 수익: '+j.title);S.rep+=1;}}else{g.losses++;g.rep-=2;if(j.dark)g.heat+=12;if(m&&chance(.035)){g.members=g.members.filter(x=>x!==m);guildLog(g,`${m.name} 임무 중 사망`);}guildLog(g,`${j.title} 실패`);if(j.joint&&!j.qid)S.rep-=1;}}
+ g.jobs=g.jobs.filter(j=>j.due>day);g.gold-=Math.max(4,CONFIG.upkeep[g.rank]);if(g.gold<0){g.gold=0;g.arrears++;}else g.arrears=0;
+ if(g.heat>=80){g.gold=Math.max(0,g.gold-60);g.rank=Math.max(0,g.rank-1);g.heat=45;guildLog(g,'왕실 제재 · 벌금 및 강등');}else g.heat=Math.max(0,g.heat-1);
+ if(g.arrears>=7&&!g.jobs.some(j=>j.qid)){g.closed=true;for(const m of g.members){if(m.playerId){const a=adv(m.playerId);if(a)a.status='gone';}else if(rosterCount()<CONFIG.rosterCap(operatingRank()))S.sched.push({day:day+1,type:'guildRefugee',name:m.name,rank:m.rank});}guildLog(g,'경영난으로 해체');continue;}
+ if(g.rank<6&&g.wins>=CONFIG.rankMinRep[g.rank+1]/3&&g.rep>=CONFIG.rankMinRep[g.rank+1]&&g.gold>=CONFIG.rankFee[g.rank+1]){g.gold-=CONFIG.rankFee[g.rank+1];g.rank++;guildLog(g,`${rk(g.rank)}급 승급`);}
+ if(g.members.length<CONFIG.rosterCap(g.rank)&&g.gold>=20&&chance(.22)){g.members.push(guildMember(g));g.gold-=10;guildLog(g,'신규 모험가 등록');}
+ const m=g.members.find(x=>!guildBusy(g,x));if(m){const t=pick(DATA.quests.filter(t=>!t.special&&t.base===Math.min(m.rank,g.rank)&&!!t.dark===(g.id==='raven')));if(t)g.jobs.push({mid:m.id,title:t.title,rank:t.base,fee:baseQuestFee(t.base,t.illegal),dark:!!t.illegal,due:day+ri(1,3),chance:[.85,.85,.8,.75,.7,.65,.55][t.base]});}
+ g.power=g.members.length*4+g.rank*5;const sh=clamp((g.rep+100)/(Math.max(100,g.rep+Math.max(0,S.rep)+200)),.05,.8),host=g.rel<=-70?1.5:g.rel<=-30?1:g.rel>=30?.1:.45;
+ if(g.until<day&&g.rel<70){const q=S.quests.find(q=>q.status==='board'&&!q.emergency&&!!q.dark===(g.id==='raven'));if(q&&chance(CONFIG.rivalSteal*sh*host)){q.status='stolen';guildLog(g,`'${q.title}' 의뢰 가로채기`,-3);note(`${g.name}이(가) '${q.title}' 의뢰를 가로챘습니다.`);}
+ const po=S.advs.filter(a=>a.status==='idle'&&a.aff<2&&!S.sched.some(s=>s.type==='poach'&&s.advId===a.id));if(po.length&&g.members.length<CONFIG.rosterCap(g.rank)&&chance(CONFIG.rivalPoach*host)){const a=pick(po);if(!a.excl||chance(.4))S.sched.push({day:day+1,type:'poach',advId:a.id,gid:g.id});}
+ if(chance(CONFIG.rivalRumor*host)){S.rep-=2;guildLog(g,'악성 소문 유포',-2);note(`${g.name}의 소문으로 평판 -2`);}if(g.rel<=-70&&chance(.12)){const v=S.viol.find(v=>!v.detected&&!v.audited);if(v){expose(v);guildLog(g,'협회에 위반 사항 고발');}}}
+ if(g.rel>=30&&chance(.06)&&!S.sched.some(e=>e.type==='guildEnvoy'&&e.gid===g.id))S.sched.push({day:day+1,type:'guildEnvoy',gid:g.id,action:'info'});
+ }}
+const GACT={peace:['불가침 협정','7일간 의뢰 가로채기 및 영입 금지',20,-100],friend:['화해·관계 개선','교류 비용 15 G · 관계 +15',15,-100],joint:['공동 의뢰 제안','양쪽 모험가 1명씩 공동 수행 · 길드 수수료 분배',0,30],transfer:['의뢰 양도','미배정 의뢰 양도 · 소개비 10%',0,-29],info:['정보 교환','공개 정보 갱신 및 관계 +3',0,0],recruit:['모험가 영입','상대 소속 대기 모험가 1명에게 계약 제안',35,-100],report:['협회 고발','확보한 위반 증거를 제출',0,-100],intel:['브로커 정보 구매','상대 자금·활동 및 위반 정보 조사',25,-100],rumor:['악성 소문','상대 평판 감소 · 발각 위험',15,-100],secret:['비밀 의뢰 가로채기','암흑계 영향력 경쟁 · 발각 위험',25,-100],market:['거래처 독점','상대 자금·세력 약화 · 발각 위험',30,-100],sabotage:['방해 의뢰','상대 진행 의뢰 방해 · 발각 위험',40,-100],mediate:['범죄 조직 중재','관계 +20 · 중재비 35 G',35,-100]};
+function guildActionName(a){return GACT[a]?.[0]||a;}
+function guildBoard(g){return S.quests.find(q=>q.status==='board'&&!q.emergency&&!q.tutorial&&!!q.dark===(g.id==='raven'));}
+function guildActionValid(g,a){if(!g||g.closed||!GACT[a]||S.gold<GACT[a][2]||g.rel<GACT[a][3])return false;if(['joint','transfer'].includes(a))return !!guildBoard(g)&&(a!=='joint'||(g.members.some(m=>!guildBusy(g,m))&&S.advs.some(m=>m.status==='idle')));if(a==='recruit')return rosterCount()<CONFIG.rosterCap(operatingRank())&&g.members.some(m=>!guildBusy(g,m));if(a==='report')return g.evidence>0;if(['rumor','secret','market','sabotage','mediate'].includes(a))return S.crime>=10||S.rep<0;return true;}
+function guildLedger(){initGuilds();return '<div class="tip">공개 정보는 항상 확인할 수 있습니다. 외교 서신은 특별 방문으로 처리됩니다.</div>'+S.guilds.map(g=>`<div class="card"><div style="font-size:28px">${g.mark}</div><div style="flex:1"><b>${esc(g.name)}</b> · ${rk(g.rank)}급${g.closed?' · 해체':''}<br>평판 ${g.rep} · 관계 ${g.rel} (${guildRelation(g)})<br>${B('상세 보기','guildDetail',g.id,'sm')}</div></div>`).join('');}
+function showGuild(id){const g=guildBy(id);if(!g)return;GUILD_ID=id;let h=`<div class="tip"><b>${g.mark} ${esc(g.name)}</b> · ${rk(g.rank)}급${g.closed?' · 해체':''}<br>길드장 ${esc(g.leader)} · ${esc(g.style)}<br>관계 ${g.rel} · ${guildRelation(g)}<div style="position:relative;height:14px;background:linear-gradient(90deg,#a34b43,#84735b,#659764);margin:8px 0"><i style="position:absolute;left:${(g.rel+100)/2}%;top:-4px;height:22px;width:3px;background:#fff2ca"></i></div><div style="display:flex;justify-content:space-between"><span>-100</span><span>0</span><span>+100</span></div></div><div class="tabs">${['정보','외교','활동 기록'].map(t=>B(t,'guildTab',t,'sm '+(GUILD_TAB===t?'ok':''))).join('')}</div>`;
+ if(GUILD_TAB==='정보')h+=`<div class="item">평판 ${g.rep} · 소속 ${g.members.length} / ${CONFIG.rosterCap(g.rank)}명<br>보유 자금 ${g.knownUntil>=S.day?g.gold+' G':'약 '+Math.floor(g.gold/100)*100+'~'+(Math.floor(g.gold/100)*100+100)+' G'}<br>진행 의뢰 ${g.jobs.length}건 · 왕실 경계 ${g.heat>=60?'높음':g.heat>=20?'주의':'낮음'}<br>암흑계 활동 ${g.knownUntil>=S.day?g.violations+'건':'정보 없음'} · 확보 증거 ${g.evidence}건<br>불가침 ${g.until>=S.day?g.until+'일차까지':'없음'}</div><div class="sec">공개 모험가 명부</div>`+g.members.map(m=>`<div class="item">${esc(m.name)} · ${rk(m.rank)}급${guildBusy(g,m)?' · 수행 중':''}</div>`).join('');
+ if(GUILD_TAB==='외교')h+=Object.entries(GACT).map(([a,v])=>`<div class="item"><b>${v[0]}</b><br><small>${v[1]}</small><br>${guildActionValid(g,a)&&!S.tutorial?.active&&!S.sched.some(e=>e.type==='guildEnvoy'&&e.gid===id)&&!S.queue.some(e=>e.type==='guildEnvoy'&&e.gid===id)&&cur()?.gid!==id?B('서신 보내기','guildRequest',id+':'+a,'sm'):'<small>조건 미충족 또는 협상 진행 중</small>'}</div>`).join('');
+ if(GUILD_TAB==='활동 기록')h+=g.logs.map(l=>`<div class="item">${l.day}일차 · ${esc(l.text)}${l.delta?' · 관계 '+(l.delta>0?'+':'')+l.delta:''}</div>`).join('')||'<p>기록 없음</p>';openModal('타 길드 상세',h+B('목록으로','ledgerTab','guilds','sm'));}
+function requestGuild(id,a){const g=guildBy(id);if(!guildActionValid(g,a)||S.tutorial?.active||S.sched.some(e=>e.type==='guildEnvoy'&&e.gid===id)||S.queue.some(e=>e.type==='guildEnvoy'&&e.gid===id)||cur()?.gid===id)return;S.sched.push({day:S.day+ri(1,3),type:'guildEnvoy',gid:id,action:a,announced:true});guildLog(g,'외교 서신 발송: '+guildActionName(a));closeModal();renderAll();toast('며칠 이내 대리인이 특별 방문합니다.');}
+function guildEnvoy(e){const g=guildBy(e.gid);if(!g||g.closed)return null;return{type:'guildEnvoy',official:true,gid:g.id,action:e.action,person:{name:e.action==='intel'?'중개인 '+genName():g.leader+'의 대리인',kind:e.action==='intel'?'암흑계 브로커':g.name,look:genLook({role:e.action==='intel'?'merchant':g.id==='raven'?'thug':'herald'})},intro:`${g.name}에서 왔습니다. ${guildActionName(e.action)} 건을 논의하지요.`,place:[],agreed:false,attempts:0};}
+function guildEnvoyMenu(V){const g=guildBy(V.gid);return `<div class="tip">특별 방문 · 일반 방문객 수에 포함되지 않음<br>관계 ${g.rel} · ${GACT[V.action][1]}</div>`+(V.agreed?'<div class="tip">협정서에 날인 후 서랍에 보관하세요.</div>':B('조건 제안 및 협상','guildNegotiate','','ok'))+B('협상 종료','guildDecline','','warn');}
+function negotiateGuild(){const V=gv('guildEnvoy');if(!V||V.agreed)return;const g=guildBy(V.gid);if(!guildActionValid(g,V.action)){say('현재 조건으로는 협의가 어렵겠습니다.');return;}V.attempts++;const prob=V.action==='report'||V.action==='intel'?1:clamp(.72+g.rel*.003-V.attempts*.08,.15,.95);if(!chance(prob)){if(V.attempts>=2){guildLog(g,'협상 거절',-2);leave('더 협상할 생각은 없습니다.');}else say('그 제안은 받아들이기 어렵습니다.');renderAll();return;}V.agreed=true;S.desk.push({id:nid(),kind:'guildAgreement',gid:g.id,action:V.action,terms:GACT[V.action][1],stamped:false});say('그 조건으로 합의하겠습니다. 협정서에 날인해 주십시오.');renderAll();}
+function completeGuildAgreement(d){const g=guildBy(d.gid),a=d.action;if(!guildActionValid(g,a))return;const cost=GACT[a][2];if(cost)money(-cost,guildActionName(a)+' · '+g.name);let delta=0;switch(a){case 'peace':g.until=S.day+7;delta=10;break;case 'friend':delta=15;break;case 'info':g.knownUntil=S.day+4;delta=3;break;case 'intel':g.knownUntil=S.day+7;g.evidence=Math.min(g.violations,Math.max(g.evidence,g.violations>0?1:0));break;case 'report':g.evidence--;g.heat=clamp(g.heat+25,0,100);delta=-15;break;case 'transfer':{const q=guildBoard(g);q.status='transferred';money(Math.round(q.reward*.1),'의뢰 양도 소개비');delta=8;break;}case 'joint':{const q=guildBoard(g),m=g.members.filter(m=>!guildBusy(g,m)).sort((a,b)=>b.rank-a.rank)[0],a=S.advs.filter(m=>m.status==='idle').sort((a,b)=>b.rank-a.rank)[0];q.status='joint';q.adv=a.id;q.partner=null;q.share=CONFIG.defShare/2;q.support=[];q.dispatchDay=S.day;q.dispatchRank=a.rank;q.returnDay=S.day+q.days;q.jointGuild=g.name;a.status='away';questViolations(q,a).forEach(v=>addViol(v[0],v[1],v[2],v[3]));g.jobs.push({mid:m.id,title:q.title,rank:q.trueRank,fee:q.reward,dark:q.illegal,due:q.returnDay,chance:missionChance(a,q,{rank:m.rank,cls:a.cls,st:a.st,per:a.per},[],q.trueRank),joint:true,qid:q.id});delta=6;break;}case 'recruit':{const m=g.members.find(m=>!guildBusy(g,m));g.members=g.members.filter(x=>x!==m);const old=m.playerId?adv(m.playerId):null;if(old)old.status='idle';else genAdventurer(m.rank,{name:m.name});delta=-8;break;}case 'mediate':delta=20;break;default:if(a==='rumor')g.rep-=4;if(a==='secret'){g.crime-=3;S.crime+=2;}if(a==='market')g.gold=Math.max(0,g.gold-35);if(a==='sabotage'&&g.jobs.length){g.jobs[0].chance=Math.max(.05,g.jobs[0].chance-.25);}addViol('crime','타 길드 관련 비밀 공작',2,true);delta=-10;}
+ guildLog(g,guildActionName(a)+' 체결',delta);note(`${g.name}: ${guildActionName(a)} 완료`);leave('협의가 마무리됐습니다.');}
+
 /* ================= 시작 / 저장 복원 ================= */
-function newGame(training=true){S={ver:VERSION,day:training?0:1,gold:CONFIG.startGold,debt:0,grantUsed:false,rep:CONFIG.startRep,royal:0,crime:0,rank:0,nid:1,quests:[],advs:[],inv:[],decrees:[],wanted:[],archive:[],clients:{},money:[],log:[],trades:[],viol:[],insp:[],reports:[],queue:[],sched:[],current:null,desk:[],visited:[],rival:{name:'은빛 늑대 길드',rep:18,power:20},bribes:0,lastHerald:0,stats:{ok:0,fail:0,partial:0},promotion:null,promoRetry:0,tutorial:{active:training,stage:0},restrict:0,notes:[],dIn:0,dOut:0};
+function newGame(training=true){S={heat:0,darkRank:0,darkWins:0,license:true,brokerDay:-99,sanctionLevel:0,ver:VERSION,day:training?0:1,gold:CONFIG.startGold,debt:0,grantUsed:false,rep:CONFIG.startRep,royal:0,crime:0,rank:0,nid:1,quests:[],advs:[],inv:[],decrees:[],wanted:[],archive:[],clients:{},money:[],log:[],trades:[],viol:[],insp:[],reports:[],queue:[],sched:[],current:null,desk:[],visited:[],rival:{name:'은빛 늑대 길드',rep:18,power:20},bribes:0,lastHerald:0,stats:{ok:0,fail:0,partial:0},promotion:null,promoRetry:0,tutorial:{active:training,stage:0},restrict:0,notes:[],dIn:0,dOut:0};
  for(let i=0;i<CONFIG.startAdvs;i++){const a=genAdventurer(i<3?0:1);a.aff=ri(0,1);}
  for(let i=0;i<2;i++){const t=pickTemplate(false);const k=pick(t.kinds);const q=genQuest(t,{name:genName(k),kind:k});q.status='board';q.deadline=S.day+q.limit;S.quests.push(q);}
  S.inv.push(mkItem('potion'),mkItem('potion'),mkItem('sword_old'));
- logEv('길드 접수원으로 첫 출근했습니다.');if(training)S.queue=[{type:'trainer'}];else buildQueue();save();}
+ initGuilds();logEv('길드 접수원으로 첫 출근했습니다.');if(training)S.queue=[{type:'trainer'}];else buildQueue();save();}
 function fixState(){migrateState();const V=S.current;if(V){if(V.leaving){S.current=null;S.desk=S.desk.filter(d=>d.stamped);}else if(V.place&&V.place.length){V.place.forEach(d=>S.desk.push(d));V.place=[];}}
  VA.phase=S.current?'idle':null;VA.t=0;WALK=[];BGDIRTY=true;renderAll();if(S.current)say(S.current.last||S.current.intro);else hideBubble();}
 function showTitle(){const s=loadSave();const t=$('title');t.style.display='flex';
  t.innerHTML=`<div class="tt">길드 접수처</div><div class="ts">모험가 길드 접수원 시뮬레이션 · 데모 v${VERSION}</div>`+(s?B(`이어하기 (${s.day}일차)`,'tCont','','ok'):'')+B('새로 시작','tNew')+`<div class="thelp">당신은 모험가 길드의 접수원입니다. 종을 눌러 방문객을 부르고, 대화와 협상으로 조건을 정한 뒤 도장을 찍으세요.<br>날인한 서류는 서랍에 넣어 정리해야 다음 방문객을 부를 수 있습니다.<br>PC는 마우스, 아이폰은 터치로 끌거나 탭하면 됩니다.</div>`+layoutSelect();}
-function startGame(){$('title').style.display='none';audio();BGDIRTY=true;WALK=[];renderAll();if(S.current)say(S.current.last||S.current.intro);else toast('종을 눌러 방문객을 부르세요.');if(S.tutorial&&S.tutorial.active&&S.tutorial.stage===0&&!S.current)showGuide(true);}
+function startGame(){$('title').style.display='none';audio();BGDIRTY=true;WALK=[];renderAll();if(S.current)say(S.current.last||S.current.intro);else toast('종을 눌러 방문객을 부르세요.');updateTrainingUI();}
 $('title').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='tCont'){S=loadSave();if(!S){showTitle();return;}fixState();startGame();}
  if(a==='tNew'){if(loadSave()){$('title').innerHTML='<div class="ts" style="font-size:16px;color:#e8dcc0">기존 진행이 지워집니다. 새로 시작할까요?</div>'+B('예, 새로 시작','tNewYes','','ok')+B('아니오','tBack');}else{newGame();startGame();}}
@@ -1123,7 +1333,7 @@ $('title').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
  if(a==='tBack')showTitle();});
 
 /* ================= 이벤트 연결 ================= */
-function runAct(e){const b=e.target.closest('[data-act]');if(!b||!S)return;const f=ACT[b.dataset.act];if(f){audio();f(b.dataset.arg);}}
+function runAct(e){const b=e.target.closest('[data-act]');if(!b||!S)return;const f=ACT[b.dataset.act];if(f){audio();f(b.dataset.arg);updateTrainingUI();}}
 $('menu').addEventListener('click',runAct);
 $('mbody').addEventListener('click',runAct);
 document.querySelector('.mhead').addEventListener('click',runAct);
@@ -1163,7 +1373,7 @@ function fit(){const root=$('root'),safe=$('safeViewport').getBoundingClientRect
  HOME.stamp=[$('stamp').offsetLeft,$('stamp').offsetTop];HOME.doc=[docX,deskY+5];HOME.stack=[3,2];
  const vars={'stage-w':sw,'stage-h':sh,'stage-y':sy,'panel-w':pw,'doc-w':dw,'doc-h':docH,'bubble-h':Math.max(70,rh*.64)};for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,v+'px');}
  const c=$('scene');c.width=mode==='legacy'?240:Math.max(1,Math.round(sw/2));c.height=mode==='legacy'?180:Math.max(1,Math.round(sh/2));
- if(S&&$('title').style.display==='none')renderDesk();if(S)presentScene();
+ if(S&&$('title').style.display==='none')renderDesk();if(S)presentScene();updateTrainingUI();
 }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
