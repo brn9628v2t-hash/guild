@@ -1,58 +1,1025 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>길드 접수원 — 플레이 데모</title><style>
-:root{color-scheme:dark;--ink:#e8d9ba;--dim:#b6a384;--gold:#d3b378;--line:#766247;--paper:#d8c39b;--red:#954a3d}*{box-sizing:border-box}body{margin:0;background:#171714;color:var(--ink);font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:var(--ink);background:#514534;border:1px solid #8d7655;border-radius:3px;padding:9px 12px;touch-action:manipulation}button:hover:not(:disabled){background:#69573c;border-color:#d1ac70}button:disabled{opacity:.38;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #e6ba70;outline-offset:3px}header{max-width:1360px;margin:auto;padding:15px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}header h1{font-size:19px;letter-spacing:.13em;margin:0;color:#e4c899}header small{color:#a99b83;font-size:11px}header button{font-size:12px;padding:6px 9px}.stage{position:relative;max-width:1320px;margin:0 auto;aspect-ratio:16/9;min-height:550px;overflow:hidden;background:#3a3228;border:1px solid #786044;isolation:isolate}.scenery{position:absolute;width:100%;height:100%;inset:0;object-fit:fill;z-index:-1}.hud{position:absolute;top:2%;right:2%;display:flex;gap:0;background:#25221ce8;border:1px solid #927a55;box-shadow:0 4px 12px #0005;z-index:2}.hud div{padding:8px 15px;border-left:1px solid #6a5840;white-space:nowrap}.hud div:first-child{border:none}.hud small{display:block;font-size:10px;color:#a99a80}.hud b{font-size:15px;color:#e9c98c}.visitor{position:absolute;left:29%;top:19%;width:31%;height:48%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}.visitor svg{height:100%;max-width:100%;filter:drop-shadow(5px 8px 5px #0005)}.visitor.arrive{animation:arrive .45s ease-out}@keyframes arrive{from{opacity:0;transform:scale(.85) translateY(-15px)}to{opacity:1;transform:none}}.dialogue{position:absolute;left:20%;top:54%;width:47%;min-height:11%;background:#24211ceF;border:1px solid #a38a60;padding:9px 13px;box-shadow:0 3px 7px #0006;z-index:2;line-height:1.5;font-size:clamp(12px,1.25vw,17px)}.dialogue .who{font-size:11px;color:#d7b579;margin-bottom:3px;letter-spacing:.08em}.dialogue.idle{background:#27231cd9;min-height:0;text-align:center;color:#d5c3a2}.panel{position:absolute;right:2%;top:17%;width:29%;max-height:51%;overflow:auto;z-index:3;background:#29251fed;border:1px solid #947956;box-shadow:0 5px 12px #0008;padding:14px;scrollbar-width:thin}.panel[hidden],.paper[hidden],.dialogue[hidden],.visitor[hidden]{display:none}.panel h2{margin:0 0 8px;font-size:15px;color:#e7cb97;letter-spacing:.05em;border-bottom:1px solid #66543d;padding-bottom:8px}.panel .sub{font-size:12px;line-height:1.45;color:#bba98a;margin:0 0 8px}.panel .buttons{display:grid;gap:6px}.panel button{font-size:12px;padding:7px 9px}.panel .offer{display:flex;align-items:center;gap:7px;margin:8px 0}.panel input[type=number]{width:100%;min-width:0;background:#1d1b17;color:#f2deb5;padding:7px;border:1px solid #917850}.panel input[type=range]{width:100%;accent-color:#be9a62}.panel .fine{font-size:11px;color:#bfae90;margin-top:8px;line-height:1.5}.panel .cost{font-size:14px;color:#edc985;font-weight:700}.paper{position:absolute;left:35%;top:69%;width:28%;height:26%;z-index:4;transform:rotate(1deg);background:repeating-linear-gradient(0deg,#decda4 0px,#decda4 4px,#dac79f 5px);color:#4d402f;box-shadow:3px 5px 0 #382a1e80,0 0 0 1px #8a714c; padding:10px 13px;font-family:Georgia,'Malgun Gothic',serif;overflow:hidden}.paper h3{margin:0 0 5px;font-size:clamp(13px,1.45vw,20px);text-align:center;letter-spacing:.15em;border-bottom:1px solid #9e8965;padding-bottom:5px}.paper .task{font-weight:700;font-size:clamp(11px,1.25vw,16px)}.paper .details{font-size:clamp(10px,1.03vw,13px);line-height:1.5;margin-top:5px;white-space:pre-line;padding-right:35px}.paper .seal{position:absolute;bottom:7px;right:9px;border:1px dashed #a18b68;color:#9b805f;width:45px;height:45px;display:grid;place-items:center;font-size:11px}.paper.signed .seal{border:3px double #9b4036;border-radius:50%;font-weight:800;color:#9b4036;transform:rotate(-14deg);font-size:13px}.paper.target{outline:3px solid #e7c36c;outline-offset:3px}.paper.signed{animation:stamp .22s ease-out}@keyframes stamp{0%{transform:scale(1.025) rotate(1deg)}100%{transform:rotate(1deg)}}.prop{position:absolute;z-index:5;background:transparent;border:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:drop-shadow(3px 5px 2px #24190e80);transition:transform .12s}.prop:hover:not(:disabled){background:transparent;transform:translateY(-3px);filter:drop-shadow(0 0 5px #f0ca80)}.prop svg{width:100%;height:100%;overflow:visible}.prop span{font-size:11px;white-space:nowrap;color:#f0dcb0;background:#30261bd6;padding:2px 6px;border:1px solid #7c6344;margin-top:1px}.bell{left:5%;top:70%;width:10%;height:18%}.ledger{left:17%;top:72%;width:15%;height:19%}.stamp{left:66%;top:73%;width:9%;height:18%;touch-action:none}.drawer{left:17%;bottom:0%;width:16%;height:7%}.drawer span{position:absolute;top:-14px}.inventory{left:80%;top:74%;width:15%;height:19%}.prompt{position:absolute;bottom:2%;right:2%;font-size:11px;color:#d0bb94;background:#352a20d9;padding:4px 7px;z-index:4}.footer{max-width:1320px;margin:0 auto;padding:10px 3px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#a8997d;font-size:12px}.footer button{font-size:12px;padding:6px 12px}.notice{color:#dec18d;min-height:1.5em}.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0d0c0ac9;padding:15px}.modal[hidden]{display:none}.window{width:min(660px,95vw);max-height:88vh;overflow:auto;background:#302a21;border:1px solid #a38a61;padding:20px;box-shadow:0 20px 70px #000a}.window h2{font-size:19px;color:#e3c899;margin:0 0 12px}.window .close{float:right}.window h3{font-size:14px;color:#d6b984;border-bottom:1px solid #6b5941;padding-bottom:7px;margin-top:18px}.item{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #514638;padding:9px 0;font-size:13px;line-height:1.5}.item small{color:#a99b82}.item button{flex:none;font-size:12px}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:30;background:#30271c;border:1px solid #c4a469;color:#f1dbb1;padding:11px 16px;box-shadow:0 5px 20px #0009;max-width:90vw;font-size:13px}.toast[hidden]{display:none}.hint{font-size:12px;color:#ad9b7c;line-height:1.6}.divider{border:0;border-top:1px solid #65553e;margin:10px 0}.dragging{opacity:.8}.rank{color:#e8c58a}.nextday{color:#efd5a1}.log{font-size:12px;color:#c4b493;margin:5px 0;line-height:1.5}@media(max-width:760px) and (orientation:portrait){header{padding:10px 12px}header h1{font-size:15px}.stage{min-height:0;aspect-ratio:auto;height:650px}.scenery{height:410px;object-fit:cover;object-position:48% 0}.hud{top:1%;right:2%}.hud div{padding:5px 9px}.hud b{font-size:12px}.visitor{top:7%;height:29%;left:25%;width:49%}.dialogue{top:30%;left:5%;width:90%;font-size:12px;padding:7px 10px}.paper{top:40%;left:32%;width:42%;height:18%;padding:6px 8px}.paper h3{font-size:13px}.paper .details{font-size:10px}.paper .seal{width:32px;height:32px;right:5px;bottom:5px;font-size:9px}.bell{top:42%;left:3%;height:12%;width:14%}.ledger{top:43%;left:17%;height:12%;width:13%}.stamp{top:43%;left:76%;height:12%;width:14%}.inventory{top:56%;left:78%;width:18%;height:6%}.drawer{top:56%;left:5%;width:24%;height:6%;bottom:auto}.prop span{font-size:9px;padding:1px 3px}.panel{top:64%;right:3%;width:94%;max-height:34%;padding:9px;box-shadow:none}.panel h2{font-size:13px;margin-bottom:4px;padding-bottom:4px}.panel .buttons{grid-template-columns:1fr 1fr;gap:5px}.panel button{padding:6px;font-size:11px}.panel .sub,.panel .fine{font-size:10px;margin-bottom:3px}.panel .offer{margin:4px 0}.prompt{display:none}.footer{padding:8px 10px;align-items:flex-start}.footer .notice{font-size:11px}.footer button{white-space:nowrap}.stage:after{content:'';position:absolute;top:410px;bottom:0;left:0;right:0;background:linear-gradient(#392b20,#211d17);z-index:-2}}@media(max-width:950px) and (orientation:landscape){.stage{min-height:0}.panel{padding:8px}.panel h2{font-size:12px;padding-bottom:4px}.panel .sub,.panel .fine{font-size:10px}.panel button{font-size:10px;padding:4px}.paper{padding:5px 7px}.paper .seal{width:30px;height:30px;font-size:9px}.hud div{padding:4px 9px}.hud b{font-size:12px}.dialogue{padding:5px 8px}.prop span{font-size:9px}.panel .offer{margin:4px 0}}
-</style></head><body><header><div><h1>모험가 길드 접수원</h1><small>업무 체험판 · 고정 창구 시뮬레이션</small></div><div><button id="help">도움말</button> <button id="reset">초기화</button></div></header>
-<main class="stage" id="stage">
-<svg class="scenery" viewBox="0 0 1200 675" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#554b3c"/><stop offset="1" stop-color="#82745a"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#51483a"/><stop offset="1" stop-color="#8a775a"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#8b6c48"/><stop offset="1" stop-color="#59402c"/></linearGradient><radialGradient id="light"><stop stop-color="#e5c18b" stop-opacity=".25"/><stop offset="1" stop-color="#c8a271" stop-opacity="0"/></radialGradient><pattern id="plaster" width="95" height="60" patternUnits="userSpaceOnUse"><path d="M0 0H95M0 60H95M43 0V30M0 30H95M70 30V60" stroke="#3b352c" opacity=".18" stroke-width="2"/><path d="M7 8h13m45 27h10M30 48h18" stroke="#b2a17f" opacity=".1" stroke-width="3"/></pattern><pattern id="grain" width="160" height="34" patternUnits="userSpaceOnUse"><path d="M0 1H160M0 32H160M12 12h72m18 9h49m-140 3h34" stroke="#3f2b1d" opacity=".35" stroke-width="2"/><path d="M9 6h58m10 20h50" stroke="#c6a374" opacity=".13"/></pattern></defs>
-<path d="M0 0H1200V675H0Z" fill="#342e25"/><path d="M80 65L1120 65L1000 348H200Z" fill="#504437"/><path d="M0 0L250 145H950L1200 0Z" fill="#493d30"/><path d="M0 0L250 145M1200 0L950 145M300 0L425 145M900 0L775 145" stroke="#30281f" stroke-width="15"/><path d="M250 145H950V365H250Z" fill="url(#wall)"/><path d="M250 145H950V365H250Z" fill="url(#plaster)"/><path d="M0 55L250 145V365L0 525Z" fill="#62523e"/><path d="M1200 55L950 145V365L1200 525Z" fill="#695943"/><path d="M0 55L250 145V365L0 525ZM1200 55L950 145V365L1200 525Z" fill="url(#plaster)"/><path d="M0 525L250 365H950L1200 525Z" fill="url(#floor)"/><g stroke="#40382b" opacity=".65" stroke-width="2"><path d="M170 525L350 365M390 525L450 365M600 525V365M810 525L750 365M1030 525L850 365M60 490H1140M120 450H1080M190 410H1010M230 380H970"/></g>
-<!-- distant notice board --><g transform="translate(270 173)"><rect width="210" height="140" fill="#32291e" stroke="#ab8655" stroke-width="8"/><rect x="10" y="10" width="190" height="120" fill="#685033"/><text x="105" y="25" fill="#d6c097" font-size="14" text-anchor="middle" font-family="serif">의뢰 게시판</text><g fill="#c8b18a" stroke="#8d7451"><path d="M18 39l45 -3 2 45-46 2zM75 37l45 2-1 43-45-1zM132 39l48-3 1 44-48 3zM29 89l45 1-3 30-46-1zM91 87l46 1 2 33-48 1zM150 88l33 2-1 29-35 1z"/></g><g stroke="#8d7957" stroke-width="2"><path d="M26 48h28m-28 7h24m-24 7h30M83 48h29m-29 7h21m-21 7h27M141 48h30m-30 7h22m-22 7h28M35 99h29m-29 7h20M98 98h30m-30 7h23M155 98h20m-20 7h22"/></g><g fill="#55412b"><circle cx="41" cy="40" r="3"/><circle cx="96" cy="40" r="3"/><circle cx="156" cy="40" r="3"/></g></g>
-<!-- far door and banner --><path d="M530 365V242Q530 185 600 185Q670 185 670 242V365Z" fill="#292822" stroke="#51402e" stroke-width="10"/><path d="M548 365V246Q548 204 600 204Q652 204 652 246V365Z" fill="#3e382b"/><path d="M600 209V365M555 255H645M555 320H645" stroke="#514535" stroke-width="5"/><circle cx="636" cy="300" r="5" fill="#a38655"/><path d="M748 160h65v104l-32-20-33 20z" fill="#71493f" stroke="#987652" stroke-width="2"/><path d="M763 188l35 35m0-35l-35 35" stroke="#bd9d66" stroke-width="4"/><path d="M843 186h78v130h-78z" fill="#3c3025" stroke="#987650" stroke-width="6"/><path d="M846 229h72m-72 43h72" stroke="#876a48" stroke-width="5"/><g fill="#9b8460"><rect x="854" y="198" width="11" height="29"/><rect x="868" y="204" width="12" height="23" fill="#77594a"/><rect x="885" y="194" width="14" height="33" fill="#77765e"/><rect x="902" y="200" width="10" height="27"/><path d="M857 260h47v11h-47z"/></g>
-<!-- hall lamps and ambient light --><g><ellipse cx="227" cy="212" rx="145" ry="155" fill="url(#light)"/><path d="M226 135v42h-12v10h25v-10h-13" fill="#443425" stroke="#b18a56" stroke-width="2"/><path d="M217 176l9-17 8 17z" fill="#e0b875"/><ellipse cx="965" cy="220" rx="160" ry="155" fill="url(#light)"/><path d="M968 143v42h-12v10h25v-10h-13" fill="#443425" stroke="#b18a56" stroke-width="2"/><path d="M959 184l9-17 8 17z" fill="#e0b875"/></g>
-<!-- background patrons --><g opacity=".75"><path d="M351 309q-17 0-20 17l-9 66h57l-8-66q-3-17-20-17" fill="#59624f" stroke="#39372c" stroke-width="3"/><path d="M335 295q0-21 16-21t16 21l-5 17h-22z" fill="#8b765a"/><path d="M336 291q-1-19 15-19t16 19z" fill="#49493b"/><path d="M437 332q-17 0-23 20l-8 56h63l-8-56q-6-20-24-20" fill="#78634c" stroke="#44372a" stroke-width="3"/><circle cx="437" cy="314" r="17" fill="#9c8567"/><path d="M419 311q3-27 19-25t18 25l-15-9z" fill="#6c5541"/><path d="M867 333q-24 1-29 27l-8 57h75l-8-57q-5-27-30-27" fill="#63584d"/><circle cx="867" cy="313" r="18" fill="#a28d71"/><path d="M846 310q0-27 22-25 20 3 20 25l-22-8z" fill="#494136"/></g>
-<!-- broad teller opening, no partition --><path d="M0 55H1200V89H0Z" fill="#493523" stroke="#9f7c4e" stroke-width="3"/><path d="M0 90H42V444H0ZM1158 90H1200V444H1158Z" fill="url(#wood)" stroke="#39291d" stroke-width="4"/><path d="M12 96v337M1188 96v337" stroke="#b18b5c" stroke-width="3"/><path d="M0 441H1200L1200 637H0Z" fill="url(#wood)" stroke="#3b2a1d" stroke-width="4"/><path d="M0 441H1200L1200 637H0Z" fill="url(#grain)"/><path d="M0 453H1200M0 630H1200" stroke="#bc9560" opacity=".7" stroke-width="5"/><path d="M0 637H1200V675H0Z" fill="#493323"/><path d="M0 641H1200" stroke="#a37d4d" stroke-width="4"/><path d="M195 642H405V672H195Z" fill="#5f442d" stroke="#8f6b45" stroke-width="2"/>
-</svg>
-<div class="hud"><div><small>업무 일자</small><b id="day">1일차</b></div><div><small>길드 등급</small><b id="rank">F급</b></div><div><small>보유금</small><b id="gold">150 G</b></div></div>
-<div class="visitor" id="visitor" hidden></div><div class="dialogue idle" id="dialogue"></div><aside class="panel" id="panel" hidden></aside><section class="paper" id="paper" hidden aria-label="현재 계약서" tabindex="0"></section>
-<button class="prop bell" id="bell" title="다음 방문객 호출" aria-label="호출 종"><svg viewBox="0 0 110 90"><ellipse cx="55" cy="76" rx="45" ry="9" fill="#33261a" opacity=".7"/><path d="M20 67V54Q20 24 55 22Q90 24 90 54V67Z" fill="#a7864c" stroke="#503b25" stroke-width="3"/><path d="M25 54Q26 31 48 29L39 58Z" fill="#d2b478"/><path d="M77 39Q88 48 88 65H72Z" fill="#826333"/><path d="M13 66H97V75H13Z" fill="#c5a56b" stroke="#503b25" stroke-width="2"/><path d="M49 13H61V25H49Z" fill="#bba16a" stroke="#5e472a" stroke-width="2"/><rect x="43" y="7" width="24" height="8" rx="3" fill="#d5b978" stroke="#634b2c" stroke-width="2"/></svg><span>호출 종</span></button>
-<button class="prop ledger" id="ledger" title="길드 장부"><svg viewBox="0 0 155 95"><path d="M6 19L70 9 78 15 144 9 149 78 81 90 8 79Z" fill="#48382b" stroke="#b18a5c" stroke-width="3"/><path d="M12 17L72 12 78 19 140 13 143 73 80 84 13 74Z" fill="#d2bd94" stroke="#826947" stroke-width="2"/><path d="M78 19L80 84" stroke="#88704d" stroke-width="3"/><path d="M24 28L65 24M24 37L65 33M25 46L66 42M25 55L66 51M26 64L65 60M88 28L130 24M88 37L130 33M88 46L130 42M88 55L130 51M88 64L130 60" stroke="#95815d" stroke-width="2"/><path d="M91 17L98 16 99 80 91 87Z" fill="#924a3f" opacity=".8"/></svg><span>길드 장부</span></button>
-<button class="prop stamp" id="stamp" title="도장 찍기 (드래그 또는 탭)"><svg viewBox="0 0 94 100"><path d="M2 79H90V94H2Z" fill="#453027" stroke="#aa8556" stroke-width="2"/><rect x="9" y="80" width="74" height="9" fill="#75413b"/><path d="M30 60L34 31Q17 8 46 5Q75 8 59 31L64 60Z" fill="#785438" stroke="#39291e" stroke-width="3"/><path d="M37 26Q29 10 47 11L44 57H34Z" fill="#a0774c"/><path d="M20 58H73V74H20Z" fill="#b49a6e" stroke="#5c442c" stroke-width="3"/><path d="M23 62H69" stroke="#d2b788" stroke-width="2"/></svg><span>길드 인장</span></button>
-<button class="prop drawer" id="drawer" title="의뢰 서랍"><svg viewBox="0 0 180 45"><rect x="2" y="4" width="176" height="36" fill="#62462f" stroke="#a17b4d" stroke-width="2"/><path d="M64 13Q90 39 116 13" fill="none" stroke="#c0a270" stroke-width="5"/><circle cx="64" cy="13" r="4" fill="#b89a65"/><circle cx="116" cy="13" r="4" fill="#b89a65"/></svg><span>의뢰 서랍</span></button>
-<button class="prop inventory" id="inventory" title="물품 보관함"><svg viewBox="0 0 150 95"><path d="M10 22L124 12 141 33 24 46Z" fill="#826440" stroke="#443020" stroke-width="3"/><path d="M24 46L141 33V77L25 90Z" fill="#62452b" stroke="#3e2d1f" stroke-width="3"/><path d="M10 22L24 46V90L10 71Z" fill="#4f3825" stroke="#38291e" stroke-width="2"/><path d="M24 53L141 40M24 76L141 64" stroke="#9b7a4d" stroke-width="3"/><rect x="73" y="51" width="21" height="17" fill="#b59863" stroke="#4c3824" stroke-width="2"/><circle cx="83" cy="59" r="3" fill="#59432d"/></svg><span>물품 보관함</span></button><div class="prompt" id="prompt">종을 눌러 업무를 시작하세요.</div>
-</main><div class="footer"><span class="notice" id="notice" aria-live="polite"></span><button class="nextday" id="endday" disabled>하루 마감 →</button></div><div class="modal" id="modal" hidden><div class="window" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="closeModal">닫기 ×</button><h2 id="modalTitle"></h2><div id="modalContent"></div></div></div><div class="toast" id="toast" hidden role="status"></div>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a130e">
+<title>길드 접수처 (데모)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%233a2616'/%3E%3Crect x='2' y='3' width='12' height='10' fill='%23d6c59c'/%3E%3Crect x='4' y='5' width='8' height='1' fill='%238a7450'/%3E%3Crect x='4' y='7' width='5' height='1' fill='%238a7450'/%3E%3Crect x='9' y='8' width='4' height='4' fill='%23a01e1e'/%3E%3Crect x='10' y='9' width='2' height='2' fill='%23d6c59c'/%3E%3C/svg%3E">
+<style>
+/* ================= 화면 스타일 ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0e0a07;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#e8dcc0}
+body{position:fixed;inset:0}
+#root{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:center center;overflow:hidden;background:#1a130e}
+#scene{position:absolute;left:0;top:0;width:720px;height:540px;image-rendering:pixelated;image-rendering:crisp-edges}
+canvas.px,.obj canvas,.pt{image-rendering:pixelated;image-rendering:crisp-edges}
+.obj{position:absolute;cursor:pointer;touch-action:none}
+.obj canvas{width:100%;height:100%;display:block}
+.obj .lbl{position:absolute;left:-10px;right:-10px;bottom:-15px;text-align:center;font-size:11px;color:#c8b48a;text-shadow:0 1px 0 #000;pointer-events:none;white-space:nowrap}
+#drawer .lbl{bottom:auto;top:-15px}
+.obj.dragging,.doc.dragging{z-index:50;filter:drop-shadow(0 8px 6px rgba(0,0,0,.6))}
+.ret{transition:left .22s ease,top .22s ease,transform .22s ease}
+.fly{transform:scale(.3)}
+#bell{left:20px;top:410px;width:72px;height:60px}
+#bell.ring{animation:ring .4s}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#ledger{left:100px;top:452px;width:90px;height:63px}
+#stamp{left:548px;top:396px;width:48px;height:72px;z-index:30}
+#drawer{left:590px;top:468px;width:126px;height:66px}
+#docs{position:absolute;left:0;top:0;width:0;height:0;z-index:20}
+.doc{position:absolute;width:330px;height:204px;color:#3a2a18;padding:8px 12px 16px;font-size:12px;line-height:1.36;cursor:pointer;touch-action:none;box-shadow:0 3px 0 #9c8a62,0 6px 10px rgba(0,0,0,.5);background:#d6c59c;background-image:repeating-conic-gradient(#d6c59c 0 25%,#cdbb90 0 50%);background-size:4px 4px;overflow:hidden;border:2px solid #b49e6e}
+.doc h3{font-size:14px;text-align:center;border-bottom:1px solid #8a7450;margin-bottom:4px;padding-bottom:2px;letter-spacing:2px}
+.doc .r{display:flex;gap:6px}.doc .k{flex:0 0 58px;color:#6a5434}.doc .v{flex:1}
+.doc .pt{float:right;width:72px;height:99px;margin:0 0 4px 8px;border:2px solid #6a5434;background:#3a2a1a}
+.doc.big{position:relative;width:auto;height:auto;font-size:16px;cursor:default;padding:14px 20px 20px;overflow:visible}
+.doc.big h3{font-size:19px}.doc.big .k{flex:0 0 96px}.doc.big .pt{width:120px;height:165px}
+.seal{position:absolute;right:14px;bottom:12px;width:74px;height:74px;border:4px double #a01e1e;border-radius:50%;color:#a01e1e;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:14px;line-height:1.1;transform:rotate(-14deg);opacity:.85;animation:sealIn .25s ease-out;pointer-events:none}
+@keyframes sealIn{from{transform:rotate(-14deg) scale(1.7);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:.85}}
+.doc .hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;color:#7a2a1a}
+.shake{animation:shake .25s}
+@keyframes shake{0%,100%{margin:0}25%{margin:2px 0 0 2px}50%{margin:-1px 0 0 -2px}75%{margin:1px 0 0 1px}}
+#bubble{position:absolute;left:440px;top:34px;width:270px;background:#efe4c8;color:#2a1e12;padding:9px 12px;border-radius:6px;font-size:14px;line-height:1.48;border:2px solid #5a4028;box-shadow:0 3px 0 rgba(0,0,0,.35);z-index:10}
+#bubble:before{content:'';position:absolute;left:-12px;top:26px;border:6px solid transparent;border-right:6px solid #5a4028}
+#bubble .nm{font-size:11px;color:#7a5a34;margin-bottom:2px;font-weight:700}
+#toast{position:absolute;left:360px;top:10px;transform:translateX(-50%);background:rgba(20,12,6,.88);border:1px solid #6a4a2a;color:#f0dca0;padding:6px 14px;border-radius:4px;font-size:13px;z-index:60;pointer-events:none;transition:opacity .3s;max-width:560px;text-align:center}
+.hidden{display:none!important}
+#panel{position:absolute;left:720px;top:0;width:240px;height:540px;background:#241a12;border-left:3px solid #3e2c1c;display:flex;flex-direction:column}
+#hud{padding:8px 10px;background:#1a120c;border-bottom:2px solid #3e2c1c;font-size:13px}
+#hud .row{display:flex;justify-content:space-between;align-items:center;padding:1px 0}
+#hud .big{font-size:17px;font-weight:700;color:#f0d890}
+#hud .rk{font-size:15px;font-weight:700;color:#f0c070}
+#menu{flex:1;overflow-y:auto;padding:8px 10px 14px;-webkit-overflow-scrolling:touch}
+.mh{font-size:15px;font-weight:700;color:#f0d890}
+.ms{font-size:12px;color:#a89470;margin-bottom:4px;line-height:1.4}
+.sec{font-size:12px;color:#a89470;margin:8px 0 3px;border-bottom:1px solid #3e2c1c;padding-bottom:2px}
+.btn{display:block;width:100%;text-align:left;background:#3a2a1c;color:#efe2c2;border:1px solid #5a4430;border-radius:4px;padding:6px 9px;margin:3px 0;font-size:13px;font-family:inherit;cursor:pointer;line-height:1.3}
+.btn:active{background:#5a4028}
+.btn.warn{border-color:#7a3a2a;color:#f0b8a0}
+.btn.ok{border-color:#5a7a3a;color:#d0f0b0;background:#2e3a22}
+.btn.sm{display:inline-block;width:auto;margin:2px 3px 2px 0;padding:5px 8px}
+.btn.on{background:#6a4a2a;color:#fff0c8;border-color:#c9a24a}
+.tip{font-size:12px;color:#d8c08a;background:#2e2216;padding:6px 8px;border-radius:4px;margin:6px 0;line-height:1.5}
+.warnbox{font-size:12px;color:#f0b8a0;background:#3a1e16;padding:6px 8px;border-radius:4px;margin:6px 0;line-height:1.45}
+.item{background:#2e2216;border:1px solid #4a3624;border-radius:4px;padding:5px 7px;margin:4px 0;font-size:12px}
+.item b{color:#f0d890}
+#modal{position:absolute;inset:0;background:rgba(10,6,3,.72);display:flex;align-items:center;justify-content:center;z-index:100}
+.mbox{width:880px;max-height:510px;background:#2a1e14;border:3px solid #5a4028;border-radius:6px;display:flex;flex-direction:column}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid #3e2c1c;font-size:16px;font-weight:700;color:#f0d890}
+.mhead .btn{width:auto;margin:0}
+#mbody{padding:10px 14px 14px;overflow-y:auto;font-size:13px;line-height:1.5;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tab{padding:5px 10px;background:#3a2a1c;border:1px solid #5a4430;border-radius:4px;color:#d8c8a0;font-size:13px;cursor:pointer}
+.tab.on{background:#6a4a2a;color:#fff0c8}
+table.t{width:100%;border-collapse:collapse;font-size:12px}
+table.t td,table.t th{border-bottom:1px solid #3e2c1c;padding:3px 6px;text-align:left;vertical-align:top}
+table.t th{color:#a89470;font-weight:400}
+.plus{color:#a8e090}.minus{color:#f09080}
+.card{background:#342618;border:1px solid #4e3a26;border-radius:5px;padding:7px 9px;margin:5px 0;display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.card canvas{width:60px;height:83px;background:#1e150e;flex:0 0 auto;border:1px solid #5a4430}
+.card .btn{width:auto;display:inline-block}
+.card small{color:#b8a47c}
+.poster{background:#d6c59c;color:#3a2a18}
+.poster small{color:#5a4428}
+ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
+#title{position:absolute;inset:0;z-index:200;background:#120c08;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#title .tt{font-size:44px;font-weight:800;color:#f0d890;letter-spacing:6px;text-shadow:0 3px 0 #5a2a10}
+#title .ts{font-size:14px;color:#a89470;margin:6px 0 22px}
+#title .btn{width:240px;text-align:center;font-size:16px;padding:10px;margin:6px auto}
+#title .thelp{margin-top:20px;font-size:12px;color:#8a7a5a;line-height:1.7;max-width:620px}
+#rotate{display:none;position:fixed;inset:0;z-index:999;background:#0e0a07;color:#e8dcc0;align-items:center;justify-content:center;font-size:20px;text-align:center;padding:20px}
+@media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<div id="root">
+  <canvas id="scene" width="240" height="180"></canvas>
+  <div id="bubble" class="hidden"></div>
+  <div id="bell" class="obj"><canvas width="24" height="20"></canvas><span class="lbl">호출 종</span></div>
+  <div id="ledger" class="obj"><canvas width="30" height="21"></canvas><span class="lbl">길드 장부</span></div>
+  <div id="drawer" class="obj"><canvas width="42" height="22"></canvas><span class="lbl">서랍</span></div>
+  <div id="docs"></div>
+  <div id="stamp" class="obj"><canvas width="16" height="24"></canvas><span class="lbl">길드 도장</span></div>
+  <div id="panel"><div id="hud"></div><div id="menu"></div></div>
+  <div id="toast" style="opacity:0"></div>
+  <div id="modal" class="hidden"><div class="mbox"><div class="mhead"><span id="mtitle"></span><button class="btn sm" data-act="close">닫기</button></div><div id="mbody"></div></div></div>
+  <div id="title"></div>
+</div>
+<div id="rotate">화면을 가로로 돌려 주세요</div>
+
 <script>
 'use strict';
-const $=id=>document.getElementById(id), esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clients=[{name:'농부 헤르만',role:'평민 · 초면',job:'농장의 늑대 토벌',rank:'F',gold:40,max:55,days:2,diff:27,patience:2,line:'늑대 때문에 가축을 잃고 있소. 40골드면 맡아 주겠소?'},{name:'약초사 미라',role:'평민 · 약초상',job:'달빛 약초 채집',rank:'F',gold:28,max:42,days:1,diff:14,patience:2,line:'약재가 떨어졌어요. 숲에서 달빛 약초를 구해 주시겠어요?'},{name:'상단주 로웬',role:'상단주 · 부유함',job:'상단 호위',rank:'E',gold:85,max:115,days:2,diff:48,patience:1,line:'다음 마을까지 짐마차를 호위할 사람을 구하오.'},{name:'기사 가렌',role:'귀족의 가신',job:'폐광의 수상한 소리',rank:'E',gold:100,max:140,days:2,diff:55,patience:1,line:'폐광에서 기이한 소리가 들린다는군. 조사를 의뢰하겠소.'}];
-const adventurers=[{name:'레온',role:'F급 검사 · 용감함',rank:'F',power:34,share:35,patience:2,line:'게시판에서 이 의뢰를 봤습니다. 제가 맡아도 될까요?'},{name:'리나',role:'F급 궁수 · 신중함',rank:'F',power:29,share:30,patience:2,line:'저도 할 만한 의뢰가 있을까요?'},{name:'도란',role:'E급 전사 · 실리적',rank:'E',power:56,share:30,patience:1,line:'일거리를 찾고 있소. 보수만 맞으면 바로 출발하지.'},{name:'세라',role:'E급 정찰자 · 신중함',rank:'E',power:50,share:35,patience:2,line:'이 의뢰라면 제 능력에 맞을 것 같군요.'}];
-function fresh(){return {day:1,gold:150,rep:0,success:0,fail:0,stock:{potion:1,loot:0},jobs:[{id:1,name:'창고의 쥐 퇴치',rank:'F',reward:20,days:1,diff:12,status:'open'},{id:2,name:'버섯 채집',rank:'F',reward:30,days:1,diff:18,status:'open'}],nextId:3,active:[],relations:{},log:['1일차 · 길드 업무 개시'],queue:[],current:null,closed:false};}
-let s=fresh(),cur=null,toastTimer,dragStart=null,dragged=false,audio;
-function load(){try{let v=JSON.parse(localStorage.getItem('guildDemo_v1'));if(v&&v.day&&Array.isArray(v.jobs)){s=v;cur=s.current||null;return true}}catch{}return false}function save(){s.current=cur;try{localStorage.setItem('guildDemo_v1',JSON.stringify(s))}catch{}}
-function addLog(t){s.log.unshift(`${s.day}일차 · ${t}`);s.log=s.log.slice(0,100)}function rel(n){return s.relations[n]||0}function changeRel(n,v){s.relations[n]=Math.max(-3,Math.min(5,rel(n)+v))}function rank(){return s.rep>=12?'D':s.rep>=4?'E':'F'}function openJobs(){return s.jobs.filter(j=>j.status==='open')}function jobBy(id){return s.jobs.find(j=>j.id===id)}function note(t){$('notice').textContent=t;$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400)}
-function sound(type){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let t=audio.currentTime;let osc=audio.createOscillator(),g=audio.createGain();osc.type=type==='bell'?'sine':'triangle';osc.frequency.setValueAtTime(type==='bell'?950:110,t);osc.frequency.exponentialRampToValueAtTime(type==='bell'?640:55,t+.13);g.gain.setValueAtTime(.075,t);g.gain.exponentialRampToValueAtTime(.001,t+(type==='bell'?.45:.15));osc.connect(g);g.connect(audio.destination);osc.start(t);osc.stop(t+(type==='bell'?.46:.16))}catch{}}
-function buildQueue(){let due=s.active.filter(a=>a.due<=s.day);s.queue=due.map(a=>({type:'return',id:a.id}));let idx=(s.day-1)%clients.length;s.queue.push({type:'client',idx},{type:'adventurer',idx:(s.day-1)%adventurers.length},{type:'merchant'},{type:'client',idx:(idx+1)%clients.length},{type:'adventurer',idx:s.day%adventurers.length});if(s.day>1&&s.rep>=4)s.queue.push({type:'client',idx:2});s.closed=false;}
-function getAvailableAdventurer(i){for(let j=0;j<adventurers.length;j++){let a=adventurers[(i+j)%adventurers.length];if(!s.active.some(x=>x.name===a.name)&&!(s.day<2&&a.rank==='E'))return a}return null}
-function next(){if(cur&&!cur.done){note('현재 방문객의 업무를 먼저 끝내세요.');return}if(!s.queue.length){cur=null;s.closed=true;render();note('오늘의 방문객을 모두 처리했습니다. 하루를 마감할 수 있습니다.');return}sound('bell');let v=s.queue.shift();if(v.type==='client'){let c=clients[v.idx];cur={type:'client',name:c.name,role:c.role,data:c,agreed:c.gold,offer:c.gold,anger:0,line:c.line,done:false};}else if(v.type==='adventurer'){let a=getAvailableAdventurer(v.idx);if(!a){cur=null;next();return}let jobs=openJobs();let j=jobs.length?jobs[Math.floor(Math.random()*jobs.length)]:null;cur={type:'adventurer',name:a.name,role:a.role,data:a,jobId:j?.id??null,share:30,offer:30,anger:0,support:false,line:j?a.line:'게시판이 비어 있군요. 맡을 만한 일이 있습니까?',done:false};}else if(v.type==='merchant'){cur={type:'merchant',name:'떠돌이 상인 바르크',role:'상인 · 물약과 전리품',offer:12,price:12,line:'회복 물약을 가져왔소. 모험가가 주워 온 전리품도 매입하지.',anger:0,done:false};}else{let a=s.active.find(x=>x.id===v.id);if(!a){cur=null;next();return}cur={type:'return',name:a.name,role:a.result?'의뢰 성공 · 귀환':'의뢰 실패 · 귀환',assignment:a,line:a.result?'무사히 돌아왔습니다. 의뢰도 성공했어요. 정산을 부탁드립니다.':'죄송합니다. 상황이 너무 위험해서 철수했습니다.',done:false};}render(true);note('');}
-function finish(line){cur.done=true;cur.line=line;render();}
-function decline(){if(!cur||cur.done)return;addLog(`${cur.name} · 거래/의뢰 거절`);finish('알겠습니다. 다음에 다시 찾아오지요.');}
-function negotiate(){if(cur.done)return;let val=Number($('offer').value);if(!Number.isFinite(val))return;val=Math.round(val);cur.offer=val;if(cur.type==='client'){let limit=cur.data.max+Math.max(0,rel(cur.name))*3+s.rep;let patience=cur.data.patience+(rel(cur.name)>=3?1:0);if(val>=cur.agreed&&val<=limit){cur.agreed=val;cur.line=`흠… ${val}골드라면 받아들이겠소. 계약서를 확인해 주시오.`}else if(val<cur.agreed){cur.agreed=Math.max(1,val);cur.line='오히려 낮춰 주시는군요. 고맙소.'}else{cur.anger++;if(cur.anger>patience){changeRel(cur.name,-1);addLog(`${cur.name} · 흥정 결렬`);finish('됐소! 다른 길드로 가겠소.');return}cur.line=cur.anger===patience?'이 이상 무리한 요구를 하면 돌아가겠소!':'아니, 그건 너무 비싸지 않소?';}}else if(cur.type==='adventurer'){let limit=cur.data.share+Math.max(0,rel(cur.name))*3+(cur.support?10:0)+Math.floor(s.rep/3);if(val>=10&&val<=limit){cur.share=val;cur.line=`길드 ${val}%, 제 몫 ${100-val}%라면 좋습니다.`}else{cur.anger++;if(cur.anger>cur.data.patience){changeRel(cur.name,-1);addLog(`${cur.name} · 분배 협상 결렬`);finish('이런 조건이라면 다른 길드를 찾아보겠습니다.');return}cur.line=cur.anger===cur.data.patience?'한 번만 더 무리하게 요구하면 떠나겠습니다.':'길드 몫이 너무 많지 않습니까?';}}else if(cur.type==='merchant'){let min=10-Math.min(2,Math.max(0,rel(cur.name)));if(val>=min&&val<=cur.price){cur.price=val;cur.line=`좋소. 물약 한 병에 ${val}골드로 하지.`}else{cur.anger++;if(cur.anger>2){changeRel(cur.name,-1);finish('됐소, 다른 가게에 팔겠소.');return}cur.line='그 가격은 곤란하오.'}}render();}
-function stamp(){if(!cur||cur.done){note('날인할 계약서가 없습니다.');return}if(cur.type==='client'){let c=cur.data;s.jobs.push({id:s.nextId++,name:c.job,rank:c.rank,reward:cur.agreed,days:c.days,diff:c.diff,status:'open',client:cur.name});changeRel(cur.name,1);addLog(`${c.job} 접수 · ${cur.agreed} G`);cur.signed=true;sound('stamp');finish('고맙소. 좋은 소식을 기다리겠소.');note('의뢰 등록 완료 · 게시판과 서랍에 추가되었습니다.');}else if(cur.type==='adventurer'){let j=jobBy(cur.jobId);if(!j||j.status!=='open'){note('먼저 서랍에서 의뢰를 선택하세요.');return}if(cur.support&&s.stock.potion<1){note('지원할 물약이 부족합니다.');return}if(cur.support)s.stock.potion--;let chance=Math.max(.12,Math.min(.96,.66+(cur.data.power-j.diff)*.012+(cur.support?.16:0)));let result=Math.random()<chance;let a={id:j.id,name:cur.name,share:cur.share,due:s.day+j.days,result,loot:result&&Math.random()<.65?1:0};s.active.push(a);j.status='active';changeRel(cur.name,1);addLog(`${cur.name} 파견 · ${j.name} · ${a.due}일차 귀환 예정`);cur.signed=true;sound('stamp');finish('계약했습니다. 무사히 돌아오겠습니다!');note('파견 완료 · 결과는 예정된 일자에 보고됩니다.');}else if(cur.type==='return'){let a=cur.assignment,j=jobBy(a.id);if(!j)return;if(a.result){let gain=Math.floor(j.reward*a.share/100);s.gold+=gain;s.rep+=2;s.success++;s.stock.loot+=a.loot;changeRel(cur.name,1);j.status='success';addLog(`${j.name} 성공 · 길드 +${gain} G${a.loot?' · 전리품 1개':''}`);note(`정산 완료 · 길드 수익 +${gain} G`);}else{s.rep=Math.max(0,s.rep-1);s.fail++;j.status='failed';addLog(`${j.name} 실패 · 보상 없음`);note('정산 완료 · 의뢰 실패로 보상 없음');}s.active=s.active.filter(x=>x.id!==a.id);cur.signed=true;sound('stamp');finish(a.result?'정산 감사합니다. 다음에 뵙겠습니다.':'다음에는 꼭 성공하겠습니다.');}else if(cur.type==='merchant'){note('상인과는 거래 메뉴에서 구매·판매하세요.');}}
-function trade(kind){if(cur.done)return;if(kind==='buy'){if(s.gold<cur.price){note('보유금이 부족합니다.');return}s.gold-=cur.price;s.stock.potion++;addLog(`회복 물약 구매 · -${cur.price} G`);cur.line='좋은 거래였소. 더 필요한 물건이 있소?';note('회복 물약 1개를 구매했습니다.');}else{if(s.stock.loot<1){note('판매할 전리품이 없습니다.');return}s.stock.loot--;s.gold+=18;addLog('전리품 판매 · +18 G');cur.line='이 전리품은 18골드에 매입하지.';note('전리품 1개 판매 · +18 G');}changeRel(cur.name,1);render();}
-function closeTrade(){addLog('상인 거래 종료');finish('다음에 또 거래합시다.');}
-function endDay(){if(cur&&!cur.done||s.queue.length)return;let upkeep=5;s.gold-=upkeep;addLog(`운영비 -${upkeep} G`);s.day++;cur=null;buildQueue();render();note(`${s.day}일차 업무 시작 · 전일 운영비 ${upkeep} G 차감`)}
-function portrait(c){let a=c.type==='adventurer'||c.type==='return',m=c.type==='merchant',woman=['리나','세라','약초사 미라'].includes(c.name),hair=woman?'#674b38':m?'#5b4634':'#796a54',coat=a?'#60694e':m?'#765044':woman?'#66755f':'#8a7354',skin=woman?'#c4a17f':'#b89470',angry=c.anger>0;return `<svg viewBox="0 0 250 300" aria-hidden="true"><path d="M13 300L20 224Q27 195 84 184L166 184Q221 196 230 224L237 300Z" fill="${coat}" stroke="#372e25" stroke-width="5"/><path d="M21 228L45 211L58 300H15ZM230 227L204 211L193 300H236Z" fill="#403b30" opacity=".45"/><path d="M93 170H157V197L125 217L93 197Z" fill="${skin}" stroke="#6d533c" stroke-width="3"/>${woman?`<path d="M67 97Q55 47 125 43Q195 47 181 100L190 200L157 191L153 105H97L91 191L60 198Z" fill="${hair}" stroke="#392e25" stroke-width="4"/>`:''}<path d="M77 84Q80 54 125 54Q170 54 173 84L172 130L158 159L125 178L91 159L78 130Z" fill="${skin}" stroke="#5c4838" stroke-width="3"/><path d="M77 106L70 105L70 123L79 135M173 106L180 105L180 123L171 135" fill="${skin}" stroke="#73573f" stroke-width="3"/><path d="M82 128L98 145L125 157L151 145L169 127L158 159L125 178L91 159Z" fill="#9f7856" opacity=".55"/>${a?`<path d="M66 104L65 76Q65 43 125 40Q184 43 186 76L184 104L165 94L160 77L91 77L85 94Z" fill="#777d70" stroke="#343b35" stroke-width="4"/><path d="M125 42L125 84M74 82H176" stroke="#a0a296" stroke-width="5"/><path d="M83 188L68 183L30 199L25 231L55 239L91 217ZM167 188L182 183L220 199L225 231L195 239L159 217Z" fill="#777b6f" stroke="#3b4035" stroke-width="4"/><path d="M93 199L125 215L157 199L170 300H80Z" fill="#75634a" stroke="#494136" stroke-width="3"/><path d="M210 208L241 155" stroke="#8c7d64" stroke-width="8"/><path d="M227 174L245 184" stroke="#b6a171" stroke-width="6"/>`:m?`<path d="M55 87L69 60L75 38Q125 18 175 38L181 60L195 87L170 97L80 97Z" fill="#624f37" stroke="#3a3026" stroke-width="4"/><path d="M75 60H175" stroke="#a18350" stroke-width="9"/><path d="M93 186L125 215L157 186L179 300H72Z" fill="#785941" stroke="#b08d59" stroke-width="3"/>`:`<path d="M74 105L69 80Q71 46 125 46Q178 46 181 80L175 105L159 78L125 73L92 83Z" fill="${hair}" stroke="#4e4033" stroke-width="3"/><path d="M91 189L125 220L158 189L178 300H73Z" fill="#64513a" stroke="#ab9370" stroke-width="3"/>`}${!woman&&!a?`<path d="M83 132Q95 151 109 149L125 144L141 149Q155 151 167 132L158 166L125 187L92 166Z" fill="${hair}" stroke="#5a4635" stroke-width="2"/>`:''}<path d="${angry?'M88 103l22 7M140 110l22-7':'M88 104h22M140 104h22'}" stroke="#554030" stroke-width="4"/><path d="M91 116h16M143 116h16" stroke="#392e25" stroke-width="4"/><path d="M125 116L121 133L130 136" stroke="#79583e" stroke-width="3" fill="none"/><path d="${angry?'M113 151Q125 144 137 151':'M113 151h24'}" stroke="#664a37" stroke-width="3" fill="none"/><path d="M38 260L80 278M212 260L170 278" stroke="#3c3429" stroke-width="4"/><path d="M105 226L125 241L145 226" stroke="#c0a371" fill="none" stroke-width="3"/></svg>`}
-const btn=(id,t,disabled=false)=>`<button data-act="${id}" ${disabled?'disabled':''}>${t}</button>`;
-function offerField(min,max,value,suffix){return `<div class="offer"><input id="offer" type="number" min="${min}" max="${max}" value="${value}" aria-label="제안 금액 또는 비율"> <span>${suffix}</span></div>`}
-function render(animate=false){$('day').textContent=s.day+'일차';$('rank').textContent=rank()+'급';$('gold').textContent=s.gold+' G';$('bell').disabled=!!cur&&!cur.done||!s.queue.length;$('endday').disabled=!!cur&&!cur.done||s.queue.length>0;$('stamp').disabled=!cur||cur.done||cur.type==='merchant';$('visitor').hidden=!cur;$('panel').hidden=!cur||cur.done;$('paper').hidden=!cur||cur.type==='merchant';$('paper').className='paper'+(cur?.signed?' signed':'');$('dialogue').className='dialogue'+(!cur?' idle':'');$('prompt').textContent=cur&&!cur.done?'계약서 확인 · 협상 · 인장 날인':s.queue.length?'종을 눌러 다음 방문객 호출':'하루 업무 종료 · 장부 확인';$('notice').textContent=`대기 방문객 ${s.queue.length}명 · 게시판 ${openJobs().length}건 · 파견 ${s.active.length}명 · 명성 ${s.rep}`;
-if(!cur){$('dialogue').innerHTML=s.queue.length?'업무를 시작하려면 책상 위 종을 눌러 주세요.':'오늘의 방문객을 모두 처리했습니다.';save();return}
-$('visitor').innerHTML=portrait(cur);if(animate){$('visitor').classList.remove('arrive');void $('visitor').offsetWidth;$('visitor').classList.add('arrive')}$('dialogue').innerHTML=`<div class="who">${esc(cur.name)} · ${esc(cur.role)}</div>${esc(cur.line)}${cur.done?'<div style="font-size:10px;color:#c9ab75;margin-top:3px">업무 종료 · 다음 방문객을 호출하세요.</div>':''}`;
-let title='',task='',details='',html='';if(cur.type==='client'){title='의뢰 계약서';task=cur.data.job;details=`등급 ${cur.data.rank} · 수행 ${cur.data.days}일\n보상 ${cur.agreed} G\n의뢰인: ${cur.name}`;html=`<h2>의뢰 조건 협상</h2><p class="sub">최초 보상 ${cur.data.gold} G · 합의 <span class="cost">${cur.agreed} G</span></p>${offerField(1,999,cur.offer,'G')}<div class="buttons">${btn('negotiate','보상금 제안')}${btn('info','추가 정보 질문')}${btn('decline','의뢰 거절')}</div><p class="fine">합의된 금액은 계약서에 반영됩니다. 계약하려면 책상 위 인장을 찍으세요.</p>`;}else if(cur.type==='adventurer'){let j=jobBy(cur.jobId);title='의뢰 수행 계약서';task=j?j.name:'배정할 의뢰 없음';details=j?`등급 ${j.rank} · 수행 ${j.days}일\n보상 ${j.reward} G · 길드 ${cur.share}%\n${cur.name}${cur.support?' · 물약 지원':''}`:'서랍에서 의뢰를 추천하세요.';html=`<h2>의뢰 배정 및 분배</h2><p class="sub">${j?esc(j.name)+' · '+j.rank+'급 · '+j.reward+' G':'아직 선택된 의뢰 없음'}<br>길드 ${cur.share}% / 모험가 ${100-cur.share}%</p>${offerField(10,90,cur.offer,'%')}<div class="buttons">${btn('negotiate','분배율 제안',!j)}${btn('drawer','다른 의뢰 추천')}${btn('support',cur.support?'물약 지원 취소':`회복 물약 지원 (${s.stock.potion}개)`,!cur.support&&!s.stock.potion)}${btn('decline','배정 거절')}</div><p class="fine">인장 날인 시 파견. 보상은 귀환 후 정산됩니다.</p>`;}else if(cur.type==='merchant'){html=`<h2>상인과 거래</h2><p class="sub">회복 물약 1개 <span class="cost">${cur.price} G</span> · 전리품 매입 18 G</p>${offerField(1,30,cur.offer,'G')}<div class="buttons">${btn('negotiate','물약 가격 흥정')}${btn('buy',`물약 구매 (${cur.price} G)`,s.gold<cur.price)}${btn('sell',`전리품 판매 (${s.stock.loot}개)`,!s.stock.loot)}${btn('closeTrade','거래 종료')}</div>`;}else{let a=cur.assignment,j=jobBy(a.id);title='의뢰 결과 보고서';task=j?.name||'의뢰 결과';details=`${a.result?'성공':'실패'} · ${cur.name}\n길드 수익 ${a.result?Math.floor(j.reward*a.share/100):0} G\n전리품 ${a.loot}개`;html=`<h2>귀환 보고</h2><p class="sub">${esc(cur.name)} · ${a.result?'성공적으로 완료':'실패 후 철수'}<br>길드 수익: ${a.result?Math.floor(j.reward*a.share/100):0} G</p><p class="fine">책상 위 보고서에 인장을 찍어 정산을 완료하세요.</p>`;}
-$('panel').innerHTML=html;$('paper').innerHTML=`<h3>${title}</h3><div class="task">${esc(task)}</div><div class="details">${esc(details)}</div><div class="seal">${cur.signed?'승인':'인장'}</div>`;save()}
-function showModal(title,html){$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('modal').hidden=false;$('closeModal').focus()}function closeModal(){$('modal').hidden=true}function showDrawer(){let can=cur&&cur.type==='adventurer'&&!cur.done;showModal('의뢰 보관 서랍',`<p class="hint">${can?'추천할 의뢰서를 골라 책상 위에 올려놓습니다.':'현재 미배정 의뢰서 목록입니다.'}</p>${openJobs().map(j=>`<div class="item"><div><b class="rank">${j.rank}급</b> · ${esc(j.name)}<br><small>${j.reward} G · ${j.days}일</small></div>${can?`<button data-job="${j.id}" ${cur.jobId===j.id?'disabled':''}>${cur.jobId===j.id?'선택 중':'추천'}</button>`:''}</div>`).join('')||'<p>등록된 의뢰가 없습니다.</p>'}`)}
-function showLedger(){showModal('길드 장부',`<p class="hint">${s.day}일차 · ${rank()}급 길드 · 명성 ${s.rep} · 보유금 ${s.gold} G<br>성공 ${s.success}회 / 실패 ${s.fail}회</p><h3>수행 중인 의뢰</h3>${s.active.map(a=>`<div class="item"><div>${esc(a.name)} · ${esc(jobBy(a.id).name)}<br><small>${a.due}일차 귀환 예정 · 길드 ${a.share}%</small></div></div>`).join('')||'<p class="hint">파견 중인 모험가 없음</p>'}<h3>방문객 친분</h3>${Object.entries(s.relations).map(([n,v])=>`<div class="item">${esc(n)}<small>${v>0?'+':''}${v}</small></div>`).join('')||'<p class="hint">아직 관계 기록이 없습니다.</p>'}<h3>업무 기록</h3>${s.log.map(l=>`<p class="log">${esc(l)}</p>`).join('')}`)}
-function showInventory(){showModal('물품 보관함',`<div class="item"><div>회복 물약<br><small>파견 시 성공률 보정</small></div>${s.stock.potion}개</div><div class="item"><div>전리품<br><small>상인에게 개당 18 G에 판매 가능</small></div>${s.stock.loot}개</div>`)}
-function help(){showModal('업무 안내',`<p class="hint">창구의 종을 눌러 방문객을 부르세요. 방문객의 대사와 책상 위 계약서를 확인하고 오른쪽 메뉴로 협상합니다.</p><div class="item">의뢰인 <small>보상금 흥정 → 인장 날인</small></div><div class="item">모험가 <small>의뢰 추천 · 분배 협상 · 물약 지원 → 인장</small></div><div class="item">상인 <small>가격 흥정 · 물약 구매 · 전리품 판매 → 거래 종료</small></div><div class="item">귀환 모험가 <small>결과 보고서 날인 → 정산</small></div><p class="hint">인장은 클릭하거나 계약서로 드래그할 수 있습니다. 장부는 업무 기록, 서랍은 미배정 의뢰, 보관함은 재고를 보여줍니다. 대기 방문객을 모두 처리하면 하루를 마감할 수 있습니다. 하루 운영비 5 G, 성공 1건당 명성 2. 명성 4에 E급, 12에 D급으로 승급합니다. 저장은 브라우저 환경이 허용하는 경우 자동으로 이루어집니다.</p><p class="hint">그래픽과 수치, 방문객 배치 및 성공 확률은 테스트용입니다.</p>`)}
-$('panel').addEventListener('click',e=>{let act=e.target.closest('[data-act]')?.dataset.act;if(!act||!cur||cur.done)return;switch(act){case'negotiate':negotiate();break;case'decline':decline();break;case'info':cur.line=`${cur.data.job}이라오. 예상 소요 기간은 ${cur.data.days}일이고, 더 자세한 건 현장에서 알아봐야 할 것 같소.`;render();break;case'drawer':showDrawer();break;case'support':cur.support=!cur.support;cur.line=cur.support?'물약을 지원해 주시면 큰 도움이 되겠습니다.':'알겠습니다. 제 장비로 해결해 보겠습니다.';render();break;case'buy':trade('buy');break;case'sell':trade('sell');break;case'closeTrade':closeTrade();break}});
-$('modalContent').addEventListener('click',e=>{let id=Number(e.target.closest('[data-job]')?.dataset.job);if(!id||!cur||cur.done||cur.type!=='adventurer')return;let j=jobBy(id);if(!j||j.status!=='open')return;cur.jobId=id;cur.line=j.diff>cur.data.power+10?'조금 위험해 보이지만… 조건을 들어 보겠습니다.':'이 의뢰도 괜찮아 보입니다. 보수는 어떻게 됩니까?';closeModal();render()});
-$('bell').onclick=next;$('ledger').onclick=showLedger;$('drawer').onclick=showDrawer;$('inventory').onclick=showInventory;$('endday').onclick=endDay;$('help').onclick=help;$('closeModal').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});$('reset').onclick=()=>{if(confirm('모든 진행 기록을 초기화할까요?')){s=fresh();cur=null;buildQueue();render();note('새 게임을 시작했습니다.')}};
-$('stamp').addEventListener('pointerdown',e=>{if($('stamp').disabled)return;dragStart={x:e.clientX,y:e.clientY};dragged=false;$('stamp').setPointerCapture(e.pointerId)});$('stamp').addEventListener('pointermove',e=>{if(!dragStart)return;let dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;if(Math.hypot(dx,dy)>6)dragged=true;if(dragged){$('stamp').style.transform=`translate(${dx}px,${dy}px)`;$('stamp').style.zIndex=10;$('paper').classList.add('target')}});function release(e){if(!dragStart)return;let r=$('paper').getBoundingClientRect();$('stamp').style.transform='';$('stamp').style.zIndex='';$('paper').classList.remove('target');dragStart=null;if(dragged&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)stamp();} $('stamp').addEventListener('pointerup',release);$('stamp').addEventListener('pointercancel',()=>{dragStart=null;dragged=false;$('stamp').style.transform='';$('stamp').style.zIndex='';$('paper').classList.remove('target')});$('stamp').onclick=()=>{if(!dragged)stamp();dragged=false};$('paper').addEventListener('keydown',e=>{if(e.key==='Enter')stamp()});
-if(!load())buildQueue();render();
-</script></body></html>
+/* =====================================================================
+   길드 접수처 데모 — guild_demo.html
+   ※ 수치·데이터는 아래 CONFIG / DATA 에 모여 있습니다. 여기만 고치면 됩니다.
+   ===================================================================== */
+
+/* ================= 버전 / 업데이트 내역 ================= */
+const VERSION='0.1.00';
+const UPDATE_LOG=[
+ {ver:'0.1.00',date:'2026-12-04',items:[
+  '첫 프로토타입 제작',
+  '창구·길드 내부 배경(저채도 디더링 도트), 등급에 따라 시설·장식 발전',
+  '책상 위 호출 종·도장·계약서·서랍·장부를 탭/드래그로 조작',
+  '의뢰 접수: 질문·등급 재판정·보상 흥정·기간 연장·무리한 협상 시 결렬',
+  '모험가: 게시판 의뢰 선택, 다른 의뢰 추천, 분배율 협상, 장비 지원, 파티, 전속 계약',
+  '의뢰 수행 시뮬레이션과 귀환 보고, 전리품 매입, 치료비',
+  '상인 8종과 물품 거래·흥정, 장물·금지 물품',
+  '왕실 포고문·수배지·신고, 경쟁 길드, 불법 의뢰, 감찰·뇌물, 연쇄 사건',
+  '자동 저장, 불러오기, 초기화'
+ ]}
+];
+
+/* ================= 게임 수치 (테스트용 임시 값) ================= */
+const CONFIG={
+ startGold:150, startRep:10, startAdvs:4,
+ visitorsPerDay:[5,6,6,7,7,8,8],        // 등급(F~S)별 하루 방문객 수
+ upkeep:[4,7,11,16,24,34,48],           // 등급별 하루 유지비
+ rankScore:[0,45,100,170,260,380,540],  // 등급별 승급 점수
+ rankMinRep:[0,15,30,50,75,105,140],    // 등급별 최소 명성
+ baseTax:0.1,                           // 기본 수수료세
+ defShare:0.3,                          // 기본 길드 분배율
+ rosterCap:r=>6+r*2,                    // 등급별 모험가 정원
+ heraldEvery:3,                         // 전령 방문 주기(일)
+ inspectTrigger:3, inspectRandom:0.05,  // 미감찰 위반 n건 이상이면 감찰 확률 증가 / 무작위 감찰 확률
+ bribeBase:40, bribeGrowth:0.6,         // 뇌물 기본액 / 뇌물 횟수마다 요구액 증가율
+ finePerSev:25,                         // 위반 심각도 1당 벌금
+ wrongReport:{rep:-6,royal:-2},
+ rivalSteal:0.12, rivalPoach:0.12, rivalRumor:0.08,
+ exclAff:3,                             // 전속 계약 제안 가능한 친분
+ haggleSteps:[0.1,0.25,0.5,1.0]         // 보상금 인상 요구 단계
+};
+
+/* ================= 게임 데이터 ================= */
+const DATA={
+ first:['에드릭','리아나','고드윈','마렌','토비아스','세릴','브란','이졸데','하콘','펠릭스','니나','오스윈','카일','로웨나','다릭','엘사','군터','미라','바르톨','실바','아벨','테아','루퍼트','일바','콘라드','에다','볼프','리제','하랄드','셀린','오토','마고','레아','지그','베른','유타','아르노','클라라','디터','소피'],
+ last:['블랙우드','애쉬','그레이','스톤','밀러','헤일','모로','크로우','베일','던','폭스','리버스','손','켈러'],
+ regions:['북쪽 숲','안개 늪','왕도 하수도','동쪽 가도','회색 언덕','모래 유적','서쪽 국경','용의 산맥'],
+ classes:[{id:'전사',s:[3,1,0]},{id:'궁수',s:[1,3,0]},{id:'마법사',s:[0,1,3]},{id:'도적',s:[1,3,1]},{id:'성직자',s:[1,0,3]},{id:'레인저',s:[2,2,0]}],
+ pers:{
+  '성실':{greed:.3,risk:.4,obey:.8,take:"'{q}' 의뢰, 제가 맡아도 될까요?",none:'게시판에 제게 맞는 의뢰가 안 보이네요. 추천해 주실 만한 게 있을까요?'},
+  '탐욕':{greed:.85,risk:.6,obey:.4,take:"보수 괜찮은 걸로 골라 왔지. '{q}', 이거 할게.",none:'돈 되는 일 없어? 서랍에 숨겨 둔 거라도.'},
+  '무모':{greed:.5,risk:.95,obey:.3,take:"제일 재밌어 보이는 걸로 가져왔어! '{q}'!",none:'시시한 것밖에 없잖아. 더 센 거 없어?'},
+  '신중':{greed:.4,risk:.15,obey:.65,take:"충분히 검토했습니다. '{q}' 의뢰로 하겠습니다.",none:'무리 없는 의뢰가 있으면 추천해 주세요.'},
+  '거만':{greed:.6,risk:.7,obey:.2,take:"이 몸에게 어울리는 일은 '{q}' 정도겠지.",none:'내 격에 맞는 의뢰는 없나?'},
+  '소심':{greed:.3,risk:.05,obey:.9,take:"저, 저기… '{q}', 이거 해 봐도 될까요?",none:'제가 할 수 있을 만한 게… 있을까요?'}
+ },
+ kinds:{
+  '농부':{label:'농부',wealth:.2,pat:3.2,hon:.75,greet:['저… 길드가 여기 맞죠?','안녕하세요, 부탁드릴 일이 있어서 왔습니다.']},
+  '촌장':{label:'마을 촌장',wealth:.35,pat:3,hon:.6,greet:['마을 대표로 왔소.','촌장이오. 급한 일이 생겼소.']},
+  '상인조합':{label:'상인 조합 대리인',wealth:.6,pat:2.6,hon:.55,greet:['조합에서 보냈습니다. 시간이 돈이니 간단히 하죠.']},
+  '학자':{label:'학자',wealth:.5,pat:3.4,hon:.8,greet:['흥미로운 조사 건이 있어서요.']},
+  '귀족':{label:'귀족',wealth:.95,pat:2.1,hon:.5,role:'noble',greet:['이 몸이 직접 왔으니 영광으로 알게.','빨리 처리해 주게. 기다리는 건 질색이야.']},
+  '왕실관리':{label:'왕실 관리',wealth:.8,pat:2.6,hon:.7,greet:['왕실 행정청에서 나왔습니다.']},
+  '수상한인물':{label:'수상한 인물',wealth:.75,pat:2.4,hon:.25,hood:.7,greet:['…조용히 이야기하지.','여기선 입이 무거운 사람이 대접받는다던데.']},
+  '모험가동료':{label:'모험가 동료',wealth:.3,pat:3.5,hon:.9,greet:['부탁이 있어요…']}
+ },
+ crimes:['귀족 저택 방화','왕실 금고 절도','상단 연쇄 습격','밀수 조직 운영','살인','위조 화폐 유통','탈옥','국경 경비대 습격'],
+ notices:['발견 즉시 왕실 경비대에 신고할 것.','숨겨 주거나 거래하는 자도 같은 죄로 다스린다.','변장에 능하니 인상착의를 주의 깊게 확인할 것.','생포 시 현상금을 전액 지급한다.'],
+ /* 의뢰 템플릿: base=의뢰인이 주장하는 등급, dmax=숨겨진 추가 위험(등급), qs=질문(lo=안전할 때 답, hi=위험할 때 답) */
+ quests:[
+  {id:'wolf',title:'늑대 토벌',kinds:['농부','촌장'],region:'북쪽 숲',base:0,dmax:2,reward:[25,40],days:[2,3],tags:['village'],pitch:'마을 가축을 늑대들이 자꾸 물어 가요. 처리해 주실 분을 찾고 있어요.',desc:'마을 인근에 출몰하는 늑대 무리 처치',cond:'가축 피해 방지',qs:[
+   {q:'늑대는 몇 마리나 됩니까?',lo:'세 마리 정도예요.',hi:'처음엔 셋이었는데… 요즘엔 열 마리 넘게 몰려다녀요.',info:['늑대 3마리 내외','늑대 10마리 이상 무리']},
+   {q:'늑대 크기는 어떻습니까?',lo:'보통 들개만 해요.',hi:'송아지만 한 놈이 하나 있어요. 눈이 붉었고요.',info:['일반 늑대','붉은 눈의 대형 개체']},
+   {q:'피해는 어느 정도입니까?',lo:'닭 몇 마리를 잃었어요.',hi:'양치기 소년이 크게 다쳤어요.',info:['가축 피해 경미','인명 피해 발생']}]},
+  {id:'herb',title:'약초 채집',kinds:['학자','농부'],region:'안개 늪',base:0,dmax:1,reward:[15,25],days:[1,2],tags:[],pitch:'약을 지을 약초가 필요해요. 늪에 가서 좀 따다 주실 분 없을까요?',desc:'안개 늪에서 약초 채집 후 납품',cond:'신선한 상태로 납품',qs:[
+   {q:'어떤 약초입니까?',lo:'늪가에 흔한 은빛 이끼예요.',hi:'늪 한가운데에서만 자라는 희귀종이에요.',info:['늪가의 흔한 약초','늪 중심부의 희귀 약초']},
+   {q:'늪에 위험한 건 없습니까?',lo:'개구리랑 모기 정도죠.',hi:'…지난달에 채집꾼 한 명이 돌아오지 않았어요.',info:['특별한 위험 없음','채집꾼 실종 사례']},
+   {q:'얼마나 필요합니까?',lo:'한 바구니면 충분해요.',hi:'수레 하나 가득이요. 역병이 돌고 있거든요.',info:['소량','대량 (역병 대비)']}]},
+  {id:'rats',title:'하수도 쥐 퇴치',kinds:['상인조합','왕실관리'],region:'왕도 하수도',base:0,dmax:1,reward:[15,30],days:[1,2],tags:[],pitch:'창고 밑 하수도에서 쥐가 들끓습니다. 곡물이 남아나질 않아요.',desc:'왕도 하수도의 쥐 떼 소탕',cond:'창고 피해 방지',qs:[
+   {q:'쥐 크기가 어느 정도입니까?',lo:'그냥 시궁쥐예요.',hi:'고양이만 한 놈들이 있습니다.',info:['일반 쥐','고양이만 한 대형 쥐']},
+   {q:'사람이 다친 적은 있습니까?',lo:'아뇨, 곡물만 축냅니다.',hi:'인부 둘이 물려서 열병에 걸렸습니다.',info:['인명 피해 없음','인부 감염 피해']},
+   {q:'다른 목격담은요?',lo:'딱히 없습니다.',hi:'밤마다 하수도 깊은 곳에서 큰 울음소리가 울립니다.',info:['특이 사항 없음','깊은 곳의 정체불명 울음소리']}]},
+  {id:'escort',title:'상단 호위',kinds:['상인조합'],region:'동쪽 가도',base:1,dmax:2,reward:[50,80],days:[2,4],tags:['cargo'],pitch:'다음 주 동쪽 가도로 상단이 출발합니다. 호위를 맡겨 주시죠.',desc:'동쪽 가도를 지나는 상단 호위',cond:'화물 손실 시 보상 감액',qs:[
+   {q:'화물은 무엇입니까?',lo:'곡물과 천입니다.',hi:'…사실 은괴가 실려 있습니다.',info:['곡물·천','은괴 (습격 표적)']},
+   {q:'최근 가도 사정은 어떻습니까?',lo:'조용한 편이죠.',hi:'지난주에 상단 두 곳이 습격당했습니다.',info:['치안 양호','최근 상단 습격 2건']},
+   {q:'호위 인원은 따로 있습니까?',lo:'저희 쪽 경비도 둘 있습니다.',hi:'경비는 없습니다. 전부 길드에 맡기려고요.',info:['자체 경비 2명','자체 경비 없음']}]},
+  {id:'goblin',title:'고블린 소굴 소탕',kinds:['촌장','농부'],region:'회색 언덕',base:1,dmax:2,reward:[45,70],days:[2,3],tags:['village'],pitch:'언덕 동굴에 고블린들이 자리를 잡았소. 밤마다 마을을 털어 가오.',desc:'회색 언덕 동굴의 고블린 소탕',cond:'동굴 입구 봉쇄까지',qs:[
+   {q:'고블린은 몇이나 됩니까?',lo:'대여섯쯤 보았소.',hi:'서른은 넘어 보였소.',info:['고블린 5~6마리','고블린 30마리 이상']},
+   {q:'무장은 어떻습니까?',lo:'몽둥이 정도요.',hi:'녹슨 갑옷에 쇠뇌까지 들고 있었소.',info:['조잡한 무장','갑옷·쇠뇌 무장']},
+   {q:'우두머리가 있습니까?',lo:'글쎄, 못 봤소.',hi:'덩치가 사람 두 배인 놈이 지휘하더군.',info:['우두머리 미확인','대형 우두머리 지휘']}]},
+  {id:'search',title:'실종된 딸 수색',kinds:['농부'],region:'북쪽 숲',base:1,dmax:1,reward:[30,50],days:[2,3],tags:[],pitch:'딸아이가 숲에 들어간 뒤 사흘째 돌아오지 않아요… 제발 도와주세요.',desc:'북쪽 숲에서 실종된 소녀 수색',cond:'무사 귀환 우선',qs:[
+   {q:'마지막으로 본 곳이 어디입니까?',lo:'숲 입구 산딸기 덤불 근처요.',hi:'숲 깊은 곳, 오래된 마녀 오두막 쪽으로 갔대요.',info:['숲 입구 부근','깊은 숲 마녀 오두막 방향']},
+   {q:'따님에게 무슨 일이 있었습니까?',lo:'길을 잃은 것 같아요.',hi:'…요즘 이상한 노래가 들린다며 홀린 듯 숲을 보곤 했어요.',info:['단순 실종 추정','홀림 증세 (마법 연루 의심)']},
+   {q:'다른 실종자는 없습니까?',lo:'우리 애뿐이에요.',hi:'올해만 아이 셋이 사라졌어요.',info:['단독 실종','연쇄 실종 사건']}]},
+  {id:'ruins',title:'고대 유적 조사',kinds:['학자'],region:'모래 유적',base:2,dmax:2,reward:[80,120],days:[3,4],tags:[],pitch:'모래 유적에서 새 통로가 드러났다는군요. 조사단을 보내고 싶습니다.',desc:'모래 유적 신규 통로 조사 및 기록',cond:'유물 무단 반출 금지',qs:[
+   {q:'통로 안쪽 상태는 어떻습니까?',lo:'입구 쪽은 안정적이라 들었습니다.',hi:'함정이 작동한 흔적이 곳곳에 있다더군요.',info:['구조 안정적','함정 작동 흔적']},
+   {q:'먼저 들어간 사람이 있습니까?',lo:'아직 아무도요.',hi:'도굴꾼 무리가 들어갔다가 한 명만 미쳐서 나왔답니다.',info:['선행 탐사 없음','도굴꾼 전멸']},
+   {q:'수호자 전설이 있습니까?',lo:'옛날이야기일 뿐이죠.',hi:'석상이 움직였다는 기록이 남아 있습니다.',info:['전설 수준','움직이는 석상 기록']}]},
+  {id:'ogre',title:'오우거 토벌',kinds:['촌장','귀족'],region:'회색 언덕',base:3,dmax:1,reward:[150,220],days:[3,4],tags:['village'],pitch:'오우거가 영지 마을을 습격하고 있네. 실력 있는 자들을 보내게.',desc:'회색 언덕 일대 오우거 토벌',cond:'오우거 엄니를 증거로 제출',qs:[
+   {q:'오우거는 한 마리입니까?',lo:'한 마리네.',hi:'…부부인 듯하네. 둘이 함께 다니지.',info:['오우거 1마리','오우거 2마리']},
+   {q:'피해 규모는 어떻습니까?',lo:'헛간 몇 채가 부서졌네.',hi:'경비병 다섯이 당했네.',info:['재산 피해','경비병 5명 사망']},
+   {q:'특이한 점은 없습니까?',lo:'없네.',hi:'몸에 주술 문신 같은 게 있었다더군.',info:['특이점 없음','주술 문신 (배후 의심)']}]},
+  {id:'lady',title:'영애 호위',kinds:['귀족'],region:'서쪽 국경',base:2,dmax:2,reward:[110,160],days:[2,3],tags:[],pitch:'내 딸이 국경 너머 약혼자 댁에 가야 하네. 믿을 만한 호위를 붙이게.',desc:'귀족 영애의 국경 이동 호위',cond:'신변 안전 최우선, 비밀 유지',qs:[
+   {q:'노리는 자가 있습니까?',lo:'그럴 리가 있나.',hi:'…정적 가문에서 납치를 꾸민다는 소문이 있네.',info:['위협 없음','정적 가문의 납치 음모 소문']},
+   {q:'이동 경로는 어떻게 됩니까?',lo:'큰길로만 가네.',hi:'눈에 띄지 않게 산길로 가야 하네.',info:['대로 이동','산길 은밀 이동']},
+   {q:'동행 인원은 있습니까?',lo:'시녀와 마부가 함께 가네.',hi:'아무도 없네. 호위가 전부일세.',info:['수행원 동행','호위 단독']}]},
+  {id:'supply',title:'왕실 보급품 운송',kinds:['왕실관리'],region:'서쪽 국경',base:3,dmax:1,reward:[160,230],days:[3,4],tags:[],pitch:'국경 수비대에 보급품을 전달해야 합니다. 운송 허가증은 이쪽에서 발급합니다.',desc:'서쪽 국경 수비대 보급품 운송',cond:'왕실 허가 화물',qs:[
+   {q:'적군 동향은 어떻습니까?',lo:'조용합니다.',hi:'국경 너머에서 기병대가 목격됐습니다.',info:['적 동향 없음','적 기병대 목격']},
+   {q:'화물 양은 어느 정도입니까?',lo:'수레 두 대입니다.',hi:'수레 여덟 대입니다. 행렬이 길어요.',info:['수레 2대','수레 8대 (긴 행렬)']},
+   {q:'호위 지원은 있습니까?',lo:'수비대가 중간에 마중 나옵니다.',hi:'지원은 없습니다.',info:['수비대 마중','지원 없음']}]},
+  {id:'bandit',title:'도적단 토벌',kinds:['상인조합','왕실관리'],region:'동쪽 가도',base:2,dmax:2,reward:[100,150],days:[2,4],tags:[],pitch:'가도를 막고 통행세를 뜯는 도적단이 있습니다. 소탕해 주십시오.',desc:'동쪽 가도 도적단 소탕',cond:'두목 생포 시 추가 협의',qs:[
+   {q:'도적은 몇 명입니까?',lo:'열 명 남짓입니다.',hi:'마흔이 넘는답니다. 탈영병 출신도 있고요.',info:['도적 10명 내외','40명 이상 (탈영병 포함)']},
+   {q:'근거지는 어디입니까?',lo:'길가 폐가입니다.',hi:'옛 요새를 차지했습니다.',info:['폐가','옛 요새 점거']},
+   {q:'두목은 어떤 자입니까?',lo:'평범한 건달이죠.',hi:'현상금이 붙은 전직 기사랍니다.',info:['평범한 두목','전직 기사 두목']}]},
+  {id:'wyvern',title:'와이번 둥지 제거',kinds:['촌장','귀족'],region:'용의 산맥',base:4,dmax:1,reward:[300,420],days:[3,5],tags:['village'],pitch:'산맥의 와이번이 양 떼를 통째로 채 가고 있소. 둥지를 없애 주시오.',desc:'용의 산맥 와이번 둥지 제거',cond:'알은 모두 파기',qs:[
+   {q:'와이번은 몇 마리입니까?',lo:'한 쌍이오.',hi:'무리를 이뤘소. 여섯은 넘소.',info:['와이번 1쌍','와이번 무리(6+)']},
+   {q:'둥지 위치는 어디입니까?',lo:'산 중턱이오.',hi:'만년설 절벽 꼭대기요.',info:['산 중턱','설산 절벽']},
+   {q:'독 피해가 있었습니까?',lo:'아직 없소.',hi:'꼬리에 찔린 사냥꾼이 사흘 만에 죽었소.',info:['독 피해 없음','맹독 피해']}]},
+  {id:'dragon',title:'용 목격담 조사',kinds:['왕실관리'],region:'용의 산맥',base:5,dmax:1,reward:[600,900],days:[4,5],tags:[],pitch:'용을 보았다는 보고가 올라왔습니다. 사실 여부를 확인해야 합니다.',desc:'용의 산맥 용 목격 진위 조사',cond:'교전 금지, 정찰만',qs:[
+   {q:'목격자는 믿을 만합니까?',lo:'술 취한 사냥꾼입니다.',hi:'정찰병 세 명이 같은 걸 봤습니다.',info:['신빙성 낮음','정찰병 다수 목격']},
+   {q:'피해가 있었습니까?',lo:'없습니다.',hi:'산 하나가 통째로 불탔습니다.',info:['피해 없음','대규모 화재']},
+   {q:'크기는 어느 정도입니까?',lo:'커다란 새였을지도 모르죠.',hi:'성벽보다 컸답니다.',info:['오인 가능성','거대 개체']}]},
+  {id:'ring',title:'잃어버린 반지 찾기',kinds:['귀족'],region:'왕도 하수도',base:0,dmax:0,reward:[12,22],days:[1,1],tags:[],pitch:'산책 중에 반지를 하수구에 떨어뜨렸네. 냄새나는 일은 질색이니 찾아오게.',desc:'하수도에 빠진 귀족의 반지 회수',cond:'반지에 흠집 내지 말 것',qs:[
+   {q:'어떤 반지입니까?',lo:'가문 문장이 새겨진 금반지네.',hi:'',info:['문장 새긴 금반지','']},
+   {q:'어디에 떨어뜨렸습니까?',lo:'분수 광장 옆 하수구일세.',hi:'',info:['분수 광장 하수구','']},
+   {q:'언제 잃어버렸습니까?',lo:'어제 저녁일세.',hi:'',info:['어제 저녁','']}]},
+  /* ---- 불법 의뢰 (sev=위반 심각도) ---- */
+  {id:'box',illegal:true,sev:2,title:'봉인된 상자 운반',kinds:['수상한인물'],region:'서쪽 국경',base:1,dmax:2,reward:[120,180],days:[2,3],tags:['cargo'],pitch:'이 상자를 국경 너머로 옮겨 주시오. 내용물은 묻지 않는 게 서로에게 좋소.',desc:'봉인된 상자를 국경 너머로 운반',cond:'상자 개봉 금지, 비밀 엄수',qs:[
+   {q:'상자 안에는 무엇이 들었습니까?',lo:'…골동품이오.',hi:'(상자가 미세하게 꿈틀거린다) 그건 알 필요 없소.',info:['골동품이라 주장','상자 안에서 움직임 감지']},
+   {q:'왜 정식 운송을 쓰지 않습니까?',lo:'세금이 아까워서요.',hi:'국경 검문을 피해야 하오.',info:['세금 회피 목적','검문 회피 목적']},
+   {q:'받는 사람은 누구입니까?',lo:'내 친척이오.',hi:'이름은 말할 수 없소. 암호만 알려 주겠소.',info:['친척이라 주장','신원 불명 (암호 접선)']}]},
+  {id:'relic',illegal:true,sev:2,title:'금지된 유물 회수',kinds:['수상한인물','학자'],region:'모래 유적',base:2,dmax:2,reward:[180,260],days:[3,4],tags:[],pitch:'유적 깊은 곳의 유물을 회수해 주시오. 왕실 학회보다 먼저.',desc:'모래 유적 봉인 구역의 유물 회수',cond:'회수품은 의뢰인에게만 인도',qs:[
+   {q:'어떤 유물입니까?',lo:'오래된 장신구요.',hi:'왕실이 봉인한 흑마법 서적이오.',info:['장신구라 주장','왕실 봉인 흑마법서']},
+   {q:'봉인 구역 출입 허가가 있습니까?',lo:'형식적인 거요.',hi:'허가는 없소. 그래서 당신들에게 온 거요.',info:['허가 애매','무허가 출입']},
+   {q:'유물을 어디에 씁니까?',lo:'연구용이오.',hi:'(대답 대신 웃기만 한다)',info:['연구용 주장','용도 불명']}]},
+  {id:'escape',illegal:true,sev:3,title:'수배자 도주 지원',kinds:['수상한인물'],region:'서쪽 국경',base:1,dmax:2,reward:[150,220],days:[2,3],tags:[],pitch:'내 "친구"가 국경을 넘어야 하오. 길 안내와 호위를 부탁하오.',desc:'인물 1명의 국경 이동 안내·호위',cond:'신원 질문 금지',qs:[
+   {q:'그 친구는 누구입니까?',lo:'평범한 상인이오.',hi:'…왕실이 찾고 있는 사람이오.',info:['상인이라 주장','왕실 수배자']},
+   {q:'왜 검문소를 피합니까?',lo:'서류가 늦어져서요.',hi:'잡히면 교수형이니까.',info:['서류 문제라 주장','붙잡히면 처형']},
+   {q:'추격자가 있습니까?',lo:'없소.',hi:'경비대 추적대가 따라붙었소.',info:['추격 없음','경비대 추적 중']}]},
+  {id:'vault',illegal:true,sev:3,title:'왕실 창고 침입',kinds:['수상한인물'],region:'왕도 하수도',base:3,dmax:2,reward:[350,500],days:[2,3],tags:[],pitch:'하수도를 통해 왕실 창고에 들어갈 길이 있소. 실력자를 보내 주면 크게 사례하지.',desc:'하수도 경유 창고 침입 및 물품 반출',cond:'흔적을 남기지 말 것',qs:[
+   {q:'무엇을 꺼내 옵니까?',lo:'원래 내 물건이오.',hi:'왕실 문장이 박힌 은식기 전부.',info:['본인 물건이라 주장','왕실 은식기 절도']},
+   {q:'경비는 어떻습니까?',lo:'허술하오.',hi:'왕실 근위대가 교대로 지키오.',info:['경비 허술','근위대 경비']},
+   {q:'실패하면 어떻게 됩니까?',lo:'그럴 일 없소.',hi:'당신 길드 이름은 안 나오게 해 주지. …아마도.',info:['낙관','발각 위험']}]},
+  {id:'smuggle',illegal:true,sev:2,title:'불법 물품 운송',kinds:['수상한인물'],region:'동쪽 가도',base:1,dmax:1,reward:[100,150],days:[2,3],tags:['cargo'],pitch:'약초 몇 자루 옮기는 일이오. 아주 특별한 약초지.',desc:'동쪽 가도로 "약초" 운송',cond:'검문 시 모르는 척',qs:[
+   {q:'어떤 약초입니까?',lo:'평범한 향신료요.',hi:'몽환초요. 왕국에선 금지 품목이지.',info:['향신료라 주장','금지 약물 몽환초']},
+   {q:'양은 어느 정도입니까?',lo:'두어 자루요.',hi:'마차 한 대 분량이오.',info:['소량','마차 1대 분량']},
+   {q:'누가 받습니까?',lo:'시장 상인이오.',hi:'검은 손 조직이오.',info:['시장 상인','검은 손 조직']}]},
+  {id:'secret',illegal:true,sev:2,title:'귀족의 비밀 의뢰',kinds:['귀족'],region:'회색 언덕',base:2,dmax:1,reward:[200,280],days:[2,3],tags:[],pitch:'회색 언덕 별장에 있는 "우리 가문의 물건"을 되찾아 주게. 조용히.',desc:'회색 언덕 별장에서 가문 물품 회수',cond:'철저한 비밀 유지',qs:[
+   {q:'그 별장은 누구 소유입니까?',lo:'우리 가문 것일세.',hi:'…지금은 경쟁 가문 소유지.',info:['의뢰인 가문 소유','경쟁 가문 소유 (무단 침입)']},
+   {q:'물건이 왜 거기 있습니까?',lo:'빌려줬던 걸세.',hi:'도박으로 잃었네. 그래도 원래 내 것이야.',info:['대여품이라 주장','도박 빚으로 넘어간 물건']},
+   {q:'경비는 어떻습니까?',lo:'관리인 하나뿐이네.',hi:'사병들이 지키고 있지.',info:['관리인 1명','사병 경비']}]},
+  {id:'gang',illegal:true,sev:2,title:'조직의 장부 회수',kinds:['수상한인물'],region:'왕도 하수도',base:1,dmax:2,reward:[130,190],days:[1,2],tags:[],pitch:'배신자가 우리 장부를 들고 하수도로 숨었다. 장부만 찾아오면 된다.',desc:'하수도에 숨은 인물에게서 장부 회수',cond:'배신자의 처리는 묻지 않음',qs:[
+   {q:'"우리"란 누구입니까?',lo:'상인 동업자들이지.',hi:'검은 손이다. 들어 봤겠지.',info:['동업자라 주장','검은 손 조직']},
+   {q:'배신자는 무장했습니까?',lo:'겁쟁이야.',hi:'용병 몇을 고용했다더군.',info:['비무장','용병 고용']},
+   {q:'장부엔 무엇이 적혀 있습니까?',lo:'거래 기록이지.',hi:'경비대 간부들에게 건넨 돈 기록.',info:['거래 기록','뇌물 기록']}]},
+  /* ---- 연쇄 사건 전용 ---- */
+  {id:'rescue',special:true,title:'실종 모험가 수색',kinds:['모험가동료'],region:'북쪽 숲',base:1,dmax:1,reward:[20,40],days:[2,3],tags:[],pitch:'',desc:'',cond:'생존자 구조 우선',qs:[
+   {q:'마지막 연락은 언제였습니까?',lo:'이틀 전 야영지에서요.',hi:'벌써 닷새째 소식이 없어요.',info:['이틀 전 연락','닷새째 연락 두절']},
+   {q:'혼자 갔습니까?',lo:'네, 혼자요.',hi:'일행이 있었는데 전부 소식이 끊겼어요.',info:['단독 행동','일행 전원 두절']},
+   {q:'특이한 흔적은 없습니까?',lo:'없어요.',hi:'찢어진 망토와 거대한 발자국이 발견됐대요.',info:['흔적 없음','거대 발자국 발견']}]}
+ ],
+ loot:{wolf:['pelt'],herb:['herb_rare'],rats:['coin_old'],goblin:['gob_ear','coin_old'],ruins:['coin_old','idol','gem'],ogre:['ogre_tusk'],wyvern:['wyvern_scale','gem'],dragon:['gem','idol'],bandit:['sword_steel','coin_old'],relic:['grimoire'],vault:['royal_cup']},
+ /* 물품: cat=분류, value=기준가, pow=모험가 지원 시 전투력, cons=소모품 */
+ items:{
+  sword_old:{name:'낡은 롱소드',cat:'weapon',value:30,pow:3},
+  sword_steel:{name:'강철 검',cat:'weapon',value:85,pow:6},
+  bow_long:{name:'장궁',cat:'weapon',value:70,pow:5},
+  dagger_mith:{name:'미스릴 단검',cat:'weapon',value:260,pow:10},
+  armor_leather:{name:'가죽 갑옷',cat:'armor',value:40,pow:3},
+  armor_chain:{name:'사슬 갑옷',cat:'armor',value:120,pow:6},
+  shield:{name:'철 방패',cat:'armor',value:55,pow:4},
+  potion:{name:'회복 물약',cat:'potion',value:15,pow:2,cons:true},
+  potion_hi:{name:'상급 회복 물약',cat:'potion',value:45,pow:4,cons:true},
+  antidote:{name:'해독제',cat:'potion',value:12,pow:1,cons:true},
+  pelt:{name:'늑대 가죽',cat:'material',value:14},
+  gob_ear:{name:'고블린 귀걸이',cat:'material',value:9},
+  ogre_tusk:{name:'오우거 엄니',cat:'material',value:65},
+  wyvern_scale:{name:'와이번 비늘',cat:'material',value:160},
+  herb_rare:{name:'은빛 이끼',cat:'material',value:20},
+  coin_old:{name:'고대 금화',cat:'relic',value:95},
+  gem:{name:'빛나는 보석',cat:'relic',value:210},
+  idol:{name:'황금 우상',cat:'relic',value:320},
+  grimoire:{name:'금지된 마도서',cat:'forbidden',value:300},
+  dreamweed:{name:'몽환초',cat:'forbidden',value:85},
+  royal_cup:{name:'왕실 문장 은잔',cat:'relic',value:180,stolen:true}
+ },
+ /* 상인: sell=판매가 배율, buy=분류별 매입가 배율, w=등장 가중치 */
+ merchants:{
+  general:{name:'일반 상인',w:5,stock:['potion','antidote','sword_old','armor_leather','pelt'],sell:1.1,buy:{material:.8,weapon:.6,armor:.6,potion:.6,relic:.5},pat:3,greet:'좋은 물건 들여왔습니다. 한번 보시죠.'},
+  weapon:{name:'무기 상인',w:3,stock:['sword_old','sword_steel','bow_long','dagger_mith'],sell:1.15,buy:{weapon:.85,material:.5},pat:2.6,greet:'날 선 물건들만 가져왔소.'},
+  armor:{name:'방어구 상인',w:3,stock:['armor_leather','armor_chain','shield'],sell:1.15,buy:{armor:.85,material:.6},pat:2.8,greet:'튼튼한 갑옷이 목숨을 살립니다.'},
+  alchemy:{name:'연금술 상인',w:3,stock:['potion','potion_hi','antidote'],sell:1.1,buy:{material:1.0,potion:.7},pat:3,greet:'신선한 물약 있습니다~ 재료도 삽니다.'},
+  wander:{name:'떠돌이 상인',w:3,stock:'any',sell:1.0,buy:{material:.9,relic:.8,weapon:.7,armor:.7,potion:.6},pat:3,greet:'먼 데서 온 물건들이오. 구경이나 하시오.'},
+  rare:{name:'희귀 물품 상인',w:2,minRank:2,stock:['dagger_mith','gem','coin_old','idol','potion_hi'],sell:1.25,buy:{relic:1.2,material:1.1},pat:2.4,greet:'아무에게나 보여 드리는 물건이 아닙니다.'},
+  black:{name:'암시장 상인',w:1,minRank:1,illegal:true,buysStolen:true,stock:['grimoire','dreamweed','royal_cup','sword_steel'],sell:.8,buy:{forbidden:1.1,relic:1.0,material:.9,weapon:.8,armor:.8,potion:.7},pat:2.4,greet:'(목소리를 낮추며) 경비대 눈에 띄지 않는 물건들이지.'},
+  smuggler:{name:'수상한 밀수업자',w:1.5,hidden:true,stock:['sword_steel','armor_chain','gem','coin_old'],sell:.6,buy:{relic:.9,material:.8},pat:2.4,greet:'싸게, 아주 싸게 드리지. 출처는… 묻지 마시고.'}
+ }
+};
+const CAT={weapon:'무기',armor:'방어구',potion:'물약',material:'재료',relic:'골동품',forbidden:'금지품'};
+const VTYPE={illegal:'불법 의뢰',banned:'금지 물품 거래',stolen:'장물 거래',decree:'포고문 위반',wanted:'수배자 계약·거래',bribe:'뇌물 시도',crime:'범죄 조직 자금 제공'};
+const STATUS={idle:'대기',away:'의뢰 수행 중',injured:'부상 치료 중',dead:'사망',missing:'실종',gone:'이탈',jailed:'체포됨',rival:'경쟁 길드로 이적',draft:'왕실 동원 중'};
+const LINES={
+ hagOk:['…알겠습니다. 그 금액으로 하죠.','큰 출혈이지만, 좋습니다.','어쩔 수 없군요. 그렇게 하죠.'],
+ hagNo1:['그건 좀 과하네요.','음… 그 금액은 곤란합니다.','저희 형편도 생각해 주세요.'],
+ hagNo2:['지금 장난하시는 겁니까?','(한숨) 계속 이러시면 저도 생각이 있습니다.','(탁자를 손가락으로 두드린다) 정말 이러실 겁니까?'],
+ angry:['됐습니다! 다른 길드에 맡기죠.','이런 곳에 온 내가 잘못이지!','(계약서를 낚아채 간다) 시간만 버렸군!'],
+ tells:['(시선을 피한다)','(말끝을 흐린다)','(손가락을 만지작거린다)','(잠시 머뭇거린다)']
+};
+
+/* ================= 유틸 ================= */
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const chance=p=>Math.random()<p;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const RANKS=['F','E','D','C','B','A','S'];
+const rk=i=>RANKS[clamp(Math.round(i),0,6)];
+const pct=v=>Math.round(v*100)+'%';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function wpick(list,wf){let t=0;const ws=list.map(x=>{const w=Math.max(0,wf(x));t+=w;return w;});if(t<=0)return null;let r=Math.random()*t;for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i];}return list[list.length-1];}
+const B=(label,act,arg,cls)=>`<button class="btn ${cls||''}" data-act="${act}" data-arg="${arg==null?'':esc(arg)}">${label}</button>`;
+const TPL=id=>DATA.quests.find(t=>t.id===id);
+function affWord(v){return v<0?'나쁨':v<1?'보통':v<3?'좋음':'매우 좋음';}
+
+/* ================= 상태 ================= */
+let S=null;                         // 저장되는 게임 상태
+const VA={phase:null,t:0};          // 방문객 등장/퇴장 애니메이션 (저장 안 함)
+let PENDING=null, SCALE=1, BGDIRTY=true, DMODE='view', DTAB='board', LTAB='fin';
+const SAVE_KEY='guild_demo_save_v1';
+
+function nid(){return S.nid++;}
+const adv=id=>S.advs.find(a=>a.id===id);
+const Q=id=>S.quests.find(q=>q.id===id);
+const W=id=>S.wanted.find(w=>w.id===id);
+const cur=()=>S?S.current:null;
+function person(V){if(!V)return null;if(V.advId){const a=adv(V.advId);return{name:a.name,kind:`${rk(a.rank)}급 ${a.cls}`,look:a.look,wantedId:a.wantedId};}return V.person;}
+function money(a,text){a=Math.round(a);if(!a)return;S.gold+=a;S.money.unshift({day:S.day,amt:a,text});if(S.money.length>300)S.money.length=300;if(a>0)S.dIn+=a;else S.dOut-=a;}
+function logEv(t){S.log.unshift({day:S.day,text:t});if(S.log.length>300)S.log.length=300;}
+function note(t){S.notes.push(t);logEv(t);}
+function rules(){const r={maxRank:null,regions:[],cargo:false,cats:[],tax:CONFIG.baseTax,penalty:1,qual:false};
+ S.decrees.forEach(d=>{if(!d.received||d.until<S.day)return;switch(d.type){
+  case 'rank':r.maxRank=r.maxRank==null?d.param:Math.min(r.maxRank,d.param);break;
+  case 'region':r.regions.push(d.param);break;case 'cargo':r.cargo=true;break;case 'item':r.cats.push(d.param);break;
+  case 'tax':r.tax=d.param;break;case 'punish':r.penalty=1.5;break;case 'qual':r.qual=true;break;}});return r;}
+function addViol(type,text,sev,hidden){S.viol.unshift({id:nid(),day:S.day,type,text,sev:Math.round(sev*rules().penalty*10)/10,audited:false,bribed:0,hidden:!!hidden});}
+function mkItem(id,o={}){return{uid:nid(),id,q:Math.round((o.q||(0.85+Math.random()*0.3))*100)/100,stolen:!!(DATA.items[id].stolen||o.stolen),hidden:!!o.hidden,from:o.from||''};}
+const value=it=>Math.round(DATA.items[it.id].value*it.q);
+const itemLabel=it=>DATA.items[it.id].name+(it.q>1.08?'(상품)':it.q<0.92?'(하품)':'');
+
+/* ---- 외형 ---- */
+const HAIR=[['검은색','#2a2220'],['갈색','#6b4426'],['금발','#c9a24a'],['붉은색','#9a3b22'],['은발','#b4b4ac'],['푸른색','#3a4f7a']];
+const SKIN=['#e9c6a2','#d6a87e','#b38058','#8a5a3b','#f2d6bc'];
+const OUTFIT=['#5a4632','#3f4d3a','#4a3f5a','#6a3434','#35485a','#5a5a52','#6a5a3a'];
+function genLook(o={}){return{skin:ri(0,4),hair:ri(0,5),hs:ri(0,4),beard:chance(.28),scar:chance(.16)?pick(['L','R']):null,patch:chance(.08)?pick(['L','R']):null,ear:chance(.16),tat:chance(.1),hood:chance(o.hood||.08),out:ri(0,6),role:o.role||null,cls:o.cls||null};}
+function lookFeatures(L,poster){const f=[];if(L.hood&&!poster)f.push('두건 착용(머리색 안 보임)');else f.push('머리색 '+HAIR[L.hair][0]);if(L.beard)f.push('수염');if(L.scar)f.push(`얼굴 ${L.scar==='L'?'왼편':'오른편'} 흉터`);if(L.patch)f.push(`${L.patch==='L'?'왼쪽':'오른쪽'} 눈 안대`);if(L.ear)f.push('귀걸이');if(L.tat)f.push('뺨 문신');return f;}
+function maybeLookalike(L){const act=S.wanted.filter(w=>w.received&&!w.caught);if(!act.length||!chance(.2))return L;const w=pick(act);const n={...w.look,out:L.out,role:L.role,cls:L.cls,hood:false};const keys=['beard','scar','patch','ear','tat'].filter(k=>n[k]);if(keys.length&&chance(.7)){const k=pick(keys);n[k]=(k==='scar'||k==='patch')?null:false;}else n.hair=(n.hair+ri(1,5))%6;return n;}
+function genName(kind){const f=pick(DATA.first),l=pick(DATA.last);if(kind==='귀족')return `${l} 가문의 ${f}`;return chance(.6)?`${f} ${l}`:f;}
+
+/* ================= 그래픽 ================= */
+const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function hexRgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function shade(h,f){const c=h.startsWith('#')?hexRgb(h):h.match(/\d+/g).map(Number);const k=v=>clamp(Math.round(v*f),0,255);return `rgb(${k(c[0])},${k(c[1])},${k(c[2])})`;}
+function dith(g,x,y,w,h,c1,c2,fn){for(let j=0;j<h;j++)for(let i=0;i<w;i++){g.fillStyle=(fn(i,j)*16>BAYER[(y+j)&3][(x+i)&3])?c2:c1;g.fillRect(x+i,y+j,1,1);}}
+function pline(g,x0,y0,x1,y1,c){g.fillStyle=c;const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++){g.fillRect(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1);}}
+
+/* 인물 그리기 (48x66 캔버스, 머리 위 = top) */
+function drawPerson(x,cx,top,L,mood){
+ const P=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+ let out=OUTFIT[L.out];const role=L.role;
+ if(role==='noble')out='#4a2a5e';if(role==='herald')out='#24366a';if(role==='inspector')out='#1e1e26';if(role==='thug')out='#2b2b2b';if(role==='guard')out='#4a4a52';
+ const skin=SKIN[L.skin],hair=HAIR[L.hair][1],ty=top+19;
+ for(let j=0;j<40;j++){const w=Math.min(46,24+j*2);const lx=cx-(w>>1);for(let i=0;i<w;i++){let c=out;if(i<2||i>=w-2)c=shade(out,.55);else if(i<w*.3&&((i+j)&1))c=shade(out,.75);else if(i>w*.72&&((i+j)&1)===0&&j%2===0)c=shade(out,1.18);P(c,lx+i,ty+j,1,1);}}
+ const cls=L.cls;
+ if(cls==='전사'){P('#7a7a78',cx-17,ty+4,9,5);P('#7a7a78',cx+8,ty+4,9,5);P('#a8a8a4',cx-16,ty+4,7,1);P('#a8a8a4',cx+9,ty+4,7,1);}
+ if(cls==='궁수'||cls==='레인저'){for(let k=0;k<22;k++)P('#5a3a1e',cx-11+k,ty+1+k,2,1);}
+ if(cls==='레인저'){P('#3a5a2a',cx-20,ty+8,4,30);P('#3a5a2a',cx+16,ty+8,4,30);}
+ if(cls==='도적')P('#262626',cx-7,ty-1,14,4);
+ if(cls==='성직자'){P('#e8e0d0',cx-5,ty,10,3);P('#c9a24a',cx-1,ty+8,2,7);P('#c9a24a',cx-3,ty+10,6,2);}
+ if(cls==='마법사'){P('#c9a24a',cx-1,ty+6,2,2);}
+ if(role==='noble'){P('#c9a24a',cx-8,ty,16,2);P('#c9a24a',cx-1,ty+6,2,2);P('#c9a24a',cx-1,ty+12,2,2);}
+ if(role==='herald'){P('#c9a24a',cx-5,ty+8,10,10);P('#24366a',cx-3,ty+10,6,6);P('#c9a24a',cx-1,ty+11,2,4);}
+ if(role==='inspector'){P('#d8d8d0',cx-4,ty,8,4);}
+ if(role==='merchant'){for(let k=0;k<20;k++)P('#3a2614',cx+10-k,ty+1+k,2,1);}
+ if(role==='guard'){P('#8a8a90',cx-12,ty+2,24,10);P('#6a1e1e',cx-3,ty+12,6,14);}
+ P(shade(skin,.85),cx-3,top+16,6,5);
+ for(let j=0;j<18;j++){const w=j<2?10:j<3?14:j>15?10:j>13?14:16;P(skin,cx-(w>>1),top+j,w,1);}
+ for(let j=3;j<15;j++)for(let i=5;i<8;i++)if((i+j)&1)P(shade(skin,.86),cx+i,top+j,1,1);
+ P(shade(skin,.85),cx-9,top+7,1,4);P(shade(skin,.85),cx+8,top+7,1,4);
+ const ey=top+8,my=top+14;
+ if(L.patch!=='L')P('#1c1410',cx-5,ey,2,2);if(L.patch!=='R')P('#1c1410',cx+3,ey,2,2);
+ P(shade(skin,.76),cx-1,ey+3,2,2);
+ if(L.beard){P(hair,cx-7,top+12,14,4);P(hair,cx-5,top+16,10,2);P(hair,cx-8,top+8,1,5);P(hair,cx+7,top+8,1,5);}
+ const mc=L.beard?'#3a1e16':'#7a3e32';
+ if(mood==='happy'){P(mc,cx-3,my-1,1,1);P(mc,cx-2,my,4,1);P(mc,cx+2,my-1,1,1);}
+ else if(mood==='annoyed'){P(mc,cx-3,my,3,1);P(mc,cx,my+1,2,1);}
+ else if(mood==='angry'){P('#2a1210',cx-2,my-1,4,2);P('#c8604a',cx-7,ey+3,2,1);P('#c8604a',cx+5,ey+3,2,1);}
+ else P(mc,cx-2,my,4,1);
+ if(L.scar==='L'){[[-7,1],[-6,2],[-5,3],[-4,4]].forEach(p=>P('#8c3a30',cx+p[0],ey+p[1],1,1));}
+ if(L.scar==='R'){[[6,1],[5,2],[4,3],[3,4]].forEach(p=>P('#8c3a30',cx+p[0],ey+p[1],1,1));}
+ if(L.tat){P('#3a5a9a',cx+3,ey+3,1,1);P('#3a5a9a',cx+4,ey+4,1,1);P('#3a5a9a',cx+5,ey+3,1,1);}
+ if(L.ear)P('#e8c050',cx-9,top+11,1,2);
+ if(!L.hood&&role!=='inspector'){const hd=shade(hair,.72);
+  switch(L.hs){
+   case 0:P(hair,cx-8,top-2,16,4);P(hair,cx-9,top,2,6);P(hair,cx+7,top,2,6);P(hair,cx-7,top+2,5,1);P(hd,cx-6,top-1,12,1);break;
+   case 1:P(hair,cx-8,top-2,16,4);P(hair,cx-10,top,3,21);P(hair,cx+7,top,3,21);P(hd,cx-10,top+12,1,9);P(hair,cx-6,top+2,4,1);break;
+   case 2:P(hair,cx-7,top-1,14,2);P(hd,cx-7,top,14,1);break;
+   case 3:P(hair,cx-8,top-2,16,4);for(let k=0;k<5;k++)P(hair,cx-7+k*3,top-4+(k&1),2,2);P(hair,cx-9,top,2,5);P(hair,cx+7,top,2,5);break;
+   default:P(hair,cx-8,top-2,16,4);P(hair,cx-3,top-6,6,4);P(hd,cx-3,top-3,6,1);P(hair,cx-9,top,2,7);P(hair,cx+7,top,2,7);}
+ }
+ if(L.hood){const hc=shade(out,.9),hd=shade(out,.6);P(hc,cx-10,top-3,20,5);P(hc,cx-11,top+1,4,19);P(hc,cx+7,top+1,4,19);P(hd,cx-8,top+1,16,1);P(hd,cx-11,top+1,1,19);P(hd,cx+10,top+1,1,19);}
+ if(L.patch==='L'){P('#111',cx-6,ey-1,4,3);P('#111',cx-8,ey-1,2,1);P('#111',cx-2,ey-3,10,1);}
+ if(L.patch==='R'){P('#111',cx+2,ey-1,4,3);P('#111',cx+6,ey-1,2,1);P('#111',cx-8,ey-3,10,1);}
+ const bc=L.hood?'#2a2018':shade(hair,.7);
+ if(mood==='angry'){P(bc,cx-7,ey-3,2,1);P(bc,cx-5,ey-2,2,1);P(bc,cx+3,ey-2,2,1);P(bc,cx+5,ey-3,2,1);}
+ else if(mood==='annoyed'){P(bc,cx-6,ey-3,3,1);P(bc,cx+3,ey-2,3,1);}
+ else if(mood==='happy'){P(bc,cx-6,ey-2,1,1);P(bc,cx-5,ey-3,2,1);P(bc,cx+3,ey-3,2,1);P(bc,cx+5,ey-2,1,1);}
+ else{P(bc,cx-6,ey-2,3,1);P(bc,cx+3,ey-2,3,1);}
+ if(role==='herald'){P('#24366a',cx-9,top-4,18,4);P('#c9a24a',cx-9,top-1,18,1);P('#e8e0d0',cx+5,top-8,2,5);}
+ if(role==='inspector'){P('#16161a',cx-7,top-10,14,9);P('#16161a',cx-11,top-2,22,2);P('#5a1e1e',cx-7,top-4,14,1);P('#c9a24a',cx+2,ey-1,4,1);P('#c9a24a',cx+2,ey+2,4,1);P('#c9a24a',cx+2,ey,1,2);P('#c9a24a',cx+5,ey,1,2);}
+ if(role==='merchant'&&!L.hood){P('#5a3e22',cx-12,top-1,24,2);P('#5a3e22',cx-7,top-5,14,4);P('#8a2a1a',cx-7,top-2,14,1);}
+ if(role==='thug'&&!L.hood){P('#6a1a1a',cx-8,top-2,16,3);P('#6a1a1a',cx+8,top,3,2);}
+ if(role==='guard'){P('#8a8a90',cx-9,top-3,18,6);P('#6a6a70',cx-9,top+2,18,1);P('#8a8a90',cx-1,top+2,2,5);}
+ if(cls==='마법사'&&!L.hood&&!role){for(let k=0;k<9;k++){const w=16-k*2;P('#3e2a6a',cx-(w>>1),top-2-k,w,1);}P('#3e2a6a',cx-11,top-1,22,2);}
+}
+const SPR=new Map();
+function sprite(L,mood){const key=JSON.stringify(L)+mood;if(SPR.has(key))return SPR.get(key);if(SPR.size>120)SPR.clear();const c=document.createElement('canvas');c.width=48;c.height=66;drawPerson(c.getContext('2d'),24,8,L,mood||'calm');SPR.set(key,c);return c;}
+function paintPortraits(root){root.querySelectorAll('canvas[data-pt]').forEach(c=>{const [k,id]=c.dataset.pt.split(':');const o=k==='w'?W(+id):adv(+id);if(!o)return;const g=c.getContext('2d');g.fillStyle='#3a2a1a';g.fillRect(0,0,48,66);g.drawImage(sprite(k==='w'?{...o.look,hood:false}:o.look,'calm'),0,0);});}
+
+/* 배경 (뒤 레이어 / 앞 레이어) */
+const BGB=document.createElement('canvas');BGB.width=240;BGB.height=180;
+const BGF=document.createElement('canvas');BGF.width=240;BGF.height=180;
+function buildBG(){
+ const Wd=240;let g=BGB.getContext('2d');g.clearRect(0,0,240,180);
+ const P=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ dith(g,0,0,Wd,80,'#3a2f26','#231b15',(i,j)=>.95-j/80*.85);
+ for(let y=12;y<80;y+=7){P('#1f1813',0,y,Wd,1);const off=((y/7)|0)%2?0:9;for(let x=off;x<Wd;x+=18)P('#1f1813',x,y-6,1,6);}
+ const stain=S.rank>=6;
+ const win=(wx)=>{P('#1e1610',wx-1,13,22,36);for(let j=0;j<34;j++){const w=j<4?12+j*2:20;const lx=wx+((20-w)>>1);for(let i=0;i<w;i++){const c=stain?['#7a3a5a','#3a5a8a','#9a8a3a','#3a7a4a'][((i>>2)+(j>>2))%4]:(BAYER[(14+j)&3][(lx+i)&3]<(j/34)*11+2?'#7f8f8c':'#b8b49a');P(c,lx+i,14+j,1,1);}}P('#2a1d12',wx+9,14,2,34);P('#2a1d12',wx,30,20,2);};
+ win(96);win(124);
+ P('#2a1d12',0,0,Wd,6);P('#45311f',0,5,Wd,1);
+ [0,82,154,234].forEach(px=>{P('#2e2016',px,0,6,80);P('#4a3422',px+1,0,1,80);});
+ // 의뢰 게시판 (멀리 떨어진 벽)
+ P('#2a1a0e',12,18,54,40);dith(g,14,20,50,36,'#7a5a36','#68492a',()=>.5);P('#4a3018',12,18,54,2);
+ P('#4e3620',24,10,30,6);P('#c9a24a',27,12,24,1);P('#c9a24a',30,14,18,1);
+ // 벽난로
+ dith(g,180,30,44,50,'#5a524a','#46403a',(i,j)=>((i>>2)+(j>>2))%2?.7:.3);P('#2a1d12',178,27,48,4);P('#0e0a08',190,50,24,30);
+ if(S.rank>=1){P('#7a4a2a',70,70,8,9);dith(g,67,58,14,13,'#3a6a2a','#24501e',(i,j)=>(i+j)%3/3);}
+ if(S.rank>=2){[[80,8],[152,8]].forEach(([x,y])=>{P('#7a1e1e',x,y,10,30);P('#5a1414',x,y,1,30);for(let k=0;k<5;k++)P('#7a1e1e',x+k,y+30+k,10-k*2,1);P('#c9a24a',x+3,y+9,4,5);P('#c9a24a',x,y,10,1);});}
+ if(S.rank>=3){P('#2a2a2a',119,0,1,6);P('#6a5a3a',106,6,28,2);}
+ if(S.rank>=5){P('#d8d0b8',194,12,16,12);P('#1a1410',197,16,3,3);P('#1a1410',204,16,3,3);P('#d8d0b8',190,8,3,6);P('#d8d0b8',211,8,3,6);}
+ // 바닥
+ dith(g,0,80,Wd,30,'#4a3626','#5e4630',(i,j)=>j/30);
+ for(let k=-14;k<=14;k++)pline(g,120+k*5,80,120+k*22,110,'#35261a');
+ [86,93,101].forEach(y=>P('#3e2d1f',0,y,Wd,1));P('#2a1d12',0,79,Wd,1);
+ if(S.rank>=4){for(let j=0;j<30;j++){const w=Math.round(26+j*1.8),lx=120-(w>>1);for(let i=0;i<w;i++)P((i===0||i===w-1)?'#c9a24a':(((i+j)&3)===0?'#5a1818':'#7a2222'),lx+i,80+j,1,1);}}
+ // 가구
+ P('#3a2818',6,88,34,4);P('#2a1d12',8,92,2,9);P('#2a1d12',36,92,2,9);P('#c9a24a',12,86,2,2);P('#d8ccaa',26,86,4,2);
+ P('#3a2818',192,92,30,4);P('#2a1d12',194,96,2,8);P('#2a1d12',218,96,2,8);P('#c9a24a',200,90,2,2);
+ P('#5a3a20',226,66,12,15);P('#2a1d12',226,69,12,1);P('#2a1d12',226,77,12,1);P('#6e4a2a',227,66,3,15);
+ // 앞 레이어: 창구 + 책상
+ g=BGF.getContext('2d');g.clearRect(0,0,240,180);
+ const F=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ dith(g,0,106,Wd,6,'#94704a','#7a5a38',(i,j)=>j/6);F(S.rank>=6?'#e0c060':'#b08a4a',0,106,Wd,1);
+ dith(g,0,112,Wd,16,'#4e3622','#3e2a1a',(i,j)=>j/16);
+ for(let x=6;x<Wd;x+=40){F('#5e4430',x,114,34,1);F('#5e4430',x,114,1,12);F('#2e2014',x,126,34,1);F('#2e2014',x+34,114,1,13);}
+ dith(g,0,128,Wd,52,'#3e2c1c','#22170e',(i,j)=>j/52);F('#5e4430',0,128,Wd,1);F('#4a3422',0,129,Wd,1);
+ F('#1b2218',63,132,114,48);dith(g,64,133,112,47,'#2e3a2a','#263222',()=>.4);
+ F('#1a1a2a',212,136,7,7);F('#3a3a5a',213,136,5,1);F('#e8e0d0',217,128,1,9);F('#c8c0b0',218,127,1,3);
+}
+function drawObjects(){
+ let g=$('bell').firstChild.getContext('2d');let P=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ P('#2a1a0e',2,16,20,4);P('#4e3622',2,16,20,1);
+ for(let j=0;j<10;j++){const w=Math.round(6+j*1.3),lx=12-(w>>1);for(let i=0;i<w;i++)P((i>w*.62&&((i+j)&1))?'#8a6a24':(i<w*.3&&j<7?'#f0d080':'#c9a040'),lx+i,6+j,1,1);}
+ P('#8a6a24',5,15,14,1);P('#6a4a1a',11,2,2,4);P('#f0d080',11,2,1,1);
+ g=$('ledger').firstChild.getContext('2d');P=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ P('#d8ccaa',3,15,25,3);P('#b8ac8a',3,17,25,1);dith(g,1,2,28,14,'#5a2418','#6a2e1e',(i,j)=>(i+j)%3/3);P('#3a160e',1,15,28,1);
+ [[1,2],[26,2],[1,13],[26,13]].forEach(p=>P('#c9a24a',p[0],p[1],3,3));P('#c9a24a',10,6,10,5);P('#5a2418',11,7,8,3);
+ g=$('stamp').firstChild.getContext('2d');P=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ P('#6a4a2a',5,0,6,5);P('#8a6a3e',6,1,2,2);P('#7a5634',6,5,4,10);P('#5a3e22',9,5,1,10);P('#3a3a3a',2,15,12,2);P('#8a1c1c',1,17,14,6);P('#a83030',2,18,4,3);P('#5a1010',1,22,14,1);
+ g=$('drawer').firstChild.getContext('2d');P=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ P('#2a1d12',0,0,42,22);dith(g,1,1,40,20,'#5a4028','#4a3420',(i,j)=>j/20);P('#6e5234',1,1,40,1);P('#c9a24a',15,8,12,3);P('#8a6a24',15,10,12,1);P('#1a120a',20,14,2,3);
+}
+
+/* 매 프레임 그리기 */
+const SC=$('scene').getContext('2d');let WALK=[];
+function updateWalkers(dt){const V=cur();const ids=S.advs.filter(a=>a.status==='idle'&&!(V&&V.advId===a.id)).slice(0,7).map(a=>a.id);
+ WALK=WALK.filter(w=>ids.includes(w.id));ids.forEach(id=>{if(!WALK.some(w=>w.id===id))WALK.push({id,x:chance(.5)?-4:244,y:ri(84,104),tx:ri(10,230),ty:ri(84,104),wait:0,f:0});});
+ WALK.forEach(w=>{if(w.wait>0){w.wait-=dt;return;}const dx=w.tx-w.x,dy=w.ty-w.y,dd=Math.hypot(dx,dy);if(dd<1){w.wait=1+Math.random()*4;if(chance(.3)){w.tx=ri(18,58);w.ty=ri(81,84);}else{w.tx=ri(8,232);w.ty=ri(84,104);}return;}const sp=10*dt;w.x+=dx/dd*sp;w.y+=dy/dd*sp;w.f+=dt*6;});}
+function drawFrame(t){
+ if(BGDIRTY){buildBG();BGDIRTY=false;}
+ const x=SC;x.drawImage(BGB,0,0);const P=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+ const nb=Math.min(18,S.quests.filter(q=>q.status==='board').length);
+ for(let i=0;i<nb;i++){const nx=16+(i%6)*8,ny=22+Math.floor(i/6)*11;P('#d8ccaa',nx,ny,6,8);P('#8a7a5a',nx+1,ny+3,4,1);P('#8a7a5a',nx+1,ny+5,3,1);P('#a02020',nx+2,ny,2,1);}
+ for(let k=0;k<11;k++){const h=4+Math.floor(Math.random()*9);P('#a83a14',192+k*2,80-h,2,h);P('#f0a030',192+k*2,80-Math.floor(h*.55),2,Math.floor(h*.55));}
+ if(S.rank>=3){[108,114,120,126,132].forEach((cx,i)=>{P('#e8e0c8',cx,2,2,4);P(((Math.floor(t*6)+i)&1)?'#f0c040':'#f8e080',cx,0,2,2);});}
+ WALK.slice().sort((a,b)=>a.y-b.y).forEach(w=>{const a=adv(w.id);if(!a)return;const L=a.look,xx=Math.round(w.x),yy=Math.round(w.y),st=Math.floor(w.f)&1;P(OUTFIT[L.out],xx-2,yy-8,5,6);P(SKIN[L.skin],xx-1,yy-11,3,3);P(L.hood?OUTFIT[L.out]:HAIR[L.hair][1],xx-1,yy-12,3,1);P('#2a1e14',xx-2+(w.wait>0?0:st),yy-2,2,2);P('#2a1e14',xx+1-(w.wait>0?0:st),yy-2,2,2);});
+ const V=cur();
+ if(V&&VA.phase){const p=person(V);if(p){const e=Math.min(1,VA.t/.7),ease=1-Math.pow(1-e,2);let off=0;if(VA.phase==='enter')off=-170*(1-ease);if(VA.phase==='exit')off=170*ease;const bob=VA.phase==='idle'?(Math.floor(t*1.2)%2):(Math.floor(t*8)%2);x.drawImage(sprite(p.look,moodOf(V)),96+Math.round(off),50+bob);}}
+ x.drawImage(BGF,0,0);
+}
+function moodOf(V){if(!V)return 'calm';if(V.happy)return 'happy';if(!V.pat0)return 'calm';const r=V.patience/V.pat0;return r>.62?'calm':r>.3?'annoyed':'angry';}
+
+/* ================= 사운드 (WebAudio) ================= */
+let AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function tone(f,dur,vol,type){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);}
+function noise(dur,freq,vol){const a=audio();if(!a)return;const len=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start();}
+const sBell=()=>{tone(1320,1.2,.16);tone(1980,.9,.08);tone(2640,.6,.04);};
+const sStamp=()=>{noise(.16,380,.9);const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(50,t+.15);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.22);};
+const sPaper=()=>noise(.12,3200,.22);
+const sCoin=()=>{tone(1900,.15,.08,'square');setTimeout(()=>tone(2500,.2,.06,'square'),70);};
+
+/* ================= UI 공통 ================= */
+let toastTimer=0;
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2600);}
+function say(text){const V=cur();if(!V)return;V.last=text;const p=person(V);$('bubble').innerHTML=`<div class="nm">${esc(p?p.name:'')}</div>${esc(text)}`;$('bubble').classList.remove('hidden');}
+function hideBubble(){$('bubble').classList.add('hidden');}
+function openModal(title,html){$('mtitle').textContent=title;$('mbody').innerHTML=html;$('modal').classList.remove('hidden');paintPortraits($('mbody'));}
+function closeModal(){$('modal').classList.add('hidden');$('mbody').innerHTML='';}
+const modalOpen=()=>!$('modal').classList.contains('hidden');
+function openConfirm(html,fn){PENDING=fn;openModal('확인',`<div style="font-size:15px;margin:6px 0 12px">${html}</div>`+B('예','yes','','ok sm')+B('아니오','close','','sm'));}
+function save(){if(!S)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function renderAll(){if(!S)return;renderHUD();renderDesk();renderMenu();save();}
+function renderHUD(){$('hud').innerHTML=`<div class="row"><span class="big">${S.day}일차</span><span class="rk">길드 ${rk(S.rank)}급</span></div><div class="row"><span>보유 골드</span><span style="color:${S.gold<0?'#f09080':'#f0d890'}">${S.gold} G</span></div><div class="row"><span>명성</span><span>${Math.round(S.rep)}</span></div><div class="row"><span>남은 방문객</span><span>${S.queue.length}명</span></div>`;}
+
+/* ================= 책상 위 서류 ================= */
+function docData(d){
+ const V=cur();
+ switch(d.kind){
+  case 'quest':{const q=Q(d.qid);return{title:'의뢰 계약서',rows:[['의뢰인',`${q.client} (${DATA.kinds[q.ckind].label})`],['의뢰명',q.title],['의뢰 내용',q.desc],['추정 등급',rk(q.shown)+'급'+(q.shown!==q.claim?` (의뢰인 주장 ${rk(q.claim)}급)`:'')],['의뢰 보상',q.reward+' G'+(q.reward!==q.offer?` (최초 ${q.offer} G)`:'')],['수행 지역',q.region],['제한 기간',`게시 ${q.limit}일 · 수행 ${q.days}일`],['추가 조건',q.cond],['조사 정보',q.info.length?q.info.join(' / '):'—']]};}
+  case 'dispatch':{const a=adv(d.advId),q=d.qid?Q(d.qid):null,s=d.share==null?CONFIG.defShare:d.share;const gs=q?Math.round(q.reward*s):0;return{title:'의뢰 수행 계약서',rows:[['모험가',`${a.name} (${rk(a.rank)}급 ${a.cls})`],['의뢰명',q?q.title:'(미정)'],['의뢰 등급',q?rk(q.shown)+'급':'—'],['의뢰 보상',q?q.reward+' G':'—'],['보상 분배',`길드 ${pct(s)} : 모험가 ${pct(1-s)}`+(q?` (${gs} G : ${q.reward-gs} G)`:'')],['파티',d.partner?(adv(d.partner)||{}).name:'단독'],['지원 물품',d.support&&d.support.length?d.support.join(', '):'없음'],['수행',q?`${q.region} · ${q.days}일`:'—']]};}
+  case 'report':{const q=Q(d.qid),a=adv(q.adv),r=q.result||{};const ok=r.out==='success';const total=q.reward+(r.bonus||0),cut=Math.round(total*q.share),tax=Math.round(cut*rules().tax);return{title:'귀환 보고서',rows:[['모험가',a.name+(q.partner?` 외 ${(adv(q.partner)||{}).name}`:'')],['의뢰명',q.title],['결과',ok?'성공':r.out==='injured'?'실패 (부상)':'실패'],['의뢰 보상',q.reward+' G'],['추가 사례금',(r.bonus||0)+' G'],['길드 몫',ok?`${cut} G (분배 ${pct(q.share)}, 세금 ${tax} G 차감)`:'없음'],['모험가 몫',ok?`${total-cut} G`:'없음'],['비고',ok?'의뢰 완료 확인':'의뢰 실패, 명성 하락']]};}
+  case 'trade':return{title:'거래 명세서',rows:[['거래 상대',d.who]].concat(d.lines.map((l,i)=>[i?'':'내역',l]))};
+  case 'decree':return{title:'왕실 포고문',rows:[['포고',d.dec.title],['내용',d.dec.text],['시행 기간',`수령일부터 ${d.dec.dur}일`],['발행','국왕 폐하의 이름으로']]};
+  case 'wanted':{const w=W(d.wid);return{title:'왕실 수배지',pt:'w:'+w.id,rows:[['이름',w.name],['가명',w.alias],['혐의',w.crime],['인상착의',lookFeatures(w.look,true).join(', ')],['현상금',w.bounty+' G'],['공지',w.notice]]};}
+  case 'inspect':return d.rows?{title:'감찰 결과서',rows:d.rows}:{title:'감찰 통지서',rows:[['감찰관',V&&V.type==='inspector'?V.person.name:'왕실 감찰관'],['대상','길드 장부 및 거래·의뢰 기록 일체'],['안내','장부 제출 또는 협의 후 결과서가 발행됩니다.']],hint:'감찰 절차를 마친 뒤 날인하세요'};
+  case 'excl':{const a=adv(d.advId),t=d.terms;return{title:'전속 계약서',rows:[['모험가',`${a.name} (${rk(a.rank)}급 ${a.cls})`],['계약 기간',t.dur+'일'],['고정 급여',`하루 ${t.sal} G`],['보상 분배',`길드 ${pct(t.share)} : 모험가 ${pct(1-t.share)}`],['조건','계약 기간 중 타 길드 활동 금지']]};}
+ }
+ return{title:'서류',rows:[]};
+}
+function docHTML(d,big){const D=docData(d);let h=`<h3>${esc(D.title)}</h3>`;if(D.pt)h+=`<canvas class="pt" width="48" height="66" data-pt="${D.pt}"></canvas>`;h+=D.rows.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');if(d.stamped)h+=`<div class="seal">길드<br>승인</div>`;if(!big)h+=`<div class="hint">${d.stamped?'탭하거나 서랍으로 끌어서 보관':esc(D.hint||'도장을 찍으면 확정 · 탭하면 크게 보기')}</div>`;return h;}
+const docEl=id=>document.querySelector(`.doc[data-id="${id}"]`);
+const HOME={stamp:[548,396],doc:[196,330]};
+function renderDesk(){const box=$('docs');box.innerHTML='';S.desk.forEach((d,i)=>{const el=document.createElement('div');el.className='doc';el.dataset.id=d.id;const hx=HOME.doc[0]+i*12,hy=HOME.doc[1]+i*8;el.style.left=hx+'px';el.style.top=hy+'px';el.innerHTML=docHTML(d);box.appendChild(el);paintPortraits(el);dragable(el,{tap:()=>docTap(d.id),drop:(x,y)=>docDrop(d.id,el,x,y,hx,hy)});});}
+function dragable(el,o){
+ el.addEventListener('pointerdown',e=>{if(!S||modalOpen()||$('title').style.display!=='none')return;if(e.button>0)return;e.preventDefault();audio();try{el.setPointerCapture(e.pointerId);}catch(_){}
+  const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;let drag=false;el.classList.remove('ret');
+  const mv=ev=>{const dx=(ev.clientX-sx)/SCALE,dy=(ev.clientY-sy)/SCALE;if(!drag&&Math.hypot(dx,dy)>7){drag=true;el.classList.add('dragging');}if(drag){el.style.left=(ox+dx)+'px';el.style.top=(oy+dy)+'px';}};
+  const up=ev=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('dragging');if(drag){const r=$('root').getBoundingClientRect();o.drop((ev.clientX-r.left)/SCALE,(ev.clientY-r.top)/SCALE);}else o.tap();};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);});
+}
+function goHome(el,x,y){el.classList.add('ret');el.style.left=x+'px';el.style.top=y+'px';setTimeout(()=>el.classList.remove('ret'),260);}
+function hit(el,x,y){return x>=el.offsetLeft&&x<=el.offsetLeft+el.offsetWidth&&y>=el.offsetTop&&y<=el.offsetTop+el.offsetHeight;}
+function docTap(id){const d=S.desk.find(x=>x.id===id);if(!d)return;if(d.stamped){const el=docEl(id);el.classList.add('ret','fly');el.style.left='560px';el.style.top='420px';setTimeout(()=>fileDoc(d),230);}else openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);}
+function docDrop(id,el,x,y,hx,hy){const d=S.desk.find(z=>z.id===id);if(!d)return;if(hit($('drawer'),x,y)){if(d.stamped){fileDoc(d);return;}toast('날인하지 않은 서류는 서랍에 넣을 수 없습니다. 먼저 도장을 찍으세요.');}goHome(el,hx,hy);}
+function stampDrop(x,y){const st=$('stamp');const fx=st.offsetLeft+st.offsetWidth/2,fy=st.offsetTop+st.offsetHeight-10;const d=[...S.desk].reverse().find(z=>{const el=docEl(z.id);return el&&(hit(el,x,y)||hit(el,fx,fy));});if(d)stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);}
+function stampTap(){const d=[...S.desk].reverse().find(x=>!x.stamped);if(!d){toast('도장을 찍을 서류가 없습니다.');return;}const el=docEl(d.id),st=$('stamp');if(!el)return;st.classList.add('ret');st.style.left=(el.offsetLeft+230)+'px';st.style.top=(el.offsetTop+70)+'px';setTimeout(()=>{stampDoc(d);goHome(st,HOME.stamp[0],HOME.stamp[1]);},240);}
+function canStamp(d){const V=cur();if(!V||VA.phase!=='idle'||V.leaving)return '방문객과의 업무 중에만 날인할 수 있습니다.';
+ if(d.kind==='dispatch'){const q=d.qid?Q(d.qid):null;if(!q)return '수행할 의뢰가 아직 정해지지 않았습니다. 서랍에서 의뢰를 추천하세요.';if(q.status!=='board')return '이미 처리된 의뢰입니다.';}
+ if(d.kind==='inspect'&&!d.rows)return '감찰 절차(장부 제출 또는 협의)를 먼저 마쳐야 합니다.';
+ if(d.kind==='report'&&V.loot&&!V.loot.done)return '먼저 전리품 매입 여부를 정하세요.';
+ if(d.kind==='report'&&!V.treated)return '먼저 치료비 요청에 답하세요.';
+ return null;}
+function stampDoc(d){if(d.stamped){toast('이미 날인된 서류입니다.');return;}const why=canStamp(d);if(why){toast(why);return;}d.stamped=true;sStamp();onStamp(d);renderAll();const el=docEl(d.id);if(el){el.classList.add('shake');setTimeout(()=>el&&el.classList.remove('shake'),300);}}
+function onStamp(d){switch(d.kind){case 'quest':acceptQuest(Q(d.qid));break;case 'dispatch':dispatch(d);break;case 'report':settleReport(d);break;case 'trade':leave('거래 감사합니다. 또 찾아뵙죠.');break;case 'decree':receiveDecree(d);break;case 'wanted':receiveWanted(d);break;case 'inspect':leave('그럼 이만 돌아가겠소.');break;case 'excl':signExcl(d);break;}}
+function fileDoc(d){if(!d.stamped)return;S.desk=S.desk.filter(x=>x.id!==d.id);const D=docData(d);S.archive.unshift({day:S.day,title:D.title,rows:D.rows});if(S.archive.length>80)S.archive.length=80;sPaper();renderAll();if(!S.desk.length&&!cur())toast(S.queue.length?'종을 눌러 다음 방문객을 부르세요.':'오늘 방문객을 모두 맞았습니다. 종을 눌러 업무를 마감하세요.');}
+
+/* ================= 방문객 흐름 ================= */
+function ringBell(){if(!S)return;sBell();const b=$('bell');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring');
+ if(VA.phase==='enter'||VA.phase==='exit')return;
+ if(cur()){say(pick(['네? 듣고 있어요.','(방문객이 눈을 깜빡인다) 아직 제 용건이 안 끝났는데요.']));return;}
+ if(S.desk.length){toast('책상 위 서류를 먼저 서랍에 정리하세요.');return;}
+ if(!S.queue.length){openConfirm(`오늘 방문객을 모두 응대했습니다.<br>${S.day}일차 업무를 마감할까요?`,endDay);return;}
+ callNext();}
+function callNext(){let V=null;while(!V&&S.queue.length){const e=S.queue.shift();V=makeVisitor(e);}
+ if(!V){toast('…더 이상 찾아오는 사람이 없습니다.');renderAll();return;}
+ S.current=V;VA.phase='enter';VA.t=0;hideBubble();renderAll();}
+function makeVisitor(e){switch(e.type){
+ case 'client':return mkClient(e);
+ case 'adv':return mkAdv(e)||mkClient({});
+ case 'report':{const q=Q(e.qid);return q&&q.status==='returning'&&adv(q.adv)?mkReport(e):null;}
+ case 'merchant':return mkMerchant(e);
+ case 'herald':return mkHerald();
+ case 'inspector':return mkInspector();
+ case 'thug':return mkThug();
+ case 'story':return mkStory(e);
+ case 'poach':{const a=adv(e.advId);return a&&a.status==='idle'?mkPoach(e):null;}}
+ return null;}
+function arrive(){const V=cur();if(!V)return;VA.phase='idle';
+ if(V.place&&V.place.length){V.place.forEach(d=>S.desk.push(d));V.place=[];sPaper();}
+ if(V.type==='adv')syncDispatch(V);
+ if(V.type==='client'&&!V.person.wantedId){const p=V.person;const c=S.clients[p.name]||(S.clients[p.name]={name:p.name,kind:p.kind,look:p.look,aff:0,visits:0});c.visits++;}
+ say(V.intro);renderAll();}
+function leave(text,o={}){const V=cur();if(!V||V.leaving)return;V.leaving=true;if(text)say(text);
+ S.desk=S.desk.filter(d=>d.stamped);
+ if(V.type==='adv'&&V.support&&V.support.length){V.support.forEach(it=>S.inv.push(it));V.support=[];}
+ renderAll();setTimeout(()=>{if(cur()===V){VA.phase='exit';VA.t=0;}},o.delay||1300);}
+function departed(){S.current=null;VA.phase=null;hideBubble();renderAll();
+ if(S.desk.length)toast('날인한 서류를 탭하거나 서랍으로 끌어서 정리하세요.');else toast(S.queue.length?'종을 눌러 다음 방문객을 부르세요.':'오늘 방문객을 모두 맞았습니다. 종을 눌러 업무를 마감하세요.');}
+function anger(V){if(V.patience>0)return false;
+ if(V.type==='client'){const q=Q(V.qid);q.status='cancel';const rel=S.clients[V.person.name];if(rel)rel.aff-=2;S.rep-=1;logEv(`협상 결렬: ${q.title} (${V.person.name})`);leave(pick(LINES.angry));}
+ else if(V.type==='adv'){adv(V.advId).aff-=1;leave('됐어요! 다른 길드나 알아볼래요.');}
+ else if(V.type==='merchant'){leave(V.trades.length?'흥, 오늘 장사는 여기까지요.':'흥, 장사할 맛이 안 나는군.');}
+ else leave('…이만 가 보겠습니다.');
+ return true;}
+function gv(type){const V=cur();if(!V||V.leaving||VA.phase!=='idle'||(type&&V.type!==type))return null;V.happy=false;return V;}
+
+/* ---- 의뢰 생성 ---- */
+function pickTemplate(illegal){let c=DATA.quests.filter(t=>!t.special&&!!t.illegal===!!illegal&&t.base<=S.rank+1&&t.base>=S.rank-2);if(!c.length)c=DATA.quests.filter(t=>!t.special&&!!t.illegal===!!illegal&&t.base<=S.rank+1);return pick(c);}
+function genQuest(t,client,o={}){let extra=0;if(t.dmax>0)extra=chance(.42)?0:ri(1,t.dmax);const base=o.base!=null?o.base:t.base;const n=t.qs.length;const idx=shuffle([...Array(n).keys()]).slice(0,Math.min(extra,n));
+ const reward=Math.round(ri(t.reward[0],t.reward[1])*(o.rewardMul||1));
+ return{id:nid(),tpl:t.id,title:o.title||t.title,desc:o.desc||t.desc,client:client.name,ckind:client.kind,region:o.region||t.region,claim:base,shown:base,trueRank:clamp(base+extra,0,6),reward,offer:reward,days:ri(t.days[0],t.days[1]),limit:ri(4,7),cond:t.cond||'없음',info:[],asked:[],high:idx,hiRev:0,tags:t.tags||[],illegal:!!t.illegal,sev:t.sev||2,status:'new',created:S.day,deadline:0,adv:null,partner:null,share:CONFIG.defShare,support:[],returnDay:0,wantedClient:client.wantedId||null,result:null,extraDays:0,rescueFor:null};}
+function mkClient(e={}){let t=e.tplId?TPL(e.tplId):pickTemplate(!!e.illegal);let kind=e.kind||pick(t.kinds);let p;
+ if(e.wid){const w=W(e.wid);if(w&&!w.caught){if(chance(.5)){t=TPL('escape');}kind='수상한인물';p={name:chance(.5)?w.alias:genName(),kind,look:{...w.look,hood:chance(.35),role:null},wantedId:w.id};}}
+ const kd=DATA.kinds[kind];
+ if(!p){const known=Object.values(S.clients).filter(c=>t.kinds.includes(c.kind));if(known.length&&!e.tplId&&chance(.3)){const c=pick(known);p={name:c.name,kind:c.kind,look:c.look,wantedId:null};}else{let L=genLook({role:kd.role||null,hood:kd.hood||.08});L=maybeLookalike(L);p={name:genName(kind),kind,look:L,wantedId:null};}}
+ const q=genQuest(t,p,e.qopt||{});q.rescueFor=e.rescueFor||null;S.quests.push(q);
+ const rel=S.clients[p.name];const pat=kd.pat+(rel?rel.aff*.25:0)+ri(-3,3)/10;
+ return{type:'client',person:p,qid:q.id,patience:pat,pat0:pat,tries:0,honest:chance(kd.hon),wealth:kd.wealth,urg:chance(.3)?1:0,intro:`${pick(kd.greet)} ${e.pitch||t.pitch}`,place:[{id:nid(),kind:'quest',qid:q.id,stamped:false}]};}
+function acceptQuest(q){const V=cur();q.status='board';q.deadline=S.day+q.limit;
+ if(q.illegal){addViol('illegal',`불법 의뢰 접수: ${q.title}`,q.sev);S.crime+=2;}
+ if(q.wantedClient){const w=W(q.wantedClient);if(w&&!w.caught)addViol('wanted',`수배자의 의뢰 접수: ${V.person.name}`,2,true);}
+ const rel=S.clients[V.person.name];if(rel)rel.aff+=.5;
+ logEv(`의뢰 접수: ${q.title} (${rk(q.shown)}급, ${q.reward} G)`);V.happy=true;leave(pick(['잘 부탁드립니다.','믿고 맡기겠습니다.','좋은 소식 기다리겠습니다.']));}
+
+/* ---- 모험가 ---- */
+function genAdventurer(r,o={}){const cls=pick(DATA.classes);const L=o.look?{...o.look,cls:cls.id}:genLook({cls:cls.id});
+ const a={id:nid(),name:o.name||genName(),look:L,rank:r,cls:cls.id,per:o.per||pick(Object.keys(DATA.pers)),st:{힘:ri(1,4)+cls.s[0]+r,민첩:ri(1,4)+cls.s[1]+r,지력:ri(1,4)+cls.s[2]+r},aff:0,exp:0,ok:0,fail:0,status:'idle',excl:null,wantedId:o.wantedId||null,bonus:0,joined:S.day,startRank:r,famous:false,heal:0,back:0};
+ S.advs.push(a);return a;}
+const power=a=>a.rank*10+(a.st.힘+a.st.민첩+a.st.지력)/2+(a.excl?2:0);
+function rankUpCheck(a){while(a.rank<6&&a.exp>=(a.rank+1)*5){a.exp-=(a.rank+1)*5;a.rank++;a.st.힘++;a.st.민첩++;a.st.지력++;note(`${a.name}이(가) ${rk(a.rank)}급 모험가로 승급했습니다!`);if(a.rank>=a.startRank+2&&!a.famous){a.famous=true;S.sched.push({day:S.day+ri(1,3),type:'story',sub:'famous',advId:a.id});}}}
+function chooseQuestFor(a){const P=DATA.pers[a.per];const b=S.quests.filter(q=>q.status==='board');if(!b.length)return null;
+ const q=wpick(b,q=>{const d=q.shown-a.rank;let w=1;if(d>(P.risk>.7?1:0))w=.06+P.risk*.15;else if(d<-1)w=.3*(1-P.greed)+.05;w*=1+P.greed*q.reward/(30*(q.shown+1));if(q.illegal)w*=P.greed>.6?1.1:.25;return w;});
+ return q&&chance(.12)?null:q;}
+function mkAdv(e={}){let a=null,isNew=false;
+ if(e.advId){a=adv(e.advId);if(a&&a.status!=='idle')a=null;}
+ if(!a&&e.wid){const w=W(e.wid);if(w&&!w.caught){a=genAdventurer(clamp(S.rank+ri(-1,1),0,5),{name:chance(.5)?w.alias:genName(),look:{...w.look,hood:chance(.3)},wantedId:w.id});isNew=true;}}
+ if(!a){const idle=S.advs.filter(x=>x.status==='idle'&&!S.visited.includes(x.id));const live=S.advs.filter(x=>['idle','away','injured','draft'].includes(x.status)).length;const canNew=live<CONFIG.rosterCap(S.rank);
+  if(idle.length&&!(canNew&&chance(.25)))a=wpick(idle,x=>1+(x.excl?1.5:0)+Math.max(0,x.aff)*.2);
+  else if(canNew){a=genAdventurer(clamp(S.rank-1+ri(0,2),0,5),{look:maybeLookalike(genLook())});isNew=true;}}
+ if(!a)return null;
+ S.visited.push(a.id);const q=chooseQuestFor(a);const PL=DATA.pers[a.per];const pat=3+PL.obey;
+ const V={type:'adv',advId:a.id,qid:q?q.id:null,share:a.excl?a.excl.share:clamp(CONFIG.defShare-a.bonus,.05,.5),support:[],partner:null,patience:pat,pat0:pat,ex:{dur:14,sal:a.rank*3+3,share:.3},place:[],intro:''};
+ V.intro=(isNew?`처음 뵙겠습니다. ${a.cls} ${a.name}입니다. 오늘부터 이 길드에서 활동하려고요. `:'')+(q?PL.take.replace('{q}',q.title):PL.none);
+ if(q)V.place.push({id:nid(),kind:'dispatch',advId:a.id,qid:q.id,stamped:false});
+ if(isNew)logEv(`신규 모험가 등록: ${a.name} (${rk(a.rank)}급 ${a.cls})`);
+ return V;}
+function syncDispatch(V){let d=S.desk.find(x=>x.kind==='dispatch'&&!x.stamped);if(!d&&V.qid){d={id:nid(),kind:'dispatch',advId:V.advId,stamped:false};S.desk.push(d);sPaper();}if(d){d.qid=V.qid;d.share=V.share;d.partner=V.partner;d.support=V.support.map(itemLabel);}}
+function advLimit(a,V){const P=DATA.pers[a.per];const q=V.qid?Q(V.qid):null;const sup=V.support.reduce((s,it)=>s+DATA.items[it.id].value,0);return clamp(.24+P.obey*.12-P.greed*.12+a.aff*.02+sup/Math.max(30,q?q.reward:60)*.15+(a.excl?.08:0)-a.bonus,.08,.55);}
+function questViolations(q,a){const r=rules(),v=[];
+ if(r.maxRank!=null&&q.shown>r.maxRank)v.push(['decree',`등급 제한 위반 수행: ${q.title}(${rk(q.shown)}급)`,1.5]);
+ if(r.regions.includes(q.region))v.push(['decree',`출입 금지 지역(${q.region}) 의뢰 수행: ${q.title}`,1.5]);
+ if(r.cargo&&q.tags.includes('cargo'))v.push(['decree',`무허가 화물 운반: ${q.title}`,1.5]);
+ if(r.qual&&a&&a.rank<=1&&q.shown>=2)v.push(['decree',`자격 미달 모험가 배정: ${a.name}`,1]);
+ if(q.illegal)v.push(['illegal',`불법 의뢰 수행: ${q.title}`,q.sev]);
+ if(a&&a.wantedId){const w=W(a.wantedId);if(w&&w.received&&!w.caught)v.push(['wanted',`수배자(${a.name})에게 의뢰 배정`,2,true]);}
+ return v;}
+function dispatch(d){const V=cur();const a=adv(V.advId),q=Q(d.qid),b=V.partner?adv(V.partner):null;
+ q.status='active';q.adv=a.id;q.partner=b&&b.status==='idle'?b.id:null;q.share=V.share;q.support=V.support;V.support=[];q.returnDay=S.day+q.days;a.status='away';if(q.partner)b.status='away';
+ questViolations(q,a).forEach(v=>addViol(v[0],v[1],v[2],v[3]));if(q.illegal)S.crime+=1;
+ logEv(`모험가 배정: ${a.name} → ${q.title} (길드 ${pct(q.share)})`);V.happy=true;leave(pick(['다녀오겠습니다!','기대하세요. 금방 끝내고 올게요.','좋은 소식 가져오죠.']));}
+function signExcl(d){const a=adv(d.advId),t=d.terms,V=cur();a.excl={until:S.day+t.dur,sal:t.sal,share:t.share,since:S.day};a.aff+=1;if(V&&V.advId===a.id){V.share=t.share;syncDispatch(V);V.happy=true;}logEv(`전속 계약 체결: ${a.name} (${t.dur}일, 일급 ${t.sal} G, 길드 ${pct(t.share)})`);say('앞으로 잘 부탁드립니다!');}
+
+/* ---- 귀환 보고 ---- */
+function mkReport(e){const q=Q(e.qid);const a=adv(q.adv);const r=q.result;
+ const V={type:'report',advId:a.id,qid:q.id,patience:3,pat0:3,treated:r.out!=='injured',loot:r.lootId?{id:r.lootId,price:Math.max(3,Math.round(DATA.items[r.lootId].value*.55)),done:false,hag:false}:null,place:[{id:nid(),kind:'report',qid:q.id,stamped:false}]};
+ V.intro=r.out==='success'?`'${q.title}' 의뢰, 무사히 끝내고 왔습니다!`+(r.bonus?' 의뢰인이 기뻐하며 사례금까지 더 줬어요.':''):r.out==='injured'?`크윽… '${q.title}'은(는) 실패했습니다. 몸도 성치 않네요. 치료비를 좀 지원해 주실 수 있을까요?`:`…면목 없습니다. '${q.title}' 의뢰는 실패했어요.`;
+ if(V.loot)V.intro+=` 현장에서 ${DATA.items[r.lootId].name}을(를) 챙겨 왔는데, 길드에서 사실래요?`;
+ if(q.rescueFor&&r.out==='success'){const m=adv(q.rescueFor);if(m)V.intro+=` ${m.name}도 찾아서 데려왔어요!`;}
+ return V;}
+function settleReport(d){const V=cur(),q=Q(d.qid),a=adv(q.adv),b=q.partner?adv(q.partner):null,r=q.result;
+ if(r.out==='success'){const total=q.reward+(r.bonus||0),cut=Math.round(total*q.share),tax=Math.round(cut*rules().tax);money(cut,`의뢰 수수료: ${q.title}`);if(tax)money(-tax,'왕실 수수료세');S.rep+=1+Math.min(q.trueRank,4);S.stats.ok++;a.ok++;a.aff+=.5;q.status='done';a.status='idle';if(b){b.status='idle';b.aff+=.3;}if(q.illegal)S.crime+=1;
+  if(q.rescueFor){const m=adv(q.rescueFor);if(m&&m.status==='missing'){m.status='injured';m.heal=S.day+2;m.aff+=3;note(`실종됐던 ${m.name}이(가) 구조되어 돌아왔습니다!`);}}
+  logEv(`의뢰 성공: ${q.title} (길드 수입 ${cut-tax} G)`);}
+ else{S.rep-=2;S.stats.fail++;a.fail++;q.status='failed';if(r.out==='injured'){a.status='injured';a.heal=S.day+(V.healFast?1:2);}else a.status='idle';if(b)b.status='idle';logEv(`의뢰 실패: ${q.title}`);}
+ q.support.forEach(it=>{if(!DATA.items[it.id].cons)S.inv.push(it);});q.support=[];
+ V.happy=r.out==='success';leave(r.out==='success'?'다음 의뢰도 기대할게요!':'다음엔 꼭 성공하겠습니다.');}
+
+/* ---- 상인 ---- */
+function mkMerchant(e={}){const keys=Object.keys(DATA.merchants).filter(k=>(DATA.merchants[k].minRank||0)<=S.rank);
+ const mt=e.wid?pick(['black','smuggler','wander'].filter(k=>keys.includes(k))):wpick(keys,k=>DATA.merchants[k].w+(k==='black'?S.crime*.4:0));const md=DATA.merchants[mt];
+ const pool=md.stock==='any'?Object.keys(DATA.items).filter(k=>DATA.items[k].cat!=='forbidden'&&!DATA.items[k].stolen):md.stock;
+ const stock=shuffle([...pool]).slice(0,Math.min(4,pool.length)).map(id=>{const it=mkItem(id,{from:md.name,hidden:mt==='smuggler'&&chance(.7)});return{it,price:Math.max(2,Math.round(value(it)*md.sell*(.9+Math.random()*.25))),hag:0,sold:false};});
+ let p;const w=e.wid?W(e.wid):null;
+ if(w&&!w.caught)p={name:chance(.5)?w.alias:genName(),kind:md.name,look:{...w.look,hood:chance(.4),role:null},wantedId:w.id};
+ else{const shady=md.illegal||md.hidden;p={name:genName(),kind:md.name,look:maybeLookalike(genLook({role:shady?null:'merchant',hood:shady?.7:.05})),wantedId:null};}
+ const pat=md.pat||3;return{type:'merchant',mt,person:p,stock,patience:pat,pat0:pat,trades:[],tries:0,intro:md.greet,place:[]};}
+function buyPrice(md,it){const c=DATA.items[it.id].cat;const m=md.buy[c];if(m==null)return null;if(c==='forbidden'&&!md.illegal)return null;return Math.max(1,Math.round(value(it)*m));}
+function tradeViol(it,kind,V){const c=DATA.items[it.id].cat,r=rules(),n=itemLabel(it);
+ if(c==='forbidden')addViol('banned',`금지 물품 ${kind}: ${n}`,2);if(it.stolen)addViol('stolen',`장물 ${kind}: ${n}`,2);if(r.cats.includes(c))addViol('decree',`거래 금지 품목(${CAT[c]}) ${kind}: ${n}`,1.5);
+ if(V&&V.type==='merchant'&&DATA.merchants[V.mt].illegal)S.crime+=.5;
+ const p=V?person(V):null;if(p&&p.wantedId&&!V.wLog){const w=W(p.wantedId);if(w&&w.received&&!w.caught){addViol('wanted',`수배자와 거래: ${p.name}`,2,true);V.wLog=true;}}}
+
+/* ---- 왕실 전령: 포고문 / 수배지 ---- */
+function genDecree(){const t=pick(['rank','region','cargo','item','tax','draft','punish','qual']);const d={id:nid(),type:t,dur:ri(6,10),param:null,title:'',text:''};
+ switch(t){
+  case 'rank':d.param=clamp(S.rank+1,1,5);d.title='고위험 의뢰 통제령';d.text=`치안 유지를 위해 ${rk(d.param)}급을 넘는 의뢰의 수행(모험가 배정)을 금한다.`;break;
+  case 'region':d.param=pick(DATA.regions);d.title=`${d.param} 출입 금지령`;d.text=`${d.param} 일대에 역병과 마물 소동이 보고되어, 해당 지역의 의뢰 수행을 금한다.`;break;
+  case 'cargo':d.title='무허가 화물 운반 금지령';d.text='왕실 허가 없는 화물 운송·호위 의뢰(화물 의뢰)의 수행을 금한다.';break;
+  case 'item':d.param=pick(['weapon','relic','potion']);d.title=`${CAT[d.param]} 거래 금지령`;d.text=`전시 물자 통제를 위해 ${CAT[d.param]}의 민간 매매를 금한다.`;break;
+  case 'tax':d.param=pick([0.05,0.2,0.25]);d.title='길드 수수료세 개정';d.text=`길드가 얻는 의뢰 수수료에 대한 세율을 ${pct(d.param)}로 정한다.`;break;
+  case 'draft':d.param=2;d.dur=3;d.title='전시 모험가 동원령';d.text='국경 방어를 위해 길드 소속 모험가 2명을 3일간 동원한다. 길드에는 보상금을 지급한다.';break;
+  case 'punish':d.title='범죄 처벌 강화령';d.text='앞으로 적발되는 모든 위반의 처벌 수위를 1.5배로 강화한다.';break;
+  case 'qual':d.title='모험가 자격 제한령';d.text='E급 이하 모험가는 D급 이상 의뢰를 수행할 수 없다.';break;}
+ return d;}
+function genWanted(target){let L;
+ if(target)L={...target.look,hood:false};
+ else{L=genLook();L.hood=false;const f=['beard','scar','patch','ear','tat'];let n=f.filter(k=>L[k]).length;while(n<2){const k=pick(f);if(!L[k]){L[k]=(k==='scar'||k==='patch')?pick(['L','R']):true;n++;}}}
+ const w={id:nid(),name:target?target.name:genName(),alias:genName(),crime:pick(DATA.crimes),look:L,bounty:Math.round(ri(60,140)*(1+S.rank*.5)*(target?1.3:1)),notice:pick(DATA.notices),received:false,caught:false,advId:target?target.id:null,day:S.day};
+ S.wanted.push(w);return w;}
+function mkHerald(){S.lastHerald=S.day;const p={name:genName(),kind:'왕실 전령',look:genLook({role:'herald'})};let doc,intro;const act=S.wanted.filter(w=>!w.caught).length;
+ if(S.decrees.length===0||chance(act>=2?.75:.5)){const dec=genDecree();doc={id:nid(),kind:'decree',dec,stamped:false};intro=`국왕 폐하의 포고를 전하오. '${dec.title}'이오. 수령 확인으로 날인해 주시오.`;}
+ else{let target=null;if(S.day>=5&&chance(.3)){const c=S.advs.filter(a=>['idle','away','injured'].includes(a.status)&&a.aff>=1&&!a.wantedId);if(c.length)target=pick(c);}const w=genWanted(target);doc={id:nid(),kind:'wanted',wid:w.id,stamped:false};intro='왕실 수배지요. 인상착의를 잘 봐 두시오. 수령 날인을 부탁하오.';}
+ return{type:'herald',person:p,intro,place:[doc],official:true};}
+function receiveDecree(d){const dec={...d.dec,received:true,day:S.day,until:S.day+d.dec.dur};S.decrees.unshift(dec);
+ if(dec.type==='draft'){const c=S.advs.filter(a=>a.status==='idle').sort((x,y)=>y.rank-x.rank).slice(0,dec.param);c.forEach(a=>{a.status='draft';a.back=S.day+3;});if(c.length){money(c.length*10,'동원 보상금');note(`동원령으로 ${c.map(a=>a.name).join(', ')}이(가) 3일간 차출되었습니다.`);}S.royal+=1;}
+ logEv(`포고문 수령: ${dec.title}`);leave('국왕 폐하 만세.');}
+function receiveWanted(d){const w=W(d.wid);w.received=true;
+ if(w.advId){const a=adv(w.advId);if(a){a.wantedId=w.id;S.sched.push({day:S.day+ri(1,3),type:'adv',advId:a.id});}}
+ else S.sched.push({day:S.day+ri(1,4),type:pick(['client','adv','merchant']),wid:w.id});
+ logEv(`수배지 수령: ${w.name} (${w.crime}, 현상금 ${w.bounty} G)`);leave('수배자를 보면 즉시 신고하시오.');}
+
+/* ---- 감찰관 ---- */
+function mkInspector(){const integ=Math.random();const p={name:'감찰관 '+genName(),kind:'왕실 감찰관',look:genLook({role:'inspector'})};const un=S.viol.filter(v=>!v.audited).length;
+ const intro=(un>=CONFIG.inspectTrigger?'요즘 이 길드에 관한 좋지 않은 기록이 들어왔소. ':'')+(integ>.7?'왕실 감찰청이오. 장부를 규정대로 철저히 확인하겠소.':integ>.4?'정기 감찰이오. 협조해 주시오.':'감찰 나왔소. 뭐… 서로 피곤하지 않게 하는 게 좋지 않겠소? (의미심장하게 웃는다)');
+ return{type:'inspector',person:p,integ,stage:0,tries:0,patience:3,pat0:3,intro,place:[{id:nid(),kind:'inspect',stamped:false}],official:true};}
+const unSev=()=>S.viol.filter(v=>!v.audited).reduce((s,v)=>s+v.sev,0);
+const bribeNeed=()=>Math.round((CONFIG.bribeBase+unSev()*12)*(1+S.bribes*CONFIG.bribeGrowth));
+function formal(V){const un=S.viol.filter(v=>!v.audited);const sev=un.reduce((s,v)=>s+v.sev,0);let rows;
+ if(!un.length){S.rep+=2;S.royal+=1;rows=[['결과','이상 없음'],['조치','모범 운영 길드로 기록']];say('장부가 깨끗하군. 앞으로도 이렇게 운영하시오.');V.happy=true;}
+ else{const fine=Math.round(sev*CONFIG.finePerSev);money(-fine,'감찰 벌금');const rl=Math.round(sev*1.5);S.rep-=rl;S.royal-=1;const extra=[];
+  if(sev>=8){S.restrict=2;extra.push('영업 제한 2일');}
+  if(sev>=12&&S.rank>0){S.rank--;BGDIRTY=true;extra.push(`길드 등급 강등 → ${rk(S.rank)}급`);note(`감찰 처분으로 길드 등급이 ${rk(S.rank)}급으로 강등되었습니다.`);}
+  un.forEach(v=>{v.audited=true;v.hidden=false;});
+  rows=[['적발 건수',un.length+'건'],['적발 내용',[...new Set(un.map(v=>VTYPE[v.type]))].join(', ')],['벌금',fine+' G'],['명성',`-${rl}`],['추가 처분',extra.join(', ')||'없음']];
+  say(sev>=8?'중대한 위반이 여럿이오! 엄중히 처분하겠소.':'위반 사항이 있군. 규정대로 처분하겠소.');}
+ V.stage=1;const d=S.desk.find(x=>x.kind==='inspect');if(d)d.rows=rows;S.insp.unshift({day:S.day,name:V.person.name,text:rows.map(r=>r[0]+': '+r[1]).join(' / ')});}
+
+/* ---- 연쇄 사건 방문객 ---- */
+function mkThug(){return{type:'thug',person:{name:'검은 손 조직원',kind:'범죄 조직',look:genLook({role:'thug'})},demand:ri(40,90)+S.rank*20,intro:'경비대에 우리 쪽 사람을 넘긴 게 이 길드라지? 대가를 치러야겠어.',place:[]};}
+function mkPoach(e){const a=adv(e.advId);return{type:'poach',advId:a.id,patience:3,pat0:3,intro:`저… ${S.rival.name}에서 저를 데려가고 싶다고 하네요. 분배율도 더 쳐준대요. 솔직히 마음이 흔들립니다.`,place:[]};}
+function mkStory(e){let p,text,eff={};
+ switch(e.sub){
+  case 'village':p={name:'피난 온 마을 사람',kind:'마을 주민',look:genLook()};text=`지난번에 거절하셨던 '${e.title}' 기억하세요? …결국 마을이 습격당했어요. 다들 이 길드를 원망하고 있어요.`;eff={rep:-4};break;
+  case 'famous':{const a=adv(e.advId);p={name:'떠돌이 음유시인',kind:'음유시인',look:genLook()};text=`요즘 술집마다 ${a?a.name:'어떤 모험가'}의 무용담이 불린답니다! 이 길드 출신이라면서요? 덕분에 길드 이름도 퍼지고 있어요.`;eff={rep:5};break;}
+  case 'death':p={name:'동료 모험가',kind:'모험가',look:genLook()};text=`${e.name}이(가) '${e.title}' 수행 중에 끝내 돌아오지 못했습니다… 이 소식을 전하러 왔어요.`;break;
+  case 'betray':p={name:e.client||'의뢰인',kind:'분노한 의뢰인',look:genLook()};text=`맡긴 화물과 함께 당신네 모험가 ${e.name}이(가) 사라졌소! 손해 일부(${e.comp} G)라도 물어내시오!`;eff={rep:-3,gold:-e.comp};break;
+  case 'flee':p={name:'왕실 경비병',kind:'경비대',look:genLook({role:'guard'})};text=`당신 길드 소속 ${e.name}이(가) 의뢰 도중 자취를 감췄소. 수배 중인 자였다는 제보가 있소. 신원 확인에 신경 쓰시오.`;eff={rep:-2,royal:-1};break;
+  case 'stolen':{const inInv=S.inv.some(i=>i.uid===e.uid);p={name:'왕실 경비병',kind:'경비대',look:genLook({role:'guard'})};text=`며칠 전 이 길드가 사들인 '${e.name}'은(는) 도난 신고된 물품이오.${inInv?' 압수하겠소.':''} 장물 거래로 기록하겠소.`;eff={stolenUid:e.uid,name:e.name};break;}
+  default:p={name:'행인',kind:'행인',look:genLook()};text='…';}
+ return{type:'story',person:p,intro:text,eff,place:[]};}
+
+/* ================= 하루 마감 ================= */
+function resolveQuest(q){const a=adv(q.adv),b=q.partner?adv(q.partner):null;if(!a)return;const P=DATA.pers[a.per];
+ const gear=q.support.reduce((s,it)=>s+(DATA.items[it.id].pow||0),0),pot=q.support.some(it=>DATA.items[it.id].cat==='potion');
+ const pw=power(a)+(b?power(b)*.6:0)+gear,diff=q.trueRank*10+8,ps=clamp(.55+(pw-diff)*.035,.05,.96);let out;
+ if(a.wantedId&&chance(.3))out='flee';
+ else if(q.tags.includes('cargo')&&P.greed>.7&&a.aff<1&&chance(.18))out='betray';
+ else if(chance(ps))out='success';
+ else{const dp=clamp((diff-pw)*.012+.05,.03,.4)*(pot?.5:1);out=chance(dp)?'dead':chance(.12)?'missing':chance(.5)?'injured':'fail';}
+ const r={out,bonus:0,lootId:null};q.result=r;
+ if(out==='success'){a.exp+=q.trueRank+1;if(b){b.exp+=q.trueRank;rankUpCheck(b);}if(chance(.15))r.bonus=Math.round(q.reward*.3);const L=DATA.loot[q.tpl];if(L&&chance(.6))r.lootId=pick(L);rankUpCheck(a);}
+ if(['success','fail','injured'].includes(out)){q.status='returning';S.sched.push({day:S.day+1,type:'report',qid:q.id});note(`${a.name}${b?' 일행':''}이(가) '${q.title}'에서 돌아옵니다. 내일 보고를 받으세요.`);return;}
+ q.status='failed';S.stats.fail++;if(b){b.status='injured';b.heal=S.day+3;}
+ if(out==='dead'){a.status='dead';S.rep-=4;note(`비보: ${a.name}이(가) '${q.title}' 수행 중 사망했습니다.`);S.sched.push({day:S.day+1,type:'story',sub:'death',name:a.name,title:q.title});}
+ if(out==='missing'){a.status='missing';S.rep-=2;note(`${a.name}이(가) '${q.title}' 수행 중 실종되었습니다.`);S.sched.push({day:S.day+ri(1,2),type:'client',tplId:'rescue',kind:'모험가동료',rescueFor:a.id,qopt:{title:`실종 모험가 수색: ${a.name}`,desc:`${q.region}에서 연락이 끊긴 ${a.name} 수색·구조`,base:clamp(q.trueRank,0,6),region:q.region},pitch:`${a.name}이(가) ${q.region}에서 돌아오지 않았어요. 제발 찾아 주세요. 모은 돈은 이것뿐이에요.`});}
+ if(out==='betray'){a.status='gone';S.rep-=5;note(`${a.name}이(가) '${q.title}'의 화물을 들고 사라졌습니다!`);S.sched.push({day:S.day+1,type:'story',sub:'betray',name:a.name,client:q.client,comp:Math.round(q.reward*.3)});}
+ if(out==='flee'){a.status='gone';S.rep-=2;note(`${a.name}이(가) '${q.title}' 수행 중 행방을 감췄습니다.`);S.sched.push({day:S.day+1,type:'story',sub:'flee',name:a.name});}
+ q.support=[];}
+function score(){const tot=S.stats.ok+S.stats.fail,sr=tot?S.stats.ok/tot:.5,ac=S.advs.filter(a=>['idle','away','injured','draft'].includes(a.status)).length;return S.rep+S.gold/20+sr*30+ac*2+S.stats.ok*2;}
+function rankCheck(){if(S.rank<6&&score()>=CONFIG.rankScore[S.rank+1]&&S.rep>=CONFIG.rankMinRep[S.rank+1]){S.rank++;BGDIRTY=true;note(`길드 등급이 ${rk(S.rank)}급으로 올랐습니다! 길드 시설이 확장됩니다.`);}}
+function endDay(){const d=S.day;
+ S.quests.filter(q=>q.status==='active'&&q.returnDay<=d+1).forEach(resolveQuest);
+ S.quests.filter(q=>q.status==='board'&&q.deadline<=d).forEach(q=>{q.status='expired';S.rep-=1;note(`'${q.title}' 의뢰가 기한 내 배정되지 않아 취소되었습니다. (명성 -1)`);if(q.tags.includes('village')&&q.trueRank>q.claim)S.sched.push({day:d+ri(2,3),type:'story',sub:'village',title:q.title});});
+ const sh=S.rival.rep/(S.rival.rep+Math.max(5,S.rep));
+ S.quests.filter(q=>q.status==='board').forEach(q=>{if(chance(CONFIG.rivalSteal*sh*2)){q.status='stolen';note(`${S.rival.name}이(가) '${q.title}' 의뢰를 가로챘습니다.`);}});
+ const po=S.advs.filter(a=>a.status==='idle'&&a.aff<2&&!S.sched.some(s=>s.type==='poach'&&s.advId===a.id));
+ if(po.length&&chance(CONFIG.rivalPoach*(1+sh))){const a=pick(po);if(!a.excl||chance(.4))S.sched.push({day:d+1,type:'poach',advId:a.id});}
+ if(chance(CONFIG.rivalRumor)){S.rep-=2;note(`${S.rival.name}이(가) 우리 길드에 대한 악성 소문을 퍼뜨렸습니다. (명성 -2)`);}
+ S.rival.rep+=ri(0,2);
+ S.advs.forEach(a=>{if(!a.excl)return;if(['dead','missing','gone','jailed','rival'].includes(a.status)){a.excl=null;return;}money(-a.excl.sal,`전속 급여: ${a.name}`);if(a.excl.until<=d){a.excl=null;note(`${a.name}의 전속 계약이 만료되었습니다.`);}});
+ S.advs.forEach(a=>{if(a.status==='injured'&&a.heal<=d+1)a.status='idle';if(a.status==='draft'&&a.back<=d+1){a.status='idle';a.exp+=2;rankUpCheck(a);note(`${a.name}이(가) 왕실 동원에서 복귀했습니다.`);}});
+ S.decrees.forEach(x=>{if(x.received&&x.until===d)note(`포고문 '${x.title}'의 시행 기간이 끝났습니다.`);});
+ money(-CONFIG.upkeep[S.rank],'길드 유지비');
+ const un=S.viol.filter(v=>!v.audited).length;
+ if(!S.sched.some(s=>s.type==='inspector')&&((un>=CONFIG.inspectTrigger&&chance(.55))||chance(CONFIG.inspectRandom)))S.sched.push({day:d+1,type:'inspector'});
+ rankCheck();if(S.restrict>0)S.restrict--;
+ const rep={day:d,notes:S.notes.slice(),inc:S.dIn,out:S.dOut};
+ S.day++;S.notes=[];S.dIn=0;S.dOut=0;S.visited=[];
+ buildQueue();renderAll();BGDIRTY=true;showDayReport(rep);}
+function buildQueue(){const d=S.day;const due=S.sched.filter(s=>s.day<=d);S.sched=S.sched.filter(s=>s.day>d);const q=due.slice();
+ if(d-S.lastHerald>=CONFIG.heraldEvery&&!q.some(s=>s.type==='herald'))q.push({type:'herald'});
+ const n=CONFIG.visitorsPerDay[S.rank]-(S.restrict>0?2:0);let m=0;
+ while(q.length<n){const idle=S.advs.filter(a=>a.status==='idle').length;const t=wpick(['client','adv','merchant','shady'],k=>({client:34,adv:idle?30:8,merchant:m<2?13:0,shady:6+S.crime*1.5})[k]);if(t==='merchant')m++;q.push(t==='shady'?{type:'client',illegal:true}:{type:t});}
+ const head=q.filter(s=>s.type==='report'),rest=shuffle(q.filter(s=>s.type!=='report'));S.queue=head.concat(rest);}
+function showDayReport(r){let h=`<div class="tip">수입 +${r.inc} G · 지출 -${r.out} G · 현재 보유 ${S.gold} G · 명성 ${Math.round(S.rep)} · 길드 ${rk(S.rank)}급</div>`;
+ h+=r.notes.length?'<ul class="nl">'+r.notes.map(n=>`<li>${esc(n)}</li>`).join('')+'</ul>':'<p>특별한 일은 없었습니다.</p>';
+ if(S.gold<0)h+='<div class="warnbox">자금이 바닥났습니다! 의뢰 수익이나 거래로 골드를 회복하세요.</div>';
+ h+=`<p style="margin:10px 0">${S.day}일차 예상 방문객: ${S.queue.length}명</p>`+B(`${S.day}일차 업무 시작`,'close','','ok sm');
+ openModal(`${r.day}일차 업무 마감`,h);}
+
+/* ================= 우측 메뉴 ================= */
+function renderMenu(){const m=$('menu'),V=cur();if(!V||VA.phase!=='idle'){m.innerHTML='';return;}const p=person(V);
+ let h=`<div class="mh">${esc(p.name)}</div><div class="ms">${esc(V.type==='client'?DATA.kinds[p.kind].label:p.kind)}</div>`;
+ if(V.leaving){m.innerHTML=h;return;}
+ h+=(MENUS[V.type]||(()=>''))(V);
+ if(!V.official)h+=`<div class="sec">기타</div>`+B('왕실 경비대에 신고','report','','warn');
+ m.innerHTML=h;}
+const MENUS={
+ client(V){const q=Q(V.qid),t=TPL(q.tpl);let h='<div class="sec">질문하기</div>';t.qs.forEach((x,i)=>{if(!q.asked.includes(i))h+=B(x.q,'ask',i);});if(q.asked.length===t.qs.length)h+='<div class="ms">더 물어볼 것이 없습니다.</div>';
+  h+=`<div class="sec">등급 재판정 · 현재 ${rk(q.shown)}급</div>`+B('▲ 올리기','rankUp','','sm')+B('▼ 내리기','rankDn','','sm');
+  h+=`<div class="sec">보상 흥정 · 현재 ${q.reward} G</div>`+CONFIG.haggleSteps.map((s,i)=>B(`${q.reward+Math.max(1,Math.round(q.reward*s))} G`,'haggle',i,'sm')).join('')+B('수행 기간 연장 요청 (+2일)','extend');
+  h+='<div class="sec">결정</div><div class="tip">합의되면 책상 위 계약서에 도장을 찍으세요.</div>'+B('의뢰 거절','refuse','','warn');return h;},
+ adv(V){const a=adv(V.advId),q=V.qid?Q(V.qid):null;let h=`<div class="ms">성격 ${a.per} · 친분 ${affWord(a.aff)}${a.excl?' · <b>전속</b>':''} · 성공 ${a.ok} / 실패 ${a.fail}</div>`;
+  if(q){const w=questViolations(q,a).filter(v=>v[0]==='decree');if(w.length)h+=`<div class="warnbox">포고문 저촉: ${w.map(v=>esc(v[1])).join('<br>')}</div>`;if(q.shown-a.rank>=2)h+='<div class="warnbox">모험가 등급보다 의뢰 등급이 크게 높습니다.</div>';}
+  else h+='<div class="tip">가져온 의뢰가 없습니다. 서랍에서 의뢰를 추천해 보세요.</div>';
+  h+='<div class="sec">의뢰</div>'+B('서랍에서 다른 의뢰 추천','recommend');
+  h+='<div class="sec">조건</div>'+B(`보상 분배율 협상 · 길드 ${pct(V.share)}`,'shareMenu')+B(`장비·소모품 지원${V.support.length?` · ${V.support.length}개`:''}`,'supportMenu')+B(`파티 구성 제안${V.partner?` · ${esc((adv(V.partner)||{}).name)}`:''}`,'partyMenu')+(a.excl?'':B('전속 계약 제안','exclMenu'));
+  h+='<div class="sec">결정</div><div class="tip">합의되면 수행 계약서에 도장을 찍으세요.</div>'+B('돌려보내기','sendBack','','warn');return h;},
+ report(V){const q=Q(V.qid),a=adv(V.advId);let h='';
+  if(V.loot&&!V.loot.done)h+=`<div class="sec">전리품 매입</div><div class="item"><b>${esc(DATA.items[V.loot.id].name)}</b> · 요구가 ${V.loot.price} G</div>`+B('매입하기','lootBuy','','ok')+(V.loot.hag?'':B('값 깎기 (-20%)','lootHaggle'))+B('사양하기','lootNo');
+  if(!V.treated){const c=15+a.rank*5;h+=`<div class="sec">치료비 요청</div>`+B(`치료비 지원 (${c} G)`,'treat','','ok')+B('거절하기','noTreat','','warn');}
+  h+='<div class="tip">정리가 끝나면 귀환 보고서에 도장을 찍어 정산하세요.</div>';return h;},
+ merchant(V){const md=DATA.merchants[V.mt];let h='';
+  if(V.docOut)return '<div class="tip">거래 명세서에 도장을 찍으면 거래가 마무리됩니다.</div>';
+  h+='<div class="sec">판매 물품</div>';V.stock.forEach((s,i)=>{h+=`<div class="item"><b>${esc(itemLabel(s.it))}</b> · ${CAT[DATA.items[s.it.id].cat]} · ${s.sold?'판매 완료':s.price+' G'}<br>`+(s.sold?'':B('구매','buy',i,'sm')+(s.hag<2?B('흥정 -15%','mhaggle',i,'sm'):''))+'</div>';});
+  h+='<div class="sec">길드 창고 물품 팔기</div>';const inv=S.inv.slice(0,10);if(!inv.length)h+='<div class="ms">팔 물건이 없습니다.</div>';
+  inv.forEach(it=>{const p=buyPrice(md,it);h+=`<div class="item">${esc(itemLabel(it))}${it.stolen?' <span class="minus">(장물)</span>':''} · ${p==null?'매입 안 함':p+' G'}`+(p==null?'':' '+B('판매','sell',it.uid,'sm'))+'</div>';});
+  h+='<div class="sec">결정</div>'+B(V.trades.length?'거래 마치기 (명세서 작성)':'거래 없이 보내기','finish','','ok');return h;},
+ herald(){return '<div class="tip">책상 위 서류에 도장을 찍어 수령을 확인하세요. 수령한 서류는 서랍에서 언제든 다시 볼 수 있습니다.</div>'+B('서류 크게 보기','zoomTop');},
+ inspector(V){if(V.stage)return '<div class="tip">감찰 결과서에 도장을 찍으면 감찰관이 돌아갑니다.</div>';return '<div class="sec">감찰 대응</div>'+B('장부 제출 (정식 감찰)','submit')+B('뇌물 제안','bribeMenu','','warn')+'<div class="tip">위반 기록이 없다면 정식 감찰로 무난히 통과합니다.</div>';},
+ thug(V){return '<div class="sec">대응</div>'+B(`돈을 건넨다 (${V.demand} G)`,'thugPay')+B('거절한다','thugNo','','warn');},
+ story(){return '<div class="sec">대응</div>'+B('알겠습니다','ack','','ok');},
+ poach(V){const a=adv(V.advId);return `<div class="ms">${rk(a.rank)}급 ${a.cls} · 친분 ${affWord(a.aff)}${a.excl?' · 전속':''}</div><div class="sec">붙잡기</div>`+B('분배율 우대를 약속한다','poachShare')+B('위로금을 준다 (30 G)','poachGold')+B('붙잡지 않는다','poachLet','','warn');}
+};
+
+/* ================= 서랍 / 장부 ================= */
+function qCard(q,btn){return `<div class="card"><div style="flex:1"><b>${esc(q.title)}</b> · ${rk(q.shown)}급 · ${q.reward} G${q.illegal?' <span class="minus">[수상]</span>':''}<br><small>${esc(q.region)} · 수행 ${q.days}일 · 의뢰인 ${esc(q.client)}${q.status==='board'?` · ${q.deadline}일차까지 게시`:''}${q.status==='active'?` · 담당 ${esc((adv(q.adv)||{}).name)} · ${q.returnDay}일차 귀환 예정`:''}</small><br><small>조사 정보: ${esc(q.info.join(' / ')||'—')}</small></div>${btn||''}</div>`;}
+function openDrawer(mode){DMODE=mode||'view';if(DMODE==='rec')DTAB='board';renderDrawer();}
+function renderDrawer(){const tabs=[['board','게시 중 의뢰서'],['active','진행 중 의뢰'],['decree','왕실 포고문'],['wanted','수배지'],['arch','보관 문서']];let h='';
+ if(DMODE==='rec')h+='<div class="tip">모험가에게 추천할 의뢰서를 고르세요.</div>';else h+='<div class="tabs">'+tabs.map(t=>`<span class="tab ${DTAB===t[0]?'on':''}" data-act="drawerTab" data-arg="${t[0]}">${t[1]}</span>`).join('')+'</div>';
+ if(DTAB==='board'){const b=S.quests.filter(q=>q.status==='board');h+=b.length?b.map(q=>qCard(q,DMODE==='rec'?B('이 의뢰 추천','recPick',q.id,'sm ok'):'')).join(''):'<p>게시 중인 의뢰가 없습니다.</p>';}
+ if(DTAB==='active'){const b=S.quests.filter(q=>q.status==='active'||q.status==='returning');h+=b.length?b.map(q=>qCard(q)).join(''):'<p>진행 중인 의뢰가 없습니다.</p>';}
+ if(DTAB==='decree'){h+=S.decrees.length?S.decrees.map(d=>`<div class="card poster"><div><b>${esc(d.title)}</b> ${d.until>=S.day?'<span style="color:#7a2a1a">[시행 중 · ${d.until}일차까지]</span>':'<small>[만료]</small>'}<br>${esc(d.text)}<br><small>${d.day}일차 수령</small></div></div>`).join(''):'<p>보관된 포고문이 없습니다.</p>';}
+ if(DTAB==='wanted'){const ws=S.wanted.filter(w=>w.received);h+=ws.length?ws.map(w=>`<div class="card poster"><canvas width="48" height="66" data-pt="w:${w.id}"></canvas><div><b>${esc(w.name)}</b> ${w.caught?'<span style="color:#2a6a2a">[체포됨]</span>':`<span style="color:#7a2a1a">[현상금 ${w.bounty} G]</span>`}<br><small>가명</small> ${esc(w.alias)} · <small>혐의</small> ${esc(w.crime)}<br><small>인상착의</small> ${esc(lookFeatures(w.look,true).join(', '))}<br><small>${esc(w.notice)} (${w.day}일차 수령)</small></div></div>`).join(''):'<p>보관된 수배지가 없습니다.</p>';}
+ if(DTAB==='arch'){h+=S.archive.length?S.archive.slice(0,40).map(a=>`<div class="card"><div><b>${esc(a.title)}</b> <small>${a.day}일차</small><br><small>${esc(a.rows.map(r=>r[0]?r[0]+': '+r[1]:r[1]).join(' / '))}</small></div></div>`).join(''):'<p>보관된 문서가 없습니다.</p>';}
+ openModal(DMODE==='rec'?'서랍 — 추천할 의뢰서':'서랍',h);}
+function openLedger(t){if(t)LTAB=t;const tabs=[['fin','재정'],['quest','의뢰'],['adv','모험가 명부'],['trade','거래·물품'],['rule','규제·위반'],['insp','감찰·신고'],['log','사건 기록'],['sys','저장·설정']];
+ openModal('길드 장부','<div class="tabs">'+tabs.map(x=>`<span class="tab ${LTAB===x[0]?'on':''}" data-act="ledgerTab" data-arg="${x[0]}">${x[1]}</span>`).join('')+'</div>'+LEDGER[LTAB]());}
+const LEDGER={
+ fin(){const nx=S.rank<6?CONFIG.rankScore[S.rank+1]:null;let h=`<div class="tip">보유 골드 <b>${S.gold} G</b> · 명성 ${Math.round(S.rep)} · 왕실 신뢰 ${S.royal} · 뒷세계 평판 ${Math.round(S.crime)}<br>길드 ${rk(S.rank)}급 · 승급 점수 ${Math.round(score())}${nx?` / 다음 등급 ${nx} (명성 ${CONFIG.rankMinRep[S.rank+1]} 이상)`:' (최고 등급)'}<br>의뢰 성공 ${S.stats.ok} · 실패 ${S.stats.fail} · 하루 유지비 ${CONFIG.upkeep[S.rank]} G · 수수료세 ${pct(rules().tax)} · 경쟁: ${esc(S.rival.name)} (명성 ${S.rival.rep})</div>`;
+  return h+'<table class="t"><tr><th>일차</th><th>내역</th><th>금액</th></tr>'+S.money.slice(0,80).map(m=>`<tr><td>${m.day}</td><td>${esc(m.text)}</td><td class="${m.amt>0?'plus':'minus'}">${m.amt>0?'+':''}${m.amt} G</td></tr>`).join('')+'</table>';},
+ quest(){const g=(t,f)=>{const l=S.quests.filter(f);return `<div class="sec">${t} (${l.length})</div>`+(l.length?l.slice(0,30).map(q=>qCard(q)).join(''):'<p>없음</p>');};const ST={done:'완료',failed:'실패',expired:'만료',stolen:'가로채임',cancel:'결렬',refused:'거절'};
+  return g('접수(게시 중)',q=>q.status==='board')+g('진행 중',q=>q.status==='active'||q.status==='returning')+g('완료',q=>q.status==='done')+`<div class="sec">실패·취소</div><table class="t">`+S.quests.filter(q=>['failed','expired','stolen','cancel','refused'].includes(q.status)).slice(-40).reverse().map(q=>`<tr><td>${esc(q.title)}</td><td>${ST[q.status]}</td><td>${esc(q.client)}</td></tr>`).join('')+'</table>';},
+ adv(){const l=S.advs.slice().sort((a,b)=>(a.status==='idle'?0:1)-(b.status==='idle'?0:1));return l.map(a=>`<div class="card"><canvas width="48" height="66" data-pt="a:${a.id}"></canvas><div><b>${esc(a.name)}</b> · ${rk(a.rank)}급 ${a.cls} · ${a.per}${a.excl?` · <span style="color:#f0c070">전속 (${a.excl.until}일차까지, 일급 ${a.excl.sal} G, 길드 ${pct(a.excl.share)})</span>`:''}<br><small>상태</small> ${STATUS[a.status]} · <small>친분</small> ${affWord(a.aff)} · <small>힘/민첩/지력</small> ${a.st.힘}/${a.st.민첩}/${a.st.지력} · <small>성공 ${a.ok} 실패 ${a.fail}</small><br><small>${a.joined}일차 등록 · 외형: ${esc(lookFeatures({...a.look,hood:false},true).join(', '))}</small></div></div>`).join('')||'<p>등록된 모험가가 없습니다.</p>';},
+ trade(){let h='<div class="sec">길드 창고</div><table class="t"><tr><th>물품</th><th>분류</th><th>기준가</th><th>출처</th></tr>'+S.inv.map(it=>`<tr><td>${esc(itemLabel(it))}${it.stolen?' <span class="minus">(장물)</span>':''}</td><td>${CAT[DATA.items[it.id].cat]}</td><td>${value(it)} G</td><td>${esc(it.from)}</td></tr>`).join('')+'</table>';
+  return h+'<div class="sec">거래 내역</div><table class="t">'+S.trades.slice(0,60).map(t=>`<tr><td>${t.day}일차</td><td>${t.kind}</td><td>${esc(t.name)}</td><td>${t.price} G</td><td>${esc(t.who)}</td></tr>`).join('')+'</table>';},
+ rule(){const r=rules();let h=`<div class="sec">현재 시행 중인 규제</div><div class="tip">${[r.maxRank!=null?`${rk(r.maxRank)}급 초과 의뢰 수행 금지`:'',r.regions.length?`출입 금지: ${r.regions.join(', ')}`:'',r.cargo?'무허가 화물 운반 금지':'',r.cats.length?`거래 금지: ${r.cats.map(c=>CAT[c]).join(', ')}`:'',r.qual?'E급 이하 모험가 D급+ 의뢰 금지':'',`수수료세 ${pct(r.tax)}`,r.penalty>1?'처벌 1.5배':''].filter(Boolean).join('<br>')}</div>`;
+  const vs=S.viol.filter(v=>!v.hidden);return h+'<div class="sec">위반 기록</div><table class="t"><tr><th>일차</th><th>분류</th><th>내용</th><th>심각도</th><th>감찰</th></tr>'+vs.map(v=>`<tr><td>${v.day}</td><td>${VTYPE[v.type]}</td><td>${esc(v.text)}</td><td>${v.sev}</td><td>${v.audited?'처분 완료':v.bribed?'무마(기록 남음)':'미감찰'}</td></tr>`).join('')+'</table>';},
+ insp(){return '<div class="sec">감찰 기록</div><table class="t">'+S.insp.map(i=>`<tr><td>${i.day}일차</td><td>${esc(i.name)}</td><td>${esc(i.text)}</td></tr>`).join('')+'</table><div class="sec">신고 기록</div><table class="t">'+S.reports.map(r=>`<tr><td>${r.day}일차</td><td class="${r.ok?'plus':'minus'}">${r.ok?'적중':'오인 신고'}</td><td>${esc(r.text)}</td></tr>`).join('')+'</table>';},
+ log(){return '<table class="t">'+S.log.slice(0,150).map(l=>`<tr><td>${l.day}일차</td><td>${esc(l.text)}</td></tr>`).join('')+'</table>';},
+ sys(){return `<div class="tip">게임은 행동할 때마다 이 브라우저에 자동 저장됩니다.</div>`+B('지금 저장하기','saveNow','','sm')+B('마지막 저장 불러오기','loadNow','','sm')+B('처음부터 다시 (초기화)','resetAsk','','sm warn')+`<div class="sec">조작 방법</div><div class="ms" style="font-size:13px;line-height:1.7">· 호출 종: 다음 방문객 부르기 / 방문객이 없으면 하루 마감<br>· 도장: 계약서 위로 끌거나 탭해서 날인<br>· 계약서: 날인 후 탭하거나 서랍으로 끌어서 보관 · 날인 전 탭하면 크게 보기<br>· 서랍: 의뢰서·포고문·수배지·문서 확인 / 장부: 각종 기록</div><div class="sec">버전 ${VERSION} · 업데이트 내역</div>`+UPDATE_LOG.map(u=>`<div class="item"><b>${u.ver}</b> (${u.date})<ul class="nl">${u.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');}
+};
+
+/* ================= 행동 (버튼) ================= */
+function lose(a,text){a.status='rival';if(a.excl){a.excl=null;note(`${a.name}이(가) 전속 계약을 깨고 ${S.rival.name}(으)로 떠났습니다.`);}else note(`${a.name}이(가) ${S.rival.name}(으)로 이적했습니다.`);S.rival.power+=3;S.rival.rep+=2;leave(text);}
+const ACT={
+ close(){closeModal();},
+ yes(){const f=PENDING;PENDING=null;closeModal();if(f)f();},
+ openSys(){openLedger('sys');},
+ drawerTab(t){DTAB=t;renderDrawer();},
+ ledgerTab(t){openLedger(t);},
+ saveNow(){save();toast('저장했습니다.');},
+ loadNow(){const s=loadSave();if(!s){toast('저장된 데이터가 없습니다.');return;}S=s;fixState();closeModal();toast('마지막 저장을 불러왔습니다.');},
+ resetAsk(){openConfirm('모든 진행 상황을 지우고 1일차부터 다시 시작할까요?',()=>{clearSave();newGame();VA.phase=null;hideBubble();BGDIRTY=true;WALK=[];renderAll();toast('새 게임을 시작했습니다. 종을 눌러 첫 방문객을 부르세요.');});},
+ zoomTop(){const d=S.desk.find(x=>!x.stamped)||S.desk[S.desk.length-1];if(d)openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);},
+ /* 의뢰인 */
+ ask(i){const V=gv('client');if(!V)return;i=+i;const q=Q(V.qid),t=TPL(q.tpl);if(q.asked.includes(i))return;q.asked.push(i);const x=t.qs[i];let ans,info;
+  if(q.high.includes(i)){if(!V.honest&&chance(.55)){ans=x.lo+' '+pick(LINES.tells);info=x.info[0]+'(머뭇거림)';}else{ans=x.hi;info=x.info[1];q.hiRev++;}}else{ans=x.lo;info=x.info[0];}
+  q.info.push(info);V.patience-=V.person.kind==='귀족'?.35:.15;say(ans);if(!anger(V))renderAll();},
+ rankUp(){const V=gv('client');if(!V)return;const q=Q(V.qid);if(q.shown>=6)return;q.shown++;if(q.shown>q.claim+q.hiRev){V.patience-=.35;say(pick(['등급을 올리신다고요? 그렇게까지 위험한 일은 아닙니다.','괜히 보수를 더 받으려는 속셈 아닙니까?','(못마땅한 표정) …그건 과한 판정이에요.']));}else say(pick(['…역시 그 정도로 보시는군요.','그렇게 위험한 줄은 몰랐네요.']));if(!anger(V))renderAll();},
+ rankDn(){const V=gv('client');if(!V)return;const q=Q(V.qid);if(q.shown<=0)return;q.shown--;if(q.shown<q.claim){V.happy=true;say('그렇죠! 별일 아니라니까요.');}else say('음, 그렇게 보신다면야.');renderAll();},
+ haggle(i){const V=gv('client');if(!V)return;const q=Q(V.qid),s=CONFIG.haggleSteps[+i],ask=q.reward+Math.max(1,Math.round(q.reward*s));const sup=q.claim+q.hiRev;const fair=q.offer*Math.pow(1.5,Math.max(0,Math.min(q.shown,sup)-q.claim));const pr=(ask-fair)/fair;const rel=S.clients[V.person.name],aff=rel?rel.aff:0;
+  const p=pr<=.05?1:clamp(.92-pr*(1.7-V.wealth)+S.rep*.003+aff*.05+V.urg*.12-V.tries*.08,.03,.95);
+  if(chance(p)){q.reward=ask;V.patience-=.15+Math.max(0,pr)*.4;V.happy=true;say(pick(LINES.hagOk));}else{V.tries++;V.patience-=.45+Math.max(0,pr)*1.2;say(pick(moodOf(V)==='calm'?LINES.hagNo1:LINES.hagNo2));}
+  if(!anger(V))renderAll();},
+ extend(){const V=gv('client');if(!V)return;const q=Q(V.qid);if(q.extraDays>=4){say('더 늘려 드릴 수는 없어요.');return;}if(chance(clamp(.65-V.urg*.35-V.tries*.05,.1,.9))){q.days+=2;q.extraDays+=2;say('기간이 그렇게 필요하다면… 알겠습니다.');}else{V.patience-=.3;V.tries++;say(V.urg?'급하다고 말씀드렸잖아요!':'그렇게 오래는 못 기다립니다.');}if(!anger(V))renderAll();},
+ refuse(){const V=gv('client');if(!V)return;const q=Q(V.qid);q.status='refused';const rel=S.clients[V.person.name];if(rel)rel.aff-=.5;if(q.illegal)S.crime=Math.max(0,S.crime-1);
+  if(q.tags.includes('village')&&(q.trueRank>q.claim||chance(.3)))S.sched.push({day:S.day+ri(2,4),type:'story',sub:'village',title:q.title});
+  if(q.rescueFor){const m=adv(q.rescueFor);if(m)note(`${m.name}의 수색 의뢰를 거절했습니다.`);}
+  logEv(`의뢰 거절: ${q.title} (${V.person.name})`);leave(q.illegal?'…후회할 거요.':'…알겠습니다. 다른 데를 알아보죠.');},
+ /* 모험가 */
+ recommend(){if(gv('adv'))openDrawer('rec');},
+ recPick(id){const V=gv('adv');closeModal();if(!V)return;const q=Q(+id),a=adv(V.advId);if(!q||q.status!=='board')return;if(q.id===V.qid){say('그건 제가 가져온 의뢰잖아요.');return;}
+  const P=DATA.pers[a.per],d=q.shown-a.rank;let p=.2+P.obey*.6+a.aff*.05;if(d>1)p-=.45*(1-P.risk);if(d>0)p-=.15*(1-P.risk);if(d<-1)p-=.35*P.greed;if(q.illegal&&(a.per==='성실'||a.per==='소심'))p-=.45;if(q.illegal&&P.greed>.7)p+=.1;if(a.excl)p+=.15;
+  if(chance(clamp(p,.05,.97))){V.qid=q.id;syncDispatch(V);V.happy=true;say(pick(['좋아요, 그걸로 하죠.','추천해 주신다면 해 보겠습니다.','오, 괜찮은데요?']));}
+  else{V.patience-=.6;say(d>1?'그건 제 실력으론 무리예요.':d<-1?'그런 시시한 일은 사양하겠어요.':q.illegal?'…그런 수상한 일은 안 합니다.':'음… 그건 끌리지 않네요.');}
+  if(!anger(V))renderAll();},
+ shareMenu(){const V=gv('adv');if(!V)return;openModal('보상 분배율 협상',`<div class="tip">길드가 가져갈 몫을 제안하세요. 현재 길드 ${pct(V.share)} : 모험가 ${pct(1-V.share)}. 장비를 지원하면 더 높은 몫을 요구하기 쉬워집니다.</div>`+[.1,.15,.2,.25,.3,.35,.4,.5].map(s=>B(`길드 ${pct(s)} : 모험가 ${pct(1-s)}`,'shareProp',s,'sm'+(Math.abs(s-V.share)<.001?' on':''))).join(''));},
+ shareProp(s){const V=gv('adv');closeModal();if(!V)return;s=+s;const a=adv(V.advId),lim=advLimit(a,V);const ok=s<=V.share+1e-9||s<=lim+1e-9||chance(clamp(1-(s-lim)*7,0,1));
+  if(ok){V.share=s;V.happy=s<=CONFIG.defShare;syncDispatch(V);say(s<=lim?pick(['좋아요, 그 조건이면 됩니다.','공정하네요.']):'…좋아요. 이번만 그 조건으로 하죠.');}
+  else{V.patience-=.8;say(pick(['길드가 그렇게 많이 떼어 가면 남는 게 없어요!','그 비율은 받아들일 수 없어요.','다른 길드는 그렇게 안 떼던데요.']));}
+  if(!anger(V))renderAll();},
+ supportMenu(){const V=gv('adv');if(!V)return;const usable=S.inv.filter(it=>['weapon','armor','potion'].includes(DATA.items[it.id].cat));let h='<div class="tip">장비는 의뢰가 끝나면 돌려받고(사망·실종 시 분실), 물약은 소모됩니다. 지원하면 성공률이 오르고 친분도 쌓입니다.</div>';
+  if(V.support.length)h+='<div class="sec">지원 중</div>'+V.support.map(it=>`<div class="item">${esc(itemLabel(it))} `+B('회수','takeBack',it.uid,'sm')+'</div>').join('');
+  h+='<div class="sec">길드 창고</div>'+(usable.length?usable.map(it=>`<div class="item">${esc(itemLabel(it))} · 전투력 +${DATA.items[it.id].pow} `+B('지원','give',it.uid,'sm ok')+'</div>').join(''):'<p>지원할 수 있는 물품이 없습니다. 상인에게서 사 두세요.</p>');openModal('장비·소모품 지원',h);},
+ give(uid){const V=gv('adv');if(!V)return;const i=S.inv.findIndex(x=>x.uid===+uid);if(i<0)return;const it=S.inv.splice(i,1)[0];V.support.push(it);const a=adv(V.advId);if(!V.gifted){a.aff+=.4;V.gifted=true;}V.patience=Math.min(V.pat0,V.patience+.3);V.happy=true;syncDispatch(V);say(DATA.items[it.id].cons?'물약이라니, 든든하네요!':'좋은 장비네요. 잘 쓰고 돌려드릴게요.');renderAll();ACT.supportMenu();},
+ takeBack(uid){const V=gv('adv');if(!V)return;const i=V.support.findIndex(x=>x.uid===+uid);if(i<0)return;S.inv.push(V.support.splice(i,1)[0]);syncDispatch(V);say('어… 도로 가져가시는 거예요?');renderAll();ACT.supportMenu();},
+ partyMenu(){const V=gv('adv');if(!V)return;const l=S.advs.filter(a=>a.status==='idle'&&a.id!==V.advId);let h='<div class="tip">대기 중인 모험가와 파티를 짜면 전투력이 오릅니다. 모험가 몫은 파티원끼리 나눕니다.</div>';if(V.partner)h+=B('파티 해제','unparty','','sm warn');
+  h+=l.length?l.map(a=>`<div class="card"><canvas width="48" height="66" data-pt="a:${a.id}"></canvas><div><b>${esc(a.name)}</b> · ${rk(a.rank)}급 ${a.cls} · ${a.per} · 친분 ${affWord(a.aff)}<br>`+B('파티 제안','partner',a.id,'sm ok')+'</div></div>').join(''):'<p>대기 중인 다른 모험가가 없습니다.</p>';openModal('파티 구성 제안',h);},
+ partner(id){const V=gv('adv');closeModal();if(!V)return;const b=adv(+id);if(!b||b.status!=='idle')return;const P=DATA.pers[b.per];if(chance(.35+b.aff*.08+P.obey*.35)){V.partner=b.id;V.happy=true;syncDispatch(V);say(`${b.name}와(과) 함께라면 든든하죠. 보상은 저희끼리 나눌게요.`);}else say(`${b.name}에게 물어봤는데… 거절당했어요.`);renderAll();},
+ unparty(){const V=gv('adv');closeModal();if(!V)return;V.partner=null;syncDispatch(V);say('그럼 혼자 가죠.');renderAll();},
+ exclMenu(){const V=gv('adv');if(!V)return;const a=adv(V.advId);if(a.aff<CONFIG.exclAff){V.patience-=.2;say(pick(['전속이요? 아직은 자유롭게 지내고 싶어요.','서로 좀 더 알아 가야 하지 않을까요?']));if(!anger(V))renderAll();return;}
+  const e=V.ex,base=a.rank*3+3;const opt=(k,vals,fmt)=>vals.map(v=>B(fmt(v),'exSet',`${k}:${v}`,'sm'+(e[k]===v?' on':''))).join('');
+  openModal(`전속 계약 제안 — ${a.name}`,`<div class="tip">전속 모험가는 매일 급여를 받는 대신 길드 일을 우선하고, 경쟁 길드의 영입에 잘 넘어가지 않습니다.</div><div class="sec">계약 기간</div>`+opt('dur',[7,14,30],v=>v+'일')+'<div class="sec">하루 고정 급여</div>'+opt('sal',[Math.max(1,base-2),base,base+3,base+6],v=>v+' G')+'<div class="sec">보상 분배 (길드 몫)</div>'+opt('share',[.2,.3,.4],v=>pct(v))+'<div style="margin-top:10px"></div>'+B('이 조건으로 제안하기','exGo','','ok sm'));},
+ exSet(arg){const V=gv('adv');if(!V)return;const [k,v]=arg.split(':');V.ex[k]=+v;ACT.exclMenu();},
+ exGo(){const V=gv('adv');closeModal();if(!V)return;const a=adv(V.advId),e=V.ex,need=a.rank*3+3;const sc=e.sal/need*.55+(.42-e.share)*1.6+a.aff*.07+(e.dur>=30?-.06:0)+.15;
+  if(sc>=.75||chance(clamp(sc-.35,0,.6))){S.desk.push({id:nid(),kind:'excl',advId:a.id,terms:{...e},stamped:false});sPaper();V.happy=true;say('전속 계약… 좋아요. 계약서에 도장을 찍어 주세요.');}
+  else{V.patience-=.5;say(pick(['그 조건으로는 묶이고 싶지 않네요.','일급이 너무 적어요.','조금 더 생각해 볼게요.']));}
+  if(!anger(V))renderAll();},
+ sendBack(){const V=gv('adv');if(!V)return;adv(V.advId).aff-=.3;leave(pick(['…알겠어요. 다음에 올게요.','쳇, 시간 낭비였네.']));},
+ /* 귀환 보고 */
+ lootBuy(){const V=gv('report');if(!V||!V.loot||V.loot.done)return;if(S.gold<V.loot.price){toast('골드가 부족합니다.');return;}const a=adv(V.advId),it=mkItem(V.loot.id,{from:a.name});S.inv.push(it);money(-V.loot.price,`전리품 매입: ${itemLabel(it)}`);S.trades.unshift({day:S.day,kind:'매입',name:itemLabel(it),price:V.loot.price,who:a.name});tradeViol(it,'매입',V);V.loot.done=true;a.aff+=.2;sCoin();V.happy=true;say('거래 고마워요!');renderAll();},
+ lootHaggle(){const V=gv('report');if(!V||!V.loot)return;V.loot.hag=true;const a=adv(V.advId);if(chance(.55+a.aff*.05)){V.loot.price=Math.max(1,Math.round(V.loot.price*.8));say('에이, 길드 사정도 있으니… 그 값에 드릴게요.');}else{V.patience-=.5;say('그건 너무 깎으시는데요.');}renderAll();},
+ lootNo(){const V=gv('report');if(!V||!V.loot)return;V.loot.done=true;say('그럼 다른 상인에게 팔죠.');renderAll();},
+ treat(){const V=gv('report');if(!V)return;const a=adv(V.advId),c=15+a.rank*5;if(S.gold<c){toast('골드가 부족합니다.');return;}money(-c,`치료비 지원: ${a.name}`);a.aff+=1.5;V.treated=true;V.healFast=true;V.happy=true;say('정말 고맙습니다… 이 은혜 잊지 않을게요.');renderAll();},
+ noTreat(){const V=gv('report');if(!V)return;adv(V.advId).aff-=.5;V.treated=true;say('…그렇군요.');renderAll();},
+ /* 상인 */
+ buy(i){const V=gv('merchant');if(!V||V.docOut)return;const s=V.stock[+i];if(!s||s.sold)return;if(S.gold<s.price){say('돈이 모자라신 것 같은데요?');return;}
+  money(-s.price,`구매: ${itemLabel(s.it)} (${V.person.name})`);S.inv.push(s.it);s.sold=true;V.trades.push(`[구매] ${itemLabel(s.it)} ${s.price} G`);S.trades.unshift({day:S.day,kind:'구매',name:itemLabel(s.it),price:s.price,who:`${V.person.name} (${DATA.merchants[V.mt].name})`});
+  tradeViol(s.it,'구매',V);if(s.it.hidden)S.sched.push({day:S.day+ri(2,4),type:'story',sub:'stolen',uid:s.it.uid,name:itemLabel(s.it)});sCoin();V.happy=true;say(pick(['좋은 선택이십니다.','감사합니다!','눈이 높으시군요.']));renderAll();},
+ mhaggle(i){const V=gv('merchant');if(!V||V.docOut)return;const s=V.stock[+i];if(!s||s.sold||s.hag>=2)return;s.hag++;if(chance(clamp(.55+S.rep*.003-V.tries*.1-(s.hag-1)*.18,.08,.85))){s.price=Math.max(1,Math.round(s.price*.85));say('…좋습니다, 그 값에 드리죠.');}else{V.tries++;V.patience-=.8;say(moodOf(V)==='calm'?'그 값엔 곤란합니다.':'자꾸 깎으시면 장사 못 합니다!');}if(!anger(V))renderAll();},
+ sell(uid){const V=gv('merchant');if(!V||V.docOut)return;const i=S.inv.findIndex(x=>x.uid===+uid);if(i<0)return;const it=S.inv[i],md=DATA.merchants[V.mt],p=buyPrice(md,it);if(p==null){say('그건 안 삽니다.');return;}
+  if(it.stolen&&!md.buysStolen&&chance(.7)){say('이거… 장물 아니오? 난 손 안 대겠소.');return;}
+  S.inv.splice(i,1);money(p,`판매: ${itemLabel(it)} (${V.person.name})`);V.trades.push(`[판매] ${itemLabel(it)} ${p} G`);S.trades.unshift({day:S.day,kind:'판매',name:itemLabel(it),price:p,who:`${V.person.name} (${md.name})`});tradeViol(it,'판매',V);sCoin();V.happy=true;say('좋은 물건이군요. 사겠습니다.');renderAll();},
+ finish(){const V=gv('merchant');if(!V)return;if(!V.trades.length){leave('다음에 또 들르겠습니다.');return;}if(V.docOut)return;V.docOut=true;S.desk.push({id:nid(),kind:'trade',who:`${V.person.name} (${DATA.merchants[V.mt].name})`,lines:V.trades.slice(),stamped:false});sPaper();say('거래 명세서에 날인 부탁드립니다.');renderAll();},
+ /* 감찰관 */
+ submit(){const V=gv('inspector');if(!V||V.stage)return;formal(V);renderAll();},
+ bribeMenu(){const V=gv('inspector');if(!V||V.stage)return;const n=bribeNeed();openModal('뇌물 제안',`<div class="tip">얼마를 건넬까요? (보유 ${S.gold} G)<br>뇌물로 감찰을 넘겨도 위반 기록은 그대로 남고, 뇌물을 줄수록 다음 요구액이 커집니다.</div>`+[.5,.8,1,1.3].map(f=>{const v=Math.max(10,Math.round(n*f/5)*5);return B(v+' G','bribe',v,'sm');}).join(''));},
+ bribe(amt){const V=gv('inspector');closeModal();if(!V||V.stage)return;amt=+amt;if(S.gold<amt){toast('골드가 부족합니다.');return;}
+  if(V.integ>.72){addViol('bribe','감찰관 매수 시도',3);say('감히 왕실 감찰관을 매수하려 들다니! 이 일도 기록하겠소.');setTimeout(()=>{if(cur()===V&&!V.stage){formal(V);renderAll();}},1400);renderAll();return;}
+  const un=S.viol.filter(v=>!v.audited);if(amt>=bribeNeed()*(.75+V.integ*.5)){money(-amt,'기타 지출');S.bribes++;un.forEach(v=>v.bribed++);V.stage=1;const d=S.desk.find(x=>x.kind==='inspect');if(d)d.rows=[['결과','이상 없음'],['비고','—']];S.insp.unshift({day:S.day,name:V.person.name,text:`뇌물 ${amt} G로 감찰 무마 (위반 기록은 남아 있음)`});V.happy=true;say(un.length?'흠, 장부는… 깨끗하군. (돈주머니를 슬쩍 챙긴다)':'원래 깨끗한 장부였지만, 고맙게 받겠소.');}
+  else{V.tries++;if(V.tries>=2){say('날 거지 취급하는군. 정식으로 감찰하겠소.');formal(V);}else say('이걸로는 눈이 잘 안 감기는군.');}
+  renderAll();},
+ /* 범죄 조직 */
+ thugPay(){const V=gv('thug');if(!V)return;if(S.gold<V.demand){say('돈이 없다고? 다음엔 각오해.');leave();return;}money(-V.demand,'기타 지출');S.crime+=1;addViol('crime','범죄 조직에 금품 제공',1);leave('현명한 선택이야.');},
+ thugNo(){const V=gv('thug');if(!V)return;S.crime=Math.max(0,S.crime-1);if(chance(.6)){const dmg=ri(20,50);money(-dmg,'기물 파손 수리');S.rep-=2;note(`검은 손 조직원이 길드 기물을 부쉈습니다. (수리비 ${dmg} G)`);leave('(유리창에 돌이 날아든다) 후회하게 될 거다!');}else leave('…두고 보자.');},
+ /* 이야기 */
+ ack(){const V=gv('story');if(!V)return;const e=V.eff||{};if(e.rep)S.rep+=e.rep;if(e.royal)S.royal+=e.royal;if(e.gold)money(e.gold,'배상금 지급');
+  if(e.stolenUid){const i=S.inv.findIndex(x=>x.uid===e.stolenUid);if(i>=0)S.inv.splice(i,1);addViol('stolen',`장물 매입 (뒤늦게 판명): ${e.name}`,1.5);S.trades.forEach(t=>{if(t.name===e.name)t.name+=' (장물)';});}
+  leave('그럼 이만.');},
+ /* 이적 */
+ poachShare(){const V=gv('poach');if(!V)return;const a=adv(V.advId);if(chance(.45+a.aff*.1+(a.excl?.2:0))){a.bonus=Math.min(.15,a.bonus+.08);a.aff+=.5;V.happy=true;leave('…그렇다면 남을게요.');}else lose(a,'…죄송합니다. 그동안 신세 많이 졌어요.');},
+ poachGold(){const V=gv('poach');if(!V)return;if(S.gold<30){toast('골드가 부족합니다.');return;}const a=adv(V.advId);if(chance(.55+a.aff*.1+(a.excl?.2:0))){money(-30,`위로금: ${a.name}`);a.aff+=1;V.happy=true;leave('이렇게까지 챙겨 주시다니… 남겠습니다.');}else lose(a,'마음은 고맙지만… 이미 결정했어요.');},
+ poachLet(){const V=gv('poach');if(!V)return;lose(adv(V.advId),'…그동안 감사했습니다.');},
+ /* 신고 (모든 일반 방문객에게 동일하게 표시) */
+ report(){if(!gv())return;openConfirm('이 방문객을 왕실 경비대에 신고할까요?<br><small style="color:#c8a87a">수배지와 대조해 보세요. 무고한 사람을 신고하면 불이익이 있습니다.</small>',doReport);}
+};
+function doReport(){const V=gv();if(!V)return;const p=person(V);const w=p.wantedId?W(p.wantedId):null;
+ if(w&&!w.caught){w.caught=true;money(w.bounty,`현상금: ${w.name}`);S.rep+=3;S.royal+=2;S.reports.unshift({day:S.day,ok:true,text:`수배자 ${w.name}(${w.crime}) 신고 — 현상금 ${w.bounty} G`});if(V.advId)adv(V.advId).status='jailed';if(V.type==='client'){const q=Q(V.qid);if(q&&q.status==='new')q.status='cancel';}if(chance(.6))S.sched.push({day:S.day+ri(2,4),type:'thug'});sCoin();say('(경비대가 달려와 방문객을 끌고 간다) "이거 놔! 놓으라고!"');}
+ else if(V.type==='thug'){S.royal+=1;S.rep+=1;S.crime=Math.max(0,S.crime-2);S.reports.unshift({day:S.day,ok:true,text:'검은 손 조직원 신고'});say('(경비대가 조직원을 끌고 간다)');}
+ else{S.rep+=CONFIG.wrongReport.rep;S.royal+=CONFIG.wrongReport.royal;S.reports.unshift({day:S.day,ok:false,text:`무고한 ${p.name} 신고`});if(V.advId){const a=adv(V.advId);a.aff-=3;if(chance(.5)){a.status='gone';note(`억울하게 신고당한 ${a.name}이(가) 길드를 떠났습니다.`);}}else if(S.clients[p.name])S.clients[p.name].aff-=3;if(V.type==='client'){const q=Q(V.qid);if(q&&q.status==='new')q.status='cancel';}say('(경비대가 조사 후 풀어 준다) "무고한 사람을 범죄자로 몰다니! 두고 보겠소!"');}
+ leave(null,{delay:1800});}
+
+/* ================= 시작 / 저장 복원 ================= */
+function newGame(){S={ver:VERSION,day:1,gold:CONFIG.startGold,rep:CONFIG.startRep,royal:0,crime:0,rank:0,nid:1,quests:[],advs:[],inv:[],decrees:[],wanted:[],archive:[],clients:{},money:[],log:[],trades:[],viol:[],insp:[],reports:[],queue:[],sched:[],current:null,desk:[],visited:[],rival:{name:'은빛 늑대 길드',rep:18,power:20},bribes:0,lastHerald:0,stats:{ok:0,fail:0},restrict:0,notes:[],dIn:0,dOut:0};
+ for(let i=0;i<CONFIG.startAdvs;i++){const a=genAdventurer(i<3?0:1);a.aff=ri(0,1);}
+ for(let i=0;i<2;i++){const t=pickTemplate(false);const k=pick(t.kinds);const q=genQuest(t,{name:genName(k),kind:k});q.status='board';q.deadline=S.day+q.limit;S.quests.push(q);}
+ S.inv.push(mkItem('potion'),mkItem('potion'),mkItem('sword_old'));
+ logEv('길드 접수원으로 첫 출근했습니다.');buildQueue();save();}
+function fixState(){const V=S.current;if(V){if(V.leaving){S.current=null;S.desk=S.desk.filter(d=>d.stamped);}else if(V.place&&V.place.length){V.place.forEach(d=>S.desk.push(d));V.place=[];}}
+ VA.phase=S.current?'idle':null;VA.t=0;WALK=[];BGDIRTY=true;renderAll();if(S.current)say(S.current.last||S.current.intro);else hideBubble();}
+function showTitle(){const s=loadSave();const t=$('title');t.style.display='flex';
+ t.innerHTML=`<div class="tt">길드 접수처</div><div class="ts">모험가 길드 접수원 시뮬레이션 · 데모 v${VERSION}</div>`+(s?B(`이어하기 (${s.day}일차)`,'tCont','','ok'):'')+B('새로 시작','tNew')+`<div class="thelp">당신은 모험가 길드의 접수원입니다. 종을 눌러 방문객을 부르고, 대화와 협상으로 조건을 정한 뒤 도장을 찍으세요.<br>날인한 서류는 서랍에 넣어 정리해야 다음 방문객을 부를 수 있습니다.<br>PC는 마우스, 아이폰은 터치로 끌거나 탭하면 됩니다.</div>`;}
+function startGame(){$('title').style.display='none';audio();BGDIRTY=true;WALK=[];renderAll();if(S.current)say(S.current.last||S.current.intro);else toast('종을 눌러 방문객을 부르세요.');}
+$('title').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='tCont'){S=loadSave();if(!S){showTitle();return;}fixState();startGame();}
+ if(a==='tNew'){if(loadSave()){$('title').innerHTML='<div class="ts" style="font-size:16px;color:#e8dcc0">기존 진행이 지워집니다. 새로 시작할까요?</div>'+B('예, 새로 시작','tNewYes','','ok')+B('아니오','tBack');}else{newGame();startGame();}}
+ if(a==='tNewYes'){clearSave();newGame();VA.phase=null;hideBubble();startGame();}
+ if(a==='tBack')showTitle();});
+
+/* ================= 이벤트 연결 ================= */
+function runAct(e){const b=e.target.closest('[data-act]');if(!b||!S)return;const f=ACT[b.dataset.act];if(f){audio();f(b.dataset.arg);}}
+$('menu').addEventListener('click',runAct);
+$('mbody').addEventListener('click',runAct);
+document.querySelector('.mhead').addEventListener('click',runAct);
+$('hud').addEventListener('click',runAct);
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+$('bell').addEventListener('click',()=>{if(!modalOpen())ringBell();});
+$('ledger').addEventListener('click',()=>{if(S&&!modalOpen())openLedger();});
+$('drawer').addEventListener('click',()=>{if(S&&!modalOpen())openDrawer('view');});
+dragable($('stamp'),{tap:stampTap,drop:stampDrop});
+function fit(){SCALE=Math.min(innerWidth/960,innerHeight/540);$('root').style.transform=`translate(-50%,-50%) scale(${SCALE})`;}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+addEventListener('pagehide',save);
+
+/* HUD에 장부·설정 버튼 */
+const _rh=renderHUD;renderHUD=function(){_rh();$('hud').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:3px">${B('장부·설정','openSys','','sm')}</div>`);};
+
+let last=0,acc=0;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.1,((ts-last)/1000)||0);last=ts;if(!S)return;
+ if(VA.phase==='enter'||VA.phase==='exit'){VA.t+=dt;if(VA.t>=.7){if(VA.phase==='enter')arrive();else departed();}}
+ acc+=dt;if(acc<1/15)return;updateWalkers(acc);acc=0;drawFrame(ts/1000);}
+fit();drawObjects();showTitle();
+/* 타이틀 뒤 배경 미리 보기용 */
+(function(){const s=loadSave();S=s||null;if(S){BGDIRTY=true;}})();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
