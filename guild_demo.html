@@ -210,6 +210,29 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 #root.portrait.facing .faceactions{position:static;padding:1px 0;gap:4px}#root.portrait.facing .faceactions .btn{min-height:34px;padding:4px;font-size:11px}
 #root:not(.portrait).facing #bubble{left:8px;right:auto;width:var(--side-speech,180px);max-height:var(--bubble-h,150px);font-size:12px;overflow:auto;touch-action:pan-y}
 #root:not(.portrait) #quickActions{display:none!important}
+
+/* v0.1.14 compact portrait, classic desk geometry */
+#root.portrait.facing #menu{bottom:0;padding:5px 9px 12px;touch-action:pan-y}
+#root.portrait.facing #toast{bottom:10px}
+#root.portrait.facing #bubble{top:calc(var(--stage-y) + 3px);height:auto;max-height:min(55px,calc(var(--speech-h) - 5px));padding:4px 8px;line-height:15px;font-size:12px;border-width:1px;touch-action:pan-y;overflow-y:auto}
+#root.portrait.facing #bubble .nm{font-size:11px;line-height:14px;margin-bottom:1px}
+#root.portrait.facing #docs .doc{padding:4px 6px 15px;font-size:11px;line-height:1.25;background:#d6c59c;background-image:repeating-conic-gradient(#d6c59c 0 25%,#cdbb90 0 50%);background-size:4px 4px}
+#root.portrait.facing #docs .doc h3{font-size:13px;letter-spacing:0;margin-bottom:3px;padding-bottom:1px}
+#root.portrait.facing #docs .doc .r{gap:4px}
+#root.portrait.facing #docs .doc .k{flex-basis:42px;white-space:nowrap}
+#root.portrait.facing #docs .doc .v{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#root.portrait.facing #docs .doc[data-kind="decree"] .v{-webkit-line-clamp:3}
+#root.portrait.facing #docs .doc .hint{font-size:9px;background:#d3bd91;bottom:0;padding:2px;line-height:1.1}
+#root.portrait.facing #drawer .lbl{top:-12px;bottom:auto}
+#root.portrait.facing #menu .btn:not(.sm){min-height:36px;padding:6px 8px;margin:3px 0;font-size:13px}
+#root.portrait.facing #menu .faceactions .btn{min-height:32px;font-size:12px}
+#root.portrait.facing #menu .tip{margin:3px 0;padding:4px 6px;line-height:1.4}
+#root.portrait.facing #menu .sec{margin-top:5px}
+#root.portrait.facing #menu .mh{display:none}
+#root.portrait.facing #menu .ms{margin:1px 0 2px}
+#root.portrait.facing #menu .question-pips{margin:2px 0 3px}
+#root.portrait.facing #menu .btn[data-act=askGroup],#root.portrait.facing #menu .btn.qlocked{min-height:34px;padding:5px 8px;margin:3px 0}
+#root.portrait.facing #menu .faceactions+.mh+.ms{margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -238,8 +261,9 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
    ===================================================================== */
 
 /* ================= 버전 / 업데이트 내역 ================= */
-const VERSION='0.1.13';
-const UPDATE_LOG=[
+const VERSION='0.1.14';
+const UPDATE_LOG=[{ver:'0.1.14',date:'2026-12-05',items:['왕실 전령 등 문서 전달 장면에서 중복되던 "서류 크게 보기"와 "서류 확인" 버튼 제거','포고문·의뢰서·계약서의 책상 위 배치를 기준 구성으로 유지하고 직접 탭/도장/서랍 조작을 우선하도록 정리','문서성 방문객은 책상 사물 조작만으로 처리하도록 하단 빠른 행동 버튼을 비활성화']},
+ {ver:"0.1.14",date:"2026-12-05",items:["세로 대면 화면 압축 및 기존 책상 배치 복원","문서 직접 확대·도장 날인, 중복 버튼 제거","다섯 질문의 표시 문구 간결화"]},
  {ver:"0.1.13",date:"2026-12-05",items:["대면 화면 대사·인물·문서 분리, 하단 상황별 빠른 행동","외부 모험가 방문과 등록 분리, 재방문 간격과 이름 중복 방지","등록 모험가만 일요일 복지 및 영입 대상"]},
  {ver:"0.1.12",date:"2026-12-05",items:["일요일 관리, 마을 지도, 신문, 직원 및 상담, 의뢰 추천"]},
  {ver:'0.1.09',date:'2026-12-04',items:['한 달 30일·7일 주기 게임 달력, 12개월 단위 연도 전환','월간 일정표 및 날짜 선택, 오늘 표시·월 이동','상단과 업무 종료 보고서 날짜 표시, 기존 일차 및 저장 데이터 유지']},
@@ -731,10 +755,10 @@ function docData(d){
  }
  return{title:'서류',rows:[]};
 }
-function docHTML(d,big){const D=docData(d);let h=`<h3>${esc(D.title)}</h3>`;if(D.pt)h+=`<canvas class="pt" width="48" height="66" data-pt="${D.pt}"></canvas>`;const rows=(!big&&!VIEW.legacy&&d.kind==='quest')?[D.rows[1],D.rows[3],D.rows[4],D.rows[0],...D.rows.filter((_,i)=>![0,1,3,4].includes(i))]:D.rows;h+=rows.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');if(!d.stamped&&cur()?.neg&&['quest','dispatch'].includes(d.kind))h+=`<div style="color:#912d25;font-weight:bold">협상 미합의 · 날인 불가</div>`;if(d.stamped)h+=`<div class="seal">길드<br>승인</div>`;if(!big)h+=`<div class="hint">${d.stamped?'탭하거나 서랍으로 끌어서 보관':cur()?.neg&&['quest','dispatch'].includes(d.kind)?'미합의 · 날인 불가':esc(D.hint||'도장을 찍으면 확정 · 탭하면 크게 보기')}</div>`;return h;}
+function docHTML(d,big){const D=docData(d);let h=`<h3>${esc(D.title)}</h3>`;if(D.pt)h+=`<canvas class="pt" width="48" height="66" data-pt="${D.pt}"></canvas>`;let rows=(!big&&!VIEW.legacy&&d.kind==='quest')?[D.rows[1],D.rows[3],D.rows[4],D.rows[0],...D.rows.filter((_,i)=>![0,1,3,4].includes(i))]:D.rows;if(!big&&$('root').classList.contains('portrait')&&$('root').classList.contains('facing')){if(d.kind==='quest'){const q=Q(d.qid);rows=[D.rows[1],['등급',`${rk(q.shown)}급 · ${q.reward} G`],['기간',`${q.days}일`],['내용',q.desc]];}else if(d.kind==='decree')rows=[D.rows[0],['기간',D.rows[2][1]],D.rows[1]];else if(d.kind==='dispatch')rows=[D.rows[1],['등급',D.rows[2][1]+' · '+D.rows[3][1]],['분배',D.rows[5][1]],['성공률',D.rows[4][1]]];}h+=rows.map(r=>`<div class="r"><div class="k">${esc(r[0])}</div><div class="v">${esc(r[1])}</div></div>`).join('');if(!d.stamped&&cur()?.neg&&['quest','dispatch'].includes(d.kind))h+=`<div style="color:#912d25;font-weight:bold">협상 미합의 · 날인 불가</div>`;if(d.stamped)h+=`<div class="seal">길드<br>승인</div>`;if(!big)h+=`<div class="hint">${d.stamped?'탭하거나 서랍으로 끌어서 보관':cur()?.neg&&['quest','dispatch'].includes(d.kind)?'미합의 · 날인 불가':esc(D.hint||'탭하면 크게 보기')}</div>`;return h;}
 const docEl=id=>document.querySelector(`.doc[data-id="${id}"]`);
 const HOME={stamp:[548,396],doc:[196,330],stack:[12,8]};
-function renderDesk(){const box=$('docs');box.innerHTML='';S.desk.forEach((d,i)=>{const el=document.createElement('div');el.className='doc';el.dataset.id=d.id;const hx=HOME.doc[0]+i*HOME.stack[0],hy=HOME.doc[1]+i*HOME.stack[1];el.style.left=hx+'px';el.style.top=hy+'px';el.innerHTML=docHTML(d);box.appendChild(el);paintPortraits(el);dragable(el,{tap:()=>docTap(d.id),drop:(x,y)=>docDrop(d.id,el,x,y,hx,hy)});});}
+function renderDesk(){const box=$('docs');box.innerHTML='';S.desk.forEach((d,i)=>{const el=document.createElement('div');el.className='doc';el.dataset.id=d.id;el.dataset.kind=d.kind;const hx=HOME.doc[0]+i*HOME.stack[0],hy=HOME.doc[1]+i*HOME.stack[1];el.style.left=hx+'px';el.style.top=hy+'px';el.innerHTML=docHTML(d);box.appendChild(el);paintPortraits(el);dragable(el,{tap:()=>docTap(d.id),drop:(x,y)=>docDrop(d.id,el,x,y,hx,hy)});});}
 function dragable(el,o){
  el.addEventListener('pointerdown',e=>{if(!S||modalOpen()||$('title').style.display!=='none')return;if(e.button>0)return;e.preventDefault();audio();try{el.setPointerCapture(e.pointerId);}catch(_){}
   const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;let drag=false;el.classList.remove('ret');
@@ -1147,7 +1171,7 @@ const MENUS={
  pardon(){return '<div class="tip">복권 통지서에 도장을 찍고 보관하세요.</div>';},
  trainer(){return B('인수인계 받기','trainReady','','ok');},
  promotionReview(V){return V.stage?'<div class="tip">심사 결과서에 날인한 후 서랍에 보관하세요.</div>':B('장부 제출 및 승급 심사','promotionSubmit','','ok');},
- promotionNotice(){return '<div class="tip">통지서에 도장을 찍으면 새 길드 등급이 적용됩니다.</div>'+B('통지서 크게 보기','zoomTop');},
+ promotionNotice(){return '<div class="tip">통지서에 도장을 찍으면 새 길드 등급이 적용됩니다.</div>';},
  client(V){const q=Q(V.qid),t=TPL(q.tpl),qs=questQuestions(q);let h=`<div class="sec">질문하기 · 남은 질문 ${Math.max(0,3-q.asked.length)}/3</div><div class="question-pips">${[0,1,2].map(i=>`<span class="${i<q.asked.length?'used':''}"></span>`).join('')}</div>`;qs.forEach((x,i)=>{const done=q.asked.includes(i),locked=q.asked.length>=3;h+=done||locked?`<button class="btn qlocked" disabled>${done?'✓':'🔒'} ${esc(x.q)}</button>`:B(esc(x.q),'ask',i);});if(q.asked.length>=3)h+='<div class="ms">질문 기회를 모두 사용했습니다. 나머지 질문은 잠깁니다.</div>';else if(q.asked.length===qs.length)h+='<div class="ms">더 물어볼 것이 없습니다.</div>';
   h+=questionStatus(q)+`<div class="sec">등급 재판정 · 현재 ${rk(q.shown)}급</div>`+B('▲ 올리기','rankUp','','sm')+B('▼ 내리기','rankDn','','sm');
   h+=`<div class="sec">보상 흥정 · 현재 ${q.reward} G${V.lastFeePct!=null?` · 최근 제안 ${V.lastFeeAmount??haggleAmount(q,V.lastFeePct)} G`:""}</div><div class="ms">${rk(q.shown)}급 일반 기준 ${CONFIG.rankReward[q.shown]} G · 최초 제시 ${q.offer} G · 재산정 ${rankQuote(q)} G${q.poor?' · 저가 의뢰':''}${q.emergency?' · 협회 긴급 의뢰':''}</div>`+B('보상 흥정 (+% / 직접 조절)','haggleMenu','','ok')+B('수행 기간 연장 요청 (+2일)','extend');
@@ -1168,7 +1192,7 @@ const MENUS={
   h+='<div class="sec">길드 창고 물품 팔기</div>';const inv=S.inv.slice(0,10);if(!inv.length)h+='<div class="ms">팔 물건이 없습니다.</div>';
   inv.forEach(it=>{const p=V.sellNeg?.[it.uid]?.price??buyPrice(md,it);h+=`<div class="item">${esc(itemLabel(it))}${it.stolen?' <span class="minus">(장물)</span>':''} · ${p==null?'매입 안 함':p+' G'+(V.sellNeg?.[it.uid]?.blocked?' · 미합의':'')}`+(p==null?'':' '+B('판매','sell',it.uid,'sm')+B('판매가 흥정','sellHaggle',it.uid,'sm'))+'</div>';});
   h+='<div class="sec">결정</div>'+(!V.appointmentBooked?B('다음 방문 예약 (3일 후)','bookMerchant','','sm'):'<div class="tip">재방문 예약 완료</div>')+B(V.trades.length?'거래 마치기 (명세서 작성)':'거래 없이 보내기','finish','','ok');return h;},
- herald(){return '<div class="tip">책상 위 서류에 도장을 찍어 수령을 확인하세요. 수령한 서류는 서랍에서 언제든 다시 볼 수 있습니다.</div>'+B('서류 크게 보기','zoomTop');},
+ herald(){return '<div class="tip">날인 후 서랍에 보관하세요.</div>';},
  inspector(V){if(V.stage)return '<div class="tip">감찰 결과서에 도장을 찍으면 감찰관이 돌아갑니다.</div>';return '<div class="sec">감찰 대응</div>'+B('장부 제출 (정식 감찰)','submit')+B('뇌물 제안','bribeMenu','','warn')+'<div class="tip">위반 기록이 없다면 정식 감찰로 무난히 통과합니다.</div>';},
  thug(V){return '<div class="sec">대응</div>'+B(`돈을 건넨다 (${V.demand} G)`,'thugPay')+B('거절한다','thugNo','','warn');},
  story(){return '<div class="sec">대응</div>'+B('알겠습니다','ack','','ok');},
@@ -1445,7 +1469,7 @@ function fit(){const root=$('root'),safe=$('safeViewport').getBoundingClientRect
  let w=aw,h=ah,sy=0,sw=720,sh=540,pw=240,rh=318;
  if(mode==='legacy'){w=960;h=540;}
  else if(mode==='landscape'){if(aw<ah){w=820;h=390;}else{w=Math.max(660,aw);h=Math.max(275,ah);}pw=Math.round(Math.min(390,Math.max(248,w*.34)));sw=w-pw;sh=h;rh=Math.round(sh-Math.min(sh*.49,Math.max(130,sh*.41)));}
- else {if(aw>ah){w=390;h=760;}else{w=Math.max(320,aw);h=Math.max(540,ah);}sy=94;sw=w;pw=0;sh=Math.round(Math.min(440,Math.max(255,Math.min(h-sy-150,h*.43))));rh=Math.round(sh-Math.max(122,sh*.39));if(root.classList.contains('facing')){sh=Math.round(Math.min(h-sy-100,Math.max(320,(h-sy)*.70)));const docH=Math.round(clamp(sh*.29,95,145));rh=sh-docH-47;}}
+ else {if(aw>ah){w=390;h=760;}else{w=Math.max(320,aw);h=Math.max(540,ah);}sy=94;sw=w;pw=0;sh=Math.round(Math.min(440,Math.max(255,Math.min(h-sy-150,h*.43))));rh=Math.round(sh-Math.max(122,sh*.39));if(root.classList.contains('facing')){sh=Math.round(clamp((h-sy)*.515,280,355));const deskH=Math.round(clamp(sw*.32,112,138));rh=sh-deskH;}}
  SCALE=Math.min(aw/w,ah/h);VIEW={legacy:mode==='legacy',w,h,stageW:sw,stageH:sh,roomH:rh};
  root.classList.toggle('optimized',mode!=='legacy');root.classList.toggle('portrait',mode==='portrait');
  Object.assign(root.style,{left:(x0+aw/2)+'px',top:(y0+ah/2)+'px',width:w+'px',height:h+'px',transform:`translate(-50%,-50%) scale(${SCALE})`});
@@ -1455,7 +1479,7 @@ function fit(){const root=$('root'),safe=$('safeViewport').getBoundingClientRect
  place('bell',(side-toolW)/2,deskY+4,toolW,bellH);place('ledger',(side-toolW)/2,sy+sh-ledgerH-16,toolW,ledgerH);place('stamp',right-stampW/2,deskY+3,stampW,stampH);place('drawer',right-drawerW/2,sy+sh-drawerH-4,drawerW,drawerH);
  HOME.stamp=[$('stamp').offsetLeft,$('stamp').offsetTop];HOME.doc=[docX,deskY+5];HOME.stack=[3,2];
  const vars={'stage-w':sw,'stage-h':sh,'stage-y':sy,'panel-w':pw,'doc-w':dw,'doc-h':docH,'bubble-h':Math.max(70,rh*.64)};for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,v+'px');}
- if(mode==='portrait'&&root.classList.contains('facing')){const speech=Math.round(clamp(rh*.38,66,98)),deskY=sy+rh,docY=deskY+47;const toolH=30;place('bell',14,deskY+2,40,toolH);place('ledger',Math.round(sw*.23),deskY+4,43,toolH);place('stamp',Math.round(sw*.68),deskY,33,34);place('drawer',sw-66,deskY+5,52,26);HOME.stamp=[$('stamp').offsetLeft,$('stamp').offsetTop];HOME.doc=[9,docY];HOME.stack=[3,2];root.style.setProperty('--doc-w',(sw-18)+'px');root.style.setProperty('--doc-h',(sy+sh-docY-5)+'px');root.style.setProperty('--speech-h',speech+'px');VIEW.speechH=speech;}else{root.style.setProperty('--side-speech',Math.round(Math.min(205,sw*.35))+'px');}
+ if(mode==='portrait'&&root.classList.contains('facing')){const speech=Math.round(clamp(rh*.32,52,64));root.style.setProperty('--speech-h',speech+'px');VIEW.speechH=speech;}else{root.style.setProperty('--side-speech',Math.round(Math.min(205,sw*.35))+'px');}
  const c=$('scene');c.width=mode==='legacy'?240:Math.max(1,Math.round(sw/2));c.height=mode==='legacy'?180:Math.max(1,Math.round(sh/2));
  if(S&&$('title').style.display==='none')renderDesk();if(S)presentScene();updateTrainingUI();
 }
@@ -1570,7 +1594,7 @@ const bell111=ringBell;ringBell=function(){if(!S||cur()||S.desk.length||S.tutori
 const toast111=toast;toast=function(t){if(!S?.tutorial?.active&&/종을 눌러|종을 눌러 다음 방문객|종을 눌러 업무를 마감/.test(t))return;toast111(t);};
 // Five compact categories, three selections. Preserve the underlying investigation IDs for existing saves.
 const questions111=questQuestions;
-function questionGroups(q){const list=questions111(q),n=TPL(q.tpl).qs.length;const g=[{label:list.slice(0,n).map(x=>x.q.replace(/[?？]$/,'')).join(' / ')+'?',ids:Array.from({length:n},(_,i)=>i)}];const ids=k=>list.map((x,i)=>k.includes(x.effect)?i:-1).filter(i=>i>=0);if(q.facts){const f=FIELD_QUESTIONS[TPL(q.tpl).category]||FIELD_QUESTIONS.explore;g.push({label:f[0].replace(/[?？]$/,'')+' / 현장 환경은 어떻습니까?',ids:ids(['support','terrain'])},{label:'의뢰 목적과 허가는 확실합니까?',ids:ids(['law'])},{label:list.find(x=>x.effect==='term')?.q||'별도 계약 조건이 있습니까?',ids:ids(['term'])},{label:'보상과 수행 기간에 여유가 있습니까?',ids:ids(['time','budget'])});}return g.filter(x=>x.ids.length);}
+function questionGroups(q){const list=questions111(q),n=TPL(q.tpl).qs.length;const g=[{label:'위험 요소는 무엇입니까?',ids:Array.from({length:n},(_,i)=>i)}];const ids=k=>list.map((x,i)=>k.includes(x.effect)?i:-1).filter(i=>i>=0);if(q.facts){const f=FIELD_QUESTIONS[TPL(q.tpl).category]||FIELD_QUESTIONS.explore;g.push({label:'현장 환경과 지원은 어떻습니까?',ids:ids(['support','terrain'])},{label:'의뢰 목적과 허가는 확실합니까?',ids:ids(['law'])},{label:'추가 계약 조건이 있습니까?',ids:ids(['term'])},{label:'보상과 수행 기간에 여유가 있습니까?',ids:ids(['time','budget'])});}return g.filter(x=>x.ids.length);}
 function groupedAsked(q){if(!q.groupsAsked)q.groupsAsked=questionGroups(q).map((g,i)=>g.ids.some(id=>q.asked.includes(id))?i:-1).filter(i=>i>=0);return q.groupsAsked;}
 const clientMenu111=MENUS.client;MENUS.client=function(V){const q=Q(V.qid);if(q.tutorial||!q.facts)return clientMenu111(V);const groups=questionGroups(q),used=groupedAsked(q),count=Math.max(0,3-used.length);let h=`<div class="sec">질문하기 · 남은 질문 ${count}/3</div><div class="question-pips">${[0,1,2].map(i=>`<span class="${i<used.length?'used':''}"></span>`).join('')}</div>`;groups.forEach((g,i)=>{h+=used.includes(i)||!count?`<button class="btn qlocked" disabled>${used.includes(i)?'✓':'🔒'} ${esc(g.label)}</button>`:B(esc(g.label),'askGroup',i);});if(!count)h+='<div class="ms">추가 질문을 모두 사용했습니다.</div>';const old=clientMenu111(V);return h+old.slice(old.indexOf(questionStatus(q))>=0&&questionStatus(q)?old.indexOf(questionStatus(q)):old.indexOf('<div class="sec">등급 재판정'));};
 ACT.askGroup=function(i){const V=gv('client');if(!V)return;const q=Q(V.qid),g=questionGroups(q)[+i],used=groupedAsked(q);if(!g||used.includes(+i)||used.length>=3)return;used.push(+i);const list=questions111(q),answers=[];for(const id of g.ids){if(q.asked.includes(id))continue;q.asked.push(id);const x=list[id];let ans,info;if(x.effect){[ans,info]=applyQuestion(q,V,x.effect);}else if(q.high.includes(id)){if(!V.honest&&chance(.55)){ans=x.lo+' '+pick(LINES.tells);info=x.info[0]+'(머뭇거림)';}else{ans=x.hi;info=x.info[1];q.hiRev++;}}else{ans=x.lo;info=x.info[0];}q.info.push(info);answers.push(ans);}V.patience-=.35;say(answers.join(' ')||'앞서 설명드린 내용입니다.');if(!anger(V))renderAll();};
@@ -1630,7 +1654,7 @@ ACT.weeklyReport=()=>{if(canSunday())openModal('주간 운영 결산',weekReport
 const end111=endDay;endDay=function(){weeklyInit();if(sunday()){if(!sundayReady())return;payStaff();for(const c of consultList().filter(c=>!c.done&&c.type==='offer'&&c.real)){const a=adv(c.aid),g=guildBy(c.gid);if(a&&a.status==='idle'&&g&&!g.closed&&g.members.length<CONFIG.rosterCap(g.rank)&&chance(clamp(.65-aff100(a)/150-(a.excl?.2:0),.05,.65))){a.status='rival';a.excl=null;g.members.push({id:'p'+a.id,playerId:a.id,name:a.name,rank:a.rank,exp:a.exp});note(a.name+' 상담 미응답으로 '+g.name+'에 이적');}else if(a)adjustAff(a,-3);c.done=true;}S.weekReports.unshift({week:weekNo(S.day),html:weekReportHTML()});S.weekReports=S.weekReports.slice(0,20);}end111();};
 const report111=showDayReport;showDayReport=function(r){report111(r);if(r.day%7===0&&r.day>0){const w=S.weekReports[0];if(w){w.html=weekReportHTML(weekNo(r.day));save();$('mbody').insertAdjacentHTML('afterbegin','<div class="sec">주간 결산</div>'+w.html);}}if(sunday())$('mbody').insertAdjacentHTML('beforeend',B('일요일 관리 (특별 업무 후)','sunday','','ok'));};
 const hud111=renderHUD;renderHUD=function(){hud111();if(S.day>0){const row=$('hud').lastElementChild;if(row)row.insertAdjacentHTML('beforeend',B('신문','news','','sm'));}const active=!!cur()&&VA.phase==='idle'&&!S.tutorial?.active;const changed=$('root').classList.contains('facing')!==active;$('root').classList.toggle('facing',active);if(changed)fit();$('bell').classList.toggle('readybell',!cur()&&!S.desk.length&&S.day>0);};
-const menu111=renderMenu;renderMenu=function(){menu111();const V=cur();if(V&&VA.phase==='idle'&&!V.leaving&&!S.tutorial?.active){const top=`<div class="faceactions">${B('인물 정보','faceInfo','','sm')}${B('수배지','faceWanted','','sm')}${B('장부','openSys','','sm')}${S.desk.some(d=>!d.stamped)?B('계약서','zoomTop','','sm'):''}</div>`;$('menu').insertAdjacentHTML('afterbegin',top);}if(!V&&sunday())$('menu').innerHTML='<div class="tip">일요일 · 특별 방문객을 처리한 뒤 자유롭게 길드 관리와 마을 방문을 할 수 있습니다.</div>'+B('일요일 관리','sunday','','ok');};
+const menu111=renderMenu;renderMenu=function(){menu111();const V=cur();if(V&&VA.phase==='idle'&&!V.leaving&&!S.tutorial?.active){const top=`<div class="faceactions">${B('인물 정보','faceInfo','','sm')}${B('수배지','faceWanted','','sm')}</div>`;$('menu').insertAdjacentHTML('afterbegin',top);}if(!V&&sunday())$('menu').innerHTML='<div class="tip">일요일 · 특별 방문객을 처리한 뒤 자유롭게 길드 관리와 마을 방문을 할 수 있습니다.</div>'+B('일요일 관리','sunday','','ok');};
 ACT.faceInfo=()=>{const V=cur();if(!V)return;if(V.advId)return showAdvDetail(V.advId);const p=person(V);openModal('방문객 정보',`<div class="tip"><b>${esc(p.name)}</b> · ${genderLabel(p.look)}<br>${esc(p.kind)}<br>${esc(lookFeatures(p.look,false).join(' · '))}</div>`);};ACT.faceWanted=()=>{DMODE='view';DTAB='wanted';renderDrawer();};
 const draw111=drawFrame;drawFrame=function(t){draw111(t);const V=cur();if(!V||VA.phase!=='idle'||S.tutorial?.active)return;const p=person(V);if(!p)return;const c=$('scene'),g=c.getContext('2d'),w=c.width,h=c.height,rh=Math.round(VIEW.legacy?h*106/180:VIEW.roomH/VIEW.stageH*h),portrait=$('root').classList.contains('portrait');g.imageSmoothingEnabled=false;g.drawImage(BGB,0,0,240,106,0,0,w,rh);g.fillStyle='rgba(12,8,5,.14)';g.fillRect(0,0,w,rh);const sp=sprite(p.look,moodOf(V));const band=portrait?Math.round((VIEW.speechH||80)*h/VIEW.stageH):0;const usable=Math.max(12,rh-band-3);const scale=Math.min(w/(portrait?53:76),usable/(portrait?39:48));const dw=Math.round(48*scale),dh=Math.round(66*scale),dx=Math.round((portrait?w*.5:w*.66)-dw/2),dy=portrait?rh-Math.round(39*scale):rh-Math.round(48*scale);g.save();g.beginPath();g.rect(0,band,w,rh-band);g.clip();g.drawImage(sp,dx,dy,dw,dh);g.restore();g.drawImage(sceneSource,0,106,240,74,0,rh,w,h-rh);};
 const arrive111=arrive;arrive=function(){arrive111();const V=cur();if(V?.type==='client'&&staffPower('scribe')&&!S.tutorial?.active){const q=Q(V.qid);if(q.facts&&!q.clerkInfo&&chance(.25+.15*staffPower('scribe'))){q.clerkInfo=true;const [ans,info]=applyQuestion(q,V,'support');q.info.push('서기 사전 조사: '+info);renderAll();}}};
@@ -1655,7 +1679,7 @@ const weights112=walkinWeights;walkinWeights=function(){const w=weights112();con
 const advMenu112=MENUS.adv;MENUS.adv=function(V){const a=adv(V.advId);return (a.external?`<div class="tip">외부 모험가 · 일회성 의뢰 수행 가능<br>등록 정원 ${rosterCount()}/${CONFIG.rosterCap(operatingRank())}</div>`+(rosterCount()<CONFIG.rosterCap(operatingRank())?B('길드 등록 제안','registerAdv','','ok'):''):'')+advMenu112(V);};
 ACT.registerAdv=()=>{const V=gv('adv');if(!V)return;const a=adv(V.advId);if(!a.external||rosterCount()>=CONFIG.rosterCap(operatingRank())){toast('등록 정원이 가득 찼습니다.');return;}a.external=false;a.joined=S.day;logEv('신규 모험가 등록: '+a.name);say('좋습니다. 이 길드에 등록하겠습니다.');renderAll();};
 const excl112=ACT.exclMenu;ACT.exclMenu=()=>{const V=gv('adv');if(!V)return;if(adv(V.advId).external){toast('먼저 길드에 등록해야 전속 계약을 제안할 수 있습니다.');return;}excl112();};
-const menu112=renderMenu;renderMenu=function(){menu112();const bar=$('quickActions'),V=cur(),active=V&&VA.phase==='idle'&&!S.tutorial?.active&&!V.leaving;bar.classList.toggle('hidden',!active);bar.innerHTML='';if(!active)return;const btn=(n,k,a='',c='')=>B(n,k,a,c);let h='';if(V.type==='client')h=btn('질문','quickScroll','ask')+btn('등급 조정','quickScroll','rankUp')+btn('흥정','haggleMenu')+btn('날인','quickStamp','','ok')+btn('거절','refuse','','warn');else if(V.type==='adv')h=btn('추천','recommend')+btn('분배율','shareMenu')+btn('지원','supportMenu')+btn('날인','quickStamp','','ok')+btn('돌려보내기','sendBack','','warn');else if(S.desk.some(d=>!d.stamped))h=btn('서류 확인','zoomTop')+btn('날인','quickStamp','','ok');else h=btn('업무 확인','quickScroll','');bar.innerHTML=h;};
+const menu112=renderMenu;renderMenu=function(){menu112();const bar=$('quickActions');bar.classList.add('hidden');bar.innerHTML='';const V=cur();if(!V||VA.phase!=='idle'||S.tutorial?.active||!$('root').classList.contains('portrait'))return;const menu=$('menu');menu.querySelectorAll('[data-act="zoomTop"]').forEach(b=>b.remove());if(V.type==='herald'||V.type==='promotionNotice'){menu.querySelectorAll('.tip').forEach((t,i)=>{if(i===0&&V.eventHelp)t.remove();});} };
 ACT.quickStamp=()=>stampTap();ACT.quickScroll=k=>{const menu=$('menu'),b=k?menu.querySelector('[data-act="'+k+'"]'):menu.querySelector('.sec,.btn');if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'});};
 $('quickActions').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.arg||'');});
 
