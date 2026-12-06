@@ -42,10 +42,10 @@
     const gender=L.gender==='female'?'female':'male';const face=Number(L.faceVariant||0)||((Number(L.face)||0)>0?2:1);
     const hs=Number(L.hs)||0;let hairstyle=L.hairstyle||((hs===7)?'bald':([1,6,9,10,11,12,13].includes(hs)||gender==='female'&&hs!==2?'long':'short'));
     if(!['bald','short','long',...Array.from({length:5},(_,i)=>'short_'+String(i+2).padStart(2,'0')),...Array.from({length:5},(_,i)=>'long_'+String(i+2).padStart(2,'0'))].includes(hairstyle))hairstyle='short';
-    let garment=L.garment||(['전사','기사','용병'].includes(L.cls)||L.role==='guard'?'steel':['궁수','레인저'].includes(L.cls)?'ranger':'peasant');
+    let garment=L.garment||({"전사":"warrior","기사":"knight","궁수":"archer","마법사":"mage","도적":"thief","암살자":"assassin","성직자":"cleric","레인저":"ranger","연금술사":"alchemist","용병":"mercenary"})[L.cls]||({"noble":"noble","herald":"royal_herald","inspector":"royal_inspector","thug":"criminal","guard":"royal_guard","merchant":"merchant"})[L.role]||'commoner';
     if(!['peasant','steel','ranger',...Object.keys(manifest?.roleGarments||{})].includes(garment))garment='peasant';
     const beardStyle=L.beardStyleName||((!L.beard)?'none':({2:'trimmed',3:'pointed',4:'mustache'}[L.beardStyle]||'full'));
-    return {gender,faceVariant:Math.min(5,Math.max(1,face)),bodyVariant:Math.min(5,Math.max(1,Number(L.bodyVariant)||1)),skin:color(L.skinColor||L.skin,skinPalette,1),hair:color(L.hairColor||L.hair,hairPalette,1),iris:color(L.eyeColor??L.eyeShape,eyePalette,0),cloth:color(L.clothColor??L.out,clothPalette,0),hairstyle,garment,beard:gender==='female'?'none':(/^(full|trimmed|mustache|pointed)(_(02|03))?$/.test(beardStyle)?beardStyle:'none'),scar:['L','R'].includes(L.scar)?L.scar:null,scarVariant:Math.min(5,Math.max(1,Number(L.scarVariant)||1)),tatVariant:Math.min(10,Math.max(1,Number(L.tatVariant)||1)),earVariant:Math.min(5,Math.max(1,Number(L.earVariant)||1)),headwear:/^(hat|hood)_0[1-4]$/.test(L.headwear)?L.headwear:null,patch:['L','R'].includes(L.patch)?L.patch:null,ear:!!L.ear,tat:!!L.tat,hood:!!L.hood,age:Number(L.age)||0,eyeShape:Number(L.eyeShape)||0,noseShape:Number(L.noseShape)||0};
+    return {gender,faceVariant:Math.min(5,Math.max(1,face)),bodyVariant:Math.min(5,Math.max(1,Number(L.bodyVariant)||1)),skin:color(L.skinColor||L.skin,skinPalette,1),hair:color(L.hairColor||L.hair,hairPalette,1),iris:color(L.eyeColor??L.eyeShape,eyePalette,0),cloth:color(L.clothColor??L.out,clothPalette,0),hairstyle,garment,beard:gender==='female'?'none':(/^(full|trimmed|mustache|pointed)(_(02|03))?$/.test(beardStyle)?beardStyle:'none'),scar:['L','R'].includes(L.scar)?L.scar:null,scarVariant:Math.min(5,Math.max(1,Number(L.scarVariant)||1)),tatVariant:Math.min(10,Math.max(1,Number(L.tatVariant)||1)),earVariant:Math.min(5,Math.max(1,Number(L.earVariant)||1)),headwear:/^(hat_0[1-4]|hood_0[1-3])$/.test(L.headwear)?L.headwear:null,patch:['L','R'].includes(L.patch)?L.patch:null,ear:!!L.ear,tat:!!L.tat,hood:!!L.hood,age:Number(L.age)||0,eyeShape:Number(L.eyeShape)||0,noseShape:Number(L.noseShape)||0};
   }
   function identity(L){const n=normalized(L);return JSON.stringify([n.gender,n.faceVariant,n.skin,n.iris,n.eyeShape,n.noseShape,n.age,n.scar,n.scar?n.scarVariant:null,n.tat,n.tat?n.tatVariant:null]);}
   function compose(L={},mood='calm',options={}){
@@ -80,8 +80,8 @@
   }
   function supportsGameLook(L){
     if(!L||typeof L!=='object')return false;
-    // Do not misrepresent royal/official/noble clothing when its dedicated art is unavailable.
-    return (!L.role||L.role==='thug'||L.role==='guard')&&(!L.cls||['전사','기사','용병','궁수','레인저','도적','암살자'].includes(L.cls));
+    // Expanded role garments are selected by the game adapter.
+    return true;
   }
   function gameSprite(L,mood,highRes=false,blink=null){
     if(!loaded||!supportsGameLook(L))return null;
