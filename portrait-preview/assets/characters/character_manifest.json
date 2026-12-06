@@ -1,0 +1,1321 @@
+{
+  "version": 2,
+  "status": "expanded_prototype",
+  "canvas": {
+    "width": 128,
+    "height": 160,
+    "format": "webp-lossless",
+    "alpha": true
+  },
+  "anchors": {
+    "centerX": 64,
+    "crownY": 15,
+    "eyesY": 50,
+    "noseY": 65,
+    "mouthY": 74,
+    "neckY": 94,
+    "shoulderY": 108
+  },
+  "layerOrder": [
+    "hair_back",
+    "body",
+    "face",
+    "clothes/armor/cloak",
+    "eyes",
+    "eyebrows",
+    "nose",
+    "mouth",
+    "scars",
+    "tattoos",
+    "beard",
+    "hair_front",
+    "accessories",
+    "headwear"
+  ],
+  "assets": [
+    {
+      "id": "accessories/earring_01",
+      "path": "accessories/earring_01.webp",
+      "sha": "e38010f81b9ce09f45db2c713fac03821dfd236b"
+    },
+    {
+      "id": "accessories/earring_02",
+      "path": "accessories/earring_02.webp",
+      "sha": "29299875d32b0404acd7d00be0ab733db3ed28d7"
+    },
+    {
+      "id": "accessories/earring_03",
+      "path": "accessories/earring_03.webp",
+      "sha": "22a6524a4e45a488a8ea9680a20b1f1b577ab1c1"
+    },
+    {
+      "id": "accessories/earring_04",
+      "path": "accessories/earring_04.webp",
+      "sha": "9fd4e28637b9df640a5533e0b082826f1db428ad"
+    },
+    {
+      "id": "accessories/earring_05",
+      "path": "accessories/earring_05.webp",
+      "sha": "aa16c42bdd9394437dd3c0a9ad65e17ba360f154"
+    },
+    {
+      "id": "accessories/patch_left_01",
+      "path": "accessories/patch_left_01.webp",
+      "sha": "f3c697090fc5642250d9f364f355edcc9e3a6184"
+    },
+    {
+      "id": "accessories/patch_right_01",
+      "path": "accessories/patch_right_01.webp",
+      "sha": "353a1df0cdf1dddc7b9a90b242f99508fcfddcb4"
+    },
+    {
+      "id": "armor/knight_01",
+      "path": "armor/knight_01.webp",
+      "sha": "7c8d0111b83e017a5baee857e0e929e849760801"
+    },
+    {
+      "id": "armor/mercenary_01",
+      "path": "armor/mercenary_01.webp",
+      "sha": "ede646faffd365e0f61b66285d251185710faceb"
+    },
+    {
+      "id": "armor/royal_guard_01",
+      "path": "armor/royal_guard_01.webp",
+      "sha": "84d2eaf00ad7da62ede4205b26eefcdcb4c3be95"
+    },
+    {
+      "id": "armor/steel_01",
+      "path": "armor/steel_01.webp",
+      "sha": "f6a1daf78771f06521f47032d457c8c3f602d194"
+    },
+    {
+      "id": "armor/warrior_01",
+      "path": "armor/warrior_01.webp",
+      "sha": "2d7ef5592322f6fb73b54eacc3b30045bec51e80"
+    },
+    {
+      "id": "beard/full_01",
+      "path": "beard/full_01.webp",
+      "sha": "ed65cabfc2881318ee85404c9aa895adfb6af64c"
+    },
+    {
+      "id": "beard/full_02",
+      "path": "beard/full_02.webp",
+      "sha": "c6ba6bf0976d409d32e6e835be0702f069b53ea9"
+    },
+    {
+      "id": "beard/full_03",
+      "path": "beard/full_03.webp",
+      "sha": "2418969ebb88d819e7c299df4c8a696cadb5a864"
+    },
+    {
+      "id": "beard/mustache_01",
+      "path": "beard/mustache_01.webp",
+      "sha": "d3547643b4acac172b1bc5e515ed1bc3a3ce287a"
+    },
+    {
+      "id": "beard/mustache_02",
+      "path": "beard/mustache_02.webp",
+      "sha": "a7fcb2fbc4160d8e0ea083adabfe2954ef571f5d"
+    },
+    {
+      "id": "beard/mustache_03",
+      "path": "beard/mustache_03.webp",
+      "sha": "e6b2dc61261127a20090e8eeb6511455fb15d5e6"
+    },
+    {
+      "id": "beard/pointed_01",
+      "path": "beard/pointed_01.webp",
+      "sha": "ee634e605807ee83e25c0bfd531110425ac4f3ba"
+    },
+    {
+      "id": "beard/pointed_02",
+      "path": "beard/pointed_02.webp",
+      "sha": "856f3a1b08d6a6a499d985d8512ed9c1848dd558"
+    },
+    {
+      "id": "beard/pointed_03",
+      "path": "beard/pointed_03.webp",
+      "sha": "c2c91660e4d48567e5dc0571b8e250a1aecf8f5c"
+    },
+    {
+      "id": "beard/trimmed_01",
+      "path": "beard/trimmed_01.webp",
+      "sha": "3b054dc54ae10ef5171a113cbd88d49e8d274f61"
+    },
+    {
+      "id": "beard/trimmed_02",
+      "path": "beard/trimmed_02.webp",
+      "sha": "d2563f14c8751146123b29ffbde4bba280bd55ab"
+    },
+    {
+      "id": "beard/trimmed_03",
+      "path": "beard/trimmed_03.webp",
+      "sha": "cda3aa520ea75b281063f84b215be26e27887906"
+    },
+    {
+      "id": "body/female_01",
+      "path": "body/female_01.webp",
+      "sha": "7e4a0fc7e50e599c3dda0bf4a32cd26368f1411e"
+    },
+    {
+      "id": "body/female_02",
+      "path": "body/female_02.webp",
+      "sha": "7184b435cbf135d2921bab08efa212637d2bf07f"
+    },
+    {
+      "id": "body/female_torso_01",
+      "path": "body/female_torso_01.webp",
+      "sha": "735cc4c59890b4a835653870aa729db46fcf7563"
+    },
+    {
+      "id": "body/female_torso_02",
+      "path": "body/female_torso_02.webp",
+      "sha": "d07ae763a2e5939f2fc8b42183bb765200fc6785"
+    },
+    {
+      "id": "body/female_torso_03",
+      "path": "body/female_torso_03.webp",
+      "sha": "a6111cec48d6d69e89185c48030f074c090f454c"
+    },
+    {
+      "id": "body/female_torso_04",
+      "path": "body/female_torso_04.webp",
+      "sha": "807f8782d41369ca1e03a30d836c33120f003c41"
+    },
+    {
+      "id": "body/female_torso_05",
+      "path": "body/female_torso_05.webp",
+      "sha": "fb7749e209aabf41b7f033459166c32aeb6ad459"
+    },
+    {
+      "id": "body/male_01",
+      "path": "body/male_01.webp",
+      "sha": "a3f203a93b894e2049f2bb26273267c055a5ea7e"
+    },
+    {
+      "id": "body/male_02",
+      "path": "body/male_02.webp",
+      "sha": "e99c0384c2abfabcfb90f53c10ae79fcaa090d52"
+    },
+    {
+      "id": "body/male_torso_01",
+      "path": "body/male_torso_01.webp",
+      "sha": "acdcd93efc4c08381b8ddb48d65033e3c74aa240"
+    },
+    {
+      "id": "body/male_torso_02",
+      "path": "body/male_torso_02.webp",
+      "sha": "6bcc922ebaa2510617652646bd309586a51b6204"
+    },
+    {
+      "id": "body/male_torso_03",
+      "path": "body/male_torso_03.webp",
+      "sha": "8cf4471620253f5e61742631dc45eb5eaff63614"
+    },
+    {
+      "id": "body/male_torso_04",
+      "path": "body/male_torso_04.webp",
+      "sha": "bf1c0a49fec4403e5a796869e37c0cccc991e008"
+    },
+    {
+      "id": "body/male_torso_05",
+      "path": "body/male_torso_05.webp",
+      "sha": "470c53b7d42e5732f35708f1c65f43c16d2b4c78"
+    },
+    {
+      "id": "cloak/archer_01",
+      "path": "cloak/archer_01.webp",
+      "sha": "772a111e4db71f791a8c531b8fc5ca832cc8990d"
+    },
+    {
+      "id": "cloak/assassin_01",
+      "path": "cloak/assassin_01.webp",
+      "sha": "2dfb40efe8f2a4ae188e077d46d052ce1e2e7406"
+    },
+    {
+      "id": "cloak/mage_01",
+      "path": "cloak/mage_01.webp",
+      "sha": "ac326784a0a82b759f0e9d0a9a5372ead560e378"
+    },
+    {
+      "id": "cloak/ranger_01",
+      "path": "cloak/ranger_01.webp",
+      "sha": "2805f23dae5ea0fdc1e51937da990e9194c0a09b"
+    },
+    {
+      "id": "cloak/suspicious_01",
+      "path": "cloak/suspicious_01.webp",
+      "sha": "b69a77276dd5210cb210947c671a51c3b4f87b7f"
+    },
+    {
+      "id": "clothes/alchemist_01",
+      "path": "clothes/alchemist_01.webp",
+      "sha": "019741ff1c73e0f21f5bdc27c6ce1dabd18d203f"
+    },
+    {
+      "id": "clothes/association_examiner_01",
+      "path": "clothes/association_examiner_01.webp",
+      "sha": "73347aa7a9dc49b6cd14cc9496a0259d309f3759"
+    },
+    {
+      "id": "clothes/cleric_01",
+      "path": "clothes/cleric_01.webp",
+      "sha": "6ab2ea543e7914c7dfd0efc95de7012b9f7cbfb5"
+    },
+    {
+      "id": "clothes/commoner_01",
+      "path": "clothes/commoner_01.webp",
+      "sha": "947a8837565f04018ab2ba6cad0f40252f5bef93"
+    },
+    {
+      "id": "clothes/criminal_01",
+      "path": "clothes/criminal_01.webp",
+      "sha": "5938480a0e254d4f7c0aa4e0662df4654cc8fe7f"
+    },
+    {
+      "id": "clothes/farmer_01",
+      "path": "clothes/farmer_01.webp",
+      "sha": "18ff0f9ceeb800d51305cfe77521752c7bf775a5"
+    },
+    {
+      "id": "clothes/informant_01",
+      "path": "clothes/informant_01.webp",
+      "sha": "a90aa82519a0cb3c9ba7b5e836d4011776cab3d4"
+    },
+    {
+      "id": "clothes/merchant_01",
+      "path": "clothes/merchant_01.webp",
+      "sha": "a1eda34da2250a01c685d56f717a0165b716c710"
+    },
+    {
+      "id": "clothes/noble_01",
+      "path": "clothes/noble_01.webp",
+      "sha": "3ddced7c4d732a4422dc25dc13de79887bdab113"
+    },
+    {
+      "id": "clothes/peasant_01",
+      "path": "clothes/peasant_01.webp",
+      "sha": "798b83172ffa0c5ac52eaec4dda697b83546bf31"
+    },
+    {
+      "id": "clothes/rival_guild_01",
+      "path": "clothes/rival_guild_01.webp",
+      "sha": "863e78288169cd12a8145359bd05e73ec1ae7f5f"
+    },
+    {
+      "id": "clothes/royal_herald_01",
+      "path": "clothes/royal_herald_01.webp",
+      "sha": "25428be8d46738ec3062b2636ba3ba25a7f85bc4"
+    },
+    {
+      "id": "clothes/royal_inspector_01",
+      "path": "clothes/royal_inspector_01.webp",
+      "sha": "967cd1335e9595ea8e825094e0d3866f314b14e9"
+    },
+    {
+      "id": "clothes/royal_official_01",
+      "path": "clothes/royal_official_01.webp",
+      "sha": "234e4efbbb10c0052950164786a6fee5077d9968"
+    },
+    {
+      "id": "clothes/scholar_01",
+      "path": "clothes/scholar_01.webp",
+      "sha": "006b2d87e85ae73bb9a2ef81baef065a5346d0fd"
+    },
+    {
+      "id": "clothes/tax_collector_01",
+      "path": "clothes/tax_collector_01.webp",
+      "sha": "06161246e13843eb37f659bddf4d5d7e7e824e8c"
+    },
+    {
+      "id": "clothes/thief_01",
+      "path": "clothes/thief_01.webp",
+      "sha": "26928cbb939a0e9320f61d4aaeabe2bcdf775818"
+    },
+    {
+      "id": "clothes/trader_01",
+      "path": "clothes/trader_01.webp",
+      "sha": "aa7d2786f520db553eaf3bddf722efc567e3fab9"
+    },
+    {
+      "id": "clothes/village_chief_01",
+      "path": "clothes/village_chief_01.webp",
+      "sha": "010f7dab9d3387806612bc3e45f41de4a3844c4a"
+    },
+    {
+      "id": "eyebrows/angry_01",
+      "path": "eyebrows/angry_01.webp",
+      "sha": "e5d4a29b4058b07d63e0e11bbbdd679db978ecc1"
+    },
+    {
+      "id": "eyebrows/angry_02",
+      "path": "eyebrows/angry_02.webp",
+      "sha": "b855cf147a623245743cec7636ced74fa475771d"
+    },
+    {
+      "id": "eyebrows/angry_03",
+      "path": "eyebrows/angry_03.webp",
+      "sha": "1d15b9d6eb1edb5165c41b903c703a1495689717"
+    },
+    {
+      "id": "eyebrows/angry_04",
+      "path": "eyebrows/angry_04.webp",
+      "sha": "6b4947641b9db68d8f8ef161ecbbeda439041d63"
+    },
+    {
+      "id": "eyebrows/angry_05",
+      "path": "eyebrows/angry_05.webp",
+      "sha": "7eb46619993a88939a66c66df9df767047377bcd"
+    },
+    {
+      "id": "eyebrows/happy_01",
+      "path": "eyebrows/happy_01.webp",
+      "sha": "46f8556df57cdf671ac5afb5b2390289795b1cbc"
+    },
+    {
+      "id": "eyebrows/happy_02",
+      "path": "eyebrows/happy_02.webp",
+      "sha": "68b0b6a8d8d49d96dd7a21d35cb880f181740cf1"
+    },
+    {
+      "id": "eyebrows/happy_03",
+      "path": "eyebrows/happy_03.webp",
+      "sha": "20ee7c13e7c598186310f490665042a0fef3aebe"
+    },
+    {
+      "id": "eyebrows/happy_04",
+      "path": "eyebrows/happy_04.webp",
+      "sha": "8a28adc60b1d4f66369845584db43c4496e3f37d"
+    },
+    {
+      "id": "eyebrows/happy_05",
+      "path": "eyebrows/happy_05.webp",
+      "sha": "0f9e5509faa97893d1b985fbd3ba0582e9aed0b9"
+    },
+    {
+      "id": "eyebrows/neutral_01",
+      "path": "eyebrows/neutral_01.webp",
+      "sha": "4fbe55606f2038331ca049ebb7d47aecc6206232"
+    },
+    {
+      "id": "eyebrows/neutral_02",
+      "path": "eyebrows/neutral_02.webp",
+      "sha": "c8e9f60604e85364ac6edd39d2c815dc0fb290c5"
+    },
+    {
+      "id": "eyebrows/neutral_03",
+      "path": "eyebrows/neutral_03.webp",
+      "sha": "7b25bf1b31f49933ae2eca53ea83e1542042154a"
+    },
+    {
+      "id": "eyebrows/neutral_04",
+      "path": "eyebrows/neutral_04.webp",
+      "sha": "0476221031def49126c2afdd3cbc85d0d1241a65"
+    },
+    {
+      "id": "eyebrows/neutral_05",
+      "path": "eyebrows/neutral_05.webp",
+      "sha": "791ac5f0d633d53b9ecc54dc79e45388666a856a"
+    },
+    {
+      "id": "eyebrows/worried_01",
+      "path": "eyebrows/worried_01.webp",
+      "sha": "f3db8faa699af7c15570d0b56acce4d54534bd05"
+    },
+    {
+      "id": "eyebrows/worried_02",
+      "path": "eyebrows/worried_02.webp",
+      "sha": "13cb876ee8afd53ebaa8f6acb460bc23f189411f"
+    },
+    {
+      "id": "eyebrows/worried_03",
+      "path": "eyebrows/worried_03.webp",
+      "sha": "1ed2dbe7c74e030954bd0a9b814333ff05735e30"
+    },
+    {
+      "id": "eyebrows/worried_04",
+      "path": "eyebrows/worried_04.webp",
+      "sha": "b8b13b30ff8cf6276ad0aed3c5045ae0be6c0be2"
+    },
+    {
+      "id": "eyebrows/worried_05",
+      "path": "eyebrows/worried_05.webp",
+      "sha": "9bb18020a796c080196ec20303690ada112c26cd"
+    },
+    {
+      "id": "eyes/blink_closed_01",
+      "path": "eyes/blink_closed_01.webp",
+      "sha": "369e710b95c81968303d375db5a56492781b0e5c"
+    },
+    {
+      "id": "eyes/blink_closed_02",
+      "path": "eyes/blink_closed_02.webp",
+      "sha": "36d0e77aa96d1142ffc22f6efef08063a0582a0a"
+    },
+    {
+      "id": "eyes/blink_closed_03",
+      "path": "eyes/blink_closed_03.webp",
+      "sha": "5ee8e9adadbde23463e6592ea760754a8432fc0f"
+    },
+    {
+      "id": "eyes/blink_closed_04",
+      "path": "eyes/blink_closed_04.webp",
+      "sha": "369e710b95c81968303d375db5a56492781b0e5c"
+    },
+    {
+      "id": "eyes/blink_closed_05",
+      "path": "eyes/blink_closed_05.webp",
+      "sha": "8a28e64ca906a72481cc2484cd5c9a96d0ff8dc5"
+    },
+    {
+      "id": "eyes/blink_half_01",
+      "path": "eyes/blink_half_01.webp",
+      "sha": "1e9d49018d05e4121fc86db1a93dc53429873d7c"
+    },
+    {
+      "id": "eyes/blink_half_02",
+      "path": "eyes/blink_half_02.webp",
+      "sha": "bb7316bedfb0bcc8cb8ef85bab6838e557a72725"
+    },
+    {
+      "id": "eyes/blink_half_03",
+      "path": "eyes/blink_half_03.webp",
+      "sha": "d578ab436e8b4520e5ff796395670305fafd173d"
+    },
+    {
+      "id": "eyes/blink_half_04",
+      "path": "eyes/blink_half_04.webp",
+      "sha": "903e48b5740b97ca743c88b1be7637abe983c543"
+    },
+    {
+      "id": "eyes/blink_half_05",
+      "path": "eyes/blink_half_05.webp",
+      "sha": "ccd6bed0a7c70d41f6225c1470df13ec61725537"
+    },
+    {
+      "id": "eyes/narrow_01",
+      "path": "eyes/narrow_01.webp",
+      "sha": "4a8afbac1226f47779e91fbc47fa31ad9eed9244"
+    },
+    {
+      "id": "eyes/narrow_02",
+      "path": "eyes/narrow_02.webp",
+      "sha": "f898bb9a1cbccac169a72672d951c2163e438597"
+    },
+    {
+      "id": "eyes/narrow_03",
+      "path": "eyes/narrow_03.webp",
+      "sha": "2cd9ed715d98ba89d0391beb0003856202db932c"
+    },
+    {
+      "id": "eyes/narrow_04",
+      "path": "eyes/narrow_04.webp",
+      "sha": "efdebf1d491a834e653d6330226cfe71e8f8bfff"
+    },
+    {
+      "id": "eyes/narrow_05",
+      "path": "eyes/narrow_05.webp",
+      "sha": "a71e576f88782d9a2c2762100453e380dbfa45d7"
+    },
+    {
+      "id": "eyes/neutral_01",
+      "path": "eyes/neutral_01.webp",
+      "sha": "81e5efe1b7b1bdf6ea674422c946d9ad68e5fe2e"
+    },
+    {
+      "id": "eyes/open_01",
+      "path": "eyes/open_01.webp",
+      "sha": "b5235ff103e51c1ed634127408c1ca67b8beafc1"
+    },
+    {
+      "id": "eyes/open_02",
+      "path": "eyes/open_02.webp",
+      "sha": "2e550cf500e946973cda79a59d15234784addbae"
+    },
+    {
+      "id": "eyes/open_03",
+      "path": "eyes/open_03.webp",
+      "sha": "40628f7d694ded1f29320645c4ef3cfbc2ad77cb"
+    },
+    {
+      "id": "eyes/open_04",
+      "path": "eyes/open_04.webp",
+      "sha": "8f0ca4f8caf387b7e4ef4cac4d27721f0130e52d"
+    },
+    {
+      "id": "eyes/open_05",
+      "path": "eyes/open_05.webp",
+      "sha": "e382f546e911a4ac0d9048b5ee302e10a9112172"
+    },
+    {
+      "id": "eyes/wide_01",
+      "path": "eyes/wide_01.webp",
+      "sha": "8f0ca4f8caf387b7e4ef4cac4d27721f0130e52d"
+    },
+    {
+      "id": "eyes/wide_02",
+      "path": "eyes/wide_02.webp",
+      "sha": "8b6ba883ffda7cec734e9892d3df4f0df84628c7"
+    },
+    {
+      "id": "eyes/wide_03",
+      "path": "eyes/wide_03.webp",
+      "sha": "b6ca7cdc9c0500d0defcb3ebebd7e6f7d6c4ca16"
+    },
+    {
+      "id": "eyes/wide_04",
+      "path": "eyes/wide_04.webp",
+      "sha": "25ed737ce107d767cb0af791b1e3848de62c92b2"
+    },
+    {
+      "id": "eyes/wide_05",
+      "path": "eyes/wide_05.webp",
+      "sha": "001599b8d131d81de4818bfc65d56ba313e7ed55"
+    },
+    {
+      "id": "face/age_01",
+      "path": "face/age_01.webp",
+      "sha": "6d12ad8d61c1f0607af81d172e200c3c36ea9593"
+    },
+    {
+      "id": "face/age_02",
+      "path": "face/age_02.webp",
+      "sha": "d2ac53792af7a9e79645c87ea10ff88e492f1439"
+    },
+    {
+      "id": "face/age_03",
+      "path": "face/age_03.webp",
+      "sha": "60a9d399fecedf0eef3a1fe7c53d038a21953d0c"
+    },
+    {
+      "id": "face/female_01",
+      "path": "face/female_01.webp",
+      "sha": "ad4b4d15d3bff804072d576dd0768fe84f938063"
+    },
+    {
+      "id": "face/female_02",
+      "path": "face/female_02.webp",
+      "sha": "a42e70f3e18894a5e110bba9a0ad247b27f7d708"
+    },
+    {
+      "id": "face/female_03",
+      "path": "face/female_03.webp",
+      "sha": "d24383558fb77e8ce078e9982c4590bd4852e5a8"
+    },
+    {
+      "id": "face/female_04",
+      "path": "face/female_04.webp",
+      "sha": "d31a107a06eec908a539c5a927a06b7c91eb1a89"
+    },
+    {
+      "id": "face/female_05",
+      "path": "face/female_05.webp",
+      "sha": "ca985e349123cdf686f5b3697712374e01b71c56"
+    },
+    {
+      "id": "face/male_01",
+      "path": "face/male_01.webp",
+      "sha": "85dadded286eb7c2e7bbdf2fcc9dcd9904a74c42"
+    },
+    {
+      "id": "face/male_02",
+      "path": "face/male_02.webp",
+      "sha": "35fe27882962513f0500bd73c7a243dab6da583f"
+    },
+    {
+      "id": "face/male_03",
+      "path": "face/male_03.webp",
+      "sha": "021a53e0127f243a9b5ef90c74e68e5aa7c92f5a"
+    },
+    {
+      "id": "face/male_04",
+      "path": "face/male_04.webp",
+      "sha": "0bf7bc2b27534c87cce14f19f15eb6bf5ff38911"
+    },
+    {
+      "id": "face/male_05",
+      "path": "face/male_05.webp",
+      "sha": "ca285bcb631a54a337b16c4654e8cb4a113cf5a0"
+    },
+    {
+      "id": "hair_back/long_01",
+      "path": "hair_back/long_01.webp",
+      "sha": "31c444bae3da2b4c8f3324c59027e8559f0400d2"
+    },
+    {
+      "id": "hair_back/long_02",
+      "path": "hair_back/long_02.webp",
+      "sha": "620970876d827da3becdcf67cb0b8a6517452295"
+    },
+    {
+      "id": "hair_back/long_03",
+      "path": "hair_back/long_03.webp",
+      "sha": "80baddee2618047ab06addcd3706dbe86a6a4f62"
+    },
+    {
+      "id": "hair_back/long_04",
+      "path": "hair_back/long_04.webp",
+      "sha": "05e78716a1821abb4ff6fb31fb8eb4748d88c663"
+    },
+    {
+      "id": "hair_back/long_05",
+      "path": "hair_back/long_05.webp",
+      "sha": "4d14f6d27c5ac7ab37893cc1b1a6d278f4047023"
+    },
+    {
+      "id": "hair_back/long_06",
+      "path": "hair_back/long_06.webp",
+      "sha": "9a74649810a3299cc9857ab0243f9912897b2d00"
+    },
+    {
+      "id": "hair_front/long_01",
+      "path": "hair_front/long_01.webp",
+      "sha": "e0a0ad08f64983b3ca99c654bae01b0d2e010bc0"
+    },
+    {
+      "id": "hair_front/long_02",
+      "path": "hair_front/long_02.webp",
+      "sha": "394b1ce54b495810c5c95b5bcb3ad7b2796407a7"
+    },
+    {
+      "id": "hair_front/long_03",
+      "path": "hair_front/long_03.webp",
+      "sha": "726d0fbd4fc176715b31c7c00ee6edc79fbfbafd"
+    },
+    {
+      "id": "hair_front/long_04",
+      "path": "hair_front/long_04.webp",
+      "sha": "1c158dac2a8bbfb00978c7b130215dd481d70319"
+    },
+    {
+      "id": "hair_front/long_05",
+      "path": "hair_front/long_05.webp",
+      "sha": "359da431ed144720ad0025acba09bb8c0f2ac7d8"
+    },
+    {
+      "id": "hair_front/long_06",
+      "path": "hair_front/long_06.webp",
+      "sha": "c538b919ed539939197abe028d5d0681f1d0900e"
+    },
+    {
+      "id": "hair_front/short_01",
+      "path": "hair_front/short_01.webp",
+      "sha": "f2787e510c14d101585f3f12b60e0ff3a1ca4767"
+    },
+    {
+      "id": "hair_front/short_02",
+      "path": "hair_front/short_02.webp",
+      "sha": "80140bb5a82040d48d2678a76ea2a11f44b92c09"
+    },
+    {
+      "id": "hair_front/short_03",
+      "path": "hair_front/short_03.webp",
+      "sha": "1b053effc468a5b70d251c00d2a3c931ec89f489"
+    },
+    {
+      "id": "hair_front/short_04",
+      "path": "hair_front/short_04.webp",
+      "sha": "f9dfc17528a389539c8b27dc73019b35969ec547"
+    },
+    {
+      "id": "hair_front/short_05",
+      "path": "hair_front/short_05.webp",
+      "sha": "216fcbd1f60fd6a0e7d3f3534cd3034afb32658e"
+    },
+    {
+      "id": "hair_front/short_06",
+      "path": "hair_front/short_06.webp",
+      "sha": "f484e205333e0faf4d3a7d03c39f7fcc7bebf334"
+    },
+    {
+      "id": "headwear/hat_01",
+      "path": "headwear/hat_01.webp",
+      "sha": "c35f7e36f7397ab20c84062872ca1282904b3eea"
+    },
+    {
+      "id": "headwear/hat_02",
+      "path": "headwear/hat_02.webp",
+      "sha": "252360574f85261c376d977e414d7ed25040c50f"
+    },
+    {
+      "id": "headwear/hat_03",
+      "path": "headwear/hat_03.webp",
+      "sha": "a0c807d84711a754a82de722b4d37daa8a7a2a86"
+    },
+    {
+      "id": "headwear/hat_04",
+      "path": "headwear/hat_04.webp",
+      "sha": "e637e7435e0c97287d9b89531a174cdc27200f6a"
+    },
+    {
+      "id": "headwear/hood_01",
+      "path": "headwear/hood_01.webp",
+      "sha": "f2581a14393e019f05561d8791895d18b927a023"
+    },
+    {
+      "id": "headwear/hood_02",
+      "path": "headwear/hood_02.webp",
+      "sha": "f33b18986af420849e6d254794adc3e0a46ff1d8"
+    },
+    {
+      "id": "headwear/hood_03",
+      "path": "headwear/hood_03.webp",
+      "sha": "2d93a335ea4171208a0642ad1169a17917c618e0"
+    },
+    {
+      "id": "headwear/hood_04",
+      "path": "headwear/hood_04.webp",
+      "sha": "064abaccceb7c1e16c5eaed3500665e8eae4d3f6"
+    },
+    {
+      "id": "masks/body_female_torso_01",
+      "path": "masks/body_female_torso_01.webp",
+      "sha": "2450938ce02056d9f21f62a3e99056cc717759d5"
+    },
+    {
+      "id": "masks/body_female_torso_02",
+      "path": "masks/body_female_torso_02.webp",
+      "sha": "6a85835b4cbba94b06480aa8cc0b6e8b51841999"
+    },
+    {
+      "id": "masks/body_female_torso_03",
+      "path": "masks/body_female_torso_03.webp",
+      "sha": "08c148f8629cb11daeb0b7591dbbb8ab3710dd21"
+    },
+    {
+      "id": "masks/body_female_torso_04",
+      "path": "masks/body_female_torso_04.webp",
+      "sha": "b6f21b2f3f63e705e74724ab2b53e4b76873037a"
+    },
+    {
+      "id": "masks/body_female_torso_05",
+      "path": "masks/body_female_torso_05.webp",
+      "sha": "020164c5dbb51ba143381bcafec7714cf52639b4"
+    },
+    {
+      "id": "masks/body_male_torso_01",
+      "path": "masks/body_male_torso_01.webp",
+      "sha": "8f3e48da3232513efd0cf898dc21c78c58eb2100"
+    },
+    {
+      "id": "masks/body_male_torso_02",
+      "path": "masks/body_male_torso_02.webp",
+      "sha": "50204b1e808f095863fcd93dcee9d949a14f2568"
+    },
+    {
+      "id": "masks/body_male_torso_03",
+      "path": "masks/body_male_torso_03.webp",
+      "sha": "df876c42715fbc54d6874b44ddfccf00cc630f05"
+    },
+    {
+      "id": "masks/body_male_torso_04",
+      "path": "masks/body_male_torso_04.webp",
+      "sha": "88914cfbf7f6a70bd3b9f5f99410867fd746901a"
+    },
+    {
+      "id": "masks/body_male_torso_05",
+      "path": "masks/body_male_torso_05.webp",
+      "sha": "5743f019081eaba58263a61de750d9349a0a8262"
+    },
+    {
+      "id": "masks/cloak_archer_01",
+      "path": "masks/cloak_archer_01.webp",
+      "sha": "f3fbd6ece6f127a2bde1fc0a4f3423fc083dae3d"
+    },
+    {
+      "id": "masks/cloak_assassin_01",
+      "path": "masks/cloak_assassin_01.webp",
+      "sha": "e7869330840df559d4c4eed1e8f0597258aa19c8"
+    },
+    {
+      "id": "masks/cloak_mage_01",
+      "path": "masks/cloak_mage_01.webp",
+      "sha": "74e857b7945e752f730e5f166caaa5af084136d5"
+    },
+    {
+      "id": "masks/cloak_ranger_01",
+      "path": "masks/cloak_ranger_01.webp",
+      "sha": "4773dbec7e55d2ffbecd0625105ab11ade225a6c"
+    },
+    {
+      "id": "masks/cloak_suspicious_01",
+      "path": "masks/cloak_suspicious_01.webp",
+      "sha": "546de090316f5f7083a65780b72acfd757fc7f79"
+    },
+    {
+      "id": "masks/clothes_alchemist_01",
+      "path": "masks/clothes_alchemist_01.webp",
+      "sha": "976e5a5d267f03969c3eee73622b4665dcb4d323"
+    },
+    {
+      "id": "masks/clothes_association_examiner_01",
+      "path": "masks/clothes_association_examiner_01.webp",
+      "sha": "18b15e8e32a2e03b873bccddadffb38de7532634"
+    },
+    {
+      "id": "masks/clothes_cleric_01",
+      "path": "masks/clothes_cleric_01.webp",
+      "sha": "ace55a5a31c372cca892c24afbfcba6fb6e98a87"
+    },
+    {
+      "id": "masks/clothes_commoner_01",
+      "path": "masks/clothes_commoner_01.webp",
+      "sha": "2e6e6d518191ca856beaf59fa0730253c065c7e7"
+    },
+    {
+      "id": "masks/clothes_criminal_01",
+      "path": "masks/clothes_criminal_01.webp",
+      "sha": "fcbbf1c6b4c3c0e4d683e2a334caafd6eb84917b"
+    },
+    {
+      "id": "masks/clothes_farmer_01",
+      "path": "masks/clothes_farmer_01.webp",
+      "sha": "98bfa45c133228b0dcc9c1d27e2a30a0862369bf"
+    },
+    {
+      "id": "masks/clothes_informant_01",
+      "path": "masks/clothes_informant_01.webp",
+      "sha": "5f2939d4c03bd51e8a93926cc9090b1a243098b0"
+    },
+    {
+      "id": "masks/clothes_merchant_01",
+      "path": "masks/clothes_merchant_01.webp",
+      "sha": "38cfca25f89575a9daabd57a1c6a08163d139f52"
+    },
+    {
+      "id": "masks/clothes_noble_01",
+      "path": "masks/clothes_noble_01.webp",
+      "sha": "50d603b86e2ca3a6714a1e186e947e85d55a8d31"
+    },
+    {
+      "id": "masks/clothes_peasant_01",
+      "path": "masks/clothes_peasant_01.webp",
+      "sha": "c5acca92662ebec9afb4e3a4a3054714b592ec97"
+    },
+    {
+      "id": "masks/clothes_rival_guild_01",
+      "path": "masks/clothes_rival_guild_01.webp",
+      "sha": "de39c094df3069c596c593b4ba1c24e08462c8db"
+    },
+    {
+      "id": "masks/clothes_royal_herald_01",
+      "path": "masks/clothes_royal_herald_01.webp",
+      "sha": "01a4c07d6722b940f3781340a215999350e16430"
+    },
+    {
+      "id": "masks/clothes_royal_inspector_01",
+      "path": "masks/clothes_royal_inspector_01.webp",
+      "sha": "303412ef7724fe8f44dd00a29e47be4536daa6ff"
+    },
+    {
+      "id": "masks/clothes_royal_official_01",
+      "path": "masks/clothes_royal_official_01.webp",
+      "sha": "87e256998498af1b98b570e5fd304009825e90f3"
+    },
+    {
+      "id": "masks/clothes_scholar_01",
+      "path": "masks/clothes_scholar_01.webp",
+      "sha": "9b677f86ebb1f1500e55f056095de7d532bfc3e9"
+    },
+    {
+      "id": "masks/clothes_tax_collector_01",
+      "path": "masks/clothes_tax_collector_01.webp",
+      "sha": "62ab40df936ee59454471ccc0342afa1d7a96d40"
+    },
+    {
+      "id": "masks/clothes_thief_01",
+      "path": "masks/clothes_thief_01.webp",
+      "sha": "b68e391c774f43a2d71141f881540f501e7d2a04"
+    },
+    {
+      "id": "masks/clothes_trader_01",
+      "path": "masks/clothes_trader_01.webp",
+      "sha": "1a0da0cad520772d653b8c9041aa790ea4046af4"
+    },
+    {
+      "id": "masks/clothes_village_chief_01",
+      "path": "masks/clothes_village_chief_01.webp",
+      "sha": "5de15166b9aab4fcea6ceeda0bdc57b5992ee4ad"
+    },
+    {
+      "id": "masks/eyes_blink_half_01",
+      "path": "masks/eyes_blink_half_01.webp",
+      "sha": "24da150f1744780d6476325e8a85099f39305e74"
+    },
+    {
+      "id": "masks/eyes_blink_half_02",
+      "path": "masks/eyes_blink_half_02.webp",
+      "sha": "91e3b9301d5e45298e35bd02f6a40effacb7e465"
+    },
+    {
+      "id": "masks/eyes_blink_half_03",
+      "path": "masks/eyes_blink_half_03.webp",
+      "sha": "b5144d34b76d84f24cf9f5043a74074f28361d41"
+    },
+    {
+      "id": "masks/eyes_blink_half_04",
+      "path": "masks/eyes_blink_half_04.webp",
+      "sha": "e61a62e00dbc1367acfc2562b86538e73bfcd0ab"
+    },
+    {
+      "id": "masks/eyes_blink_half_05",
+      "path": "masks/eyes_blink_half_05.webp",
+      "sha": "81b86c3afcde467e317b9466091929ffa613d4fd"
+    },
+    {
+      "id": "masks/eyes_narrow_01",
+      "path": "masks/eyes_narrow_01.webp",
+      "sha": "6f14b4886c488795e210de9718e3f3fc592b319f"
+    },
+    {
+      "id": "masks/eyes_narrow_02",
+      "path": "masks/eyes_narrow_02.webp",
+      "sha": "dc073459e02b50bf57af39c2118a07bad107c3dd"
+    },
+    {
+      "id": "masks/eyes_narrow_03",
+      "path": "masks/eyes_narrow_03.webp",
+      "sha": "5c9816f1ee926ba2d06e0cdb3a20426147c5f6d3"
+    },
+    {
+      "id": "masks/eyes_narrow_04",
+      "path": "masks/eyes_narrow_04.webp",
+      "sha": "f0ab1a44f5acd744748e3737a39c7ed1334ebcf9"
+    },
+    {
+      "id": "masks/eyes_narrow_05",
+      "path": "masks/eyes_narrow_05.webp",
+      "sha": "11a2e44f7e0fb221146aaa5029a8fefa34d3666f"
+    },
+    {
+      "id": "masks/eyes_open_01",
+      "path": "masks/eyes_open_01.webp",
+      "sha": "bb4a80977784b32d75bfa3b99ac0c3819d6a6399"
+    },
+    {
+      "id": "masks/eyes_open_02",
+      "path": "masks/eyes_open_02.webp",
+      "sha": "307d549c18d99e0e025e7bd63da1dc2ee1d4704a"
+    },
+    {
+      "id": "masks/eyes_open_03",
+      "path": "masks/eyes_open_03.webp",
+      "sha": "e6d1f23894c4c047908891fe64ab283e0d412e06"
+    },
+    {
+      "id": "masks/eyes_open_04",
+      "path": "masks/eyes_open_04.webp",
+      "sha": "a8a284574a7591e1a2834106fa039dafe046818e"
+    },
+    {
+      "id": "masks/eyes_open_05",
+      "path": "masks/eyes_open_05.webp",
+      "sha": "23812184bb0ae1818698f02ceecdd51ee3bca68a"
+    },
+    {
+      "id": "masks/eyes_wide_01",
+      "path": "masks/eyes_wide_01.webp",
+      "sha": "d3b4b7b7afc8a5747cacf68024d381518148339c"
+    },
+    {
+      "id": "masks/eyes_wide_02",
+      "path": "masks/eyes_wide_02.webp",
+      "sha": "569829eca09f6540a780dcc4dc6b910aa545f6fc"
+    },
+    {
+      "id": "masks/eyes_wide_03",
+      "path": "masks/eyes_wide_03.webp",
+      "sha": "6cf4005fc70435967c64fafa24313a76b0615b1b"
+    },
+    {
+      "id": "masks/eyes_wide_04",
+      "path": "masks/eyes_wide_04.webp",
+      "sha": "c1b16df3150938d84e07d6a9eec66a7d6ce54bd9"
+    },
+    {
+      "id": "masks/eyes_wide_05",
+      "path": "masks/eyes_wide_05.webp",
+      "sha": "be97bfe45e39da6f2c80e2501e9043f572fe8f3e"
+    },
+    {
+      "id": "masks/face_female_01",
+      "path": "masks/face_female_01.webp",
+      "sha": "27ffcff804a7d389a25bbc556150779acefec94a"
+    },
+    {
+      "id": "masks/face_female_02",
+      "path": "masks/face_female_02.webp",
+      "sha": "c0c0501447e91d120bdc6ab3e684af2d7d484fac"
+    },
+    {
+      "id": "masks/face_female_03",
+      "path": "masks/face_female_03.webp",
+      "sha": "a37fea5a759b2bae1502d21420ac3ed6775bb548"
+    },
+    {
+      "id": "masks/face_female_04",
+      "path": "masks/face_female_04.webp",
+      "sha": "01ed613e3a63b765455f7c5fa6fbdbbe9ebed31a"
+    },
+    {
+      "id": "masks/face_female_05",
+      "path": "masks/face_female_05.webp",
+      "sha": "1144d17c7c24f3a2b55c0c21b9a1748e05f0bf3f"
+    },
+    {
+      "id": "masks/face_male_01",
+      "path": "masks/face_male_01.webp",
+      "sha": "18438edd8f901358e46bb0647dea3e2d163438d1"
+    },
+    {
+      "id": "masks/face_male_02",
+      "path": "masks/face_male_02.webp",
+      "sha": "49394d8cdb43a943b6a878b90fa717d65532d00c"
+    },
+    {
+      "id": "masks/face_male_03",
+      "path": "masks/face_male_03.webp",
+      "sha": "4c8e6eb796792f23a2b52501d1c64674749baa0e"
+    },
+    {
+      "id": "masks/face_male_04",
+      "path": "masks/face_male_04.webp",
+      "sha": "4a2cf1bd7fe8184be09a3a75850656be115fd5fc"
+    },
+    {
+      "id": "masks/face_male_05",
+      "path": "masks/face_male_05.webp",
+      "sha": "f56307c12030ca07f1fd89a092302b97fa308f2e"
+    },
+    {
+      "id": "masks/headwear_hood_01",
+      "path": "masks/headwear_hood_01.webp",
+      "sha": "ef92dbed13971997254696ec460769b49f25cf69"
+    },
+    {
+      "id": "masks/headwear_hood_02",
+      "path": "masks/headwear_hood_02.webp",
+      "sha": "ef92dbed13971997254696ec460769b49f25cf69"
+    },
+    {
+      "id": "masks/headwear_hood_03",
+      "path": "masks/headwear_hood_03.webp",
+      "sha": "ef92dbed13971997254696ec460769b49f25cf69"
+    },
+    {
+      "id": "masks/headwear_hood_04",
+      "path": "masks/headwear_hood_04.webp",
+      "sha": "ef92dbed13971997254696ec460769b49f25cf69"
+    },
+    {
+      "id": "masks/skin_female_01",
+      "path": "masks/skin_female_01.webp",
+      "sha": "21effa01153eb7901a7880fac2ec1b62b17b3eca"
+    },
+    {
+      "id": "masks/skin_female_02",
+      "path": "masks/skin_female_02.webp",
+      "sha": "01b566a7528975e34a8f01d30788872ba9d92798"
+    },
+    {
+      "id": "masks/skin_male_01",
+      "path": "masks/skin_male_01.webp",
+      "sha": "d9796710ba9cbabc0d9b3311aadfec3371c867b4"
+    },
+    {
+      "id": "masks/skin_male_02",
+      "path": "masks/skin_male_02.webp",
+      "sha": "6bc254011a4e25205f02abd316fa18879ce847a9"
+    },
+    {
+      "id": "mouth/frown_01",
+      "path": "mouth/frown_01.webp",
+      "sha": "0b31eb5e1fa3f18915f8ce783d45281878776c6a"
+    },
+    {
+      "id": "mouth/neutral_01",
+      "path": "mouth/neutral_01.webp",
+      "sha": "dcdb52bbb3bb03d5c5f147c0969d2bfcc9311f09"
+    },
+    {
+      "id": "mouth/open_01",
+      "path": "mouth/open_01.webp",
+      "sha": "d54a99585b3c65bd55ea31423d26be09d2a82cc3"
+    },
+    {
+      "id": "mouth/smile_01",
+      "path": "mouth/smile_01.webp",
+      "sha": "63ef7cceb3698162f1a50ba96ae53a16a3f61df3"
+    },
+    {
+      "id": "mouth/subtle_01",
+      "path": "mouth/subtle_01.webp",
+      "sha": "537310f18ddd7fbd9fbff9ffaa9919feb23921b5"
+    },
+    {
+      "id": "nose/straight_01",
+      "path": "nose/straight_01.webp",
+      "sha": "97e187cccb70a9a3a62372110ba376052be4ee7a"
+    },
+    {
+      "id": "nose/straight_02",
+      "path": "nose/straight_02.webp",
+      "sha": "98f488cc7f313b5c4893d4746aa3af1a4aca98d8"
+    },
+    {
+      "id": "nose/straight_03",
+      "path": "nose/straight_03.webp",
+      "sha": "0ec2188885eeb996ebe0ec85c4c1393b8c1ce4a2"
+    },
+    {
+      "id": "nose/straight_04",
+      "path": "nose/straight_04.webp",
+      "sha": "021cf5676c44af77346a6044f6a0ba9caa81f0e6"
+    },
+    {
+      "id": "nose/straight_05",
+      "path": "nose/straight_05.webp",
+      "sha": "76813812bc63d967f904ac4c96939d3bf83610c1"
+    },
+    {
+      "id": "nose/straight_06",
+      "path": "nose/straight_06.webp",
+      "sha": "3c20cce30d3444dfecfa5aec13fda0c97a38c6f8"
+    },
+    {
+      "id": "scars/left_01",
+      "path": "scars/left_01.webp",
+      "sha": "6a77ae1f6ccd756ddb04236f3e7adb7eb3763884"
+    },
+    {
+      "id": "scars/left_02",
+      "path": "scars/left_02.webp",
+      "sha": "0e786cde153c5ebed3144bf6d9833353c7b6579a"
+    },
+    {
+      "id": "scars/left_03",
+      "path": "scars/left_03.webp",
+      "sha": "9b278e78ff2e0418a29c3de6385f4e8752519bfe"
+    },
+    {
+      "id": "scars/left_04",
+      "path": "scars/left_04.webp",
+      "sha": "8b848b6230ea82af31b6428aad708f0697f56d1e"
+    },
+    {
+      "id": "scars/left_05",
+      "path": "scars/left_05.webp",
+      "sha": "6f11287df08b3b59e6f28b9a8fd0c19b2dc3e831"
+    },
+    {
+      "id": "scars/right_01",
+      "path": "scars/right_01.webp",
+      "sha": "81a92dbcc12f7caecf06fa66f1285859ccb29345"
+    },
+    {
+      "id": "scars/right_02",
+      "path": "scars/right_02.webp",
+      "sha": "55ac7a6a936aeb4a1007afd5f3337362a547c977"
+    },
+    {
+      "id": "scars/right_03",
+      "path": "scars/right_03.webp",
+      "sha": "276c1403e485b0ba2aee76a83594bb9847cb7555"
+    },
+    {
+      "id": "scars/right_04",
+      "path": "scars/right_04.webp",
+      "sha": "970540adead637dc9ad4fdb8f0e17f296c0abf20"
+    },
+    {
+      "id": "scars/right_05",
+      "path": "scars/right_05.webp",
+      "sha": "d9cb12274bbdd3fabdbbd4969285b7577311335b"
+    },
+    {
+      "id": "tattoos/cheek_01",
+      "path": "tattoos/cheek_01.webp",
+      "sha": "6f85abbfbdc2480329e553fca3101f6ee64a8695"
+    },
+    {
+      "id": "tattoos/cheek_02",
+      "path": "tattoos/cheek_02.webp",
+      "sha": "665778b9629b84fcff537e330e57dccf533ef4a0"
+    },
+    {
+      "id": "tattoos/cheek_03",
+      "path": "tattoos/cheek_03.webp",
+      "sha": "1894406fb32dca34cb2f81bbf765d255ffd6959e"
+    },
+    {
+      "id": "tattoos/cheek_04",
+      "path": "tattoos/cheek_04.webp",
+      "sha": "665778b9629b84fcff537e330e57dccf533ef4a0"
+    },
+    {
+      "id": "tattoos/cheek_05",
+      "path": "tattoos/cheek_05.webp",
+      "sha": "49cb3f065b99a3d3d7b5aa7953da8bf7a452b0e0"
+    },
+    {
+      "id": "tattoos/cheek_06",
+      "path": "tattoos/cheek_06.webp",
+      "sha": "e100d821ae4176fe39098a9bd36a62cae65ca876"
+    },
+    {
+      "id": "tattoos/cheek_07",
+      "path": "tattoos/cheek_07.webp",
+      "sha": "70d896433efef1336401bf21aec8c611b9682b94"
+    },
+    {
+      "id": "tattoos/cheek_08",
+      "path": "tattoos/cheek_08.webp",
+      "sha": "f7522aaabce2a13e0d164412a32c289477777339"
+    },
+    {
+      "id": "tattoos/cheek_09",
+      "path": "tattoos/cheek_09.webp",
+      "sha": "40409821f5cbff9d7f797ce3f7c0fb0f6aae5dad"
+    },
+    {
+      "id": "tattoos/cheek_10",
+      "path": "tattoos/cheek_10.webp",
+      "sha": "f75a1b617dbe3dda60dad391a1bd34cb34b95258"
+    }
+  ],
+  "limitations": [
+    "20 newly generated outfit shapes, 7 palette derivatives; other new variants are transformations or prototype pixel marks, not all unique paintings.",
+    "Body still contains undershirt and head/neck split is approximate; hair, hat, clothing compatibility needs manual visual QA.",
+    "Standalone test only; no live game integration or Safari test."
+  ],
+  "roleGarments": {
+    "farmer": "clothes/farmer_01",
+    "village_chief": "clothes/village_chief_01",
+    "merchant": "clothes/merchant_01",
+    "scholar": "clothes/scholar_01",
+    "noble": "clothes/noble_01",
+    "royal_official": "clothes/royal_official_01",
+    "informant": "clothes/informant_01",
+    "suspicious": "cloak/suspicious_01",
+    "knight": "armor/knight_01",
+    "warrior": "armor/warrior_01",
+    "archer": "cloak/archer_01",
+    "mage": "cloak/mage_01",
+    "thief": "clothes/thief_01",
+    "assassin": "cloak/assassin_01",
+    "cleric": "clothes/cleric_01",
+    "ranger": "cloak/ranger_01",
+    "alchemist": "clothes/alchemist_01",
+    "mercenary": "armor/mercenary_01",
+    "royal_herald": "clothes/royal_herald_01",
+    "royal_inspector": "clothes/royal_inspector_01",
+    "commoner": "clothes/commoner_01",
+    "trader": "clothes/trader_01",
+    "royal_guard": "armor/royal_guard_01",
+    "association_examiner": "clothes/association_examiner_01",
+    "tax_collector": "clothes/tax_collector_01",
+    "criminal": "clothes/criminal_01",
+    "rival_guild": "clothes/rival_guild_01"
+  }
+}
