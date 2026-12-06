@@ -277,6 +277,7 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 <div id="safeViewport" aria-hidden="true"></div>
 <div id="rotate">화면을 가로로 돌려 주세요</div>
 
+<script src="js/character_renderer.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -543,7 +544,8 @@ DATA.quests.forEach(t=>{t.category=t.category||missionType(t.title,t.illegal);t.
 let S=null;                         // 저장되는 게임 상태
 const VA={phase:null,t:0};          // 방문객 등장/퇴장 애니메이션 (저장 안 함)
 let PENDING=null, SCALE=1, BGDIRTY=true, DMODE='view', DTAB='board', LTAB='fin';
-const SAVE_KEY='guild_demo_save_v1';
+const MODULAR_PORTRAITS_ENABLED=new URLSearchParams(location.search).get('portraits')==='layers';
+const SAVE_KEY=MODULAR_PORTRAITS_ENABLED?'guild_demo_save_layers_preview_v1':'guild_demo_save_v1';
 
 function nid(){return S.nid++;}
 const adv=id=>S.advs.find(a=>a.id===id);
@@ -1736,9 +1738,9 @@ const draw111=drawFrame;drawFrame=function(t){
   const dw=Math.round(48*scale),dh=Math.round(66*scale),ease=1-Math.pow(1-Math.min(1,VA.t/.7),2);
   const distance=(w+dw)/2+2,off=VA.phase==='enter'?-distance*(1-ease):VA.phase==='exit'?distance*ease:0;
   const dx=Math.round(w/2-dw/2+off),dy=rh-Math.round(39*scale);
-  g.save();g.beginPath();g.rect(0,band,w,rh-band);g.clip();g.drawImage(sprite(p.look,moodOf(V)),dx,dy,dw,dh);g.restore();return;
+  g.save();g.beginPath();g.rect(0,band,w,rh-band);g.clip();g.drawImage(portraitSprite(p.look,moodOf(V)),dx,dy,dw,dh);g.restore();return;
  }
- const V=cur();if(!V||VA.phase!=='idle'||S.tutorial?.active)return;const p=person(V);if(!p)return;const c=$('scene'),g=c.getContext('2d'),w=c.width,h=c.height,rh=Math.round(VIEW.legacy?h*106/180:VIEW.roomH/VIEW.stageH*h),portrait=$('root').classList.contains('portrait');g.imageSmoothingEnabled=false;g.drawImage(BGB,0,0,240,106,0,0,w,rh);g.fillStyle='rgba(12,8,5,.14)';g.fillRect(0,0,w,rh);const sp=sprite(p.look,moodOf(V));const band=portrait?Math.round((VIEW.speechH||80)*h/VIEW.stageH):0;const usable=Math.max(12,rh-band-3);const scale=Math.min(w/(portrait?53:76),usable/(portrait?39:48));const dw=Math.round(48*scale),dh=Math.round(66*scale),dx=Math.round((portrait?w*.5:w*.66)-dw/2),dy=portrait?rh-Math.round(39*scale):rh-Math.round(48*scale);g.save();g.beginPath();g.rect(0,band,w,rh-band);g.clip();g.drawImage(sp,dx,dy,dw,dh);g.restore();g.drawImage(sceneSource,0,106,240,74,0,rh,w,h-rh);};
+ const V=cur();if(!V||VA.phase!=='idle'||S.tutorial?.active)return;const p=person(V);if(!p)return;const c=$('scene'),g=c.getContext('2d'),w=c.width,h=c.height,rh=Math.round(VIEW.legacy?h*106/180:VIEW.roomH/VIEW.stageH*h),portrait=$('root').classList.contains('portrait');g.imageSmoothingEnabled=false;g.drawImage(BGB,0,0,240,106,0,0,w,rh);g.fillStyle='rgba(12,8,5,.14)';g.fillRect(0,0,w,rh);const sp=portraitSprite(p.look,moodOf(V));const band=portrait?Math.round((VIEW.speechH||80)*h/VIEW.stageH):0;const usable=Math.max(12,rh-band-3);const scale=Math.min(w/(portrait?53:76),usable/(portrait?39:48));const dw=Math.round(48*scale),dh=Math.round(66*scale),dx=Math.round((portrait?w*.5:w*.66)-dw/2),dy=portrait?rh-Math.round(39*scale):rh-Math.round(48*scale);g.save();g.beginPath();g.rect(0,band,w,rh-band);g.clip();g.drawImage(sp,dx,dy,dw,dh);g.restore();g.drawImage(sceneSource,0,106,240,74,0,rh,w,h-rh);};
 const arrive111=arrive;arrive=function(){arrive111();const V=cur();if(V?.type==='client'&&staffPower('scribe')&&!S.tutorial?.active){const q=Q(V.qid);if(q.facts&&!q.clerkInfo&&chance(.25+.15*staffPower('scribe'))){q.clerkInfo=true;const [ans,info]=applyQuestion(q,V,'support');q.info.push('서기 사전 조사: '+info);renderAll();}}};
 const migrate111b=migrateState;migrateState=function(){migrate111b();weeklyInit();migrateCalendar122();if(S.day>0){startWeek();S.queue=S.queue.filter(e=>e.type!=='merchant'||e.wid).map(e=>e.type==='merchant'?{...e,type:'client',illegal:true}:e.type==='herald'?{...e,type:'wantedHerald'}:e);S.sched=S.sched.filter(e=>e.type!=='merchant'||e.wid).map(e=>e.type==='merchant'?{...e,type:'client',illegal:true}:e);if(sunday()){S.queue=S.queue.filter(e=>{if(['walkin','client','adv','guildRefugee'].includes(e.type)){if(e.type!=='walkin')S.sched.push({...e,day:S.day+1});return false;}return true;});}}};
 const save111=save;save=function(){if(S){weeklyInit();}save111();};
@@ -1960,6 +1962,23 @@ function monthlyReport122(day){
  return `<div class="sec">월간 운영 결산 · ${gameDate(day).month}월</div>`+uiStats([['월간 수입',inc+' G','plus'],['월간 지출',out+' G','minus'],['월간 순수익',(inc-out>=0?'+':'')+(inc-out)+' G',inc>=out?'plus':'minus'],['성공 / 부분 성공 / 실패',rows.filter(q=>q.result.out==='success').length+' / '+rows.filter(q=>q.result.out==='partial').length+' / '+rows.filter(q=>!isPaid(q.result)).length]])+(estimated?'<div class="ms">업데이트 이전 일자는 남아 있는 거래 기록 기준으로 집계합니다.</div>':'');
 }
 const showDayReport122=showDayReport;showDayReport=function(r){if(r.day>0){S.dailyTotals122=(S.dailyTotals122||[]).filter(x=>x.day!==r.day);S.dailyTotals122.push({day:r.day,inc:r.inc,out:r.out});S.dailyTotals122=S.dailyTotals122.slice(-60);save();}showDayReport122(r);};
+
+/* Modular portrait preview: opt-in and isolated from the live game's saves. */
+const legacySpriteLayers=sprite;
+let portraitWarningLayers=false;
+function tryLayerSprite(L,mood,highRes=false){
+ if(!MODULAR_PORTRAITS_ENABLED||!window.GuildPortraits?.ready)return null;
+ try{
+  let blink=null;
+  if(highRes){const phase=performance.now()%4200;blink=phase>3980&&phase<4070?'half':phase>=4070&&phase<4140?'closed':phase>=4140?'half':null;}
+  return window.GuildPortraits.gameSprite(L,mood,highRes,blink);
+ }catch(error){if(!portraitWarningLayers){console.warn('Portrait preview fell back:',error);portraitWarningLayers=true;}return null;}
+}
+sprite=function(L,mood){return tryLayerSprite(L,mood)||legacySpriteLayers(L,mood);};
+function portraitSprite(L,mood){return tryLayerSprite(L,mood,true)||legacySpriteLayers(L,mood);}
+if(MODULAR_PORTRAITS_ENABLED&&window.GuildPortraits){
+ window.GuildPortraits.load().then(()=>{SPR.clear();if(S)paintPortraits(document);}).catch(error=>console.warn('Layered portraits unavailable; using original art.',error));
+}
 
 fit();drawObjects();showTitle();
 /* 타이틀 뒤 배경 미리 보기용 */

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "status": "prototype",
   "canvas": {
     "width": 128,
@@ -18,17 +18,35 @@
   },
   "layerOrder": [
     "body",
-    "clothes",
-    "armor",
-    "cloak",
+    "clothes/armor/cloak",
+    "face",
     "eyes",
+    "eyebrows",
     "nose",
     "mouth",
+    "scars",
+    "tattoos",
     "beard",
     "hair_front",
+    "accessories",
     "headwear"
   ],
   "assets": [
+    {
+      "id": "accessories/earring_01",
+      "path": "accessories/earring_01.webp",
+      "sha": "e38010f81b9ce09f45db2c713fac03821dfd236b"
+    },
+    {
+      "id": "accessories/patch_left_01",
+      "path": "accessories/patch_left_01.webp",
+      "sha": "f3c697090fc5642250d9f364f355edcc9e3a6184"
+    },
+    {
+      "id": "accessories/patch_right_01",
+      "path": "accessories/patch_right_01.webp",
+      "sha": "353a1df0cdf1dddc7b9a90b242f99508fcfddcb4"
+    },
     {
       "id": "armor/steel_01",
       "path": "armor/steel_01.webp",
@@ -40,14 +58,39 @@
       "sha": "85aeda1dadd5c5e9f3745a1f4ea01be8dfd7301b"
     },
     {
+      "id": "beard/mustache_01",
+      "path": "beard/mustache_01.webp",
+      "sha": "6014f9eb65fc26922d50c9cafc16da617a05ec7f"
+    },
+    {
+      "id": "beard/pointed_01",
+      "path": "beard/pointed_01.webp",
+      "sha": "34ef32b1e396b0a51acb2036c81abd6b9cae03e5"
+    },
+    {
+      "id": "beard/trimmed_01",
+      "path": "beard/trimmed_01.webp",
+      "sha": "c744793906999746bc508d99c7b729bfad2b1f26"
+    },
+    {
       "id": "body/female_01",
       "path": "body/female_01.webp",
       "sha": "7e4a0fc7e50e599c3dda0bf4a32cd26368f1411e"
     },
     {
+      "id": "body/female_02",
+      "path": "body/female_02.webp",
+      "sha": "7184b435cbf135d2921bab08efa212637d2bf07f"
+    },
+    {
       "id": "body/male_01",
       "path": "body/male_01.webp",
       "sha": "a3f203a93b894e2049f2bb26273267c055a5ea7e"
+    },
+    {
+      "id": "body/male_02",
+      "path": "body/male_02.webp",
+      "sha": "e99c0384c2abfabcfb90f53c10ae79fcaa090d52"
     },
     {
       "id": "cloak/ranger_01",
@@ -60,19 +103,69 @@
       "sha": "798b83172ffa0c5ac52eaec4dda697b83546bf31"
     },
     {
+      "id": "eyebrows/angry_01",
+      "path": "eyebrows/angry_01.webp",
+      "sha": "e5d4a29b4058b07d63e0e11bbbdd679db978ecc1"
+    },
+    {
+      "id": "eyebrows/happy_01",
+      "path": "eyebrows/happy_01.webp",
+      "sha": "46f8556df57cdf671ac5afb5b2390289795b1cbc"
+    },
+    {
+      "id": "eyebrows/neutral_01",
+      "path": "eyebrows/neutral_01.webp",
+      "sha": "4fbe55606f2038331ca049ebb7d47aecc6206232"
+    },
+    {
+      "id": "eyebrows/worried_01",
+      "path": "eyebrows/worried_01.webp",
+      "sha": "f3db8faa699af7c15570d0b56acce4d54534bd05"
+    },
+    {
+      "id": "eyes/blink_closed_01",
+      "path": "eyes/blink_closed_01.webp",
+      "sha": "369e710b95c81968303d375db5a56492781b0e5c"
+    },
+    {
+      "id": "eyes/blink_half_01",
+      "path": "eyes/blink_half_01.webp",
+      "sha": "1e9d49018d05e4121fc86db1a93dc53429873d7c"
+    },
+    {
+      "id": "eyes/narrow_01",
+      "path": "eyes/narrow_01.webp",
+      "sha": "4a8afbac1226f47779e91fbc47fa31ad9eed9244"
+    },
+    {
       "id": "eyes/neutral_01",
       "path": "eyes/neutral_01.webp",
       "sha": "81e5efe1b7b1bdf6ea674422c946d9ad68e5fe2e"
     },
     {
+      "id": "eyes/open_01",
+      "path": "eyes/open_01.webp",
+      "sha": "b5235ff103e51c1ed634127408c1ca67b8beafc1"
+    },
+    {
+      "id": "eyes/wide_01",
+      "path": "eyes/wide_01.webp",
+      "sha": "8f0ca4f8caf387b7e4ef4cac4d27721f0130e52d"
+    },
+    {
+      "id": "face/age_01",
+      "path": "face/age_01.webp",
+      "sha": "6d12ad8d61c1f0607af81d172e200c3c36ea9593"
+    },
+    {
       "id": "hair_front/long_01",
       "path": "hair_front/long_01.webp",
-      "sha": "c47cf3a8c8e41c0c34f12bb7fa74ad557018d73f"
+      "sha": "d4af5272037060fe24b4cfc75cfc2af75bf5c83a"
     },
     {
       "id": "hair_front/short_01",
       "path": "hair_front/short_01.webp",
-      "sha": "a9813e604d0497fd32ae2e1420bced7a181b4f5d"
+      "sha": "398416a1da52d18f5b88f68813ee027021f18abd"
     },
     {
       "id": "headwear/hood_01",
@@ -80,9 +173,74 @@
       "sha": "22d9a7069b4227e1568c11b44747490e6d179e4f"
     },
     {
+      "id": "masks/cloak_ranger_01",
+      "path": "masks/cloak_ranger_01.webp",
+      "sha": "d3f641989e2a241fab95ed63bf8b3dacf3eec175"
+    },
+    {
+      "id": "masks/clothes_peasant_01",
+      "path": "masks/clothes_peasant_01.webp",
+      "sha": "c5acca92662ebec9afb4e3a4a3054714b592ec97"
+    },
+    {
+      "id": "masks/eyes_blink_half_01",
+      "path": "masks/eyes_blink_half_01.webp",
+      "sha": "24da150f1744780d6476325e8a85099f39305e74"
+    },
+    {
+      "id": "masks/eyes_narrow_01",
+      "path": "masks/eyes_narrow_01.webp",
+      "sha": "6f14b4886c488795e210de9718e3f3fc592b319f"
+    },
+    {
+      "id": "masks/eyes_open_01",
+      "path": "masks/eyes_open_01.webp",
+      "sha": "bb4a80977784b32d75bfa3b99ac0c3819d6a6399"
+    },
+    {
+      "id": "masks/eyes_wide_01",
+      "path": "masks/eyes_wide_01.webp",
+      "sha": "d3b4b7b7afc8a5747cacf68024d381518148339c"
+    },
+    {
+      "id": "masks/headwear_hood_01",
+      "path": "masks/headwear_hood_01.webp",
+      "sha": "a9cb0515cd9d439bdd9eb5e728889697605b1547"
+    },
+    {
+      "id": "masks/skin_female_01",
+      "path": "masks/skin_female_01.webp",
+      "sha": "21effa01153eb7901a7880fac2ec1b62b17b3eca"
+    },
+    {
+      "id": "masks/skin_female_02",
+      "path": "masks/skin_female_02.webp",
+      "sha": "01b566a7528975e34a8f01d30788872ba9d92798"
+    },
+    {
+      "id": "masks/skin_male_01",
+      "path": "masks/skin_male_01.webp",
+      "sha": "d9796710ba9cbabc0d9b3311aadfec3371c867b4"
+    },
+    {
+      "id": "masks/skin_male_02",
+      "path": "masks/skin_male_02.webp",
+      "sha": "6bc254011a4e25205f02abd316fa18879ce847a9"
+    },
+    {
+      "id": "mouth/frown_01",
+      "path": "mouth/frown_01.webp",
+      "sha": "0b31eb5e1fa3f18915f8ce783d45281878776c6a"
+    },
+    {
       "id": "mouth/neutral_01",
       "path": "mouth/neutral_01.webp",
       "sha": "dcdb52bbb3bb03d5c5f147c0969d2bfcc9311f09"
+    },
+    {
+      "id": "mouth/open_01",
+      "path": "mouth/open_01.webp",
+      "sha": "d54a99585b3c65bd55ea31423d26be09d2a82cc3"
     },
     {
       "id": "mouth/smile_01",
@@ -90,15 +248,36 @@
       "sha": "63ef7cceb3698162f1a50ba96ae53a16a3f61df3"
     },
     {
+      "id": "mouth/subtle_01",
+      "path": "mouth/subtle_01.webp",
+      "sha": "537310f18ddd7fbd9fbff9ffaa9919feb23921b5"
+    },
+    {
       "id": "nose/straight_01",
       "path": "nose/straight_01.webp",
       "sha": "97e187cccb70a9a3a62372110ba376052be4ee7a"
+    },
+    {
+      "id": "scars/left_01",
+      "path": "scars/left_01.webp",
+      "sha": "6a77ae1f6ccd756ddb04236f3e7adb7eb3763884"
+    },
+    {
+      "id": "scars/right_01",
+      "path": "scars/right_01.webp",
+      "sha": "81a92dbcc12f7caecf06fa66f1285859ccb29345"
+    },
+    {
+      "id": "tattoos/cheek_01",
+      "path": "tattoos/cheek_01.webp",
+      "sha": "6f85abbfbdc2480329e553fca3101f6ee64a8695"
     }
   ],
   "limitations": [
-    "One face/body base per gender; basic collar baked into base.",
-    "Eyes and brows currently combined; only two mouth expressions.",
-    "No skin/hair masks, scars, tattoos or accessories yet.",
-    "Prototype alignment requires review; not production-ready."
+    "Body and face currently combined; basic collar baked into the bases.",
+    "Two base silhouettes per gender, two main hair shapes, four derived beard variants, three garments.",
+    "Derived expression variants and hand-placed small marks are prototypes; not final production art.",
+    "Official clothing, back hair and full profession-specific catalog are not yet authored.",
+    "Color masks and feature alignment require artist review."
   ]
 }
