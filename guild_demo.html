@@ -263,26 +263,26 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 
 
 /* v0.1.25 */
-#root.portrait.facing #trainCue{top:calc(var(--stage-y) + var(--speech-h,74px) + 6px);left:7px;right:7px;width:auto;max-width:none}
-#root.facing #trainCue strong{font-size:12px}
-#opening{position:absolute;inset:0;z-index:240;display:none;align-items:center;justify-content:center;background:linear-gradient(#110c09,#120c08 35%,#0d0907);padding:12px}
-#opening.show{display:flex}
-#opening .obox{width:min(94vw,700px);background:#1d150f;border:2px solid #8d6e46;border-radius:8px;box-shadow:0 10px 30px #000a;overflow:hidden;color:#ead8b4}
-#opening .ohead{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#2a1d13;border-bottom:1px solid #705639}
-#opening .ohead b{font-size:18px;color:#f0d79e;letter-spacing:1px}
-#opening .ostep{font-size:12px;color:#c6b08a}
-#opening canvas{display:block;width:100%;aspect-ratio:16/9;background:#000;image-rendering:pixelated;border-bottom:1px solid #705639}
-#opening .obody{padding:12px 14px 8px}
-#opening .obody .cap{font-size:19px;color:#f0d79e;margin-bottom:8px;font-weight:700}
-#opening .obody p{margin:0;line-height:1.7;color:#ead8b4;font-size:14px}
-#opening .ofoot{display:flex;gap:7px;justify-content:flex-end;padding:10px 12px 12px;background:#20160f;border-top:1px solid #705639}
-#opening .btn{width:auto!important;min-width:78px!important;margin:0!important}
-#root.optimized #opening{padding:8px}
-#root.optimized #opening .obody{padding:10px 11px 6px}
-#root.optimized #opening .obody .cap{font-size:17px}
-#root.optimized #opening .obody p{font-size:13px;line-height:1.55}
-#root.optimized #opening .ofoot{padding:8px;gap:5px;flex-wrap:wrap}
-
+/* v0.1.26: inline training hints, borderless opening */
+#trainCue{display:none!important}
+.train-inline126,#trainModalHint{padding:8px 10px;margin:0 0 8px;border:1px solid #b99a5f;background:#35291a;border-radius:5px;color:#eedab2;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.train-inline126 strong{display:block;color:#e9c77f;font-size:11px;margin-bottom:3px}
+#opening{position:absolute;inset:0;z-index:240;display:none;overflow:hidden;box-sizing:border-box;background:#110d0a;color:#e6d7bc;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+#opening.show{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#opening .oart{position:relative;flex:none;width:100%;max-width:840px;overflow:hidden;opacity:0;transition:opacity .65s ease;}
+#opening .oart.visible{opacity:1}
+#opening canvas{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain;image-rendering:pixelated;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 67%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 67%,transparent 100%)}
+#opening .oart:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#110d0a,transparent 7%,transparent 93%,#110d0a);pointer-events:none}
+#opening .obody{position:relative;width:min(86%,620px);margin:-2px auto 0;box-sizing:border-box;display:grid;text-align:left;}
+#opening .obody p{grid-area:1/1;margin:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-size:clamp(15px,4vw,20px);line-height:1.85;letter-spacing:.025em;color:#e6d7bc;font-family:inherit}
+#openingReserve{visibility:hidden}
+#openingNext{margin:24px 0 0;text-align:center;letter-spacing:.22em;font-size:12px;color:#c2a578;opacity:0;transition:opacity .25s;min-height:20px}
+#openingNext.ready{opacity:1;animation:openingPulse126 2s infinite}
+@keyframes openingPulse126{0%,100%{opacity:.52}50%{opacity:1}}
+#openingSkip{position:absolute;right:16px;top:14px;z-index:2;padding:9px 5px;border:0;background:transparent;color:#a99b85;font:inherit;font-size:12px;cursor:pointer}
+#openingStep{position:absolute;left:16px;top:24px;font-size:11px;letter-spacing:.16em;color:#82725b}
+@media (orientation:landscape){#opening .oart{max-width:62%;}#opening .obody{width:min(80%,660px)}#opening .obody p{font-size:15px;line-height:1.55}#openingNext{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){#opening .oart,#openingNext{transition:none}#openingNext.ready{animation:none}}
 </style>
 </head>
 <body>
@@ -299,7 +299,7 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
   <div id="trainCue" class="hidden" aria-live="polite"></div>
   <div id="modal" class="hidden"><div class="mbox"><div class="mhead"><span id="mtitle"></span><button class="btn sm" data-act="close">닫기</button></div><div id="mbody"></div></div></div>
   <div id="title"></div>
-  <div id="opening" aria-live="polite"><div class="obox"><div class="ohead"><b>게임 오프닝</b><span id="openingStep" class="ostep">1 / 4</span></div><canvas id="openingCanvas" width="320" height="180"></canvas><div class="obody"><div id="openingCaption" class="cap"></div><p id="openingText"></p></div><div class="ofoot"><button class="btn sm" data-open="skip">건너뛰기</button><button class="btn sm" data-open="prev">이전</button><button class="btn sm ok" data-open="next">다음</button></div></div></div>
+  <div id="opening" role="region" aria-label="게임 오프닝" tabindex="0"><button id="openingSkip" type="button">건너뛰기</button><span id="openingStep" aria-hidden="true">1 / 4</span><div class="oart" id="openingArt"><canvas id="openingCanvas" width="320" height="180" aria-label="오프닝 장면"></canvas></div><div class="obody"><p id="openingReserve" aria-hidden="true"></p><p id="openingText"></p></div><div id="openingNext" aria-live="polite">TAP TO NEXT</div></div>
 </div>
 <div id="safeViewport" aria-hidden="true"></div>
 <div id="rotate">화면을 가로로 돌려 주세요</div>
@@ -312,8 +312,8 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
    ===================================================================== */
 
 /* ================= 버전 / 업데이트 내역 ================= */
-const VERSION='0.1.25';
-const UPDATE_LOG=[{ver:'0.1.25',date:'2026-12-06',items:['0일차 실습 안내 상자와 대사 말풍선 겹침 수정','새 게임 시작 시 4장면 픽셀아트 오프닝 추가','오프닝 건너뛰기 및 이어하기 호환']},{ver:'0.1.24',date:'2026-12-06',items:['보관 문서 검색·분류·정렬·즐겨찾기 및 관련 문서 열람','순회 상인 방문과 한정 재고','근무일 및 휴무일 메인 관리 화면 개편']},{ver:'0.1.23',date:'2026-12-06',items:['의뢰인·모험가 응대 상단에 수배지 확인 및 신고 버튼 복구','수배지 상세 및 서랍에서 현재 방문객 신고 가능','기존 신고 판정·현상금·오인 신고 불이익 유지']},{ver:'0.1.22',date:'2026-12-06',items:['한 달 20일·4주, 일주일 5일(근무 4일·휴무 1일)','주간 활동과 급여 5일 주기, 주급 약 70% 조정','월말 세금 및 월간 결산, 기존 누적 일차·저장 데이터 유지']},{ver:'0.1.21',date:'2026-12-06',items:['F~D급 규제·감찰 유예 및 기존 미처분 기록 면제','C급부터 감찰 및 포고령 적용, B급부터 승급 심사 위반 조건 적용','수배지·신고·정기 세금 유지']},{ver:'0.1.20',date:'2026-12-06',items:['수배지 가로 목록 및 신고 버튼 통합','일요일 상담 대기 알림과 불만 해결 조건 개선']},{ver:'0.1.19',date:'2026-12-06',items:['방문객 응대 탭과 협상 상태','흥정 창과 모험가 상세 관리','일요일·일일 결산·일정표 UI','상점 구매/판매 탭, 창고, 의뢰 필터 및 공통 디자인']},{ver:'0.1.18',date:'2026-12-06',items:['월~토 마지막 방문객 및 서류 처리 후 자동 업무 마감','일요일 및 실습일의 수동 마감 유지']},{ver:'0.1.17',date:'2026-12-06',items:['장부 6개 대분류 및 세부 메뉴','등록 모험가 직접 호출·등록 협상·혜택','F급 경제 완화, 등급별 승급·벌금·유지비·평판 조정','길드 시설 투자']},{ver:'0.1.16',date:'2026-12-06',items:['세로 화면의 창구·문서·업무 영역을 기존 대면 화면 크기로 고정','방문객 등장·퇴장 시 인물만 이동하고 카메라 확대·축소 없음']},{ver:'0.1.15',date:'2026-12-05',items:['일반 흥정은 한 방문에서 세 번 거절될 때 결렬','두 번째 거절 시 마지막 제안 경고 및 기존 합의 조건 복구','인내심 소진 시 사전 경고, 귀환 보고의 전리품 흥정 결렬과 임무 정산 분리']},{ver:'0.1.14',date:'2026-12-05',items:['왕실 전령 등 문서 전달 장면에서 중복되던 "서류 크게 보기"와 "서류 확인" 버튼 제거','포고문·의뢰서·계약서의 책상 위 배치를 기준 구성으로 유지하고 직접 탭/도장/서랍 조작을 우선하도록 정리','문서성 방문객은 책상 사물 조작만으로 처리하도록 하단 빠른 행동 버튼을 비활성화']},
+const VERSION='0.1.26';
+const UPDATE_LOG=[{ver:'0.1.26',date:'2026-12-06',items:['실습 안내 단계별 1회 표시 및 얼굴 가림 방지','액자 없는 오프닝과 순차 텍스트 출력, 탭으로 즉시 표시 및 장면 전환']},{ver:'0.1.25',date:'2026-12-06',items:['0일차 실습 안내 상자와 대사 말풍선 겹침 수정','새 게임 시작 시 4장면 픽셀아트 오프닝 추가','오프닝 건너뛰기 및 이어하기 호환']},{ver:'0.1.24',date:'2026-12-06',items:['보관 문서 검색·분류·정렬·즐겨찾기 및 관련 문서 열람','순회 상인 방문과 한정 재고','근무일 및 휴무일 메인 관리 화면 개편']},{ver:'0.1.23',date:'2026-12-06',items:['의뢰인·모험가 응대 상단에 수배지 확인 및 신고 버튼 복구','수배지 상세 및 서랍에서 현재 방문객 신고 가능','기존 신고 판정·현상금·오인 신고 불이익 유지']},{ver:'0.1.22',date:'2026-12-06',items:['한 달 20일·4주, 일주일 5일(근무 4일·휴무 1일)','주간 활동과 급여 5일 주기, 주급 약 70% 조정','월말 세금 및 월간 결산, 기존 누적 일차·저장 데이터 유지']},{ver:'0.1.21',date:'2026-12-06',items:['F~D급 규제·감찰 유예 및 기존 미처분 기록 면제','C급부터 감찰 및 포고령 적용, B급부터 승급 심사 위반 조건 적용','수배지·신고·정기 세금 유지']},{ver:'0.1.20',date:'2026-12-06',items:['수배지 가로 목록 및 신고 버튼 통합','일요일 상담 대기 알림과 불만 해결 조건 개선']},{ver:'0.1.19',date:'2026-12-06',items:['방문객 응대 탭과 협상 상태','흥정 창과 모험가 상세 관리','일요일·일일 결산·일정표 UI','상점 구매/판매 탭, 창고, 의뢰 필터 및 공통 디자인']},{ver:'0.1.18',date:'2026-12-06',items:['월~토 마지막 방문객 및 서류 처리 후 자동 업무 마감','일요일 및 실습일의 수동 마감 유지']},{ver:'0.1.17',date:'2026-12-06',items:['장부 6개 대분류 및 세부 메뉴','등록 모험가 직접 호출·등록 협상·혜택','F급 경제 완화, 등급별 승급·벌금·유지비·평판 조정','길드 시설 투자']},{ver:'0.1.16',date:'2026-12-06',items:['세로 화면의 창구·문서·업무 영역을 기존 대면 화면 크기로 고정','방문객 등장·퇴장 시 인물만 이동하고 카메라 확대·축소 없음']},{ver:'0.1.15',date:'2026-12-05',items:['일반 흥정은 한 방문에서 세 번 거절될 때 결렬','두 번째 거절 시 마지막 제안 경고 및 기존 합의 조건 복구','인내심 소진 시 사전 경고, 귀환 보고의 전리품 흥정 결렬과 임무 정산 분리']},{ver:'0.1.14',date:'2026-12-05',items:['왕실 전령 등 문서 전달 장면에서 중복되던 "서류 크게 보기"와 "서류 확인" 버튼 제거','포고문·의뢰서·계약서의 책상 위 배치를 기준 구성으로 유지하고 직접 탭/도장/서랍 조작을 우선하도록 정리','문서성 방문객은 책상 사물 조작만으로 처리하도록 하단 빠른 행동 버튼을 비활성화']},
  {ver:"0.1.14",date:"2026-12-05",items:["세로 대면 화면 압축 및 기존 책상 배치 복원","문서 직접 확대·도장 날인, 중복 버튼 제거","다섯 질문의 표시 문구 간결화"]},
  {ver:"0.1.13",date:"2026-12-05",items:["대면 화면 대사·인물·문서 분리, 하단 상황별 빠른 행동","외부 모험가 방문과 등록 분리, 재방문 간격과 이름 중복 방지","등록 모험가만 일요일 복지 및 영입 대상"]},
  {ver:"0.1.12",date:"2026-12-05",items:["일요일 관리, 마을 지도, 신문, 직원 및 상담, 의뢰 추천"]},
@@ -869,7 +869,7 @@ function fileDoc(d){if(!d.stamped)return;S.desk=S.desk.filter(x=>x.id!==d.id);co
 /* ================= 방문객 흐름 ================= */
 function ringBell(){if(!S)return;sBell();const b=$('bell');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring');
  if(VA.phase==='enter'||VA.phase==='exit')return;
- if(cur()){say(pick(['네? 듣고 있어요.','(방문객이 눈을 깜빡인다) 아직 제 용건이 안 끝났는데요.']));return;}
+ if(cur()){if(cur().type==='trainer'&&S.tutorial?.active){toast('인수인계 받기 버튼을 눌러 진행하세요.');return;}say(pick(['네? 듣고 있어요.','(방문객이 눈을 깜빡인다) 아직 제 용건이 안 끝났는데요.']));return;}
  if(S.desk.length){toast('책상 위 서류를 먼저 서랍에 정리하세요.');return;}
  if(!S.queue.length){openConfirm(`오늘 방문객을 모두 응대했습니다.<br>${dateLabel(S.day)} · ${S.day}일차 업무를 마감할까요?`,endDay);return;}
  callNext();}
@@ -1124,21 +1124,30 @@ function trainingStep(){const t=S?.tutorial,V=S?.current;if(!t?.active)return nu
  return st('other','방문객의 업무를 마무리하게.');}
 function trainingHint(){return trainingStep()?.msg||'';}
 let lastTrainingTarget='';
+let trainingNotice126={owner:null,key:'',until:0,timer:0};
+function clearTrainingNotice126(){document.querySelectorAll('.train-inline126,#trainModalHint').forEach(e=>e.remove());}
+function trainingNoticeShow126(key,msg,modal){const t=S.tutorial, seen=t.hints126||(t.hints126={});
+ if(trainingNotice126.owner!==t){clearTimeout(trainingNotice126.timer);trainingNotice126={owner:t,key:'',until:0,timer:0};}
+ const n=trainingNotice126;if(n.key!==key){clearTimeout(n.timer);clearTrainingNotice126();n.key=key;n.until=0;if(!seen[key]){seen[key]=true;n.until=Date.now()+5000;save();n.timer=setTimeout(()=>{if(trainingNotice126===n&&n.key===key){n.until=0;clearTrainingNotice126();}},5000);}}
+ if(Date.now()>=n.until){clearTrainingNotice126();return;}
+ const host=modal?$('mbody'):$('menu');let el=host.querySelector(modal?'#trainModalHint':'.train-inline126');if(!el){el=document.createElement('div');if(modal)el.id='trainModalHint';else el.className='train-inline126';host.prepend(el);}if(modal)el.textContent=msg;else el.innerHTML='<strong>로웬의 업무 실습</strong>'+esc(msg);
+}
+function replayTrainingNotice126(){if(!S?.tutorial?.active)return;const t=S.tutorial;if(t.hints126)delete t.hints126[trainingNotice126.key];clearTimeout(trainingNotice126.timer);trainingNotice126.key='';trainingNotice126.until=0;updateTrainingUI();}
 function updateTrainingUI(){const cue=$('trainCue');if(!cue)return;document.querySelectorAll('.train-focus').forEach(e=>e.classList.remove('train-focus'));
- if(!S?.tutorial?.active||$('title').style.display!=='none'||$('opening')?.classList.contains('show')){cue.classList.add('hidden');return;}
- const step=trainingStep();if(!step)return;let msg=step.msg,sel=step.sel,scope=document;
+ if(!S?.tutorial?.active||$('title').style.display!=='none'||$('opening')?.classList.contains('show')){cue.classList.add('hidden');clearTrainingNotice126();return;}
+ const step=trainingStep();if(!step){clearTrainingNotice126();return;}let msg=step.msg,sel=step.sel,scope=document;
  if(modalOpen()){cue.classList.add('hidden');const title=$('mtitle').textContent;const body=$('mbody');scope=$('modal');
   if(title==='길드 장부'&&S.tutorial.stage===4){if(LTAB==='rep'){msg='평판은 0을 기준으로 오르거나 내려가네. 음수면 암흑계 의뢰가 늘고, 적발되면 왕실 경계도가 오르네. 경계도는 평판과 별도일세. 다음은 승급 조건을 보게.';sel='[data-act="ledgerTab"][data-arg="rank"]';}else if(LTAB==='rank'&&S.tutorial.repSeen){msg='평판과 실적, 비용을 충족하면 승급 심사를 신청할 수 있네. 장부를 닫고 종을 누르게.';sel='[data-act="close"]';}else{msg='장부의 평판 탭에서 눈금을 먼저 확인하게.';sel='[data-act="ledgerTab"][data-arg="rep"]';}}
   else if(title.includes('보상')&&title.includes('흥정')){msg='인상률 버튼이나 슬라이더를 조절한 뒤 이 금액으로 제안하게.';sel='[data-act="haggleCommit"]';}
   else if(title.includes('분배율')){msg='길드와 모험가의 보상 분배율을 하나 골라 보게.';sel='[data-act="shareProp"]';}
   else if(title==='확인'){msg='확인하면 선택한 업무를 진행하네.';sel='[data-act="yes"]';}
   else{msg='내용을 확인했다면 닫기를 눌러 다음 업무를 진행하게.';sel='[data-act="close"]';}
-  let h=$('trainModalHint');if(!h){h=document.createElement('div');h.id='trainModalHint';body.prepend(h);}h.textContent=msg;
- }else{cue.classList.remove('hidden');cue.innerHTML='<strong>로웬의 업무 실습</strong>'+esc(msg);}
+  trainingNoticeShow126('modal:'+S.tutorial.stage+':'+title+':'+msg,msg,true);
+ }else{cue.classList.add('hidden');if(step.id==='wait'){clearTrainingNotice126();}else trainingNoticeShow126('step:'+S.tutorial.stage+':'+step.id+':'+(step.id==='file'?(S.desk.find(d=>d.stamped)?.id||''):''),msg,false);}
  if(sel){const targets=[...scope.querySelectorAll(sel)];targets.forEach(e=>e.classList.add('train-focus'));const e=targets[0];const key=step.id+':'+sel+':'+modalOpen();if(e&&e.closest('#menu')&&key!==lastTrainingTarget){const m=$('menu');const r=e.getBoundingClientRect(),mr=m.getBoundingClientRect();if(r.top<mr.top||r.bottom>mr.bottom)m.scrollTop+=(r.top-mr.top)/SCALE-8;}lastTrainingTarget=key;}else lastTrainingTarget='';
 }
 function oldTrainingHint(){switch(S.tutorial?.stage){case 0:return '종으로 전임 접수원을 호출하세요.';case 1:return '계약서를 탭하여 읽고 질문을 하나 이상 하세요. 보상·등급을 검토한 뒤 도장, 서랍 순서로 처리합니다.';case 2:return '모험가의 등급과 예상 성공률을 확인하고 분배율·장비를 검토하세요. 수행 계약서에 날인합니다.';case 3:return '연습 임무는 성공 확정입니다. 귀환 보고서에 도장을 찍어 수수료를 정산합니다.';default:return '장부의 평판 눈금(0 중립, 음수 불신)과 승급 조건을 확인하고 종을 눌러 0일차를 마감하세요.';}}
-function showGuide(first){if(S.tutorial?.active){closeModal();updateTrainingUI();return;}openModal(first?'0일차 · 업무 인수인계':'업무 안내 다시 보기',`<div class="tip">전임 접수원 로웬: “이제부터 자네가 이 길드를 맡게 되었군. 업무를 직접 연습해 보세.”</div><div class="item">${esc(S.tutorial?.active?trainingHint():'종을 눌러 방문객을 호출하세요.')}</div><ol class="nl"><li>종: 방문객 호출 / 업무 마감</li><li>계약서 탭: 확대해서 정보 확인</li><li>질문은 의뢰당 최대 3개. 위험·지원·보상 조건 중 중요한 정보를 확인하세요.</li><li>등급·보상·기간 협상</li><li>도장 탭 또는 끌기: 계약 확정</li><li>날인 서류 탭 또는 서랍에 끌기: 보관</li><li>모험가 배정: 예상 성공률·장비·파티 확인</li><li>귀환 보고서 정산: 골드와 평판 상승</li><li>장부 → 평판: 0이 중립이며 음수도 가능. 합법 의뢰 성공으로 신뢰를 회복하고, 불법 의뢰는 왕실 제재에 유의</li><li>보상 흥정: 최초 제시 금액 기준 +% 선택 또는 직접 입력</li><li>0 G: 최초 1회 협회 지원금, 이후 미납·긴급 운영으로 재기</li><li>장부 → 길드 승급에서 신청 조건 확인</li></ol>`+B(first?'실습 시작':'닫기','close','','ok')+(S.tutorial?.active?B('0일차 실습 건너뛰기','skipTraining','','warn'):'')+B('평판 눈금 확인','ledgerTab','rep','sm')+B('승급 조건 확인','ledgerTab','rank','sm'));}
+function showGuide(first){if(S.tutorial?.active){closeModal();replayTrainingNotice126();return;}openModal(first?'0일차 · 업무 인수인계':'업무 안내 다시 보기',`<div class="tip">전임 접수원 로웬: “이제부터 자네가 이 길드를 맡게 되었군. 업무를 직접 연습해 보세.”</div><div class="item">${esc(S.tutorial?.active?trainingHint():'종을 눌러 방문객을 호출하세요.')}</div><ol class="nl"><li>종: 방문객 호출 / 업무 마감</li><li>계약서 탭: 확대해서 정보 확인</li><li>질문은 의뢰당 최대 3개. 위험·지원·보상 조건 중 중요한 정보를 확인하세요.</li><li>등급·보상·기간 협상</li><li>도장 탭 또는 끌기: 계약 확정</li><li>날인 서류 탭 또는 서랍에 끌기: 보관</li><li>모험가 배정: 예상 성공률·장비·파티 확인</li><li>귀환 보고서 정산: 골드와 평판 상승</li><li>장부 → 평판: 0이 중립이며 음수도 가능. 합법 의뢰 성공으로 신뢰를 회복하고, 불법 의뢰는 왕실 제재에 유의</li><li>보상 흥정: 최초 제시 금액 기준 +% 선택 또는 직접 입력</li><li>0 G: 최초 1회 협회 지원금, 이후 미납·긴급 운영으로 재기</li><li>장부 → 길드 승급에서 신청 조건 확인</li></ol>`+B(first?'실습 시작':'닫기','close','','ok')+(S.tutorial?.active?B('0일차 실습 건너뛰기','skipTraining','','warn'):'')+B('평판 눈금 확인','ledgerTab','rep','sm')+B('승급 조건 확인','ledgerTab','rank','sm'));}
 function finishTraining(){if(S.tutorial.stage>=4&&(!S.tutorial.repSeen||!S.tutorial.rankSeen)){toast('장부의 평판과 길드 승급 조건을 먼저 확인하세요.');updateTrainingUI();return;}if(S.tutorial.stage<4){toast('아직 연습 업무가 끝나지 않았습니다.');return;}S.tutorial.active=false;S.day=1;S.visited=[];S.notes=[];S.dIn=0;S.dOut=0;S.quests.filter(q=>q.status==='board').forEach(q=>q.deadline=Math.max(q.deadline,1+q.limit));buildQueue();renderAll();openModal('인수인계 완료','<div class="tip">첫 의뢰 성공과 정산을 마쳤습니다. 연습 결과는 실제 길드에 반영됩니다. 이제 1일차 업무를 시작합니다.</div>'+B('1일차 시작','close','','ok')+B('승급 조건 확인','ledgerTab','rank','sm'));}
 function migrateState(){initGuilds();darkState();for(const e of [...(S.sched||[]),...(S.queue||[])])if(e.type==='guildEnvoy'&&e.announced==null){const g=guildBy(e.gid);const req=g?.logs?.find(l=>l.text==='외교 서신 발송: '+guildActionName(e.action));e.announced=!!req&&req.day>=S.day-3;}S.quests.forEach(q=>{q.dark=q.dark??!!q.illegal;q.legality=q.legality||TPL(q.tpl)?.legality||'legal';});S.taxDue=S.taxDue||0;S.taxArrears=S.taxArrears||0;S.taxRecords=S.taxRecords||[];S.ver=VERSION;S.debt=Math.max(0,Number(S.debt)||0);S.grantUsed=!!S.grantUsed;S.quests.forEach(q=>{if(q.baseFee==null)q.baseFee=q.offer;});if(S.gold<0){S.debt+=-S.gold;S.gold=0;}if(S.gold===0)financialCrisis();if(!S.tutorial)S.tutorial={active:false,stage:4};if(!('promotion' in S))S.promotion=null;if(!S.promoRetry)S.promoRetry=0;if(S.stats.partial==null)S.stats.partial=0;S.advs.forEach(a=>{a.history=S.quests.filter(q=>q.result&&(q.adv===a.id||q.partner===a.id)).map(q=>q.id);a.visits=a.visits||0;a.partial=a.partial||0;});}
 
@@ -1366,7 +1375,7 @@ const ACT={
  calToday(){if(LTAB!=='schedule')return;resetCalendar();refreshCalendar();},
  saveNow(){save();toast('저장했습니다.');},
  loadNow(){const s=loadSave();if(!s){toast('저장된 데이터가 없습니다.');return;}S=s;fixState();closeModal();toast('마지막 저장을 불러왔습니다.');},
- resetAsk(){openConfirm('모든 진행 상황을 지우고 1일차부터 다시 시작할까요?',()=>{clearSave();newGame();VA.phase=null;hideBubble();BGDIRTY=true;WALK=[];renderAll();toast('새 게임을 시작했습니다. 종을 눌러 첫 방문객을 부르세요.');showGuide(true);});},
+ resetAsk(){openConfirm('모든 진행 상황을 지우고 1일차부터 다시 시작할까요?',()=>{clearSave();newGame();VA.phase=null;hideBubble();BGDIRTY=true;WALK=[];startGame();});},
  zoomTop(){const d=S.desk.find(x=>!x.stamped)||S.desk[S.desk.length-1];if(d){markTrainingRead(d);openModal(docData(d).title,`<div class="doc big">${docHTML(d,true)}</div>`);}},
  /* 의뢰인 */
  ask(i){const V=gv('client');if(!V)return;i=+i;const q=Q(V.qid),qs=questQuestions(q),x=qs[i];if(!x||q.asked.includes(i)||q.asked.length>=3)return;q.asked.push(i);let ans,info;
@@ -1519,7 +1528,7 @@ const OPENING_SCENES=[
  {cap:'변경의 작은 길드',text:'왕국 변방의 한 작은 마을에도 이름 없는 F급 길드가 세워졌다. 아직은 초라한 규모였지만, 이곳 역시 누군가의 삶을 지키는 거점이 될 예정이었다.'},
  {cap:'모든 것의 시작',text:'처음 들어오는 의뢰는 약초 채집, 해충 퇴치, 물품 운송처럼 소박한 일들이 대부분이었다. 그러나 작은 의뢰 하나하나가, 언젠가 길드를 성장시킬 첫걸음이 된다.'}
 ];
-let openingIndex=0;
+let openingIndex=0,openingTimer126=0,openingComplete126=false,openingToken126=0;
 function opRect(g,c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h);}
 function opHill(g,y,c){for(let x=0;x<320;x+=8){const h=(Math.sin((x+y)*0.08)+1)*5;opRect(g,c,x,Math.round(y-h),8,180-y+h);}}
 function drawOpeningScene(i){const c=$('openingCanvas'),g=c.getContext('2d');if(!c||!g)return;const s=OPENING_SCENES[i]||OPENING_SCENES[0];g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);
@@ -1527,10 +1536,14 @@ function drawOpeningScene(i){const c=$('openingCanvas'),g=c.getContext('2d');if(
   else if(i===1){opRect(g,'#33455e',0,0,320,180);opRect(g,'#6b1e1f',0,0,320,30);opRect(g,'#4d3020',0,120,320,60);for(let x=0;x<320;x+=20)opRect(g,'#5a4634',x,120,10,60);opRect(g,'#6e573f',34,52,252,86);opRect(g,'#55402d',52,68,216,56);opRect(g,'#8b734e',142,46,36,22);opRect(g,'#b89d64',150,34,20,18);opRect(g,'#d8c27c',154,22,12,14);opRect(g,'#3f2e22',92,84,16,36);opRect(g,'#3f2e22',210,84,16,36);opRect(g,'#7d6445',90,78,20,8);opRect(g,'#7d6445',208,78,20,8);for(let n=0;n<5;n++){opRect(g,'#d6c18d',60+n*42,74+(n%2?2:0),10,22);opRect(g,'#7a1320',64+n*42,74,2,22);}}
   else if(i===2){opRect(g,'#6e8794',0,0,320,92);opRect(g,'#8da177',0,92,320,88);opHill(g,132,'#70815e');opRect(g,'#4f3a27',98,74,122,78);opRect(g,'#37281c',92,146,136,16);opRect(g,'#7d6542',112,56,92,24);opRect(g,'#a38b5c',106,48,104,12);opRect(g,'#22180f',138,102,18,50);opRect(g,'#a79f8a',142,98,10,10);opRect(g,'#2e2419',172,106,20,16);opRect(g,'#d9d4c4',176,110,12,8);for(let x=0;x<4;x++)opRect(g,'#5d7c48',34+x*12,118-x*4,10,28+x*4);opRect(g,'#92764f',250,110,24,42);opRect(g,'#6d5538',248,104,28,10);opRect(g,'#e2bf73',118,98,8,8);opRect(g,'#e2bf73',192,98,8,8);}
   else{opRect(g,'#7a634a',0,0,320,180);opRect(g,'#473425',0,118,320,62);opRect(g,'#35271d',0,130,320,50);opRect(g,'#d2c6aa',26,18,84,64);opRect(g,'#5d4b39',32,24,72,52);opRect(g,'#c89d55',44,30,8,14);opRect(g,'#c89d55',60,30,8,14);opRect(g,'#c89d55',76,30,8,14);opRect(g,'#bca57d',150,24,56,66);opRect(g,'#9b825f',154,28,48,58);opRect(g,'#d5c9ab',162,38,12,34);opRect(g,'#d5c9ab',182,38,12,34);opRect(g,'#4f3c2c',230,30,54,92);opRect(g,'#24170f',240,40,34,52);opRect(g,'#d77532',244,90,8,14);opRect(g,'#cf5526',254,84,10,20);opRect(g,'#e9a24b',266,92,6,12);opRect(g,'#7c674e',16,104,48,10);opRect(g,'#6f5b44',232,110,40,10);opRect(g,'#6b8a76',124,120,70,42);opRect(g,'#b99b69',18,132,14,14);opRect(g,'#b99b69',288,132,14,20);}
-  $('openingCaption').textContent=s.cap;$('openingText').textContent=s.text;$('openingStep').textContent=(i+1)+' / '+OPENING_SCENES.length;const prev=$('opening').querySelector('[data-open="prev"]');const next=$('opening').querySelector('[data-open="next"]');if(prev)prev.disabled=i===0;if(next)next.textContent=i===OPENING_SCENES.length-1?'시작':'다음';}
-function showOpening(force){if(!S||(!force&&S.openingSeen))return false;openingIndex=0;drawOpeningScene(openingIndex);$('opening').classList.add('show');hideBubble();updateTrainingUI();return true;}
-function closeOpening(markSeen=true){$('opening').classList.remove('show');if(S&&markSeen){S.openingSeen=true;save();}if(S?.current)say(S.current.last||S.current.intro);else if(S)toast(S.tutorial?.active?'인수인계를 받아 업무를 시작하세요.':'종을 눌러 방문객을 부르세요.');updateTrainingUI();}
-$('opening').addEventListener('click',e=>{const a=e.target.closest('[data-open]')?.dataset.open;if(!a)return;audio();if(a==='skip'){closeOpening(true);return;}if(a==='prev'){openingIndex=Math.max(0,openingIndex-1);drawOpeningScene(openingIndex);return;}if(a==='next'){if(openingIndex>=OPENING_SCENES.length-1)closeOpening(true);else{openingIndex++;drawOpeningScene(openingIndex);}}});
+  c.setAttribute('aria-label',s.cap);$('openingStep').textContent=(i+1)+' / '+OPENING_SCENES.length;}
+function finishOpeningText126(){clearTimeout(openingTimer126);openingComplete126=true;$('openingArt').classList.add('visible');$('openingText').textContent=OPENING_SCENES[openingIndex].text;$('openingNext').classList.add('ready');}
+function playOpeningScene126(i){clearTimeout(openingTimer126);const token=++openingToken126;openingIndex=i;openingComplete126=false;const art=$('openingArt'),text=$('openingText'),next=$('openingNext'),chars=Array.from(OPENING_SCENES[i].text);art.classList.remove('visible');text.textContent='';$('openingReserve').textContent=chars.join('');next.classList.remove('ready');drawOpeningScene(i);void art.offsetWidth;art.classList.add('visible');let n=0;const tick=()=>{if(token!==openingToken126||openingComplete126||!$('opening').classList.contains('show'))return;n++;text.textContent=chars.slice(0,n).join('');if(n>=chars.length){finishOpeningText126();return;}openingTimer126=setTimeout(tick,/[.!?。]/.test(chars[n-1])?140:42);};openingTimer126=setTimeout(tick,650);}
+function showOpening(force){if(!S||(!force&&S.openingSeen))return false;$('opening').classList.add('show');hideBubble();updateTrainingUI();playOpeningScene126(0);$('opening').focus({preventScroll:true});return true;}
+function closeOpening(markSeen=true){clearTimeout(openingTimer126);++openingToken126;$('opening').classList.remove('show');if(S&&markSeen){S.openingSeen=true;save();}if(S?.current)say(S.current.last||S.current.intro);else if(S)toast('종을 눌러 방문객을 부르세요.');updateTrainingUI();}
+function advanceOpening126(){if(!$('opening').classList.contains('show'))return;if(!openingComplete126){finishOpeningText126();return;}if(openingIndex>=OPENING_SCENES.length-1)closeOpening(true);else playOpeningScene126(openingIndex+1);}
+$('opening').addEventListener('click',e=>{if(e.target.closest('#openingSkip')){closeOpening(true);return;}advanceOpening126();});
+$('opening').addEventListener('keydown',e=>{if(e.target.id==='openingSkip')return;if(e.key==='Enter'||e.key===' '){e.preventDefault();advanceOpening126();}});
 
 /* ================= 시작 / 저장 복원 ================= */
 function newGame(training=true){S={regulation121:true,heat:0,darkRank:0,darkWins:0,license:true,brokerDay:-99,sanctionLevel:0,ver:VERSION,day:training?0:1,gold:CONFIG.startGold,debt:0,grantUsed:false,rep:CONFIG.startRep,royal:0,crime:0,rank:0,nid:1,quests:[],advs:[],inv:[],decrees:[],wanted:[],archive:[],clients:{},money:[],log:[],trades:[],viol:[],insp:[],reports:[],queue:[],sched:[],current:null,desk:[],visited:[],rival:{name:'은빛 늑대 길드',rep:18,power:20},bribes:0,lastHerald:0,stats:{ok:0,fail:0,partial:0},promotion:null,promoRetry:0,tutorial:{active:training,stage:0},restrict:0,notes:[],dIn:0,dOut:0,openingSeen:training?false:true};
@@ -1538,11 +1551,11 @@ function newGame(training=true){S={regulation121:true,heat:0,darkRank:0,darkWins
  for(let i=0;i<2;i++){const t=pickTemplate(false);const k=pick(t.kinds);const q=genQuest(t,{name:genName(k),kind:k});q.status='board';q.deadline=S.day+q.limit;S.quests.push(q);}
  S.inv.push(mkItem('potion'),mkItem('potion'),mkItem('sword_old'));
  initGuilds();logEv('길드 접수원으로 첫 출근했습니다.');if(training)S.queue=[{type:'trainer'}];else buildQueue();save();}
-function fixState(){migrateState();migrateRegulation121();if(S.openingSeen==null)S.openingSeen=S.day>0||!S.tutorial?.active;const V=S.current;if(V){if(V.leaving){S.current=null;S.desk=S.desk.filter(d=>d.stamped);}else if(V.place&&V.place.length){V.place.forEach(d=>S.desk.push(d));V.place=[];}}
+function fixState(){migrateState();migrateRegulation121();if(S.openingSeen==null)S.openingSeen=true;const V=S.current;if(V){if(V.leaving){S.current=null;S.desk=S.desk.filter(d=>d.stamped);}else if(V.place&&V.place.length){V.place.forEach(d=>S.desk.push(d));V.place=[];}}
  VA.phase=S.current?'idle':null;VA.t=0;WALK=[];BGDIRTY=true;renderAll();if(S.current)say(S.current.last||S.current.intro);else hideBubble();}
 function showTitle(){const s=loadSave();const t=$('title');t.style.display='flex';
  t.innerHTML=`<div class="tt">길드 접수처</div><div class="ts">모험가 길드 접수원 시뮬레이션 · 데모 v${VERSION}</div>`+(s?B(`이어하기 (${s.day===0?'0일차 실습':dateLabel(s.day,true)})`,'tCont','','ok'):'')+B('새로 시작','tNew')+`<div class="thelp">당신은 모험가 길드의 접수원입니다. 종을 눌러 방문객을 부르고, 대화와 협상으로 조건을 정한 뒤 도장을 찍으세요.<br>날인한 서류는 서랍에 넣어 정리해야 다음 방문객을 부를 수 있습니다.<br>PC는 마우스, 아이폰은 터치로 끌거나 탭하면 됩니다.</div>`+layoutSelect();}
-function startGame(){$('title').style.display='none';audio();BGDIRTY=true;WALK=[];renderAll();if(S.current)say(S.current.last||S.current.intro);else hideBubble();if(!S.openingSeen&&showOpening())return;if(S.current)say(S.current.last||S.current.intro);else toast('종을 눌러 방문객을 부르세요.');updateTrainingUI();}
+function startGame(){audio();BGDIRTY=true;WALK=[];const intro=!S.openingSeen;if(intro)$('opening').classList.add('show');$('title').style.display='none';renderAll();if(intro&&showOpening())return;if(S.current)say(S.current.last||S.current.intro);else toast('종을 눌러 방문객을 부르세요.');updateTrainingUI();}
 $('title').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='tCont'){S=loadSave();if(!S){showTitle();return;}fixState();startGame();}
  if(a==='tNew'){if(loadSave()){$('title').innerHTML='<div class="ts" style="font-size:16px;color:#e8dcc0">기존 진행이 지워집니다. 새로 시작할까요?</div>'+B('예, 새로 시작','tNewYes','','ok')+B('아니오','tBack');}else{newGame();startGame();}}
