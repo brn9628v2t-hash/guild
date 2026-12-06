@@ -417,6 +417,8 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 .review137-record{font-size:12px;color:#c5d5a2;line-height:1.4;overflow-wrap:anywhere}
 .review137-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;position:sticky;bottom:0;padding:4px 0;background:#241a12}
 .review137-tabs .btn{margin:0!important;width:100%!important;text-align:center;padding:4px 2px!important;font-size:11px!important;min-height:32px!important}
+/* v0.1.38 */
+.power138{padding:6px 8px;border:1px solid #806243;border-radius:4px;background:#35291e;color:#e3cc9f;margin:4px 0;font-size:12px}.power138>div:first-child{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}.power138-bar{height:7px;border-radius:3px;background:#1a130c;margin:4px 0;overflow:hidden}.power138-bar i{display:block;background:#a3b878;height:100%}.power138 small{color:#c7af88}
 </style>
 </head>
 <body>
@@ -447,8 +449,8 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
    ===================================================================== */
 
 /* ================= 버전 / 업데이트 내역 ================= */
-const VERSION='0.1.37';
-const UPDATE_LOG=[{ver:'0.1.37',date:'2026-12-06',items:['질문 목록 대신 계약서 항목별 선택 조사, 일반 의뢰 조사 선택화','정직한 의뢰인의 자발적 현장 정보 및 B급 이상 유료 위험 검증','의뢰인 업무 탭과 계약서 간소화, 기존 추천·전투 계산 유지']},{ver:'0.1.36',date:'2026-12-06',items:['펼친 문서 왼쪽 아래 인장 터치로 날인 및 자동 보관','책상 위 종·문서·장부만 유지, 서랍 기능 장부 문서 메뉴로 통합','모바일 인물 영역 확대 및 책상 축소, 튜토리얼 조작 안내 변경']},{ver:'0.1.35',date:'2026-12-06',items:['A안 정식 접수처 배경을 회화풍 디더링 픽셀아트 이미지로 교체','왼쪽 의뢰 게시판에 실제 게시 의뢰 수 연동, 아치형 창문과 길드 깃발 적용','기존 캐릭터·책상 도구·저장 데이터 유지, 배경 로딩 실패 시 기존 배경 사용']},{ver:'0.1.34',date:'2026-12-06',items:['책상 위 접힌 문서, 종류·등급과 원형 날인 워터마크 표시','터치해 펼친 계약서 최초 열람 후 날인, 의뢰 변경 시 재열람','계약서 성공률 제외, 응대 정보 유지 및 문서별 색상 구분']},{ver:'0.1.33',date:'2026-12-06',items:['상단 중복 승급·일정표 바로가기 제거, 신문·설정 문자 표시','장부에서 승급·일정표 관리, 근무일 현황은 조회 수치 중심','중복 업무 마감·신문 버튼 정리, 수배지·신고 및 휴무일 업무 유지']},{ver:'0.1.32',date:'2026-12-06',items:['목재 실내 배경 유지, 벽난로와 배경 인물 제거 및 좌측 게시판','상단 중앙 평판 게이지, 기존 아이콘 메뉴 유지','의뢰 및 수행 계약서 핵심 수치 강조, 기존 캐릭터 이미지 연동 유지']},{ver:'0.1.31',date:'2026-12-06',items:['의상 목 안쪽에 그려진 어두운 천이 피부를 가리던 문제 수정','의상별 목 구멍 마스크와 실제 피부 마스크를 교차 합성, 앞 옷깃 보존']},{ver:'0.1.30',date:'2026-12-06',items:['의상 종류별 목깃 높이 조정 및 몸통·앞 목깃 합성 순서 개선','창구에서 어깨와 가슴 일부까지 보이도록 인물 프레이밍 조정']},{ver:'0.1.29',date:'2026-12-06',items:['회화풍 디더링 픽셀아트 캐릭터 250개 레이어 연동','직업·신분별 복장, 방문객·모험가·수배지 이미지 및 표정·애니메이션','기존 그래픽 전환 지원 및 기존 저장 데이터 유지']},{ver:'0.1.28',date:'2026-12-06',items:['중복된 다음 방문객 호출 버튼 제거, 책상 위 호출 종으로 통일','휴무일 관리 및 업무 마감 기능 유지']},{ver:'0.1.27',date:'2026-12-06',items:['상단 A안 2줄 압축: 누적 일차·근무 여부·연월일·계절·등급·골드','세로 화면 상단 94px에서 48px로 축소, 승급·신문·일정표·설정 바로가기 유지','기존 평판·남은 방문객 정보는 업무 패널에서 확인']},{ver:'0.1.26',date:'2026-12-06',items:['실습 안내 단계별 1회 표시 및 얼굴 가림 방지','액자 없는 오프닝과 순차 텍스트 출력, 탭으로 즉시 표시 및 장면 전환']},{ver:'0.1.25',date:'2026-12-06',items:['0일차 실습 안내 상자와 대사 말풍선 겹침 수정','새 게임 시작 시 4장면 픽셀아트 오프닝 추가','오프닝 건너뛰기 및 이어하기 호환']},{ver:'0.1.24',date:'2026-12-06',items:['보관 문서 검색·분류·정렬·즐겨찾기 및 관련 문서 열람','순회 상인 방문과 한정 재고','근무일 및 휴무일 메인 관리 화면 개편']},{ver:'0.1.23',date:'2026-12-06',items:['의뢰인·모험가 응대 상단에 수배지 확인 및 신고 버튼 복구','수배지 상세 및 서랍에서 현재 방문객 신고 가능','기존 신고 판정·현상금·오인 신고 불이익 유지']},{ver:'0.1.22',date:'2026-12-06',items:['한 달 20일·4주, 일주일 5일(근무 4일·휴무 1일)','주간 활동과 급여 5일 주기, 주급 약 70% 조정','월말 세금 및 월간 결산, 기존 누적 일차·저장 데이터 유지']},{ver:'0.1.21',date:'2026-12-06',items:['F~D급 규제·감찰 유예 및 기존 미처분 기록 면제','C급부터 감찰 및 포고령 적용, B급부터 승급 심사 위반 조건 적용','수배지·신고·정기 세금 유지']},{ver:'0.1.20',date:'2026-12-06',items:['수배지 가로 목록 및 신고 버튼 통합','일요일 상담 대기 알림과 불만 해결 조건 개선']},{ver:'0.1.19',date:'2026-12-06',items:['방문객 응대 탭과 협상 상태','흥정 창과 모험가 상세 관리','일요일·일일 결산·일정표 UI','상점 구매/판매 탭, 창고, 의뢰 필터 및 공통 디자인']},{ver:'0.1.18',date:'2026-12-06',items:['월~토 마지막 방문객 및 서류 처리 후 자동 업무 마감','일요일 및 실습일의 수동 마감 유지']},{ver:'0.1.17',date:'2026-12-06',items:['장부 6개 대분류 및 세부 메뉴','등록 모험가 직접 호출·등록 협상·혜택','F급 경제 완화, 등급별 승급·벌금·유지비·평판 조정','길드 시설 투자']},{ver:'0.1.16',date:'2026-12-06',items:['세로 화면의 창구·문서·업무 영역을 기존 대면 화면 크기로 고정','방문객 등장·퇴장 시 인물만 이동하고 카메라 확대·축소 없음']},{ver:'0.1.15',date:'2026-12-05',items:['일반 흥정은 한 방문에서 세 번 거절될 때 결렬','두 번째 거절 시 마지막 제안 경고 및 기존 합의 조건 복구','인내심 소진 시 사전 경고, 귀환 보고의 전리품 흥정 결렬과 임무 정산 분리']},{ver:'0.1.14',date:'2026-12-05',items:['왕실 전령 등 문서 전달 장면에서 중복되던 "서류 크게 보기"와 "서류 확인" 버튼 제거','포고문·의뢰서·계약서의 책상 위 배치를 기준 구성으로 유지하고 직접 탭/도장/서랍 조작을 우선하도록 정리','문서성 방문객은 책상 사물 조작만으로 처리하도록 하단 빠른 행동 버튼을 비활성화']},
+const VERSION='0.1.38';
+const UPDATE_LOG=[{ver:'0.1.38',date:'2026-12-06',items:['직업 무기 150종·갑옷 15종·포션 3종, 공통 소재·품질 수치 및 상점 재고','추천 전투력/수행력과 장비·직업 보정 실제 성공률 연동, 부족해도 출발 가능','모험가별 지원 슬롯, 대여 및 소모비용 표시, 휴무일 재료 제작 의뢰']},{ver:'0.1.37',date:'2026-12-06',items:['질문 목록 대신 계약서 항목별 선택 조사, 일반 의뢰 조사 선택화','정직한 의뢰인의 자발적 현장 정보 및 B급 이상 유료 위험 검증','의뢰인 업무 탭과 계약서 간소화, 기존 추천·전투 계산 유지']},{ver:'0.1.36',date:'2026-12-06',items:['펼친 문서 왼쪽 아래 인장 터치로 날인 및 자동 보관','책상 위 종·문서·장부만 유지, 서랍 기능 장부 문서 메뉴로 통합','모바일 인물 영역 확대 및 책상 축소, 튜토리얼 조작 안내 변경']},{ver:'0.1.35',date:'2026-12-06',items:['A안 정식 접수처 배경을 회화풍 디더링 픽셀아트 이미지로 교체','왼쪽 의뢰 게시판에 실제 게시 의뢰 수 연동, 아치형 창문과 길드 깃발 적용','기존 캐릭터·책상 도구·저장 데이터 유지, 배경 로딩 실패 시 기존 배경 사용']},{ver:'0.1.34',date:'2026-12-06',items:['책상 위 접힌 문서, 종류·등급과 원형 날인 워터마크 표시','터치해 펼친 계약서 최초 열람 후 날인, 의뢰 변경 시 재열람','계약서 성공률 제외, 응대 정보 유지 및 문서별 색상 구분']},{ver:'0.1.33',date:'2026-12-06',items:['상단 중복 승급·일정표 바로가기 제거, 신문·설정 문자 표시','장부에서 승급·일정표 관리, 근무일 현황은 조회 수치 중심','중복 업무 마감·신문 버튼 정리, 수배지·신고 및 휴무일 업무 유지']},{ver:'0.1.32',date:'2026-12-06',items:['목재 실내 배경 유지, 벽난로와 배경 인물 제거 및 좌측 게시판','상단 중앙 평판 게이지, 기존 아이콘 메뉴 유지','의뢰 및 수행 계약서 핵심 수치 강조, 기존 캐릭터 이미지 연동 유지']},{ver:'0.1.31',date:'2026-12-06',items:['의상 목 안쪽에 그려진 어두운 천이 피부를 가리던 문제 수정','의상별 목 구멍 마스크와 실제 피부 마스크를 교차 합성, 앞 옷깃 보존']},{ver:'0.1.30',date:'2026-12-06',items:['의상 종류별 목깃 높이 조정 및 몸통·앞 목깃 합성 순서 개선','창구에서 어깨와 가슴 일부까지 보이도록 인물 프레이밍 조정']},{ver:'0.1.29',date:'2026-12-06',items:['회화풍 디더링 픽셀아트 캐릭터 250개 레이어 연동','직업·신분별 복장, 방문객·모험가·수배지 이미지 및 표정·애니메이션','기존 그래픽 전환 지원 및 기존 저장 데이터 유지']},{ver:'0.1.28',date:'2026-12-06',items:['중복된 다음 방문객 호출 버튼 제거, 책상 위 호출 종으로 통일','휴무일 관리 및 업무 마감 기능 유지']},{ver:'0.1.27',date:'2026-12-06',items:['상단 A안 2줄 압축: 누적 일차·근무 여부·연월일·계절·등급·골드','세로 화면 상단 94px에서 48px로 축소, 승급·신문·일정표·설정 바로가기 유지','기존 평판·남은 방문객 정보는 업무 패널에서 확인']},{ver:'0.1.26',date:'2026-12-06',items:['실습 안내 단계별 1회 표시 및 얼굴 가림 방지','액자 없는 오프닝과 순차 텍스트 출력, 탭으로 즉시 표시 및 장면 전환']},{ver:'0.1.25',date:'2026-12-06',items:['0일차 실습 안내 상자와 대사 말풍선 겹침 수정','새 게임 시작 시 4장면 픽셀아트 오프닝 추가','오프닝 건너뛰기 및 이어하기 호환']},{ver:'0.1.24',date:'2026-12-06',items:['보관 문서 검색·분류·정렬·즐겨찾기 및 관련 문서 열람','순회 상인 방문과 한정 재고','근무일 및 휴무일 메인 관리 화면 개편']},{ver:'0.1.23',date:'2026-12-06',items:['의뢰인·모험가 응대 상단에 수배지 확인 및 신고 버튼 복구','수배지 상세 및 서랍에서 현재 방문객 신고 가능','기존 신고 판정·현상금·오인 신고 불이익 유지']},{ver:'0.1.22',date:'2026-12-06',items:['한 달 20일·4주, 일주일 5일(근무 4일·휴무 1일)','주간 활동과 급여 5일 주기, 주급 약 70% 조정','월말 세금 및 월간 결산, 기존 누적 일차·저장 데이터 유지']},{ver:'0.1.21',date:'2026-12-06',items:['F~D급 규제·감찰 유예 및 기존 미처분 기록 면제','C급부터 감찰 및 포고령 적용, B급부터 승급 심사 위반 조건 적용','수배지·신고·정기 세금 유지']},{ver:'0.1.20',date:'2026-12-06',items:['수배지 가로 목록 및 신고 버튼 통합','일요일 상담 대기 알림과 불만 해결 조건 개선']},{ver:'0.1.19',date:'2026-12-06',items:['방문객 응대 탭과 협상 상태','흥정 창과 모험가 상세 관리','일요일·일일 결산·일정표 UI','상점 구매/판매 탭, 창고, 의뢰 필터 및 공통 디자인']},{ver:'0.1.18',date:'2026-12-06',items:['월~토 마지막 방문객 및 서류 처리 후 자동 업무 마감','일요일 및 실습일의 수동 마감 유지']},{ver:'0.1.17',date:'2026-12-06',items:['장부 6개 대분류 및 세부 메뉴','등록 모험가 직접 호출·등록 협상·혜택','F급 경제 완화, 등급별 승급·벌금·유지비·평판 조정','길드 시설 투자']},{ver:'0.1.16',date:'2026-12-06',items:['세로 화면의 창구·문서·업무 영역을 기존 대면 화면 크기로 고정','방문객 등장·퇴장 시 인물만 이동하고 카메라 확대·축소 없음']},{ver:'0.1.15',date:'2026-12-05',items:['일반 흥정은 한 방문에서 세 번 거절될 때 결렬','두 번째 거절 시 마지막 제안 경고 및 기존 합의 조건 복구','인내심 소진 시 사전 경고, 귀환 보고의 전리품 흥정 결렬과 임무 정산 분리']},{ver:'0.1.14',date:'2026-12-05',items:['왕실 전령 등 문서 전달 장면에서 중복되던 "서류 크게 보기"와 "서류 확인" 버튼 제거','포고문·의뢰서·계약서의 책상 위 배치를 기준 구성으로 유지하고 직접 탭/도장/서랍 조작을 우선하도록 정리','문서성 방문객은 책상 사물 조작만으로 처리하도록 하단 빠른 행동 버튼을 비활성화']},
  {ver:"0.1.14",date:"2026-12-05",items:["세로 대면 화면 압축 및 기존 책상 배치 복원","문서 직접 확대·도장 날인, 중복 버튼 제거","다섯 질문의 표시 문구 간결화"]},
  {ver:"0.1.13",date:"2026-12-05",items:["대면 화면 대사·인물·문서 분리, 하단 상황별 빠른 행동","외부 모험가 방문과 등록 분리, 재방문 간격과 이름 중복 방지","등록 모험가만 일요일 복지 및 영입 대상"]},
  {ver:"0.1.12",date:"2026-12-05",items:["일요일 관리, 마을 지도, 신문, 직원 및 상담, 의뢰 추천"]},
@@ -767,7 +769,7 @@ function rules(){const r={maxRank:null,regions:[],cargo:false,cats:[],tax:operat
 function addViol(type,text,sev,hidden){if(!regulationActive121())return;const secret=!!hidden||type==='illegal'||type==='wanted';const v={id:nid(),day:S.day,type,text,sev:Math.round(sev*rules().penalty*10)/10,audited:false,bribed:0,hidden:secret,detected:false};S.viol.unshift(v);if(!secret||chance(.08))expose(v);}
 function mkItem(id,o={}){return{uid:nid(),id,q:Math.round((o.q||(0.85+Math.random()*0.3))*100)/100,stolen:!!(DATA.items[id].stolen||o.stolen),hidden:!!o.hidden,from:o.from||''};}
 const value=it=>Math.round(DATA.items[it.id].value*it.q);
-const itemLabel=it=>DATA.items[it.id].name+(it.q>1.08?'(상품)':it.q<0.92?'(하품)':'');
+const itemLabel=it=>DATA.items[it.id].name+(DATA.items[it.id].catalog138?'':it.q>1.08?'(상품)':it.q<0.92?'(하품)':'');
 
 /* ---- 외형 ---- */
 const HAIR=[['검은색','#2a2220'],['갈색','#6b4426'],['금발','#c9a24a'],['붉은색','#9a3b22'],['은발','#b4b4ac'],['푸른색','#3a4f7a']];
@@ -1220,9 +1222,9 @@ function resultLabel(r){if(!r)return '진행 중';return ({success:r.bonus?'대�
 function missionChance(a,q,b,items=[],rank=q.trueRank){if(!a||!q)return 0;const lead=b&&b.rank>a.rank?b:a,other=lead===a?b:a;const gap=lead.rank-rank;let ps=gap>=3?.98:gap===2?.97:gap===1?.93:gap===0?CONFIG.sameChance[rank]:gap===-1?Math.max(.10,CONFIG.sameChance[rank]-.25-(rank>=4?.10:0)):gap===-2?Math.max(.03,CONFIG.sameChance[rank]-.50-(rank>=4?.10:0)):gap===-3?.07:.02;
  const sum=lead.st.힘+lead.st.민첩+lead.st.지력;ps+=clamp((sum-(11+3*lead.rank))*.008,-.04,.04);if(lead.excl)ps+=.02;
  if(other)ps+=clamp(.20+(other.rank-lead.rank)*.035,.04,.20);
- const gear=items.filter(it=>['weapon','armor'].includes(DATA.items[it.id]?.cat));ps+=Math.min(.16,gear.reduce((v,it)=>v+.08*(it.q||1),0));if(items.some(it=>DATA.items[it.id]?.cat==='potion'))ps+=.05;
+ // Equipment effects are calculated through missionPower138, not a second flat bonus.
  ps+=Math.min(.10,(q.extraDays||0)*.025);ps+=q.prep?.support||0;if(q.prep?.terrain&&[a.cls,b?.cls].some(c=>q.prep.terrain.includes(c)))ps+=.04;
- const fits={wolf:['전사','궁수','레인저'],herb:['레인저','성직자'],rats:['전사','도적'],escort:['전사','궁수'],goblin:['전사','마법사'],search:['레인저','성직자'],ruins:['마법사','도적'],ogre:['전사','마법사'],lady:['전사','성직자'],supply:['전사','레인저'],bandit:['궁수','도적'],wyvern:['궁수','마법사'],dragon:['레인저','마법사'],ring:['도적','레인저'],rescue:['레인저','성직자'],calamity:['전사','마법사','성직자']};if((fits[q.tpl]||MISSION_TYPES[TPL(q.tpl)?.category]?.fits||[]).some(c=>c===a.cls||c===b?.cls))ps+=.05;
+ // Profession suitability is incorporated once through effective mission power.
  ps+=(q.prep?.clientGear||0)-(q.prep?.capture?.10:0);let cap=.98;if(gap===0)cap=[.98,.98,.96,.93,.89,.85,.78][rank];if(gap<0&&rank===6)cap=gap===-1?.06:gap===-2?.03:.01;else if(gap<0&&rank===5)cap=gap===-1?.48:gap===-2?.23:.08;else if(gap<0&&rank===4)cap=gap===-1?.60:gap===-2?.36:.12;return clamp(ps,.01,cap);}
 function estimate(a,q,b,items=[]){if(q.tutorial)return {lo:1,hi:1,trust:'연습'};const t=TPL(q.tpl),known=Math.min(6,q.claim+q.hiRev),left=Math.max(0,t.dmax-q.hiRev),remaining=t.qs.filter((_,i)=>!q.asked.includes(i)).length;const unclear=remaining>0||q.info.some(x=>x.includes('머뭇거림'));const upper=clamp(Math.max(q.shown,known),0,6);const worst=clamp(Math.max(upper,known+(unclear?Math.min(left,remaining||left):0)),0,6);const best=missionChance(a,q,b,items,known),low=missionChance(a,q,b,items,worst);return{lo:Math.min(best,low),hi:Math.max(best,low),trust:unclear?'정보 부족':'높음'};}
 function estimateText(a,q,b,items){const e=estimate(a,q,b,items||[]);return (Math.round(e.lo*100)===Math.round(e.hi*100)?pct(e.hi):pct(e.lo)+'~'+pct(e.hi))+' · '+e.trust;}
@@ -1436,7 +1438,7 @@ const MENUS={
 };
 
 /* ================= 서랍 / 장부 ================= */
-function qCard(q,btn){return `<div class="card"><div style="flex:1"><b>${esc(q.title)}</b> · ${rk(q.shown)}급 · ${q.reward} G${q.illegal?' <span class="minus">[수상]</span>':''}<br><small>${esc(q.region)} · 수행 ${q.days}일 · 의뢰인 ${esc(q.client)}${q.status==='board'?` · ${dateLabel(q.deadline,true)}까지 게시`:''}${q.status==='active'?` · 담당 ${esc((adv(q.adv)||{}).name)} · ${dateLabel(q.returnDay,true)} 귀환 예정`:''}</small><br><small>조사 정보: ${esc(q.info.join(' / ')||'—')}</small></div>${btn||''}</div>`;}
+function qCard(q,btn){return `<div class="card"><div style="flex:1"><b>${esc(q.title)}</b> · ${rk(q.shown)}급 · ${q.reward} G${q.illegal?' <span class="minus">[수상]</span>':''}<br><small>${esc(q.region)} · 수행 ${q.days}일 · 추천 ${powerLabel138(q)} ${rangeText138(q)} · 의뢰인 ${esc(q.client)}${q.status==='board'?` · ${dateLabel(q.deadline,true)}까지 게시`:''}${q.status==='active'?` · 담당 ${esc((adv(q.adv)||{}).name)} · ${dateLabel(q.returnDay,true)} 귀환 예정`:''}</small><br><small>조사 정보: ${esc(q.info.join(' / ')||'—')}</small></div>${btn||''}</div>`;}
 function openDrawer(mode){DMODE=mode||'view';if(DMODE==='rec')DTAB='board';renderDrawer();}
 function renderDrawer(){const tabs=[['board','게시 중 의뢰서'],['active','진행 중 의뢰'],['decree','왕실 포고문'],['wanted','수배지'],['arch','보관 문서']];let h='';
  if(DMODE==='rec')h+='<div class="tip">모험가에게 추천할 의뢰서를 고르세요.</div>';else h+='<div class="tabs">'+tabs.map(t=>`<span class="tab ${DTAB===t[0]?'on':''}" data-act="drawerTab" data-arg="${t[0]}">${t[1]}</span>`).join('')+'</div>';
@@ -1871,7 +1873,7 @@ function hardQuest(a,q){return !allowedQuest(q)||q.shown-a.rank>=3||q.shown===6&
 function publicViolation(q,a){return questViolations(q,a).some(v=>v[0]==='decree');}
 function questScore(a,q,V){const e=estimate(a,q,V?.partner?adv(V.partner):null,V?.support||[]),P=DATA.pers[a.per],fit=fitsQuest(a,q),gap=q.shown-a.rank;const xp=S.quests.filter(x=>x.result?.out==='success'&&(x.adv===a.id||x.partner===a.id)&&category(x)===category(q)).length;const pay=clamp(q.reward/Math.max(1,q.days)/Math.max(20,CONFIG.rankReward[a.rank]),0,1);const p=(e.lo*.65+e.hi*.35)*35+Number(fit)*20+Math.max(0,1-Math.abs(gap)*.35)*15+pay*10+(1-Math.abs(Math.max(0,gap)*.35-P.risk*.3))*10+clamp(statFit(a,q)/(7+a.rank),0,1)*5+Math.min(1,xp/4)*5;return {score:p-(publicViolation(q,a)?25:0),e,fit,hard:hardQuest(a,q),xp};}
 chooseQuestFor=function(a){const P=DATA.pers[a.per],b=S.quests.filter(q=>q.status==='board'&&!hardQuest(a,q)&&!publicViolation(q,a));if(!b.length)return null;const em=b.find(q=>q.emergency);if(em)return em;return wpick(b,q=>{const r=questScore(a,q),d=q.shown-a.rank;return Math.max(.001,Math.pow(r.score/100,3)*(d===0?3:d===-1?1.8:d< -1?.6:d===1?.35+P.risk*.5:.04+P.risk*.08)*(1+P.greed*q.reward/Math.max(30,q.days*CONFIG.rankReward[a.rank])));});};
-let recSort='score';const drawer111=renderDrawer;renderDrawer=function(){if(DMODE!=='rec'||cur()?.type!=='adv')return drawer111();const V=cur(),a=adv(V.advId),list=S.quests.filter(q=>q.status==='board').map(q=>({q,...questScore(a,q,V)}));const gold=new Set(list.filter(x=>!x.hard&&x.e.lo>=.45&&!publicViolation(x.q,a)&&x.score>=60).sort((x,y)=>y.score-x.score).slice(0,3).map(x=>x.q.id));list.sort((x,y)=>Number(x.hard)-Number(y.hard)||(recSort==='pay'?y.q.reward-x.q.reward:recSort==='chance'?y.e.lo-x.e.lo:y.score-x.score));openModal('다른 의뢰 추천',`<div class="tip">${esc(a.name)} · ${rk(a.rank)}급 ${a.cls} · 힘 ${a.st.힘} / 민첩 ${a.st.민첩} / 지력 ${a.st.지력}</div>`+[['score','추천순'],['pay','보상순'],['chance','성공률순']].map(([k,n])=>B(n,'recSort',k,'sm'+(recSort===k?' on':''))).join('')+(list.length?list.map(x=>`<div class="card ${gold.has(x.q.id)?'goldrec':''}"><div style="flex:1"><b>${esc(x.q.title)}</b> · ${rk(x.q.shown)}급 ${x.q.reward} G${gold.has(x.q.id)?' <b class="rec-label">★ 추천</b>':''}<br><small>${x.q.days}일 · 예상 성공률 ${pct(x.e.lo)}~${pct(x.e.hi)} · ${x.e.trust}</small><br><small>${x.fit?'직업 적합':'일반 적성'}${x.xp?' · 유사 의뢰 성공 '+x.xp+'회':''}${publicViolation(x.q,a)?' · 포고령 주의':''}</small><br>${x.hard?'<span class="minus">수락 어려움</span>':B('이 의뢰 추천','recPick',x.q.id,'sm ok')}</div></div>`).join(''):'<p>게시 중인 의뢰가 없습니다.</p>'));};ACT.recSort=k=>{recSort=k;renderDrawer();};
+let recSort='score';const drawer111=renderDrawer;renderDrawer=function(){if(DMODE!=='rec'||cur()?.type!=='adv')return drawer111();const V=cur(),a=adv(V.advId),list=S.quests.filter(q=>q.status==='board').map(q=>({q,...questScore(a,q,V)}));const gold=new Set(list.filter(x=>!x.hard&&x.e.lo>=.45&&!publicViolation(x.q,a)&&x.score>=60).sort((x,y)=>y.score-x.score).slice(0,3).map(x=>x.q.id));list.sort((x,y)=>Number(x.hard)-Number(y.hard)||(recSort==='pay'?y.q.reward-x.q.reward:recSort==='chance'?y.e.lo-x.e.lo:y.score-x.score));openModal('다른 의뢰 추천',`<div class="tip">${esc(a.name)} · ${rk(a.rank)}급 ${a.cls} · 힘 ${a.st.힘} / 민첩 ${a.st.민첩} / 지력 ${a.st.지력}</div>`+[['score','추천순'],['pay','보상순'],['chance','성공률순']].map(([k,n])=>B(n,'recSort',k,'sm'+(recSort===k?' on':''))).join('')+(list.length?list.map(x=>`<div class="card ${gold.has(x.q.id)?'goldrec':''}"><div style="flex:1"><b>${esc(x.q.title)}</b> · ${rk(x.q.shown)}급 ${x.q.reward} G${gold.has(x.q.id)?' <b class="rec-label">★ 추천</b>':''}<br><small>${x.q.days}일 · ${powerLabel138(x.q)} ${missionPower138(a,x.q,V.partner?adv(V.partner):null,V.support||[])}/${rangeText138(x.q)} · 예상 성공률 ${pct(x.e.lo)}~${pct(x.e.hi)}</small><br><small>${'직업 '+aptName138[apt138(a,x.q)]}${x.xp?' · 유사 의뢰 성공 '+x.xp+'회':''}${publicViolation(x.q,a)?' · 포고령 주의':''}</small><br>${x.hard?'<span class="minus">수락 어려움</span>':B('이 의뢰 추천','recPick',x.q.id,'sm ok')}</div></div>`).join(''):'<p>게시 중인 의뢰가 없습니다.</p>'));};ACT.recSort=k=>{recSort=k;renderDrawer();};
 estimate=function(a,q,b,items=[]){if(q.tutorial)return {lo:1,hi:1,trust:'연습'};const t=TPL(q.tpl),known=clamp(q.claim+q.hiRev,0,6),remaining=t.qs.filter((_,i)=>!q.asked.includes(i)).length,hes=!q.review137?.deep&&q.info.some(s=>/머뭇거림|말끝|시선/.test(s)),left=Math.max(0,t.dmax-q.hiRev),worst=clamp(known+Math.min(left,remaining+(hes?1:0)),0,6);const low=missionChance(a,q,b,items,worst),high=missionChance(a,q,b,items,known);return {lo:Math.min(low,high),hi:Math.max(low,high),trust:remaining===0&&!hes?'높음':q.info.length>=2?'보통':'정보 부족',known,worst};};
 estimateHTML=function(a,q,b,items){const e=estimate(a,q,b,items),risk=q.tags.includes('cargo')&&DATA.pers[a.per].greed>.7&&a.aff<1?'주의':aff100(a)<20?'주의':'낮음',law=publicViolation(q,a)?'포고령 저촉':knownIllegal(q)?'불법·수상':q.prep?.law?'확인됨':'미확인';return `<div class="tip"><b>예상 성공률 ${estimateText(a,q,b,items)}</b><br>추정 등급 ${rk(e.known??q.shown)}~${rk(e.worst??q.shown)}급 · 직업 ${fitsQuest(a,q)?'적합':'일반'}<br>모험가 신뢰 ${affStage(aff100(a))} · 배신 위험 ${risk}<br>도주 위험: 신원 확인 필요 · 법적 위험: ${law}<br><small>성공률은 배신·도주를 제외한 임무 자체의 추정치입니다.</small></div>`;};
 function sundayReady(){return sunday()&&!cur()&&!S.desk.length&&!S.queue.length;}
@@ -2254,7 +2256,7 @@ docHTML=function(d,big){
   if(q.desc)h+='<p class="full134-desc">'+esc(q.desc)+'</p>';
   h+='<div class="full134-reward compact137"><small>의뢰 보상</small><strong>'+esc(q.reward+' G')+'</strong></div>';
   if(d.kind==='dispatch'){const share=d.share??CONFIG.defShare,cut=Math.round(q.reward*share);h+='<div class="full134-share"><div><small>길드 '+esc(pct(share))+'</small><b>'+cut+' G</b></div><div><small>모험가 '+esc(pct(1-share))+'</small><b>'+(q.reward-cut)+' G</b></div></div>';}
-  h+='<div class="full134-where"><span>수행 지역 <b>'+esc(q.region)+'</b></span><span>수행 기간 <b>'+esc(q.days+'일')+'</b></span>'+(d.kind==='quest'?'<span>게시 기한 <b>'+esc(q.limit+'일')+'</b></span>':'')+'</div>';
+  h+='<div class="full134-where"><span>추천 '+powerLabel138(q)+' <b>'+rangeText138(q)+'</b></span><span>수행 지역 <b>'+esc(q.region)+'</b></span><span>수행 기간 <b>'+esc(q.days+'일')+'</b></span>'+(d.kind==='quest'?'<span>게시 기한 <b>'+esc(q.limit+'일')+'</b></span>':'')+'</div>';
  }
  if(D.pt)h+='<canvas class="pt" width="48" height="66" data-pt="'+esc(D.pt)+'"></canvas>';
  const skip=isContract&&q?new Set(['의뢰명','의뢰 내용','예상 성공률','보상 분배','수행','의뢰 등급','추정 등급','의뢰 보상','수행 지역','제한 기간','재산정 기준','최근 제안','최근 분배 제안',...(d.kind==='quest'?['조사 정보']:[])]):new Set(['예상 성공률']);
@@ -2469,6 +2471,113 @@ const menu137=renderMenu;renderMenu=function(){
  }else body='<div class="review137-grid">'+B('인물 정보','faceInfo','','sm')+B('수배지 확인','faceWanted','','sm')+reportButton123('warn')+'</div>';
  m.innerHTML=h+'<div class="review137-body">'+body+'</div><div class="review137-tabs">'+tabs.map(([k,label])=>B(label,'reviewTab137',k,k===reviewTab137?'on':'')).join('')+'</div>';
 };
+
+
+/* v0.1.38: common item tables, mission power, reusable loans, simple town crafting. */
+const tiers138=[30,60,120,240,480],quality138=['낡은','일반','고급'],metals138=['철','강철','은강','미스릴','아다만티움'],woods138=['물푸레나무','참나무','강철목','정령목','세계수'];
+const weapons138=[['warrior','전사','양손검',false],['knight','기사','한손검',false],['archer','궁수','장궁',true],['mage','마법사','마법 지팡이',true],['thief','도적','단검',false],['cleric','성직자','철퇴',false],['ranger','레인저','단궁',true],['alchemist','연금술사','연금술 촉매구',false],['assassin','암살자','쌍단검',false],['mercenary','용병','전투 도끼',false]];
+const armors138=['천 갑옷','가죽 갑옷','강화 가죽 갑옷','사슬 갑옷','판금 갑옷'];
+const wId138=(k,t,q)=>'w138_'+k+'_'+t+'_'+q,aId138=(t,q)=>'a138_'+t+'_'+q;
+for(let t=1;t<=5;t++)for(let k=0;k<3;k++){
+ const prefix=k===1?'':quality138[k]+' ',pow=t*2+k-1,value=Math.round(tiers138[t-1]*[.7,1,1.4][k]);
+ for(const [id,cls,name,wood] of weapons138)DATA.items[wId138(id,t,k)]={name:prefix+(wood?woods138:metals138)[t-1]+' '+name,cat:'weapon',value,pow,cls,tier:t,grade:k,catalog138:true};
+ DATA.items[aId138(t,k)]={name:prefix+armors138[t-1],cat:'armor',value,pow,tier:t,grade:k,catalog138:true};
+}
+const potions138=['p138_small','p138_medium','p138_large'];
+potions138.forEach((id,i)=>DATA.items[id]={name:['소형 포션','중형 포션','대형 포션'][i],cat:'potion',value:[5,12,25][i],pow:2+i*2,tier:i+1,cons:true,catalog138:true});
+const legacy138={sword_old:wId138('warrior',1,2),sword_steel:wId138('knight',2,1),bow_long:wId138('archer',2,2),dagger_mith:wId138('thief',4,1),armor_leather:aId138(2,0),armor_chain:aId138(4,0),shield:aId138(2,1),potion:potions138[0],potion_hi:potions138[1],antidote:potions138[0]};
+const mkItem138=mkItem;mkItem=function(id,o={}){id=legacy138[id]||id;return mkItem138(id,DATA.items[id]?.catalog138?{...o,q:1}:o);};
+const catalogIds138=Object.keys(DATA.items).filter(id=>DATA.items[id].catalog138);
+function stockPool138(cat,rank=operatingRank()){const max=Math.min(5,1+Math.floor(rank*.75)+1);return catalogIds138.filter(id=>{const d=DATA.items[id];return d.cat===cat&&d.tier<=max;});}
+const merchant138=mkMerchant;mkMerchant=function(e={}){
+ const maxRank=operatingRank(),backup={};
+ const set=(k,stock)=>{backup[k]=DATA.merchants[k].stock;DATA.merchants[k].stock=stock;};
+ const weapons=stockPool138('weapon',maxRank),armors=stockPool138('armor',maxRank);
+ const pots=potions138.filter((_,i)=>i<=Math.min(2,1+Math.floor(maxRank/2)));
+ set('weapon',weapons);set('armor',armors);set('alchemy',pots);
+ set('general',[...pots,aId138(1,0),aId138(1,1),'pelt','herb_rare']);
+ set('rare',[...weapons.filter(id=>DATA.items[id].tier>=2),...pots,'gem','coin_old','idol','wyvern_scale']);
+ set('black',[...weapons,'grimoire','dreamweed','royal_cup']);set('smuggler',[...armors,'gem','coin_old']);
+ let V;try{V=merchant138(e);}finally{for(const k of Object.keys(backup))DATA.merchants[k].stock=backup[k];}return V;
+};
+const walk138=makeWalkin;makeWalkin=function(){const V=walk138();if(V?.traveller124){const pool=[stockPool138('weapon'),stockPool138('armor'),potions138.filter((_,i)=>i<=Math.min(2,1+Math.floor(operatingRank()/2)))];const ids=pool.map(p=>pick(p));const stock=ids.filter(Boolean).map(id=>{const it=mkItem(id,{from:'순회 상인'});return {it,price:Math.max(1,Math.round(value(it)*ri(95,115)/100)),hag:0,sold:false};});V.stock=[...stock,...V.stock.filter(o=>['material','relic','forbidden'].includes(DATA.items[o.it.id].cat)).slice(0,2)];}return V;};
+for(const t of DATA.quests){if(DATA.loot[t.id])continue;const title=t.title;let loot=null;
+ if(/늑대/.test(title))loot=['pelt'];else if(/약초|채집/.test(title))loot=['herb_rare'];else if(/오우거/.test(title))loot=['ogre_tusk'];else if(/와이번|드래곤|고룡/.test(title))loot=['wyvern_scale','gem'];else if(/고블린/.test(title))loot=['gob_ear','coin_old'];else if(/유적|유물|던전|보물/.test(title))loot=['coin_old',...(t.base>=2?['gem','idol']:[])];if(loot)DATA.loot[t.id]=loot;
+}
+const aptGroups138={
+ combat:[['전사'],['기사','궁수','용병','마법사'],['연금술사']],
+ escort:[['기사'],['전사','용병','궁수'],['암살자']],
+ explore:[['도적'],['레인저','궁수','마법사'],['기사']],
+ gather:[['연금술사'],['레인저','성직자'],['전사','기사','암살자']],
+ magic:[['마법사'],['성직자','연금술사'],['전사','용병']],
+ covert:[['암살자'],['도적','용병','레인저'],['기사']],
+ rescue:[['레인저'],['성직자','기사','전사','도적'],['암살자']]
+};
+function apt138(a,q){let g=aptGroups138[category(q)]||aptGroups138.explore;const t=q.title||'';
+ if(/늑대/.test(t))g=[['레인저'],['궁수','전사'],['연금술사']];
+ else if(/고블린/.test(t))g=[['전사'],['기사','마법사'],['연금술사']];
+ else if(/유령|언데드|리치/.test(t))g=[['성직자'],['마법사'],['도적','암살자']];
+ else if(/저주|정화/.test(t))g=[['마법사','성직자'],['연금술사'],['전사','용병']];
+ else if(/약초/.test(t))g=aptGroups138.gather;
+ else if(/귀족 호위|왕족 호위/.test(t))g=aptGroups138.escort;
+ const cls=a.cls;if(g[0].includes(cls))return 0;if(g[1].includes(cls)||q.prep?.terrain?.includes(cls))return 1;if(g[2].includes(cls))return 3;return 2;
+}
+const aptName138=['최적','적합','일반','부적합'],aptMul138=[1.25,1.15,1,.85];
+fitsQuest=function(a,q){return apt138(a,q)<=1;};
+function targetPower138(q,rank){const base=[8,19,31,42,54,65,77][Math.max(0,Math.min(6,rank))],cat=category(q),t=q.title||'';
+ const m=/늑대|고블린|와이번|드래곤|고룡/.test(t)?1.2:cat==='gather'?.8:cat==='combat'?1.1:1;return Math.max(1,Math.round(base*m));}
+function powerRange138(q){const t=TPL(q.tpl),known=clamp(q.claim+(q.hiRev||0),0,6),rem=t.qs.filter((_,i)=>!q.asked.includes(i)).length,hes=!q.review137?.deep&&q.info.some(x=>/머뭇거림|말끝|시선/.test(x)),worst=clamp(known+Math.min(Math.max(0,t.dmax-(q.hiRev||0)),rem+(hes?1:0)),0,6);const low=targetPower138(q,Math.max(q.shown,known)),high=targetPower138(q,Math.max(q.shown,worst));return {low,high};}
+function gearFits138(it,a){const d=DATA.items[it.id];return !!d&&['weapon','armor','potion'].includes(d.cat)&&(!d.cls||d.cls===a.cls);}
+function owner138(it,a){return it.supportTo138??a.id;}
+function gearBonus138(a,items,lead){const slots={weapon:0,armor:0,potion:0};for(const it of items||[]){if(owner138(it,lead)!==a.id||!gearFits138(it,a))continue;const d=DATA.items[it.id];slots[d.cat]=Math.max(slots[d.cat],d.pow||0);}return slots.weapon+slots.armor+slots.potion;}
+function individualPower138(a,q,items,lead){return Math.round(power(a)*aptMul138[apt138(a,q)]+gearBonus138(a,items,lead));}
+function missionPower138(a,q,b,items=[]){if(!a||!q)return 0;const p=individualPower138(a,q,items,a);if(!b)return p;const n=individualPower138(b,q,items,a);return Math.round(Math.max(p,n)+Math.min(p,n)*.6);}
+function rankCap138(gap,rank){if(gap===0)return [.98,.98,.96,.93,.89,.85,.78][rank];if(gap<0&&rank===6)return gap===-1?.06:gap===-2?.03:.01;if(gap<0&&rank===5)return gap===-1?.48:gap===-2?.23:.08;if(gap<0&&rank===4)return gap===-1?.60:gap===-2?.36:.12;return .98;}
+function powerChance138(base,p,target,cap){const ratio=p/Math.max(1,target);return clamp(ratio<1?base*(.4+.6*Math.max(0,ratio)):base+Math.min(.06,(ratio-1)*.12),.01,cap);}
+const chance138=missionChance;missionChance=function(a,q,b,items=[],rank=q.trueRank){const base=chance138(a,q,b,items,rank);if(!a||!q||q.tutorial)return base;const gap=Math.max(a.rank,b?.rank??-1)-rank;return powerChance138(base,missionPower138(a,q,b,items),targetPower138(q,rank),rankCap138(gap,rank));};
+function rangeText138(q){const z=powerRange138(q);return z.low===z.high?String(z.low):z.low+'~'+z.high;}
+function powerLabel138(q){return ['combat','escort','covert'].includes(category(q))?'전투력':'수행력';}
+function powerPanel138(a,q,b,items=[]){const z=powerRange138(q),p=missionPower138(a,q,b,items),label=powerLabel138(q),status=p<z.low?label+' '+(z.low-p)+' 부족':p<z.high?'추가 위험에 대비 필요':'추천 '+label+' 충족';return '<div class="power138"><div><b>'+label+' '+p+' / '+rangeText138(q)+'</b><span class="'+(p>=z.high?'plus':'minus')+'">'+status+'</span></div><div class="power138-bar"><i style="width:'+clamp(p/z.high*100,0,100)+'%"></i></div><small>'+esc(a.cls)+' · '+aptName138[apt138(a,q)]+(b?' / '+esc(b.cls)+' · '+aptName138[apt138(b,q)]:'')+'</small></div>';}
+const estimateHTML138=estimateHTML;estimateHTML=function(a,q,b,items=[]){return powerPanel138(a,q,b,items)+estimateHTML138(a,q,b,items);};
+const sync138=syncDispatch;syncDispatch=function(V){if(V?.support){const allowed=[V.advId,V.partner].filter(x=>x!=null);for(const it of [...V.support])if(it.supportTo138!=null&&!allowed.includes(it.supportTo138)){V.support.splice(V.support.indexOf(it),1);delete it.supportTo138;S.inv.push(it);}}return sync138(V);};
+let supportTarget138=null,supportCat138='weapon',supportPage138=0;
+const prevGive138=ACT.give;ACT.give=function(uid){
+ const V=cur();if(!V||V.type!=='adv'||V.leaving||VA.phase!=='idle')return;
+ const a=adv([V.advId,V.partner].includes(supportTarget138)?supportTarget138:V.advId),it=S.inv.find(x=>x.uid===+uid);
+ if(!a||!it||!gearFits138(it,a)){toast('해당 직업에 맞는 지원 물품이 아닙니다.');return;}
+ const cat=DATA.items[it.id].cat;if(V.support.some(x=>owner138(x,adv(V.advId))===a.id&&DATA.items[x.id].cat===cat)){toast('같은 종류는 한 개만 지원할 수 있습니다. 먼저 회수하세요.');return;}
+ it.supportTo138=a.id;return prevGive138(uid);
+};
+const prevTake138=ACT.takeBack;ACT.takeBack=function(uid){const V=cur(),it=V?.support?.find(x=>x.uid===+uid);if(it)delete it.supportTo138;return prevTake138(uid);};
+ACT.supportTarget138=id=>{supportTarget138=+id;supportPage138=0;ACT.supportMenu();};
+ACT.supportCat138=k=>{supportCat138=k;supportPage138=0;ACT.supportMenu();};
+ACT.supportPage138=n=>{supportPage138=Math.max(0,+n||0);ACT.supportMenu();};
+ACT.supportMenu=function(){const V=gv('adv');if(!V)return;const a=adv(V.advId),b=V.partner?adv(V.partner):null,q=V.qid?Q(V.qid):null;if(![a.id,b?.id].includes(supportTarget138))supportTarget138=a.id;const person=adv(supportTarget138);
+ let h=q?powerPanel138(a,q,b,V.support):'<div class="tip">먼저 의뢰를 선택하세요.</div>';
+ if(q){const income=Math.round(q.reward*V.share),tax=Math.round(income*rules().tax),consume=V.support.filter(it=>DATA.items[it.id].cons).reduce((n,it)=>n+value(it),0),assets=V.support.filter(it=>!DATA.items[it.id].cons).reduce((n,it)=>n+value(it),0),net=income-tax-consume;h+='<div class="tip">성공 시 길드 몫 '+income+' G · 세금 '+tax+' G<br>포션 가치 '+consume+' G · 대여 자산 '+assets+' G<br><b class="'+(net<0?'minus':'plus')+'">성공 시 잔여 '+net+' G</b> <small>분실·기타 비용 제외</small></div>';}
+ if(b)h+=B(esc(a.name),'supportTarget138',a.id,'sm'+(person===a?' on':''))+B(esc(b.name),'supportTarget138',b.id,'sm'+(person===b?' on':''));
+ h+='<div class="tip">지원 대상: '+esc(person.name)+' · '+esc(person.cls)+' / 무기·갑옷·포션 각 1개</div>';
+ const own=V.support.filter(it=>owner138(it,a)===person.id);
+ if(own.length)h+='<div class="sec">지원 중</div>'+own.map(it=>'<div class="item">'+esc(itemLabel(it))+' · +'+(DATA.items[it.id].pow||0)+' '+B('회수','takeBack',it.uid,'sm')+'</div>').join('');
+ h+=uiTabs([['weapon','무기'],['armor','갑옷'],['potion','포션']],'supportCat138',supportCat138);
+ const usable=S.inv.filter(it=>DATA.items[it.id].cat===supportCat138&&gearFits138(it,person)).sort((x,y)=>DATA.items[y.id].pow-DATA.items[x.id].pow||value(x)-value(y)),pages=Math.max(1,Math.ceil(usable.length/5));supportPage138=clamp(supportPage138,0,pages-1);
+ h+=usable.slice(supportPage138*5,supportPage138*5+5).map(it=>'<div class="item"><b>'+esc(itemLabel(it))+'</b> · +'+DATA.items[it.id].pow+' · '+value(it)+' G '+B('지원','give',it.uid,'sm ok')+'</div>').join('')||'<p>지원할 수 있는 물품이 없습니다.</p>';
+ if(pages>1)h+=B('이전','supportPage138',Math.max(0,supportPage138-1),'sm')+' '+(supportPage138+1)+'/'+pages+' '+B('다음','supportPage138',Math.min(pages-1,supportPage138+1),'sm');
+ openModal('장비·소모품 지원',h+'<div class="ms">무기·갑옷은 귀환 후 회수됩니다. 사망·실종·도주·배신 시 분실될 수 있습니다. 포션은 소모됩니다.</div>');
+};
+const recipes138=[
+ {id:'leather',place:'smith',out:aId138(2,1),n:1,mat:{pelt:2},fee:15},
+ {id:'reinforced',place:'smith',out:aId138(3,1),n:1,mat:{pelt:3,ogre_tusk:1},fee:10},
+ {id:'chain',place:'smith',out:aId138(4,2),n:1,mat:{wyvern_scale:1},fee:80},
+ {id:'potion',place:'shop',out:potions138[0],n:5,mat:{herb_rare:1},fee:3}
+];
+function craftPlan138(recipe,inv){const picked=[];for(const [id,n] of Object.entries(recipe.mat)){const found=inv.filter(it=>it.id===id&&!it.stolen&&!it.hidden).sort((a,b)=>value(a)-value(b)).slice(0,n);if(found.length<n)return null;picked.push(...found);}return picked;}
+function craftAllowed138(recipe){return canSunday()&&!closedPlace(recipe.place)&&!rules().cats.includes(DATA.items[recipe.out].cat)&&!Object.keys(recipe.mat).some(id=>rules().cats.includes(DATA.items[id].cat));}
+ACT.craftMenu138=id=>{if(!canSunday()||closedPlace(id))return;const list=recipes138.filter(r=>r.place===id);let h='<div class="tip">보유 재료와 제작비를 지불하면 완제품을 즉시 수령합니다. 금지품·장물은 사용할 수 없습니다.</div>';
+ for(const r of list){const plan=craftPlan138(r,S.inv),cost=plan?plan.reduce((n,it)=>n+value(it),r.fee):null;h+='<div class="item"><b>'+esc(DATA.items[r.out].name)+' × '+r.n+'</b><br>'+Object.entries(r.mat).map(([k,n])=>esc(DATA.items[k].name)+' '+S.inv.filter(it=>it.id===k&&!it.stolen&&!it.hidden).length+'/'+n).join(' · ')+'<br>제작비 '+r.fee+' G'+(cost==null?'':' · 재료 기준가 포함 '+cost+' G')+'<br>'+(plan&&S.gold>=r.fee&&craftAllowed138(r)?B('제작 의뢰','craftDo138',r.id,'sm ok'):'<span class="minus">재료·골드 또는 규제 확인</span>')+'</div>';}
+ openModal('제작 의뢰',h+B('상점으로 돌아가기','townPlace',id,'sm'));};
+ACT.craftDo138=id=>{const r=recipes138.find(x=>x.id===id);if(!r||!craftAllowed138(r)||S.gold<r.fee)return;const plan=craftPlan138(r,S.inv);if(!plan){toast('제작 재료가 부족합니다.');return;}const ids=new Set(plan.map(x=>x.uid));S.inv=S.inv.filter(it=>!ids.has(it.uid));money(-r.fee,'제작 의뢰: '+DATA.items[r.out].name);for(let i=0;i<r.n;i++)S.inv.push(mkItem(r.out,{from:'마을 제작'}));S.archive.unshift({day:S.day,title:'제작 거래 명세서',rows:[['제작품',DATA.items[r.out].name+' × '+r.n],['제작비',r.fee+' G'],['재료',Object.entries(r.mat).map(([k,n])=>DATA.items[k].name+' × '+n).join(' / ')]]});renderAll();toast('제작 완료');ACT.craftMenu138(r.place);};
+const shop138=shopMenu;shopMenu=function(id,index=0){shop138(id,index);if(['smith','shop'].includes(id)&&getShop()&&marketId===id)$('mbody').insertAdjacentHTML('afterbegin',B('재료로 제작 의뢰','craftMenu138',id,'sm ok'));};
 
 fit();drawObjects();showTitle();
 /* 타이틀 뒤 배경 미리 보기용 */
