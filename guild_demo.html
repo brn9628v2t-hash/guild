@@ -156,7 +156,7 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 #mbody ol.nl{padding-left:24px}#mbody ol.nl li{margin:3px 0}
 @media(prefers-reduced-motion:reduce){.train-focus{animation:none}}
 
-/* Monthly in-world calendar (30 days, continuous seven-day week) */
+/* In-world calendar: 20-day month, continuous five-day week */
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}
 .cal-head strong{font-size:17px;color:#f0d890;text-align:center;flex:1}
 .cal-head .btn{width:auto;margin:0;min-width:42px;text-align:center}
@@ -283,6 +283,32 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 #openingStep{position:absolute;left:16px;top:24px;font-size:11px;letter-spacing:.16em;color:#82725b}
 @media (orientation:landscape){#opening .oart{max-width:62%;}#opening .obody{width:min(80%,660px)}#opening .obody p{font-size:15px;line-height:1.55}#openingNext{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){#opening .oart,#openingNext{transition:none}#openingNext.ready{animation:none}}
+
+/* v0.1.27 — compact two-line HUD, all layouts */
+#root #hud.hud127{display:flex;flex:none;flex-direction:column;justify-content:center;gap:1px;padding:2px 8px;height:48px;min-height:48px;border-bottom:1px solid #4c3b27;font-size:12px;background:#1a1510;overflow:hidden}
+#root #hud.hud127 .hud127-line{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;white-space:nowrap}
+#root #hud.hud127 .hud127-top{height:17px;flex:none}
+#root #hud.hud127 .hud127-bottom{height:25px;flex:none}
+.hud127-left,.hud127-right,.hud127-date,.hud127-nav{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+.hud127-left,.hud127-date{flex:1 1 auto}
+.hud127-right,.hud127-nav{flex:0 0 auto}
+.hud127-day{font-size:14px;font-weight:700;color:#e8d8b7;font-variant-numeric:tabular-nums}
+.hud127-state{font-size:10px;color:#a7b496}.hud127-state.rest{color:#d2ae72}
+.hud127-rank{font-weight:600;font-size:12px;color:#d8be8c}
+.hud127-gold{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#e5c575;font-variant-numeric:tabular-nums}
+.hud127-date{font-size:10px;color:#b9aa8e;gap:4px}
+.hud127-season{display:inline-flex;align-items:center;gap:2px}
+.hud127-icon{display:block;width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hud127-date .hud127-icon,.hud127-gold .hud127-icon{width:11px;height:11px}
+#root #hud.hud127 .hud127-nav{gap:2px}
+#root #hud.hud127 .hud127-nav .btn{display:flex;align-items:center;justify-content:center;position:relative;width:27px;height:25px;min-height:25px;min-width:27px;flex:none;padding:0;margin:0;background:#2b231a;border:1px solid #54422e;color:#b9aa8e;border-radius:4px}
+#root.portrait #hud.hud127 .hud127-nav .btn{width:34px;min-width:34px}
+#root #hud.hud127 .hud127-nav .btn.ok{color:#d2e5a7;border-color:#829352;background:#344025}
+#root #hud.hud127 .hud127-nav .btn:active{background:#57422a}
+#root #hud.hud127 .hud127-nav .btn:focus-visible{outline:1px solid #f0d890;outline-offset:-2px}
+.hud127-dot{position:absolute;right:2px;top:2px;width:4px;height:4px;border-radius:50%;background:#e3c47b}
+.hud127-detail{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.4;color:#b9aa8e;padding:1px 0 4px;margin:0 0 3px;border-bottom:1px solid #463421}
+
 </style>
 </head>
 <body>
@@ -312,8 +338,8 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
    ===================================================================== */
 
 /* ================= 버전 / 업데이트 내역 ================= */
-const VERSION='0.1.26';
-const UPDATE_LOG=[{ver:'0.1.26',date:'2026-12-06',items:['실습 안내 단계별 1회 표시 및 얼굴 가림 방지','액자 없는 오프닝과 순차 텍스트 출력, 탭으로 즉시 표시 및 장면 전환']},{ver:'0.1.25',date:'2026-12-06',items:['0일차 실습 안내 상자와 대사 말풍선 겹침 수정','새 게임 시작 시 4장면 픽셀아트 오프닝 추가','오프닝 건너뛰기 및 이어하기 호환']},{ver:'0.1.24',date:'2026-12-06',items:['보관 문서 검색·분류·정렬·즐겨찾기 및 관련 문서 열람','순회 상인 방문과 한정 재고','근무일 및 휴무일 메인 관리 화면 개편']},{ver:'0.1.23',date:'2026-12-06',items:['의뢰인·모험가 응대 상단에 수배지 확인 및 신고 버튼 복구','수배지 상세 및 서랍에서 현재 방문객 신고 가능','기존 신고 판정·현상금·오인 신고 불이익 유지']},{ver:'0.1.22',date:'2026-12-06',items:['한 달 20일·4주, 일주일 5일(근무 4일·휴무 1일)','주간 활동과 급여 5일 주기, 주급 약 70% 조정','월말 세금 및 월간 결산, 기존 누적 일차·저장 데이터 유지']},{ver:'0.1.21',date:'2026-12-06',items:['F~D급 규제·감찰 유예 및 기존 미처분 기록 면제','C급부터 감찰 및 포고령 적용, B급부터 승급 심사 위반 조건 적용','수배지·신고·정기 세금 유지']},{ver:'0.1.20',date:'2026-12-06',items:['수배지 가로 목록 및 신고 버튼 통합','일요일 상담 대기 알림과 불만 해결 조건 개선']},{ver:'0.1.19',date:'2026-12-06',items:['방문객 응대 탭과 협상 상태','흥정 창과 모험가 상세 관리','일요일·일일 결산·일정표 UI','상점 구매/판매 탭, 창고, 의뢰 필터 및 공통 디자인']},{ver:'0.1.18',date:'2026-12-06',items:['월~토 마지막 방문객 및 서류 처리 후 자동 업무 마감','일요일 및 실습일의 수동 마감 유지']},{ver:'0.1.17',date:'2026-12-06',items:['장부 6개 대분류 및 세부 메뉴','등록 모험가 직접 호출·등록 협상·혜택','F급 경제 완화, 등급별 승급·벌금·유지비·평판 조정','길드 시설 투자']},{ver:'0.1.16',date:'2026-12-06',items:['세로 화면의 창구·문서·업무 영역을 기존 대면 화면 크기로 고정','방문객 등장·퇴장 시 인물만 이동하고 카메라 확대·축소 없음']},{ver:'0.1.15',date:'2026-12-05',items:['일반 흥정은 한 방문에서 세 번 거절될 때 결렬','두 번째 거절 시 마지막 제안 경고 및 기존 합의 조건 복구','인내심 소진 시 사전 경고, 귀환 보고의 전리품 흥정 결렬과 임무 정산 분리']},{ver:'0.1.14',date:'2026-12-05',items:['왕실 전령 등 문서 전달 장면에서 중복되던 "서류 크게 보기"와 "서류 확인" 버튼 제거','포고문·의뢰서·계약서의 책상 위 배치를 기준 구성으로 유지하고 직접 탭/도장/서랍 조작을 우선하도록 정리','문서성 방문객은 책상 사물 조작만으로 처리하도록 하단 빠른 행동 버튼을 비활성화']},
+const VERSION='0.1.27';
+const UPDATE_LOG=[{ver:'0.1.27',date:'2026-12-06',items:['상단 A안 2줄 압축: 누적 일차·근무 여부·연월일·계절·등급·골드','세로 화면 상단 94px에서 48px로 축소, 승급·신문·일정표·설정 바로가기 유지','기존 평판·남은 방문객 정보는 업무 패널에서 확인']},{ver:'0.1.26',date:'2026-12-06',items:['실습 안내 단계별 1회 표시 및 얼굴 가림 방지','액자 없는 오프닝과 순차 텍스트 출력, 탭으로 즉시 표시 및 장면 전환']},{ver:'0.1.25',date:'2026-12-06',items:['0일차 실습 안내 상자와 대사 말풍선 겹침 수정','새 게임 시작 시 4장면 픽셀아트 오프닝 추가','오프닝 건너뛰기 및 이어하기 호환']},{ver:'0.1.24',date:'2026-12-06',items:['보관 문서 검색·분류·정렬·즐겨찾기 및 관련 문서 열람','순회 상인 방문과 한정 재고','근무일 및 휴무일 메인 관리 화면 개편']},{ver:'0.1.23',date:'2026-12-06',items:['의뢰인·모험가 응대 상단에 수배지 확인 및 신고 버튼 복구','수배지 상세 및 서랍에서 현재 방문객 신고 가능','기존 신고 판정·현상금·오인 신고 불이익 유지']},{ver:'0.1.22',date:'2026-12-06',items:['한 달 20일·4주, 일주일 5일(근무 4일·휴무 1일)','주간 활동과 급여 5일 주기, 주급 약 70% 조정','월말 세금 및 월간 결산, 기존 누적 일차·저장 데이터 유지']},{ver:'0.1.21',date:'2026-12-06',items:['F~D급 규제·감찰 유예 및 기존 미처분 기록 면제','C급부터 감찰 및 포고령 적용, B급부터 승급 심사 위반 조건 적용','수배지·신고·정기 세금 유지']},{ver:'0.1.20',date:'2026-12-06',items:['수배지 가로 목록 및 신고 버튼 통합','일요일 상담 대기 알림과 불만 해결 조건 개선']},{ver:'0.1.19',date:'2026-12-06',items:['방문객 응대 탭과 협상 상태','흥정 창과 모험가 상세 관리','일요일·일일 결산·일정표 UI','상점 구매/판매 탭, 창고, 의뢰 필터 및 공통 디자인']},{ver:'0.1.18',date:'2026-12-06',items:['월~토 마지막 방문객 및 서류 처리 후 자동 업무 마감','일요일 및 실습일의 수동 마감 유지']},{ver:'0.1.17',date:'2026-12-06',items:['장부 6개 대분류 및 세부 메뉴','등록 모험가 직접 호출·등록 협상·혜택','F급 경제 완화, 등급별 승급·벌금·유지비·평판 조정','길드 시설 투자']},{ver:'0.1.16',date:'2026-12-06',items:['세로 화면의 창구·문서·업무 영역을 기존 대면 화면 크기로 고정','방문객 등장·퇴장 시 인물만 이동하고 카메라 확대·축소 없음']},{ver:'0.1.15',date:'2026-12-05',items:['일반 흥정은 한 방문에서 세 번 거절될 때 결렬','두 번째 거절 시 마지막 제안 경고 및 기존 합의 조건 복구','인내심 소진 시 사전 경고, 귀환 보고의 전리품 흥정 결렬과 임무 정산 분리']},{ver:'0.1.14',date:'2026-12-05',items:['왕실 전령 등 문서 전달 장면에서 중복되던 "서류 크게 보기"와 "서류 확인" 버튼 제거','포고문·의뢰서·계약서의 책상 위 배치를 기준 구성으로 유지하고 직접 탭/도장/서랍 조작을 우선하도록 정리','문서성 방문객은 책상 사물 조작만으로 처리하도록 하단 빠른 행동 버튼을 비활성화']},
  {ver:"0.1.14",date:"2026-12-05",items:["세로 대면 화면 압축 및 기존 책상 배치 복원","문서 직접 확대·도장 날인, 중복 버튼 제거","다섯 질문의 표시 문구 간결화"]},
  {ver:"0.1.13",date:"2026-12-05",items:["대면 화면 대사·인물·문서 분리, 하단 상황별 빠른 행동","외부 모험가 방문과 등록 분리, 재방문 간격과 이름 중복 방지","등록 모험가만 일요일 복지 및 영입 대상"]},
  {ver:"0.1.12",date:"2026-12-05",items:["일요일 관리, 마을 지도, 신문, 직원 및 상담, 의뢰 추천"]},
@@ -1593,7 +1619,7 @@ function fit(){const root=$('root'),safe=$('safeViewport').getBoundingClientRect
  let w=aw,h=ah,sy=0,sw=720,sh=540,pw=240,rh=318;
  if(mode==='legacy'){w=960;h=540;}
  else if(mode==='landscape'){if(aw<ah){w=820;h=390;}else{w=Math.max(660,aw);h=Math.max(275,ah);}pw=Math.round(Math.min(390,Math.max(248,w*.34)));sw=w-pw;sh=h;rh=Math.round(sh-Math.min(sh*.49,Math.max(130,sh*.41)));}
- else {if(aw>ah){w=390;h=760;}else{w=Math.max(320,aw);h=Math.max(540,ah);}sy=94;sw=w;pw=0;sh=Math.round(clamp((h-sy)*.515,280,355));const deskH=Math.round(clamp(sw*.32,112,138));rh=sh-deskH;}
+ else {if(aw>ah){w=390;h=760;}else{w=Math.max(320,aw);h=Math.max(540,ah);}sy=48;sw=w;pw=0;sh=Math.round(clamp((h-sy)*.515,280,355));const deskH=Math.round(clamp(sw*.32,112,138));rh=sh-deskH;}
  SCALE=Math.min(aw/w,ah/h);VIEW={legacy:mode==='legacy',w,h,stageW:sw,stageH:sh,roomH:rh};
  root.classList.toggle('optimized',mode!=='legacy');root.classList.toggle('portrait',mode==='portrait');root.classList.toggle('facing',mode==='portrait'||(!!cur()&&VA.phase==='idle'&&!S?.tutorial?.active));
  Object.assign(root.style,{left:(x0+aw/2)+'px',top:(y0+ah/2)+'px',width:w+'px',height:h+'px',transform:`translate(-50%,-50%) scale(${SCALE})`});
@@ -2059,6 +2085,34 @@ const menu124=renderMenu;renderMenu=function(){menu124();if(!S||S.day<1||S.tutor
  m.innerHTML=header+action+finance+`<div class="dash124-progress"><span>${progress}</span>${!rest&&total!=null?uiBar(total?100*(total-left)/total:100):''}</div>`+rep+`<div class="dash124-grid">${dashTile124('게시 의뢰',board+'건','dashBoard124')}${dashTile124('수행 중 의뢰',active+'건','dashActive124')}${dashTile124('대기 모험가',idle+'명','ledgerTab','adv')}${dashTile124('귀환 예정',ret+'건','ledgerTab','schedule')}</div>`+((S.weekState&&!S.weekState.read)||tasks?`<div class="dash124-alert"><b>오늘의 공지</b>${S.weekState&&!S.weekState.read?B('읽지 않은 주간 신문','news','','sm'):''}${tasks}</div>`:'');
 };
 ACT.dashBell124=()=>{if(!modalOpen()&&!cur()&&!VA.phase)ringBell();};ACT.dashBoard124=()=>{DMODE='view';DTAB='board';renderDrawer();};ACT.dashActive124=()=>{DMODE='view';DTAB='active';renderDrawer();};
+
+
+/* v0.1.27 — A layout, keep existing navigation and game-state calculations */
+function hudIcon127(key){
+ const paths={coin:'<ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v6c0 3 10 3 10 0V4M3 7c0 3 10 3 10 0"/>',spring:'<path d="M8 14V7M8 11c-4 0-5-3-5-5 3 0 5 2 5 5ZM8 9c4 0 5-3 5-5-3 0-5 2-5 5Z"/>',summer:'<circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/>',autumn:'<path d="M3 13C0 6 7 3 14 2c-1 7-4 14-11 11ZM3 13l7-7"/>',winter:'<path d="M8 1v14M2 4l12 8M2 12l12-8M6 3l2 2 2-2M6 13l2-2 2 2"/>',settings:'<circle cx="8" cy="8" r="2.5"/><path d="M6 1h4l.5 2 2 1.2 2-.5 1.5 2.6-1.5 1.5v2.4l1.5 1.5-1.5 2.6-2-.5-2 1.2-.5 2H6l-.5-2-2-1.2-2 .5L0 11.7l1.5-1.5V7.8L0 6.3l1.5-2.6 2 .5 2-1.2Z" transform="translate(.9 .9) scale(.88)"/>',rank:'<path d="M3 8l5-5 5 5M3 12l5-5 5 5"/>',news:'<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M5 5h6M5 8h2M9 8h2M5 11h6"/>',calendar:'<rect x="2" y="3" width="12" height="11" rx="1"/><path d="M5 1v4M11 1v4M2 7h12M5 10h1M9 10h1"/>',guide:'<circle cx="8" cy="8" r="6"/><path d="M6 6a2 2 0 1 1 3 2c-1 .5-1 1-1 2M8 12h.01"/>'};
+ return '<svg class="hud127-icon" viewBox="0 0 16 16" aria-hidden="true">'+(paths[key]||paths.guide)+'</svg>';
+}
+function hudSeason127(month){return [{name:'봄',key:'spring',color:'#93ac79'},{name:'여름',key:'summer',color:'#d4b967'},{name:'가을',key:'autumn',color:'#c68c57'},{name:'겨울',key:'winter',color:'#96b4cc'}][Math.floor((month-1)/3)];}
+const hudBefore127=renderHUD;
+renderHUD=function(){
+ hudBefore127();if(!S)return;
+ const hud=$('hud'),oldNav=hud.lastElementChild,d=gameDate(S.day),rest=!!d&&S.day%WEEK_DAYS===0,season=d?hudSeason127(d.month):null,training=!!S.tutorial?.active,rank=S.license===false?'암흑계 '+rk(operatingRank())+'급':rk(S.rank)+'등급',rep=Math.round(S.rep)+(S.rank<6?'/'+CONFIG.rankMinRep[S.rank+1]:''),left=S.queue.filter(normalGuest).length;
+ const nav=document.createElement('div');nav.className='hud127-nav';
+ const take=(selector,key)=>{const b=oldNav?.querySelector(selector);if(!b)return;const label=b.textContent.trim();b.title=label;b.setAttribute('aria-label',label);b.innerHTML=hudIcon127(key)+(b.classList.contains('ok')?'<i class="hud127-dot" aria-hidden="true"></i>':'');nav.appendChild(b);};
+ take('[data-act="ledgerTab"]',training?'guide':'rank');
+ take('[data-act="news"]','news');take('[data-arg="schedule"]','calendar');take('[data-act="openSys"]','settings');
+ const date=d?d.year+'년 '+d.month+'월 '+d.date+'일':'정식 영업 전';
+ hud.classList.add('hud127');
+ hud.innerHTML='<div class="hud127-line hud127-top"><div class="hud127-left"><span class="hud127-day">'+S.day+'일차</span><span class="hud127-state'+(rest?' rest':'')+'">'+(!d?'실습':rest?'휴무일':'근무일')+'</span></div><div class="hud127-right"><span class="hud127-rank" title="길드 평판 '+esc(rep)+'">'+esc(rank)+'</span><span class="hud127-gold" style="color:'+(S.gold===0?'#f09080':'#e5c575')+'">'+hudIcon127('coin')+Number(S.gold).toLocaleString('ko-KR')+' G</span></div></div><div class="hud127-line hud127-bottom"><div class="hud127-date" title="남은 방문객 '+left+'명"><span>'+date+'</span>'+(season?'<span class="hud127-season" style="color:'+season.color+'">'+hudIcon127(season.key)+season.name+'</span>':'')+'</div></div>';
+ hud.lastElementChild.appendChild(nav);
+};
+const menuBefore127=renderMenu;
+renderMenu=function(){
+ menuBefore127();if(!S)return;const m=$('menu');if(!m.children.length)return;
+ if(m.querySelector('.dash124-head')&&!sunday()&&S.rank<6)return;
+ const rep=Math.round(S.rep)+(S.rank<6?'/'+CONFIG.rankMinRep[S.rank+1]:''),left=S.queue.filter(normalGuest).length;
+ m.insertAdjacentHTML('afterbegin','<div class="hud127-detail"><span>평판 <b style="color:'+(S.rep<0?'#f09080':'#e8d8b7')+'">'+esc(rep)+'</b></span><span>남은 방문객 <b>'+left+'명</b></span></div>');
+};
 
 fit();drawObjects();showTitle();
 /* 타이틀 뒤 배경 미리 보기용 */
