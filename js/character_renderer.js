@@ -62,13 +62,39 @@
     const reference=roleArt?'#725441':n.garment==='ranger'?'#625b40':'#725441';
     const amount=roleArt?.25:n.garment==='ranger'?.70:.65;
     const art=imageCache.has(mask)?tinted(id,n.cloth,reference,mask,amount):imageCache.get(id);
-    return {art,offset:garmentOffset(n.garment,id)};
+    return {art,id,offset:garmentOffset(n.garment,id)};
   }
   function drawGarmentPart(g,part,front){
     if(!part.art)return;
     const split=112,dy=part.offset;
     if(front){g.drawImage(part.art,0,0,W,split,0,dy,W,split);}
     else{g.drawImage(part.art,0,split,W,H-split,0,split+dy,W,H-split-dy);}
+  }
+  // The source garments contain a painted dark inner neckline, not transparent holes.
+  // Restore only real skin pixels through each individually traced neckline.
+  const neckOpenings={"farmer_01":[[47,86],[81,86],[81,95],[78,101],[72,106],[64,114],[57,108],[51,103],[48,98]],"commoner_01":[[47,85],[82,85],[81,96],[77,102],[72,107],[64,114],[57,108],[51,103],[48,98]],"peasant_01":[[46,86],[83,86],[81,97],[77,104],[71,110],[64,117],[57,111],[50,104],[47,99]],"alchemist_01":[[49,85],[81,85],[80,96],[76,101],[70,106],[64,113],[58,106],[52,101]],"merchant_01":[[47,85],[82,85],[81,95],[77,100],[70,104],[64,105],[57,103],[51,100],[48,96]],"noble_01":[[44,85],[84,85],[83,95],[75,98],[70,100],[70,110],[59,110],[58,100],[51,98],[45,95]],"royal_official_01":[[43,85],[85,85],[83,95],[74,99],[70,100],[69,109],[61,109],[58,100],[50,98],[45,95]],"royal_inspector_01":[[43,85],[85,85],[83,94],[76,97],[69,100],[65,109],[61,109],[58,101],[51,98],[45,95]],"royal_herald_01":[[47,85],[81,85],[79,96],[74,101],[68,104],[64,113],[60,113],[57,104],[51,100],[48,96]],"scholar_01":[[46,85],[83,85],[81,96],[76,101],[69,106],[64,113],[59,106],[52,101],[48,97]],"informant_01":[[45,85],[84,85],[83,95],[79,99],[72,103],[64,105],[56,103],[49,100],[46,96]],"criminal_01":[[47,85],[82,85],[81,96],[76,103],[70,107],[64,114],[58,107],[52,103],[48,97]],"thief_01":[[47,85],[83,85],[81,96],[76,103],[70,108],[64,115],[59,108],[52,103],[48,97]],"village_chief_01":[[46,85],[83,85],[80,96],[75,103],[69,110],[64,115],[58,109],[52,103],[48,97]],"cleric_01":[[47,85],[82,85],[80,96],[75,101],[69,104],[64,108],[58,104],[52,100],[48,96]],"knight_01":[[43,85],[85,85],[83,95],[78,98],[71,101],[64,103],[57,101],[50,98],[45,95]],"steel_01":[[43,85],[85,85],[83,95],[77,99],[71,101],[64,104],[57,102],[50,99],[45,95]],"warrior_01":[[44,85],[84,85],[82,95],[75,98],[69,99],[69,108],[60,108],[60,100],[51,98],[45,95]],"mercenary_01":[[45,85],[84,85],[82,95],[78,99],[71,102],[64,103],[56,102],[49,99],[46,95]],"archer_01":[[47,85],[82,85],[80,96],[75,100],[69,104],[64,108],[58,104],[51,100],[48,96]],"mage_01":[[46,85],[82,85],[81,96],[75,101],[69,106],[64,111],[59,106],[52,101],[48,96]],"assassin_01":[[44,85],[83,85],[80,96],[74,100],[67,104],[61,105],[54,102],[48,98],[46,95]],"ranger_01":[[43,85],[85,85],[82,96],[76,100],[69,104],[64,109],[59,104],[52,100],[46,96]],"suspicious_01":[[44,85],[85,85],[82,96],[77,100],[70,104],[64,106],[57,104],[51,100],[46,96]],"trader_01":[[47,85],[82,85],[81,95],[77,100],[70,104],[64,105],[57,103],[51,100],[48,96]],"association_examiner_01":[[43,85],[85,85],[83,94],[76,97],[69,100],[65,109],[61,109],[58,101],[51,98],[45,95]],"tax_collector_01":[[43,85],[85,85],[83,95],[74,99],[70,100],[69,109],[61,109],[58,100],[50,98],[45,95]],"royal_guard_01":[[43,85],[85,85],[83,95],[78,98],[71,101],[64,103],[57,101],[50,98],[45,95]],"rival_guild_01":[[45,85],[84,85],[83,95],[79,99],[72,103],[64,105],[56,103],[49,100],[46,96]]};
+  function restoreNeckSkin(g,n,base,torso,garment){
+    const points=neckOpenings[garment.id.split('/')[1]];
+    if(!points||!garment.art)return;
+    const bodyMask=imageCache.get('masks/body_'+torso),faceMask=imageCache.get('masks/face_'+base);
+    if(!bodyMask||!faceMask)return;
+    const skin=make(),sg=skin.getContext('2d');
+    sg.imageSmoothingEnabled=false;
+    const b=tinted('body/'+torso,n.skin,'#d0a687','masks/body_'+torso,.78);
+    const f=tinted('face/'+base,n.skin,'#d0a687','masks/face_'+base,.78);
+    if(b)sg.drawImage(b,0,0);if(f)sg.drawImage(f,0,0);
+    const mask=make(),mg=mask.getContext('2d');mg.imageSmoothingEnabled=false;
+    mg.drawImage(bodyMask,0,0);mg.drawImage(faceMask,0,0);
+    sg.globalCompositeOperation='destination-in';sg.drawImage(mask,0,0);
+    // Integer pixel rasterization prevents blurred outline at the collar.
+    const opening=make(),og=opening.getContext('2d');
+    function inside(x,y){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const [ax,ay]=points[i],[bx,by]=points[j];
+      if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)hit=!hit;
+    }return hit;}
+    for(let y=80;y<120;y++)for(let x=40;x<88;x++)if(inside(x+.5,y+.5-garment.offset))og.fillRect(x,y,1,1);
+    sg.drawImage(opening,0,0);sg.globalCompositeOperation='source-over';
+    g.drawImage(skin,0,0);
   }
   function compose(L={},mood='calm',options={}){
     if(!loaded)return null;
@@ -83,6 +109,7 @@
     drawGarmentPart(g,garment,false);
     layer('face/'+base,n.skin,'#d0a687','masks/face_'+base,.78);
     drawGarmentPart(g,garment,true);
+    restoreNeckSkin(g,n,base,torso,garment);
     if(n.age>=2)layer('face/age_'+nn(n.age===3?3:1));
     const v=nn(Math.min(5,Math.max(1,n.eyeShape+1)));const e=(blink||emotion[0]).replace(/_01$/,'_'+v);
     layer('eyes/'+e,n.iris,'#68513c','masks/eyes_'+e,.75);
