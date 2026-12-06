@@ -2384,7 +2384,7 @@ function reviewLeft137(q){const z=reviewState137(q);return Math.max(0,3-groupedA
 function reviewCollect137(q,V,i,free=false,verified=false){
  const g=questionGroups(q)[i],z=reviewState137(q),used=groupedAsked(q),list=questions111(q);
  if(!g||(!verified&&(used.includes(i)||(!free&&reviewLeft137(q)<=0))))return null;
- if(!used.includes(i))used.push(i);if(free&&!z.free.includes(i))z.free.push(i);
+ const previouslyUsed=used.includes(i);if(!previouslyUsed)used.push(i);if((free||(verified&&!previouslyUsed))&&!z.free.includes(i))z.free.push(i);
  const answers=[],infos=[];
  for(const id of g.ids){
   if(q.asked.includes(id)&&!verified)continue;
