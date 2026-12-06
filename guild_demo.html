@@ -370,8 +370,8 @@ ul.nl{padding-left:18px}ul.nl li{margin:2px 0}
 
 /* v0.1.36 */
 #root .doc.folded134{touch-action:manipulation}
-#root.optimized #docs .doc.folded134{width:min(224px,calc(var(--doc-w) - 10px));height:min(110px,calc(var(--doc-h) - 4px))}
-#root.optimized .fold134-foot{height:34px}
+#root.optimized #docs .doc.folded134,#root.portrait.facing #docs .doc.folded134{width:min(224px,calc(var(--doc-w) - 10px));height:min(110px,calc(var(--doc-h) - 4px))}
+#root.optimized .fold134-foot{height:27px;text-align:center;justify-content:center}
 #root.optimized .fold134 .seal134{height:33px;width:33px}
 #root.optimized .fold134 .seal134 b{font-size:6px}
 #root.optimized .fold134 .seal134-mark{font-size:8px}
@@ -2216,7 +2216,7 @@ docHTML=function(d,big){
  const D=docData(d),q=d.qid!=null?Q(d.qid):null,rank=docRank134(d),isContract=['quest','dispatch'].includes(d.kind),locked=!d.stamped&&isContract&&!!cur()?.neg;
  if(!big){
   const status=d.stamped?'날인 완료 · 보관':locked?'협상 미합의':contractRead134(d)?'열람 완료 · 펼치기':'탭하여 펼치기';
-  return '<section class="fold134 tint134-'+docTint134(d)+'"><div class="fold134-band"></div><h3>'+esc(D.title)+'</h3><div class="fold134-center">'+(rank?'<b class="fold134-rank">'+esc(rank)+'</b>':'<span class="fold134-glyph" aria-hidden="true">✧</span>')+'</div><div class="fold134-foot"><span>'+esc(status)+'</span>'+seal134(d.stamped)+'</div></section>';
+  return '<section class="fold134 tint134-'+docTint134(d)+'"><div class="fold134-band"></div><h3>'+esc(D.title)+'</h3><div class="fold134-center">'+(rank?'<b class="fold134-rank">'+esc(rank)+'</b>':'<span class="fold134-glyph" aria-hidden="true">✧</span>')+'</div><div class="fold134-foot"><span>'+esc(status)+'</span></div></section>';
  }
  let h='<section class="full134 tint134-'+docTint134(d)+'"><h3>'+esc(D.title)+'</h3>';
  if(isContract&&q){
