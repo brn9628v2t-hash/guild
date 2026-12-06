@@ -1,0 +1,232 @@
+{
+  "version": "3.0-pilot",
+  "canvas": {
+    "width": 256,
+    "height": 320,
+    "format": "webp-lossless"
+  },
+  "anchors": {
+    "centerX": 128,
+    "eyesY": 128,
+    "noseY": 151,
+    "mouthY": 177,
+    "collarY": 190
+  },
+  "assets": {
+    "body/male_01": {
+      "path": "body/male_01.webp",
+      "source": "new_sheet"
+    },
+    "body/female_01": {
+      "path": "body/female_01.webp",
+      "source": "new_sheet"
+    },
+    "eyes/open_01": {
+      "path": "eyes/open_01.webp",
+      "source": "new_sheet"
+    },
+    "eyebrows/neutral_01": {
+      "path": "eyebrows/neutral_01.webp",
+      "source": "new_sheet"
+    },
+    "nose/straight_01": {
+      "path": "nose/straight_01.webp",
+      "source": "new_sheet"
+    },
+    "mouth/neutral_01": {
+      "path": "mouth/neutral_01.webp",
+      "source": "new_sheet"
+    },
+    "hair_front/short_01": {
+      "path": "hair_front/short_01.webp",
+      "source": "new_sheet"
+    },
+    "hair_front/long_01": {
+      "path": "hair_front/long_01.webp",
+      "source": "new_sheet_aligned"
+    },
+    "beard/full_01": {
+      "path": "beard/full_01.webp",
+      "source": "new_sheet"
+    },
+    "clothes/shirt_01": {
+      "path": "clothes/shirt_01.webp",
+      "source": "new_sheet"
+    },
+    "armor/knight_01": {
+      "path": "armor/knight_01.webp",
+      "source": "new_sheet"
+    },
+    "cloak/ornate_01": {
+      "path": "cloak/ornate_01.webp",
+      "source": "new_sheet"
+    },
+    "headwear/hood_01": {
+      "path": "headwear/hood_01.webp",
+      "source": "new_sheet"
+    },
+    "body/male_02": {
+      "path": "body/male_02.webp",
+      "source": "shape_derivative"
+    },
+    "body/male_03": {
+      "path": "body/male_03.webp",
+      "source": "shape_derivative"
+    },
+    "body/female_02": {
+      "path": "body/female_02.webp",
+      "source": "shape_derivative"
+    },
+    "body/female_03": {
+      "path": "body/female_03.webp",
+      "source": "shape_derivative"
+    },
+    "hair_front/short_02": {
+      "path": "hair_front/short_02.webp",
+      "source": "palette_derivative"
+    },
+    "hair_front/short_03": {
+      "path": "hair_front/short_03.webp",
+      "source": "palette_derivative"
+    },
+    "hair_front/short_04": {
+      "path": "hair_front/short_04.webp",
+      "source": "palette_derivative"
+    },
+    "hair_front/long_02": {
+      "path": "hair_front/long_02.webp",
+      "source": "palette_derivative"
+    },
+    "hair_front/long_03": {
+      "path": "hair_front/long_03.webp",
+      "source": "palette_derivative"
+    },
+    "hair_front/long_04": {
+      "path": "hair_front/long_04.webp",
+      "source": "palette_derivative"
+    },
+    "clothes/shirt_02": {
+      "path": "clothes/shirt_02.webp",
+      "source": "palette_derivative"
+    },
+    "clothes/shirt_03": {
+      "path": "clothes/shirt_03.webp",
+      "source": "palette_derivative"
+    },
+    "cloak/ornate_02": {
+      "path": "cloak/ornate_02.webp",
+      "source": "palette_derivative"
+    },
+    "cloak/ornate_03": {
+      "path": "cloak/ornate_03.webp",
+      "source": "palette_derivative"
+    },
+    "eyes/half_01": {
+      "path": "eyes/half_01.webp",
+      "source": "expression_derivative"
+    },
+    "eyes/narrow_01": {
+      "path": "eyes/narrow_01.webp",
+      "source": "expression_derivative"
+    },
+    "eyes/wide_01": {
+      "path": "eyes/wide_01.webp",
+      "source": "expression_derivative"
+    },
+    "eyes/closed_01": {
+      "path": "eyes/closed_01.webp",
+      "source": "expression_derivative"
+    },
+    "eyebrows/happy_01": {
+      "path": "eyebrows/happy_01.webp",
+      "source": "expression_derivative"
+    },
+    "eyebrows/worried_01": {
+      "path": "eyebrows/worried_01.webp",
+      "source": "expression_derivative"
+    },
+    "eyebrows/angry_01": {
+      "path": "eyebrows/angry_01.webp",
+      "source": "expression_derivative"
+    },
+    "mouth/smile_01": {
+      "path": "mouth/smile_01.webp",
+      "source": "expression_derivative"
+    },
+    "mouth/frown_01": {
+      "path": "mouth/frown_01.webp",
+      "source": "expression_derivative"
+    },
+    "mouth/tense_01": {
+      "path": "mouth/tense_01.webp",
+      "source": "expression_derivative"
+    },
+    "accessories/patch_left_01": {
+      "path": "accessories/patch_left_01.webp",
+      "source": "v2_placeholder"
+    },
+    "accessories/patch_right_01": {
+      "path": "accessories/patch_right_01.webp",
+      "source": "v2_placeholder"
+    },
+    "accessories/earring_01": {
+      "path": "accessories/earring_01.webp",
+      "source": "v2_placeholder"
+    },
+    "accessories/earring_02": {
+      "path": "accessories/earring_02.webp",
+      "source": "v2_placeholder"
+    },
+    "scars/left_01": {
+      "path": "scars/left_01.webp",
+      "source": "v2_placeholder"
+    },
+    "scars/right_01": {
+      "path": "scars/right_01.webp",
+      "source": "v2_placeholder"
+    },
+    "tattoos/cheek_01": {
+      "path": "tattoos/cheek_01.webp",
+      "source": "v2_placeholder"
+    }
+  },
+  "moods": {
+    "무표정": [
+      "open",
+      "neutral",
+      "neutral"
+    ],
+    "미소": [
+      "open",
+      "happy",
+      "smile"
+    ],
+    "만족": [
+      "narrow",
+      "happy",
+      "smile"
+    ],
+    "불안": [
+      "wide",
+      "worried",
+      "tense"
+    ],
+    "슬픔": [
+      "half",
+      "worried",
+      "frown"
+    ],
+    "불쾌": [
+      "narrow",
+      "angry",
+      "tense"
+    ],
+    "분노": [
+      "wide",
+      "angry",
+      "frown"
+    ]
+  },
+  "status": "pilot, not full V3",
+  "notes": "body includes head, neck and shoulders; long hair front only; 7 expressions are derivatives; accessories/scars/tattoo are repositioned V2 placeholders; 3 new garment originals; no production integration."
+}
