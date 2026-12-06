@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "status": "scaffold",
+  "canvas": {
+    "width": 128,
+    "height": 160,
+    "format": "webp-lossless",
+    "alpha": true
+  },
+  "anchors": {
+    "centerX": 64,
+    "crownY": 15,
+    "eyesY": 50,
+    "noseY": 65,
+    "mouthY": 74,
+    "neckY": 94,
+    "shoulderY": 108
+  },
+  "layerOrder": [
+    "hair_back",
+    "body",
+    "face",
+    "clothes",
+    "armor",
+    "cloak",
+    "eyes",
+    "eyebrows",
+    "nose",
+    "mouth",
+    "scars",
+    "tattoos",
+    "beard",
+    "hair_front",
+    "accessories",
+    "headwear"
+  ],
+  "assets": {},
+  "guides": {
+    "alignment": "guides/alignment.webp"
+  }
+}
