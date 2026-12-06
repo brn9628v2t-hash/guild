@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "status": "scaffold",
+  "version": 2,
+  "status": "prototype",
   "canvas": {
     "width": 128,
     "height": 160,
@@ -17,25 +17,88 @@
     "shoulderY": 108
   },
   "layerOrder": [
-    "hair_back",
     "body",
-    "face",
     "clothes",
     "armor",
     "cloak",
     "eyes",
-    "eyebrows",
     "nose",
     "mouth",
-    "scars",
-    "tattoos",
     "beard",
     "hair_front",
-    "accessories",
     "headwear"
   ],
-  "assets": {},
-  "guides": {
-    "alignment": "guides/alignment.webp"
-  }
+  "assets": [
+    {
+      "id": "armor/steel_01",
+      "path": "armor/steel_01.webp",
+      "sha": "f6a1daf78771f06521f47032d457c8c3f602d194"
+    },
+    {
+      "id": "beard/full_01",
+      "path": "beard/full_01.webp",
+      "sha": "85aeda1dadd5c5e9f3745a1f4ea01be8dfd7301b"
+    },
+    {
+      "id": "body/female_01",
+      "path": "body/female_01.webp",
+      "sha": "7e4a0fc7e50e599c3dda0bf4a32cd26368f1411e"
+    },
+    {
+      "id": "body/male_01",
+      "path": "body/male_01.webp",
+      "sha": "a3f203a93b894e2049f2bb26273267c055a5ea7e"
+    },
+    {
+      "id": "cloak/ranger_01",
+      "path": "cloak/ranger_01.webp",
+      "sha": "4df0244100da8e53b3d8caed2000fb0fb9920204"
+    },
+    {
+      "id": "clothes/peasant_01",
+      "path": "clothes/peasant_01.webp",
+      "sha": "798b83172ffa0c5ac52eaec4dda697b83546bf31"
+    },
+    {
+      "id": "eyes/neutral_01",
+      "path": "eyes/neutral_01.webp",
+      "sha": "81e5efe1b7b1bdf6ea674422c946d9ad68e5fe2e"
+    },
+    {
+      "id": "hair_front/long_01",
+      "path": "hair_front/long_01.webp",
+      "sha": "c47cf3a8c8e41c0c34f12bb7fa74ad557018d73f"
+    },
+    {
+      "id": "hair_front/short_01",
+      "path": "hair_front/short_01.webp",
+      "sha": "a9813e604d0497fd32ae2e1420bced7a181b4f5d"
+    },
+    {
+      "id": "headwear/hood_01",
+      "path": "headwear/hood_01.webp",
+      "sha": "22d9a7069b4227e1568c11b44747490e6d179e4f"
+    },
+    {
+      "id": "mouth/neutral_01",
+      "path": "mouth/neutral_01.webp",
+      "sha": "dcdb52bbb3bb03d5c5f147c0969d2bfcc9311f09"
+    },
+    {
+      "id": "mouth/smile_01",
+      "path": "mouth/smile_01.webp",
+      "sha": "63ef7cceb3698162f1a50ba96ae53a16a3f61df3"
+    },
+    {
+      "id": "nose/straight_01",
+      "path": "nose/straight_01.webp",
+      "sha": "97e187cccb70a9a3a62372110ba376052be4ee7a"
+    }
+  ],
+  "limitations": [
+    "One face/body base per gender; basic collar baked into base.",
+    "Eyes and brows currently combined; only two mouth expressions.",
+    "No skin/hair masks, scars, tattoos or accessories yet.",
+    "Prototype alignment requires review; not production-ready."
+  ]
 }
