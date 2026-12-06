@@ -45,9 +45,31 @@
     let garment=L.garment||({"전사":"warrior","기사":"knight","궁수":"archer","마법사":"mage","도적":"thief","암살자":"assassin","성직자":"cleric","레인저":"ranger","연금술사":"alchemist","용병":"mercenary"})[L.cls]||({"noble":"noble","herald":"royal_herald","inspector":"royal_inspector","thug":"criminal","guard":"royal_guard","merchant":"merchant"})[L.role]||'commoner';
     if(!['peasant','steel','ranger',...Object.keys(manifest?.roleGarments||{})].includes(garment))garment='peasant';
     const beardStyle=L.beardStyleName||((!L.beard)?'none':({2:'trimmed',3:'pointed',4:'mustache'}[L.beardStyle]||'full'));
-    return {gender,faceVariant:Math.min(5,Math.max(1,face)),bodyVariant:Math.min(5,Math.max(1,Number(L.bodyVariant)||1)),skin:color(L.skinColor||L.skin,skinPalette,1),hair:color(L.hairColor||L.hair,hairPalette,1),iris:color(L.eyeColor??L.eyeShape,eyePalette,0),cloth:color(L.clothColor??L.out,clothPalette,0),hairstyle,garment,beard:gender==='female'?'none':(/^(full|trimmed|mustache|pointed)(_(02|03))?$/.test(beardStyle)?beardStyle:'none'),scar:['L','R'].includes(L.scar)?L.scar:null,scarVariant:Math.min(5,Math.max(1,Number(L.scarVariant)||1)),tatVariant:Math.min(10,Math.max(1,Number(L.tatVariant)||1)),earVariant:Math.min(5,Math.max(1,Number(L.earVariant)||1)),headwear:/^(hat_0[1-4]|hood_0[1-3])$/.test(L.headwear)?L.headwear:null,patch:['L','R'].includes(L.patch)?L.patch:null,ear:!!L.ear,tat:!!L.tat,hood:!!L.hood,age:Number(L.age)||0,eyeShape:Number(L.eyeShape)||0,noseShape:Number(L.noseShape)||0};
+    return {gender,faceVariant:Math.min(5,Math.max(1,face)),bodyVariant:Math.min(5,Math.max(1,Number(L.bodyVariant)||1)),skin:color(L.skinColor??L.skin,skinPalette,1),hair:color(L.hairColor??L.hair,hairPalette,1),iris:color(L.eyeColor??L.eyeShape,eyePalette,0),cloth:color(L.clothColor??L.out,clothPalette,0),hairstyle,garment,beard:gender==='female'?'none':(/^(full|trimmed|mustache|pointed)(_(02|03))?$/.test(beardStyle)?beardStyle:'none'),scar:['L','R'].includes(L.scar)?L.scar:null,scarVariant:Math.min(5,Math.max(1,Number(L.scarVariant)||1)),tatVariant:Math.min(10,Math.max(1,Number(L.tatVariant)||1)),earVariant:Math.min(5,Math.max(1,Number(L.earVariant)||1)),headwear:/^(hat_0[1-4]|hood_0[1-3])$/.test(L.headwear)?L.headwear:null,patch:['L','R'].includes(L.patch)?L.patch:null,ear:!!L.ear,tat:!!L.tat,hood:!!L.hood,age:Number(L.age)||0,eyeShape:Number(L.eyeShape)||0,noseShape:Number(L.noseShape)||0};
   }
   function identity(L){const n=normalized(L);return JSON.stringify([n.gender,n.faceVariant,n.skin,n.iris,n.eyeShape,n.noseShape,n.age,n.scar,n.scar?n.scarVariant:null,n.tat,n.tat?n.tatVariant:null]);}
+  // Neckline alignment: move the upper collar, stretch the lower garment to the original hem.
+  // Source artwork remains intact; the front collar is painted after the face, before beard/hair.
+  function garmentOffset(garment,id){
+    if(['trader','merchant','noble','royal_official','royal_inspector','association_examiner','tax_collector','royal_herald','mage','cleric','suspicious','assassin','rival_guild','criminal'].includes(garment))return -4;
+    if(id.startsWith('armor/')||id.startsWith('cloak/'))return -3;
+    return -2;
+  }
+  function garmentParts(n){
+    const roleArt=manifest.roleGarments?.[n.garment];
+    const id=roleArt||(n.garment==='steel'?'armor/steel_01':n.garment==='ranger'?'cloak/ranger_01':'clothes/peasant_01');
+    const mask='masks/'+id.replace('/','_');
+    const reference=roleArt?'#725441':n.garment==='ranger'?'#625b40':'#725441';
+    const amount=roleArt?.25:n.garment==='ranger'?.70:.65;
+    const art=imageCache.has(mask)?tinted(id,n.cloth,reference,mask,amount):imageCache.get(id);
+    return {art,offset:garmentOffset(n.garment,id)};
+  }
+  function drawGarmentPart(g,part,front){
+    if(!part.art)return;
+    const split=112,dy=part.offset;
+    if(front){g.drawImage(part.art,0,0,W,split,0,dy,W,split);}
+    else{g.drawImage(part.art,0,split,W,H-split,0,split+dy,W,H-split-dy);}
+  }
   function compose(L={},mood='calm',options={}){
     if(!loaded)return null;
     const n=normalized(L);const emotion=moods[mood]||moods.calm;const blink=options.blink==='closed'?'blink_closed_01':options.blink==='half'?'blink_half_01':null;
@@ -57,12 +79,10 @@
     const nn=i=>String(i).padStart(2,'0');const base=n.gender+'_'+nn(n.faceVariant),torso=n.gender+'_torso_'+nn(n.bodyVariant);const h=n.hairstyle==='bald'?'':(/_0[2-6]$/.test(n.hairstyle)?n.hairstyle:n.hairstyle+'_01');
     if(h.startsWith('long'))layer('hair_back/'+h,n.hair,'#76523b',null,.88);
     layer('body/'+torso,n.skin,'#d0a687','masks/body_'+torso,.78);
+    const garment=garmentParts(n);
+    drawGarmentPart(g,garment,false);
     layer('face/'+base,n.skin,'#d0a687','masks/face_'+base,.78);
-    const roleArt=manifest.roleGarments?.[n.garment];
-    if(roleArt){const mask='masks/'+roleArt.replace('/','_');layer(roleArt,imageCache.has(mask)?n.cloth:null,'#725441',mask,.25);}
-    else if(n.garment==='steel')layer('armor/steel_01');
-    else if(n.garment==='ranger')layer('cloak/ranger_01',n.cloth,'#625b40','masks/cloak_ranger_01',.70);
-    else layer('clothes/peasant_01',n.cloth,'#725441','masks/clothes_peasant_01',.65);
+    drawGarmentPart(g,garment,true);
     if(n.age>=2)layer('face/age_'+nn(n.age===3?3:1));
     const v=nn(Math.min(5,Math.max(1,n.eyeShape+1)));const e=(blink||emotion[0]).replace(/_01$/,'_'+v);
     layer('eyes/'+e,n.iris,'#68513c','masks/eyes_'+e,.75);
