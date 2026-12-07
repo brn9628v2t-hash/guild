@@ -29,9 +29,42 @@ nav button{color:#756a56}nav button.active{background:#e3e9d6;color:#3a5435}
 .setup h1{color:#735023}.tasklist{display:grid;gap:6px;margin:8px 0 12px}.tasklist button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center}.tasklist .urgent{background:#fbecd7;border-color:#cfa96d;color:#88551e}.tasklist .normal{background:#f1f4e9;color:#405b3b;border-color:#c6d1b5}
 @media(max-width:480px){header{padding:7px 11px;padding-top:max(7px,env(safe-area-inset-top))}.content{padding-top:10px}}
 
+
+/* 0.2.2 — fixed mobile viewport and paginated screens */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;touch-action:manipulation}
+.wrap{height:100vh;height:100dvh;min-height:0;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+header{position:relative;top:auto;flex:none;padding:5px 11px;padding-top:max(5px,env(safe-area-inset-top));z-index:5}
+header .iconbtn{min-height:30px;padding:2px 7px}
+nav{position:relative;left:auto;bottom:auto;transform:none;width:100%;flex:none;padding:4px 6px max(5px,env(safe-area-inset-bottom))}
+nav button{min-height:48px}
+.content{flex:1;min-height:0;overflow:hidden;padding:8px 10px 6px;display:flex;flex-direction:column}
+.page-area{flex:1;min-height:0;position:relative;overflow:hidden}
+.screen-page{display:flow-root;height:100%;overflow:hidden;overscroll-behavior:contain}
+.screen-page[hidden]{display:none!important}
+.screen-page.oversize{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.page-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 0;flex:none}
+.page-controls[hidden]{display:none}
+.page-controls button{min-height:34px;padding:3px 13px;font-size:13px;flex:0 0 29%}
+.page-controls span{font-size:12px;color:var(--muted)}
+.content .section{margin:8px 0 5px}.content .panel{padding:9px}.content .metric{padding:6px 9px}.content .metric strong{font-size:19px}
+.content .scene{aspect-ratio:auto;height:clamp(85px,16dvh,165px)}
+.content .stack,.content .grid2,.content .grid3{gap:6px}.content .dialog{padding:8px 10px;font-size:14px}
+.content .paper{padding:9px 11px;font-size:14px}.content .paper h2{font-size:19px}.content .paper .line{padding-top:5px;margin-top:5px}
+.content .line{padding-top:6px;margin-top:6px}.content button:not(.slot){min-height:38px;padding:6px 8px}
+.content .slot{min-height:53px;padding:4px 3px}.content .slots{gap:4px}.content .portrait.large{height:117px}
+.content .tabs{margin:5px 0;overflow:hidden;flex-wrap:wrap}.content .tabs button{min-height:30px;padding:3px 5px;flex:1 0 auto}
+.content .entry{padding:7px 8px}.content .entry+.entry{margin-top:5px}
+.content .tasklist{gap:4px;margin:4px 0 6px}.content .log{padding:4px 0}
+.setup{height:100%;min-height:0;overflow-y:auto;justify-content:safe center;padding: max(12px,env(safe-area-inset-top)) 18px max(12px,env(safe-area-inset-bottom));gap:9px}
+.setup .scene{height:clamp(70px,20dvh,180px);aspect-ratio:auto;flex:none}.setup h1{font-size:28px}.setup .paper{padding:10px}.setup .line{margin-top:6px;padding-top:6px}
+.modal{overscroll-behavior:contain;max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@media(min-width:700px){.content{padding:10px 20px 6px}}
+@media(max-height:620px){.content .scene{height:80px}.content .slot{min-height:42px}.content .portrait.large{height:90px}.content .metric strong{font-size:17px}.content .section{margin:5px 0 3px}.setup .scene{height:72px}}
+
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
-const VERSION='0.2.1 · 밝은 길드', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
+const VERSION='0.2.2 · 고정 화면', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
 const CHAR=[['ed','에드윈','검사',0,9,6,4,'성실함','왕국에서 이름을 알리고 싶다.','#7b553a','#7a7250'],['lin','리네','궁수',0,5,11,5,'독립적','가족의 빚을 갚기 위해 활을 들었다.','#9d5036','#506744'],['mel','멜라','성직자',0,4,5,11,'자비로움','변경 지역에 작은 신전을 세우고 싶다.','#c1ae75','#857d64'],['ron','론','도적',0,5,12,4,'기회주의','누구에게도 얽매이지 않는 삶을 원한다.','#352e2a','#5a5149'],['gar','가르트','용병',1,14,7,5,'냉소적','전쟁 중 헤어진 전우를 찾고 있다.','#a3a09a','#656d66'],['ila','일라','마법사',1,4,7,15,'탐구심','고대 유적의 비밀에 관심이 많다.','#b6b6b2','#526581'],['bor','보렌','기사',2,19,9,7,'정의로움','자신의 기사단을 되살리고 싶다.','#815735','#696d72'],['sia','시아','궁수',2,8,20,9,'신중함','미지의 숲을 탐사하고 싶다.','#463429','#536d53'],['els','엘시아','마법사',3,7,12,25,'자존심','추방당한 마법학파에 실력을 증명하고 싶다.','#d0c6b1','#50466c'],['dar','다렌','기사',4,32,20,14,'명예','왕국을 위협하는 마수를 토벌하고 싶다.','#70573d','#877a56'],['val','발렌','용병',5,42,28,21,'대담함','전설의 드래곤에게 도전하고 싶다.','#363d43','#72514b']];
 const ITEMS=[['rust','낡은 철검','right',2,0,16,0,'검사,기사,용병,도적'],['wood','나무 방패','left',0,3,20,0,'검사,기사,용병'],['leather','가죽 갑옷','body',0,4,30,0,''],['boots','가죽 장화','feet',1,1,18,0,''],['cap','가죽 모자','head',0,2,16,0,''],['bow','사냥용 활','two',5,0,45,0,'궁수'],['staff','나무 지팡이','two',5,1,42,0,'마법사,성직자'],['dag','철제 단검','hand',3,0,25,0,'도적,검사,용병'],['iron','철제 장검','right',7,0,85,1,'검사,기사,용병'],['helm','철제 투구','head',0,6,60,1,''],['chain','사슬 갑옷','body',0,9,110,1,''],['ring','은반지','acc',3,1,55,0,''],['great','강철 양손검','two',13,1,200,2,'검사,기사,용병'],['longbow','장궁','two',12,0,180,2,'궁수'],['arcane','비전 지팡이','two',15,2,230,2,'마법사,성직자'],['plate','강철 판금','body',0,18,330,3,''],['royal','왕실의 검','right',25,3,680,4,'검사,기사,용병'],['dragon','용린 갑옷','body',5,32,1400,5,'']];
 const QUESTS=[['약초 채집','채집',0,1,'성직자,마법사'],['농장 슬라임 퇴치','토벌',0,1,'검사,마법사,용병'],['가축 수색','수색',0,1,'궁수,도적'],['물품 운송','운송',0,1,'기사,검사'],['고블린 토벌','토벌',1,2,'검사,용병,마법사'],['북쪽 숲 늑대 퇴치','토벌',1,2,'궁수,검사'],['상인 경호','호위',1,2,'기사,용병'],['폐가 조사','조사',1,2,'도적,마법사'],['교역로 도적 토벌','토벌',2,3,'용병,궁수,검사'],['소규모 던전 토벌','던전',2,3,'기사,마법사,성직자'],['고블린 야영지 소탕','토벌',2,3,'검사,궁수,용병'],['성주: 도적단 소탕','토벌',3,4,'기사,용병,궁수'],['성주: 중형 던전 공략','던전',3,4,'기사,마법사,성직자'],['왕실: 국경 요새 방어','호위',4,5,'기사,용병,성직자'],['왕실: 거대 마수 토벌','토벌',4,5,'검사,마법사,궁수'],['왕실: 드래곤 토벌','토벌',5,6,'기사,마법사,성직자,궁수'],['왕실: 초대형 던전 원정','던전',5,6,'기사,마법사,성직자,도적']];
@@ -87,7 +120,31 @@ function staff(){openModal('직원 관리',()=>`<p>서기 ${S.staff.length}명 �
 const FAC=[['lodging','길드 숙소',60],['training','훈련 시설',90],['clinic','의무실',120]];function facility(){openModal('시설 투자',()=>`<p class="muted">시설은 초기 투자 및 보유 기록 시안입니다. 지속 효과는 다음 개발 단계입니다.</p>${FAC.map(f=>`<div class="entry"><div class="grow">${f[1]}</div><button class="small" ${S.fac.includes(f[0])?'disabled':''} onclick="build('${f[0]}')">${S.fac.includes(f[0])?'설치 완료':money(f[2])}</button></div>`).join('')}`)}function build(k){let f=FAC.find(x=>x[0]===k);if(rest()&&!S.fac.includes(k)&&spend(f[2],f[1]+' 설치')){S.fac.push(k);save();render();redrawModal()}}
 function finance(){let h=S.history.filter(x=>x.day>=S.day-5);openModal('재정 장부',()=>`<div class="grid2">${metric('최근 5일 수입',money(h.reduce((n,x)=>n+x.in,0)+S.in))}${metric('최근 5일 지출',money(h.reduce((n,x)=>n+x.out,0)+S.out))}</div><div class="line">${h.map(x=>`<div class="row spread log"><span>${x.day}일</span><span class="good">+${money(x.in)}</span><span class="bad">−${money(x.out)}</span></div>`).join('')}</div>`)}function records(){openModal('사건 기록',()=>S.log.map(x=>`<div class="log">${x.day}일 · ${esc(x.t)}</div>`).join(''))}
 function settings(){openModal('설정',()=>`<div class="row spread"><span>효과음</span><button onclick="toggleSound()">${muted?'꺼짐':'켜짐'}</button></div><button class="wide line" onclick="sound('success')">효과음 테스트</button><p class="muted line">자동 저장 · 기존 길드 데모와 별도 저장<br>${VERSION}</p><button class="wide danger line" onclick="resetGame()">새 게임 (저장 초기화)</button>`)}function toggleSound(){muted=!muted;S.muted=muted;save();if(!muted)sound('click');redrawModal()}function resetGame(){if(!confirm('현재 길드 기록을 모두 초기화할까요?'))return;try{localStorage.removeItem(KEY)}catch{}S=null;closeModal();render()}
-function render(){if(!S){$('app').innerHTML=`<div class="setup"><div><small>왕국 모험가 길드 협회</small><h1>변경의 길드</h1><p class="muted">한 명의 모험가에서, 왕국 최고의 길드로.</p></div>${hall()}<div class="paper"><h3>길드 설립 허가서</h3><p class="line">전쟁이 끝난 왕국은 변경 지역을 재건하고 있습니다. 작은 마을에서 당신의 길드를 시작하세요.</p><label class="line" style="display:block">길드 이름<input id="guildname" maxlength="22" placeholder="새벽의 검 길드" style="margin-top:6px;background:#f0dfb8;color:#443923;border-color:#9b8257"></label><p class="line">설립 등급 E · 창립 지원금 150 G<br>소속 모험가 0명</p><button class="wide line" onclick="start()">◆ 길드 설립 허가서 날인</button></div><small>${VERSION} · 세로형 경영 게임 시안</small></div>`;return}let menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];let body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();$('app').innerHTML=header()+`<main class="content">${body}</main><nav>${menus.map(([k,n,i])=>`<button class="${tab===k?'active':''}" onclick="navto('${k}')"><b>${i}</b>${n}</button>`).join('')}</nav>`}
+
+let screenPage=0,screenKey='',layoutFrame=0;
+function showScreenPage(n){const area=document.getElementById('pageArea'),controls=document.getElementById('pageControls');if(!area||!controls)return;const pages=Array.from(area.children);screenPage=Math.max(0,Math.min(n,pages.length-1));pages.forEach((p,i)=>p.hidden=i!==screenPage);controls.hidden=pages.length<2;controls.querySelector('span').textContent=(screenPage+1)+' / '+pages.length;controls.querySelector('[data-prev]').disabled=screenPage===0;controls.querySelector('[data-next]').disabled=screenPage===pages.length-1;}
+function paginateScreen(){
+ const main=document.querySelector('main.content');if(!main)return;
+ let area=document.getElementById('pageArea'),controls=document.getElementById('pageControls');let nodes=[];
+ if(area){for(const p of area.children)nodes.push(...Array.from(p.children));}else{nodes=Array.from(main.children);}
+ // Flatten long lists and stacked actions, retaining each interactive row.
+ const units=[];for(const el of nodes){if(el.matches('.tasklist,.stack')||(!el.className&&el.children.length>0&&Array.from(el.children).every(x=>x.classList.contains('entry')||x.classList.contains('empty')))){for(const ch of Array.from(el.children)){ch.style.marginBottom='5px';units.push(ch);}}else units.push(el);}
+ main.replaceChildren();area=document.createElement('div');area.id='pageArea';area.className='page-area';controls=document.createElement('div');controls.id='pageControls';controls.className='page-controls';controls.innerHTML='<button data-prev onclick="showScreenPage(screenPage-1)">‹ 이전</button><span></span><button data-next onclick="showScreenPage(screenPage+1)">다음 ›</button>';controls.hidden=true;main.append(area,controls);
+ function newPage(){const p=document.createElement('div');p.className='screen-page';area.append(p);return p;}
+ let page=newPage();for(const el of units)page.append(el);
+ const fits=p=>p.scrollHeight<=p.clientHeight+1;
+ if(!fits(page)){controls.hidden=false;area.replaceChildren();page=newPage();
+  for(let i=0;i<units.length;i++){const el=units[i];page.append(el);if(!fits(page)&&page.children.length>1){page.removeChild(el);page.hidden=true;page=newPage();page.append(el);}if(!fits(page))page.classList.add('oversize');
+   // Avoid leaving a section heading stranded at the end of a page.
+   if(el.classList.contains('section')&&i+1<units.length&&page.children.length>1){const next=units[i+1];page.append(next);if(!fits(page)){page.removeChild(next);page.removeChild(el);page.hidden=true;page=newPage();page.append(el);}else page.removeChild(next);}
+  }
+ }
+ showScreenPage(screenPage);
+}
+function scheduleScreenLayout(){if(layoutFrame)cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;paginateScreen()});}
+window.addEventListener('resize',scheduleScreenLayout);window.visualViewport?.addEventListener('resize',scheduleScreenLayout);
+
+function render(){if(!S){$('app').innerHTML=`<div class="setup"><div><small>왕국 모험가 길드 협회</small><h1>변경의 길드</h1><p class="muted">한 명의 모험가에서, 왕국 최고의 길드로.</p></div>${hall()}<div class="paper"><h3>길드 설립 허가서</h3><p class="line">전쟁이 끝난 왕국은 변경 지역을 재건하고 있습니다. 작은 마을에서 당신의 길드를 시작하세요.</p><label class="line" style="display:block">길드 이름<input id="guildname" maxlength="22" placeholder="새벽의 검 길드" style="margin-top:6px;background:#f0dfb8;color:#443923;border-color:#9b8257"></label><p class="line">설립 등급 E · 창립 지원금 150 G<br>소속 모험가 0명</p><button class="wide line" onclick="start()">◆ 길드 설립 허가서 날인</button></div><small>${VERSION} · 세로형 경영 게임 시안</small></div>`;return}let menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];let key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);if(key!==screenKey){screenKey=key;screenPage=0;} let body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();$('app').innerHTML=header()+`<main class="content">${body}</main><nav>${menus.map(([k,n,i])=>`<button class="${tab===k?'active':''}" onclick="navto('${k}')"><b>${i}</b>${n}</button>`).join('')}</nav>`;paginateScreen()}
 function start(){let name=$('guildname').value.trim()||'새벽의 검 길드';init(name);sound('stamp')}
 S=load();if(S&&S.people&&S.market){muted=!!S.muted;tab=S.first?'guild':'desk'}else S=null;render();
 </script></body></html>
