@@ -278,6 +278,32 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .u212desk .u212stage .reception-npc[hidden],#tutorialOverlay>img[hidden]{display:none}
 .u212desk .u212personlabel,.u212desk .u212infotouch{z-index:3}
 .tutorial-dialog button+button{margin-top:4px}
+
+/* Reception layout: compact scene, desk paper, side menu and shared bottom tabs. */
+.u212desk.u212screen{gap:6px}
+.u212desk .u212stage{flex:0 0 clamp(145px,28dvh,230px);height:clamp(145px,28dvh,230px);max-height:none!important}
+.u212desk .u212stage .reception-npc{width:36%;height:72%}
+.u212desk-paper{position:absolute;z-index:4;right:8px;bottom:9px;width:min(43%,205px);min-height:66px;padding:7px 9px;transform:rotate(-2deg);background:#f4e8ce;color:#493a26;border:1px solid #bba689;border-radius:3px;box-shadow:2px 3px 5px #35261766;display:grid;gap:2px;pointer-events:none}
+.u212desk-paper strong{font-size:10px;letter-spacing:.02em;border-bottom:1px solid #c7b48e;padding-bottom:2px}
+.u212desk-paper b{font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u212desk-paper small{font-size:10px;color:#746247}
+.u212interaction{flex:1;min-height:0;display:grid;grid-template-columns:minmax(72px,25%) minmax(0,1fr);gap:5px;overflow:hidden}
+.u212menulist{display:flex;flex-direction:column;gap:5px;min-height:0}
+.u212menulist button{flex:1;min-height:42px!important;padding:5px 3px!important;line-height:1.2}
+.u212menulist button[aria-pressed=true]{background:#e1e7d3;border-color:#94a17f;color:#354f32}
+.u212desk .u212contract{flex:1;min-height:0;overflow:auto;align-content:start;padding:7px}
+.u212desk .u212contract .u212columns{grid-template-columns:1fr 1fr}
+.u212desk .u212contract .u212col{font-size:11px;padding:5px}
+.u212desk .u212contract .u212col strong{font-size:10px}
+.u212desk .u212contract .row{gap:4px}
+.u212desk .u212contract .u212choice-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.u212desk .u212contract .u212choice-row button{min-height:34px!important;font-size:12px;padding:4px!important}
+@media(max-height:620px){
+ .u212desk .u212stage{flex-basis:clamp(120px,25dvh,175px);height:clamp(120px,25dvh,175px)}
+ .u212desk-paper{min-height:54px;padding:5px 7px}
+ .u212desk .u212stage .reception-npc{height:68%}
+}
+@media(max-width:350px){.u212interaction{grid-template-columns:68px minmax(0,1fr)}}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
 const VERSION='0.2.21 · 창구 레이어 조정', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
@@ -558,6 +584,18 @@ function u212context(){let v=S.visitor,q=v?.qid?quest(v.qid):null,a=v?.who?char(
 function u212col(title,lines,unknown=false){return '<div class="u212col '+(unknown?'unknown':'')+'"><strong>'+title+'</strong>'+lines.map(l=>'<div>'+esc(l)+'</div>').join('')+'</div>'}
 function u212pair(title1,l1,title2,l2,unknown=false){return '<div class="u212columns">'+u212col(title1,l1)+u212col(title2,l2,unknown)+'</div>'}
 function u212title(title,value=''){return '<div class="row spread"><h3>'+esc(title)+'</h3>'+(value?'<b class="gold">'+esc(value)+'</b>':'')+'</div>'}
+function u212clientPanel(q){
+ if(S.deskAction==='negotiate'){
+  return u212title('보상 협상',money(q.price))+
+   '<div class="u212notice">현재 보상과 의뢰 조건을 확인하고 인상안을 고르세요. 남은 협상 '+Math.max(0,2-q.tries)+'회</div>'+
+   '<div class="u212choice-row"><button onclick="haggle('+q.id+',10)">보상 +10% 제안</button><button onclick="haggle('+q.id+',20)">보상 +20% 제안</button></div>';
+ }
+ return u212title('의뢰 정보',money(q.price))+
+  u212pair('확인된 정보',[R[q.rank]+'급 · '+q.days+'일',REG[q.reg],'마감 '+q.deadline+'일'],q.asked?'조사 결과':'추가 질문',
+   q.asked?[q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음','협상 '+q.tries+'/2회']:['숨은 위험 미조사','협상 '+q.tries+'/2회'],!q.asked)+
+  (q.asked?'<div class="u212notice">질문을 마쳤습니다. 협상 메뉴에서 보상 인상을 제안할 수 있습니다.</div>':'<button class="primary small" onclick="ask('+q.id+')">숨은 위험 질문하기</button>');
+}
+function u212selectDeskAction(action){S.deskAction=action;render()}
 function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',panel='',label='',info='';let client=()=>({name:q.client,hair:'#6d6050',cloth:'#7c694f'});
  if(k==='tutorial'){
   who=q.client;label=q.client;info='일반 의뢰인';
@@ -572,7 +610,11 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
  else if(k==='gear'){person=a;who=a.name;label=a.name;info='E급 검사';speech='첫 의뢰는 저에게 맡겨 주세요. 아까 창고에서 본 검과 갑옷을 빌려주실 수 있나요?';panel=u212title('첫 의뢰 준비')+u212pair('장비',[a.eq.right?'무기 장착 완료':'무기 미장착',a.eq.body?'갑옷 장착 완료':'갑옷 미장착'],'파견 전력',[power(a)+' / '+q.need024,founderReady024(q,[a.id])?'파견 가능':'장비를 확인하세요']);}
  else if(k==='dispatched'){speech='검사는 첫 의뢰를 수행하러 떠났습니다.';panel=u212title('첫 의뢰 수행 중')+'<div class="u212notice">하루를 마감하면 귀환 결과를 확인할 수 있습니다.</div>';}
  else {panel=u212title(k==='rest'?'오늘은 휴무일입니다.':'창구 업무 종료')+'<div class="u212notice">'+(k==='rest'?'길드 및 마을 시설을 이용할 수 있습니다.':'의뢰 배정과 장비 점검 후 하루를 마감하세요.')+'</div><div class="u212duty"><button onclick="navto(\''+(k==='rest'?'region':'quests')+'\')">'+(k==='rest'?'마을 방문':'의뢰 배정')+'</button><button onclick="endDay()">하루 마감</button></div>';}
- return '<div class="u212screen u212desk">'+(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+esc(speech)+'</div>':'')+'<div class="u212stage">'+receptionStage(k,person)+(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div><div class="u212contract '+(k==='tutorial'&&q.read024?'tutorial-paper':'')+'">'+panel+'</div></div>';
+ const clientMenu=k==='client';
+ const deskPaper=q&&(k==='client'||k==='tutorial')?'<div class="u212desk-paper"><strong>의뢰 수행 계약서</strong><b>'+esc(q.title)+'</b><small>'+R[q.rank]+'급 · '+q.days+'일 · 보상 '+money(q.price)+'</small></div>':'';
+ const clientPanel=clientMenu?u212clientPanel(q):panel;
+ const menu=clientMenu?'<div class="u212interaction"><div class="u212menulist" role="group" aria-label="의뢰 응대 메뉴"><button type="button" aria-pressed="'+((S.deskAction||'question')==='question')+'" onclick="u212selectDeskAction(\'question\')">질문</button><button type="button" aria-pressed="'+(S.deskAction==='negotiate')+'" onclick="u212selectDeskAction(\'negotiate\')">협상</button></div><div class="u212contract">'+clientPanel+'</div></div>':'<div class="u212contract '+(k==='tutorial'&&q.read024?'tutorial-paper':'')+'">'+panel+'</div>';
+ return '<div class="u212screen u212desk">'+(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+esc(speech)+'</div>':'')+'<div class="u212stage">'+receptionStage(k,person)+deskPaper+(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+menu+'</div>';
 }
 const farmerPortrait='assets/characters/npc/farmer/neutral.webp';
 function receptionDialogue(scene){
@@ -595,16 +637,7 @@ function receptionStage(kind,person){
 function u212person(){let x=u212context();if(x.k==='gear'){let a=x.a;openModal('인물 정보',()=>portrait(a,true)+'<h3>'+esc(a.name)+' · '+R[a.rank]+'급 '+esc(a.job)+'</h3><p>'+esc(a.trait)+' · '+esc(a.story)+'</p><p>전력 '+power(a)+'</p>');return;}personInfo();}
 function u212haggle(){let q=u212context().q;if(!q||q.tries>=2)return;openModal('보상 협상',()=>'<p>현재 보상 <b class="gold">'+money(q.price)+'</b></p><div class="grid2 line"><button onclick="closeModal();haggle('+q.id+',10)">보상 +10% 제안</button><button onclick="closeModal();haggle('+q.id+',20)">보상 +20% 제안</button></div>')}
 function u212share(){let x=u212context();if(x.k!=='hire')return;openModal('보상 분배율',()=>'<p>모험가 몫 <b id="shareval">'+x.v.share+'%</b></p><input aria-label="모험가 몫" type="range" min="60" max="90" step="5" value="'+x.v.share+'" oninput="S.visitor.share=+this.value;document.getElementById(\'shareval\').textContent=this.value+\'%\';save();render()"><p>60% ~ 90% · 5% 단위</p><button class="primary wide line" onclick="closeModal();render()">확인</button>')}
-function u212nav(){if(tab!=='desk')return '';let {k,a,q}=u212context(),b=u212btn,back=b('길드','⌂',"navto('guild')"),buttons='',n=3;
- if(k==='client'){n=5;buttons=back+b('질문','?','ask('+q.id+')','analysis',q.asked)+b('흥정','◉','u212haggle()','adjust',q.tries>=2)+b('계약','◆','acceptQ('+q.id+')','accept')+b('거절','×',"quest("+q.id+").status='declined';nextVisit()",'cancel');}
- else if(k==='hire'){n=5;buttons=back+b('정보','♟','u212person()','analysis')+b('분배율','◉','u212share()','adjust')+b('영입','◆',"hire('"+a.id+"')",'accept')+b('거절','×','nextVisit()','cancel');}
- else if(k==='first')buttons=back+b('정보','♟','u212person()','analysis')+b('영입','◆','acceptFirst()','accept');
- else if(k==='tutorial'||k==='counter'){n=1;buttons=back;}
- else if(k==='gear'&&S.tutorialScene==='stamped'){n=1;buttons=back;}
- else if(k==='gear')buttons=back+b('장비','⚔',"sel='"+a.id+"';navto('advs')",'adjust')+b('의뢰 배정','◆',"navto('quests')",'accept');
- else if(k==='dispatched'){n=2;buttons=back+b('하루 마감','✓','endDay()','accept');}
- else return '';return '<nav class="u212actions" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+buttons+'</nav>';}
-const u212oldHeader=header;header=function(){return u212oldHeader().replace('<header>','<header class="u212head">')};dashboard=u212guild;desk=u212desk;
+function u212nav(){return '';}
 
 const tutorialGearSlots=[['right','무기','rust'],['body','갑옷','leather'],['feet','신발','boots']];
 function founderGearScreen(a){
