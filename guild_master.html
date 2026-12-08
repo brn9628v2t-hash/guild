@@ -455,7 +455,11 @@ function settings(){
  dialog.innerHTML=`<button class="close" onclick="this.closest('dialog').close()">닫기</button><h2>설정</h2><div class="row spread"><span>효과음</span><button onclick="toggleSound(this)">${muted?'꺼짐':'켜짐'}</button></div><button class="wide line" onclick="sound('success')">효과음 테스트</button><p class="muted line">자동 저장 · 기존 길드 데모와 별도 저장<br>${VERSION}</p><button class="wide danger line" onclick="resetGame()">새 게임 (저장 초기화)</button>`;
  dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
 }
-function toggleSound(button){muted=!muted;S.muted=muted;save();if(!muted)sound('click');button.textContent=muted?'꺼짐':'켜짐'}function resetGame(){if(!confirm('현재 길드 기록을 모두 초기화할까요?'))return;try{localStorage.removeItem(KEY)}catch{msg('저장 기록을 초기화할 수 없습니다.');return}location.reload()}
+function toggleSound(button){muted=!muted;S.muted=muted;save();if(!muted)sound('click');button.textContent=muted?'꺼짐':'켜짐'}function resetGame(){if(!confirm('현재 길드 기록을 모두 초기화할까요?'))return;try{localStorage.removeItem(KEY)}catch{msg('저장 기록을 초기화할 수 없습니다.');return}
+ // Prevent pagehide and visibilitychange from saving the retired guild during reload.
+ S=null;
+ location.reload();
+}
 
 let screenPage=0,screenKey='',layoutFrame=0;
 function showScreenPage(n){const area=document.getElementById('pageArea'),controls=document.getElementById('pageControls');if(!area||!controls)return;const pages=Array.from(area.children);screenPage=Math.max(0,Math.min(n,pages.length-1));pages.forEach((p,i)=>p.hidden=i!==screenPage);controls.hidden=pages.length<2;controls.querySelector('span').textContent=(screenPage+1)+' / '+pages.length;controls.querySelector('[data-prev]').disabled=screenPage===0;controls.querySelector('[data-next]').disabled=screenPage===pages.length-1;}
