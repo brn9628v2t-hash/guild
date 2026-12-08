@@ -283,21 +283,16 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .register-fold-submit{background:transparent;border:0;box-shadow:none;color:var(--ink);font-weight:700}
 .register-fold-submit:focus-visible{outline:2px solid currentColor}
 .reception-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;pointer-events:none}
-.reception-bg{inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center bottom;z-index:0}
-.reception-desk{z-index:2;inset:12% 0 -10%;width:100%;height:110%;object-fit:fill;max-width:none}
-.u212desk .u212stage .reception-npc{position:absolute;z-index:1;bottom:0;left:50%;transform:translateX(-50%);width:80%;height:95%;object-fit:contain;object-position:center bottom}
+.reception-bg{inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center 49%;z-index:0}
+.reception-desk{z-index:2;inset:-14% auto auto -14%;width:128%;height:135%;object-fit:fill;max-width:none}
+.u212desk .u212stage .reception-npc{position:absolute;z-index:1;bottom:6%;left:50%;transform:translateX(-50%);width:78%;height:91%;object-fit:contain;object-position:center bottom}
 .u212desk .u212stage .reception-npc[hidden],#tutorialOverlay>img[hidden]{display:none}
 .u212desk .u212personlabel,.u212desk .u212infotouch{z-index:3}
 .tutorial-dialog button+button{margin-top:4px}
 
-/* Reception layout: compact scene, desk paper, side menu and shared bottom tabs. */
+/* The backdrop and foreground desk are shared by every visitor. */
 .u212desk.u212screen{gap:6px}
-.u212desk .u212stage{flex:0 0 clamp(145px,28dvh,230px);height:clamp(145px,28dvh,230px);max-height:none!important}
-.u212desk .u212stage .reception-npc{width:36%;height:72%}
-.u212desk-paper{position:absolute;z-index:4;right:8px;bottom:9px;width:min(43%,205px);min-height:66px;padding:7px 9px;transform:rotate(-2deg);background:#f4e8ce;color:#493a26;border:1px solid #bba689;border-radius:3px;box-shadow:2px 3px 5px #35261766;display:grid;gap:2px;pointer-events:none}
-.u212desk-paper strong{font-size:10px;letter-spacing:.02em;border-bottom:1px solid #c7b48e;padding-bottom:2px}
-.u212desk-paper b{font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.u212desk-paper small{font-size:10px;color:#746247}
+.u212desk .u212stage{flex:0 0 clamp(130px,calc(50dvh - 64px),520px);max-height:none!important}
 .u212interaction{flex:1;min-height:0;display:grid;grid-template-columns:minmax(72px,25%) minmax(0,1fr);gap:5px;overflow:hidden}
 .u212menulist{display:flex;flex-direction:column;gap:5px;min-height:0}
 .u212menulist button{flex:1;min-height:42px!important;padding:5px 3px!important;line-height:1.2}
@@ -309,11 +304,6 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .u212desk .u212contract .row{gap:4px}
 .u212desk .u212contract .u212choice-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .u212desk .u212contract .u212choice-row button{min-height:34px!important;font-size:12px;padding:4px!important}
-@media(max-height:620px){
- .u212desk .u212stage{flex-basis:clamp(120px,25dvh,175px);height:clamp(120px,25dvh,175px)}
- .u212desk-paper{min-height:54px;padding:5px 7px}
- .u212desk .u212stage .reception-npc{height:68%}
-}
 @media(max-width:350px){.u212interaction{grid-template-columns:68px minmax(0,1fr)}}
 img[src$="/neutral.webp"]{image-rendering:auto!important}
 .content.roster-screen{display:block;overflow-y:auto}.roster-screen .entry{text-align:left}.roster-face,.roster-symbol{display:inline-grid;width:58px;height:64px;position:relative;overflow:hidden;place-items:center;background:var(--panel);border-radius:5px}.roster-face img{position:absolute;width:225%;max-width:none;left:50%;top:50%;transform:translate(-53%,-43%)}.roster-symbol svg{width:26px}.roster-screen .portrait.large[src^="data:"]{display:none}body{letter-spacing:.025em}h1,h2,h3{letter-spacing:-.015em}#register024 button[type=submit]{background:transparent;border:0;border-radius:0;box-shadow:none;padding:8px 0;min-height:36px;color:#443923;font-family:var(--ui-serif,serif);letter-spacing:.06em}#register024 button[type=submit]:active{transform:none}.intro024[data-art] .intro024-center{gap:clamp(26px,4vh,38px)}
@@ -726,10 +716,9 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
  else if(k==='dispatched'){speech='검사는 첫 의뢰를 수행하러 떠났습니다.';panel=u212title('첫 의뢰 수행 중')+'<div class="u212notice">하루를 마감하면 귀환 결과를 확인할 수 있습니다.</div>';}
  else {panel=u212title(k==='rest'?'오늘은 휴무일입니다.':'창구 업무 종료')+'<div class="u212notice">'+(k==='rest'?'길드 및 마을 시설을 이용할 수 있습니다.':'의뢰 배정과 장비 점검 후 하루를 마감하세요.')+'</div><div class="u212duty"><button onclick="navto(\''+(k==='rest'?'region':'quests')+'\')">'+(k==='rest'?'마을 방문':'의뢰 배정')+'</button><button onclick="endDay()">하루 마감</button></div>';}
  const clientMenu=k==='client';
- const deskPaper=q&&(k==='client'||k==='tutorial')?'<div class="u212desk-paper"><b>'+esc(q.title)+'</b><small>'+R[q.rank]+'급 · '+q.days+'일 · 보상 '+money(q.price)+'</small></div>':'';
  const clientPanel=clientMenu?u212clientPanel(q)+'<div class="u212choice-row"><button onclick="acceptQ('+q.id+')">의뢰 수락</button><button onclick="declineDeskClient()">거절</button></div>':panel;
  const menu=clientMenu?'<div class="u212interaction"><div class="u212menulist" role="group" aria-label="의뢰 응대 메뉴"><button type="button" aria-pressed="'+((S.deskAction||'question')==='question')+'" onclick="u212selectDeskAction(\'question\')">질문</button><button type="button" aria-pressed="'+(S.deskAction==='negotiate')+'" onclick="u212selectDeskAction(\'negotiate\')">협상</button></div><div class="u212contract">'+clientPanel+'</div></div>':'<div class="u212contract '+(k==='tutorial'&&q.read024?'tutorial-paper':'')+'">'+panel+'</div>';
- return '<div class="u212screen u212desk">'+(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+esc(speech)+'</div>':'')+'<div class="u212stage">'+receptionStage(k,person)+deskPaper+(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+menu+'</div>';
+ return '<div class="u212screen u212desk">'+'<div class="u212stage">'+receptionStage(k,person) +(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+esc(speech)+'</div>':'')+menu+'</div>';
 }
 const farmerPortrait='assets/characters/npc/farmer/neutral.webp';
 function receptionDialogue(scene){
@@ -738,8 +727,7 @@ function receptionDialogue(scene){
 function receptionStage(kind,person){
  const scene=S.tutorialScene;
  let npc='';
- if(kind==='tutorial'){const farmer=['goDesk','firstPaper'].includes(scene)?'<img class="reception-layer reception-npc" src="'+farmerPortrait+'" alt="농장주">':'';return '<img class="reception-layer reception-bg" src="assets/story/guild_office_reception_bg.webp" alt="">'+farmer+'<img class="reception-layer reception-desk" src="assets/story/guild_office_reception_desk.webp" alt="">';}
- if(scene==='farmerGreeting'||scene==='farmerRequest'){
+ if(kind==='tutorial'&&['goDesk','firstPaper'].includes(scene)||scene==='farmerGreeting'||scene==='farmerRequest'){
   npc='<img class="reception-npc" src="'+farmerPortrait+'" alt="농장주">';
  }else if(receptionDialogue(scene)){
   const founder=char(S.founder024);
