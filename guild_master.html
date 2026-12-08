@@ -476,7 +476,31 @@ function paginateScreen(){
 function scheduleScreenLayout(){if(layoutFrame)cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;paginateScreen()});}
 window.addEventListener('resize',scheduleScreenLayout);window.visualViewport?.addEventListener('resize',scheduleScreenLayout);
 
-function render(){if(!S){$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" placeholder="길드 이름을 입력하세요" required><label for="playername024">신청인 이름</label><input id="playername024" maxlength="40" placeholder="이름을 입력하세요" required><fieldset><legend>성별</legend><div class="grid2"><label><input type="radio" name="gender024" value="male" required><span class="register0211-check" aria-hidden="true"></span><span>남성</span></label><label><input type="radio" name="gender024" value="female" required><span class="register0211-check" aria-hidden="true"></span><span>여성</span></label></div></fieldset><div id="registerError024" role="status"></div><button type="submit" class="wide line">작성완료</button></form><small>${VERSION}</small></div>`;return}if(S.prologue024?.active){renderIntro024();return;}let menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];let key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);if(key!==screenKey){screenKey=key;screenPage=0;} let body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();$('app').innerHTML=header()+`<main class="content ${tab==='guild'||tab==='desk'?'u212main':''}">${body}</main>`+(u212nav()||`<nav>${menus.map(([k,n,i])=>`<button class="${tab===k?'active':''}" onclick="navto('${k}')" ${tutorialTarget(k)?'data-guide':''} ${tutorialTabLocked(k)?'disabled':''} ${tab===k?'aria-current="page"':''}><b>${u216icon(k)}</b>${n}</button>`).join('')}</nav>`);paginateScreen();renderTutorialOverlay()}
+function animateDeskVisitors(previous){
+ const stage=document.querySelector('.u212desk .u212stage');
+ if(!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const arriving=stage.querySelector('[data-client]');
+ if(arriving && previous?.dataset.client===arriving.dataset.client)return;
+ const distance=stage.clientWidth*.72;
+ function walk(node,leaving,delay){
+  const frames=[0,.17,.33,.5,.67,.83,1].map((t,i)=>{
+   const shade=leaving?t:1-t;
+   const x=distance*(leaving?t:t-1);
+   return {offset:t,translate:x+'px '+(i%2?-3:0)+'px',filter:'grayscale('+shade+') brightness('+(1-.48*shade)+')'};
+  });
+  return node.animate(frames,{duration:leaving?500:620,delay,easing:'ease-in-out',fill:'both'});
+ }
+ if(previous){
+  previous.removeAttribute('data-client');
+  previous.removeAttribute('onclick');
+  previous.style.pointerEvents='none';
+  previous.setAttribute('aria-hidden','true');
+  stage.append(previous);
+  walk(previous,true,0).finished.then(()=>previous.remove(),()=>previous.remove());
+ }
+ if(arriving)walk(arriving,false,previous?500:0);
+}
+function render(){const previousClient=document.querySelector('.u212stage [data-client]');if(!S){$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" placeholder="길드 이름을 입력하세요" required><label for="playername024">신청인 이름</label><input id="playername024" maxlength="40" placeholder="이름을 입력하세요" required><fieldset><legend>성별</legend><div class="grid2"><label><input type="radio" name="gender024" value="male" required><span class="register0211-check" aria-hidden="true"></span><span>남성</span></label><label><input type="radio" name="gender024" value="female" required><span class="register0211-check" aria-hidden="true"></span><span>여성</span></label></div></fieldset><div id="registerError024" role="status"></div><button type="submit" class="wide line">작성완료</button></form><small>${VERSION}</small></div>`;return}if(S.prologue024?.active){renderIntro024();return;}let menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];let key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);if(key!==screenKey){screenKey=key;screenPage=0;} let body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();$('app').innerHTML=header()+`<main class="content ${tab==='guild'||tab==='desk'?'u212main':''}">${body}</main>`+(u212nav()||`<nav>${menus.map(([k,n,i])=>`<button class="${tab===k?'active':''}" onclick="navto('${k}')" ${tutorialTarget(k)?'data-guide':''} ${tutorialTabLocked(k)?'disabled':''} ${tab===k?'aria-current="page"':''}><b>${u216icon(k)}</b>${n}</button>`).join('')}</nav>`);paginateScreen();animateDeskVisitors(previousClient);renderTutorialOverlay()}
 function start(){const f=$('register024'),name=$('guildname').value.trim(),player=$('playername024').value.trim(),gender=f.querySelector('input[name="gender024"]:checked')?.value;const p=validateProfile024(player,gender,name);if(!p){$('registerError024').textContent='이름과 길드명을 각각 1~20자로 입력하고 성별을 선택해 주세요.';return;}if(f.inert)return;showFoldedApplication(f,p);}
 const G160_SHAPES={shield:'방패형',circle:'원형'};
 const G160_BG={black:['검정','#252529'],red:['붉은색','#932f35'],blue:['파란색','#233e70'],yellow:['노란색','#d6a62d']};
@@ -676,6 +700,11 @@ function u212clientPanel(q){
    q.asked?[q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음','협상 '+q.tries+'/2회']:['숨은 위험 미조사','협상 '+q.tries+'/2회'],!q.asked)+
   (q.asked?'<div class="u212notice">질문을 마쳤습니다. 협상 메뉴에서 보상 인상을 제안할 수 있습니다.</div>':'<button class="primary small" onclick="ask('+q.id+')">숨은 위험 질문하기</button>');
 }
+function declineDeskClient(){
+ const {k,q}=u212context();
+ if(k!=='client')return;
+ q.status='declined';nextVisit();
+}
 function u212selectDeskAction(action){S.deskAction=action;render()}
 function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',panel='',label='',info='';let client=()=>({name:q.client,hair:'#6d6050',cloth:'#7c694f'});
  if(k==='tutorial'){
@@ -693,7 +722,7 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
  else {panel=u212title(k==='rest'?'오늘은 휴무일입니다.':'창구 업무 종료')+'<div class="u212notice">'+(k==='rest'?'길드 및 마을 시설을 이용할 수 있습니다.':'의뢰 배정과 장비 점검 후 하루를 마감하세요.')+'</div><div class="u212duty"><button onclick="navto(\''+(k==='rest'?'region':'quests')+'\')">'+(k==='rest'?'마을 방문':'의뢰 배정')+'</button><button onclick="endDay()">하루 마감</button></div>';}
  const clientMenu=k==='client';
  const deskPaper=q&&(k==='client'||k==='tutorial')?'<div class="u212desk-paper"><strong>의뢰 수행 계약서</strong><b>'+esc(q.title)+'</b><small>'+R[q.rank]+'급 · '+q.days+'일 · 보상 '+money(q.price)+'</small></div>':'';
- const clientPanel=clientMenu?u212clientPanel(q):panel;
+ const clientPanel=clientMenu?u212clientPanel(q)+'<div class="u212choice-row"><button onclick="acceptQ('+q.id+')">의뢰 수락</button><button onclick="declineDeskClient()">거절</button></div>':panel;
  const menu=clientMenu?'<div class="u212interaction"><div class="u212menulist" role="group" aria-label="의뢰 응대 메뉴"><button type="button" aria-pressed="'+((S.deskAction||'question')==='question')+'" onclick="u212selectDeskAction(\'question\')">질문</button><button type="button" aria-pressed="'+(S.deskAction==='negotiate')+'" onclick="u212selectDeskAction(\'negotiate\')">협상</button></div><div class="u212contract">'+clientPanel+'</div></div>':'<div class="u212contract '+(k==='tutorial'&&q.read024?'tutorial-paper':'')+'">'+panel+'</div>';
  return '<div class="u212screen u212desk">'+(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+esc(speech)+'</div>':'')+'<div class="u212stage">'+receptionStage(k,person)+deskPaper+(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+menu+'</div>';
 }
@@ -711,7 +740,7 @@ function receptionStage(kind,person){
   const founder=char(S.founder024);
   npc=tutorialPortrait(founder).replace('<img ','<img class="reception-npc" ');
  }else if(person){
-  npc='<img class="reception-npc" src="'+characterImage(person)+'" alt="'+esc(person.name)+'" onclick="u212person()">';
+  npc='<img class="reception-npc" '+(kind==='client'?'data-client="'+S.day+'-'+S.visits+'-'+S.visitor.qid+'" ':'')+'src="'+characterImage(person)+'" alt="'+esc(person.name)+'" onclick="u212person()">';
  }
  return '<img class="reception-layer reception-bg" src="assets/story/guild_office_reception_bg.webp" alt="">'+npc+
   '<img class="reception-layer reception-desk" src="assets/story/guild_office_reception_desk.webp" alt="">';
