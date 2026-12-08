@@ -240,7 +240,7 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .tutorial-dialog{width:min(100%,460px);background:var(--panel);display:grid;gap:8px}
 .tutorial-dialog p{margin:0}
 [data-guide]{outline:2px solid #b57924;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffe3a4}
-.tutorial-avatar{width:66px;height:60px;flex:none;overflow:hidden;border-radius:6px;background:#e1cba8}
+.tutorial-avatar{width:clamp(96px,27vw,132px);aspect-ratio:1.13;flex:none;overflow:hidden;border-radius:6px;background:#e1cba8}
 .tutorial-avatar img{width:100%;height:auto;display:block}
 .tutorial-farmer{position:absolute;inset:auto 0 0;margin:auto;height:97%;width:92%;object-fit:contain;object-position:center bottom;pointer-events:none}
 .tutorial-paper,.tutorial-folded{background:#f4e8ce}
@@ -254,9 +254,22 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .tutorial-paper-motion{position:relative;perspective:700px}
 .tutorial-paper-flap{position:absolute;z-index:10;top:50%;bottom:0;inset-inline:0;transform-origin:top center;background:linear-gradient(#e0cda4,#f5e8ce 24%,#f3e4c4);border:1px solid #bba689;border-radius:0 0 6px 6px;box-shadow:0 -2px 5px #71513030;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#tutorialOverlay{animation:none}}
+.intro024[data-art$=":clerk"] .intro024-center,.intro024[data-art$=":sword"] .intro024-center{padding-top:clamp(17px,8dvh,68px)}
+.intro024[data-art$=":black"] .intro024-center,.intro024[data-art$=":call"] .intro024-center{padding-top:clamp(16px,6dvh,50px)}
+.register-fold-stage{position:fixed;inset:0;z-index:15;pointer-events:none}
+.register-fold-packet{position:absolute;margin:0;perspective:900px}
+.register-fold-bottom,.register-fold-front,.register-fold-back{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.register-fold-bottom{border-radius:0 0 8px 8px;box-shadow:0 5px 17px #55381d32}
+.register-fold-top{position:absolute;inset:-100% 0 100%;transform-origin:center bottom;transform-style:preserve-3d}
+.register-fold-front,.register-fold-back{backface-visibility:hidden}
+.register-fold-front{border-radius:8px 8px 0 0}
+.register-fold-back{transform:rotateX(180deg);border-radius:0 0 8px 8px;background:linear-gradient(#e6d4ac,#f4e8ce 14%,#f0e0bf);border:1px solid #bba689;box-shadow:0 4px 14px #55381d38}
+.register-fold-packet .paper{position:absolute;left:0;width:100%;margin:0}
+.register-fold-submit{position:absolute;top:calc(100% + 16px);left:0;width:100%;pointer-events:auto}
+.register-fold-submit[hidden]{display:none}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
-const VERSION='0.2.17 · 첫 의뢰 튜토리얼', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
+const VERSION='0.2.18 · 신청서 및 첫 배정 연출', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
 const CHAR=[['ed','에드윈','검사',0,9,6,4,'성실함','왕국에서 이름을 알리고 싶다.','#7b553a','#7a7250'],['lin','리네','궁수',0,5,11,5,'독립적','가족의 빚을 갚기 위해 활을 들었다.','#9d5036','#506744'],['mel','멜라','성직자',0,4,5,11,'자비로움','변경 지역에 작은 신전을 세우고 싶다.','#c1ae75','#857d64'],['ron','론','도적',0,5,12,4,'기회주의','누구에게도 얽매이지 않는 삶을 원한다.','#352e2a','#5a5149'],['gar','가르트','용병',1,14,7,5,'냉소적','전쟁 중 헤어진 전우를 찾고 있다.','#a3a09a','#656d66'],['ila','일라','마법사',1,4,7,15,'탐구심','고대 유적의 비밀에 관심이 많다.','#b6b6b2','#526581'],['bor','보렌','기사',2,19,9,7,'정의로움','자신의 기사단을 되살리고 싶다.','#815735','#696d72'],['sia','시아','궁수',2,8,20,9,'신중함','미지의 숲을 탐사하고 싶다.','#463429','#536d53'],['els','엘시아','마법사',3,7,12,25,'자존심','추방당한 마법학파에 실력을 증명하고 싶다.','#d0c6b1','#50466c'],['dar','다렌','기사',4,32,20,14,'명예','왕국을 위협하는 마수를 토벌하고 싶다.','#70573d','#877a56'],['val','발렌','용병',5,42,28,21,'대담함','전설의 드래곤에게 도전하고 싶다.','#363d43','#72514b']];
 const ITEMS=[['rust','낡은 철검','right',2,0,16,0,'검사,기사,용병,도적'],['wood','나무 방패','left',0,3,20,0,'검사,기사,용병'],['leather','가죽 갑옷','body',0,4,30,0,''],['boots','가죽 장화','feet',1,1,18,0,''],['cap','가죽 모자','head',0,2,16,0,''],['bow','사냥용 활','two',5,0,45,0,'궁수'],['staff','나무 지팡이','two',5,1,42,0,'마법사,성직자'],['dag','철제 단검','hand',3,0,25,0,'도적,검사,용병'],['iron','철제 장검','right',7,0,85,1,'검사,기사,용병'],['helm','철제 투구','head',0,6,60,1,''],['chain','사슬 갑옷','body',0,9,110,1,''],['ring','은반지','acc',3,1,55,0,''],['great','강철 양손검','two',13,1,200,2,'검사,기사,용병'],['longbow','장궁','two',12,0,180,2,'궁수'],['arcane','비전 지팡이','two',15,2,230,2,'마법사,성직자'],['plate','강철 판금','body',0,18,330,3,''],['royal','왕실의 검','right',25,3,680,4,'검사,기사,용병'],['dragon','용린 갑옷','body',5,32,1400,5,'']];
 const QUESTS=[['약초 채집','채집',0,1,'성직자,마법사'],['농장 슬라임 퇴치','토벌',0,1,'검사,마법사,용병'],['가축 수색','수색',0,1,'궁수,도적'],['물품 운송','운송',0,1,'기사,검사'],['고블린 토벌','토벌',1,2,'검사,용병,마법사'],['북쪽 숲 늑대 퇴치','토벌',1,2,'궁수,검사'],['상인 경호','호위',1,2,'기사,용병'],['폐가 조사','조사',1,2,'도적,마법사'],['교역로 도적 토벌','토벌',2,3,'용병,궁수,검사'],['소규모 던전 토벌','던전',2,3,'기사,마법사,성직자'],['고블린 야영지 소탕','토벌',2,3,'검사,궁수,용병'],['성주: 도적단 소탕','토벌',3,4,'기사,용병,궁수'],['성주: 중형 던전 공략','던전',3,4,'기사,마법사,성직자'],['왕실: 국경 요새 방어','호위',4,5,'기사,용병,성직자'],['왕실: 거대 마수 토벌','토벌',4,5,'검사,마법사,궁수'],['왕실: 드래곤 토벌','토벌',5,6,'기사,마법사,성직자,궁수'],['왕실: 초대형 던전 원정','던전',5,6,'기사,마법사,성직자,도적']];
@@ -338,8 +351,8 @@ function paginateScreen(){
 function scheduleScreenLayout(){if(layoutFrame)cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;paginateScreen()});}
 window.addEventListener('resize',scheduleScreenLayout);window.visualViewport?.addEventListener('resize',scheduleScreenLayout);
 
-function render(){if(!S){$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" placeholder="길드 이름을 입력하세요" required><label for="playername024">신청인 이름</label><input id="playername024" maxlength="40" placeholder="이름을 입력하세요" required><fieldset><legend>성별</legend><div class="grid2"><label><input type="radio" name="gender024" value="male" required><span class="register0211-check" aria-hidden="true"></span><span>남성</span></label><label><input type="radio" name="gender024" value="female" required><span class="register0211-check" aria-hidden="true"></span><span>여성</span></label></div></fieldset><div id="registerError024" role="status"></div><button type="submit" class="wide line">신청서 제출</button></form><small>${VERSION}</small></div>`;return}if(S.prologue024?.active){renderIntro024();return;}let menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];let key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);if(key!==screenKey){screenKey=key;screenPage=0;} let body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();$('app').innerHTML=header()+`<main class="content ${tab==='guild'||tab==='desk'?'u212main':''}">${body}</main>`+(u212nav()||`<nav>${menus.map(([k,n,i])=>`<button class="${tab===k?'active':''}" onclick="navto('${k}')" ${tutorialTarget(k)?'data-guide':''} ${tab===k?'aria-current="page"':''}><b>${u216icon(k)}</b>${n}</button>`).join('')}</nav>`);paginateScreen();renderTutorialOverlay()}
-function start(){const f=$('register024'),name=$('guildname').value.trim(),player=$('playername024').value.trim(),gender=f.querySelector('input[name="gender024"]:checked')?.value;const p=validateProfile024(player,gender,name);if(!p){$('registerError024').textContent='이름과 길드명을 각각 1~20자로 입력하고 성별을 선택해 주세요.';return;}if(f.inert)return;f.inert=true;paperSound();paperMotion(f,false,()=>init(p.guildName,{name:p.name,gender:p.gender}));}
+function render(){if(!S){$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" placeholder="길드 이름을 입력하세요" required><label for="playername024">신청인 이름</label><input id="playername024" maxlength="40" placeholder="이름을 입력하세요" required><fieldset><legend>성별</legend><div class="grid2"><label><input type="radio" name="gender024" value="male" required><span class="register0211-check" aria-hidden="true"></span><span>남성</span></label><label><input type="radio" name="gender024" value="female" required><span class="register0211-check" aria-hidden="true"></span><span>여성</span></label></div></fieldset><div id="registerError024" role="status"></div><button type="submit" class="wide line">작성완료</button></form><small>${VERSION}</small></div>`;return}if(S.prologue024?.active){renderIntro024();return;}let menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];let key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);if(key!==screenKey){screenKey=key;screenPage=0;} let body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();$('app').innerHTML=header()+`<main class="content ${tab==='guild'||tab==='desk'?'u212main':''}">${body}</main>`+(u212nav()||`<nav>${menus.map(([k,n,i])=>`<button class="${tab===k?'active':''}" onclick="navto('${k}')" ${tutorialTarget(k)?'data-guide':''} ${tab===k?'aria-current="page"':''}><b>${u216icon(k)}</b>${n}</button>`).join('')}</nav>`);paginateScreen();renderTutorialOverlay()}
+function start(){const f=$('register024'),name=$('guildname').value.trim(),player=$('playername024').value.trim(),gender=f.querySelector('input[name="gender024"]:checked')?.value;const p=validateProfile024(player,gender,name);if(!p){$('registerError024').textContent='이름과 길드명을 각각 1~20자로 입력하고 성별을 선택해 주세요.';return;}if(f.inert)return;showFoldedApplication(f,p);}
 const G160_SHAPES={shield:'방패형',circle:'원형'};
 const G160_BG={black:['검정','#252529'],red:['붉은색','#932f35'],blue:['파란색','#233e70'],yellow:['노란색','#d6a62d']};
 const G160_FG={gold:['금색','#e3bd65'],silver:['은색','#c4ccd5'],black:['검정색','#252529'],red:['붉은색','#b73539'],yellow:['노란색','#f4d343'],green:['초록색','#43884b'],white:['흰색','#ffffff']};
@@ -448,7 +461,7 @@ function openFirstContract024(){
  const opened=document.querySelector('.u212contract');
  opened.inert=true;
  const stamp=opened.querySelector('button');stamp.disabled=true;
- paperMotion(opened,true,()=>{opened.inert=false;stamp.disabled=false;});
+ unfoldContract(opened,()=>{opened.inert=false;stamp.disabled=false;});
 }
 function founderGuide024(stage){const a=char(S.founder024),q=quest(S.firstQuest024);return hall(stage==='gear'?a:null)+'<div class="dialog"><b>'+esc(a.name)+'</b><br>'+(stage==='gear'?'첫 의뢰는 저에게 맡겨 주세요. 아까 창고에서 본 검과 갑옷을 빌려주실 수 있나요?':'검사는 첫 의뢰를 수행하러 떠났습니다.')+'</div><button class="wide primary line" onclick="'+(stage==='gear'?'navto(\'quests\')':'endDay()')+'">'+(stage==='gear'?'첫 의뢰 배정':'하루 마감')+'</button>';}
 function founderReady024(q,team){
@@ -463,11 +476,18 @@ function founderParty024(q){
   const ok=founderReady024(q,party);
   return `<p>${esc(q.title)}</p><div class="entry line"><div class="tutorial-avatar">${tutorialPortrait(a)}</div>
    <div class="grow"><b>${esc(a.name)} · E급 검사</b><br><small>종합 전력 ${power(a)} / ${q.need024}</small></div></div>
-   <p class="line ${ok?'good':'bad'}">${ok?'파견 준비 완료':'전력이 부족합니다.'}</p>
-   <div class="grid2 line"><button ${S.tutorialScene==='gear'?'data-guide':''} onclick="openTutorialGear()">장비창 열기</button>
+   <p class="line ${ok?'good':'bad'}">${ok?'파견 준비 완료':'전력이 부족해 파견을 확정할 수 없습니다.'}</p>
+   <div class="grid2 line"><button ${S.tutorialScene==='gear'?'data-guide':''} ${!ok&&!['gear','shortage'].includes(S.tutorialScene)?'disabled':''} onclick="openTutorialGear()">장비창 열기</button>
    <button class="primary" ${ok?'data-guide':'disabled'} onclick="dispatch(${q.id},false)">파견 확정</button></div>`;
  });
- if(!founderReady024(q,party)&&!['gear','shortage'].includes(S.tutorialScene))setTutorial('shortage');
+ if(!founderReady024(q,party)&&!['gear','shortage'].includes(S.tutorialScene)){
+  const assignment=modal,run=S,scene=S.tutorialScene;
+  setTimeout(()=>{
+   if(S===run&&modal===assignment&&S.tutorialScene===scene&&tab==='quests'&&!founderReady024(q,party)){
+    setTutorial('shortage');
+   }
+  },1600);
+ }
 }
 
 
@@ -585,7 +605,7 @@ function renderTutorialOverlay(){
  const scene=S.tutorialScene;
  if(scene==='officeStart'){
   const run=S;
-  setTimeout(()=>{if(S===run&&S.tutorialScene===scene)setTutorial('officeQuestion');},420);
+  setTimeout(()=>{if(S===run&&S.tutorialScene===scene)setTutorial('officeQuestion');},1150);
  }
  const line=tutorialLines[scene];
  const app=$('app');
@@ -632,18 +652,76 @@ function paperSound(){
  source.buffer=buffer;filter.type='bandpass';filter.frequency.value=1900;gain.gain.value=.14;
  source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start();
 }
-function paperMotion(paper,unfold,finish){
+function showFoldedApplication(form,profile){
+ const rect=form.getBoundingClientRect(),halfHeight=rect.height/2;
+ const stage=document.createElement('div');
+ stage.className='register-fold-stage';
+ const packet=document.createElement('div');
+ packet.className='register-fold-packet register024';
+ Object.assign(packet.style,{left:rect.left+'px',top:rect.top+halfHeight+'px',width:rect.width+'px',height:halfHeight+'px'});
+ function copyPaper(offset){
+  const copy=form.cloneNode(true);
+  copy.removeAttribute('id');
+  copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  copy.inert=true;
+  copy.setAttribute('aria-hidden','true');
+  Object.assign(copy.style,{top:offset+'px',height:rect.height+'px'});
+  return copy;
+ }
+ const bottom=document.createElement('div');
+ bottom.className='register-fold-bottom';
+ bottom.append(copyPaper(-halfHeight));
+ const flap=document.createElement('div');
+ flap.className='register-fold-top';
+ const front=document.createElement('div');
+ front.className='register-fold-front';
+ front.append(copyPaper(0));
+ const back=document.createElement('div');
+ back.className='register-fold-back';
+ flap.append(front,back);
+ const submit=document.createElement('button');
+ submit.type='button';
+ submit.className='primary register-fold-submit';
+ submit.textContent='제출하기';
+ submit.hidden=true;
+ submit.addEventListener('click',()=>{
+  if(submit.disabled)return;
+  submit.disabled=true;
+  stage.remove();
+  sound('click');
+  init(profile.guildName,{name:profile.name,gender:profile.gender});
+ });
+ packet.append(bottom,flap,submit);
+ stage.append(packet);
+ $('app').append(stage);
+ form.inert=true;
+ form.style.visibility='hidden';
+ paperSound();
+ const destination=(stage.clientHeight-halfHeight)/2;
+ const shift=destination-(rect.top+halfHeight-stage.getBoundingClientRect().top);
+ const finish=()=>{
+  packet.style.transform='translateY('+shift+'px)';
+  flap.style.transform='rotateX(-180deg)';
+  submit.hidden=false;
+  submit.focus();
+ };
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+ const timing={duration:520,easing:'cubic-bezier(.35,.05,.25,1)'};
+ Promise.all([
+  packet.animate([{transform:'translateY(0)'},{transform:'translateY('+shift+'px)'}],timing).finished,
+  flap.animate([{transform:'rotateX(0)'},{transform:'rotateX(-180deg)'}],timing).finished
+ ]).then(finish,finish);
+}
+function unfoldContract(paper,finish){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
  const flap=document.createElement('div');
  flap.className='tutorial-paper-flap';
  paper.append(flap);
  paper.classList.add('tutorial-paper-motion');
- const folded={transform:'rotateX(179deg)'},flat={transform:'rotateX(0deg)'};
- const animation=flap.animate(unfold?[folded,flat]:[flat,folded],{duration:360,easing:'ease-in-out',fill:'forwards'});
- animation.finished.then(()=>{
-  if(unfold){flap.remove();paper.classList.remove('tutorial-paper-motion');finish();return;}
-  return paper.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-30px)',opacity:0}],{duration:160,fill:'forwards'}).finished.then(finish,finish);
- },finish);
+ const animation=flap.animate([{transform:'rotateX(179deg)'},{transform:'rotateX(0deg)'}],
+  {duration:360,easing:'ease-in-out'});
+ const done=()=>{flap.remove();paper.classList.remove('tutorial-paper-motion');finish();};
+ animation.finished.then(done,done);
 }
 
 if(document.fonts){document.fonts.ready.then(()=>{if(S&&!S.prologue024?.active)scheduleScreenLayout()}).catch(()=>{});document.fonts.addEventListener?.('loadingdone',()=>{if(S&&!S.prologue024?.active)scheduleScreenLayout()});}
