@@ -602,9 +602,10 @@ function selectTutorialGear(slot){
  S.tutorialGearSlot=slot;save();render();
 }
 const tutorialLines={
- officeQuestion:['neutral','여기는…?','여기가 길드 사무실이야','officeAwkward'],
- officeAwkward:['awkward','아하하… 처음부터 완벽할 수는 없죠.','계속','officeTogether'],
- officeTogether:['neutral','그래도 우리 길드잖아요. 여기서부터 같이 해 봐요.','계속','officeVisitor'],
+ officeQuestion:['neutral','설마… 여기가 길드 사무실이에요?','네. 여기에요.','officeAwkward'],
+ officeAwkward:['awkward','아하하! 처음부터 모든 게 완벽할 순 없죠. 안 그래요?','계속','officeTogether'],
+ officeTogether:['neutral','조금 낡긴 했지만, 청소하고 정리하면 제법 그럴듯해지겠어요!','계속','officeHope'],
+ officeHope:['neutral','의뢰도 많이 받고, 모험가들도 늘어나면 언젠가는 더 멋진 사무실로 옮길 수 있겠죠?','계속','officeVisitor'],
  officeVisitor:['neutral','어, 밖에 누가 와 있는 것 같아요. 제가 나가 볼게요. 길드장님은 창구에서 기다려 주세요.','계속','goDesk'],
  counter:['neutral','저기 놓인 의뢰서를 받으시면 돼요. 내용을 확인하고 길드 도장을 찍으면 접수가 끝나요.','계속','farmer'],
  stamped:['happy','우리 길드의 첫 임무네요! 이 의뢰, 저한테 맡겨 주세요.','계속','goQuests'],
