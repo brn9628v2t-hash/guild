@@ -290,6 +290,16 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .u212desk .u212personlabel,.u212desk .u212infotouch{z-index:3}
 .tutorial-dialog button+button{margin-top:4px}
 
+/* Counter is a modal scene layered over the current game screen. */
+.desk-overlay{position:fixed;inset:0;z-index:15;display:flex;justify-content:center;overflow:hidden;background:rgba(0,0,0,.72)}
+.desk-overlay-inner{position:relative;width:min(100%,780px);height:100dvh;box-sizing:border-box;padding:clamp(10px,2vh,20px);padding-top:max(56px,calc(env(safe-area-inset-top) + 50px));padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.desk-overlay-close{position:absolute;top:max(8px,env(safe-area-inset-top));right:14px;z-index:8;width:42px;height:42px;border-radius:50%;padding:0!important;background:#f8f2e7;color:#514131;border:1px solid #c7b08e;font-size:29px;line-height:1}
+.desk-overlay .u212desk{height:100%;width:100%;min-height:0;gap:10px}
+.desk-overlay .u212desk .u212stage{background:transparent;border-color:transparent}
+.desk-overlay .u212desk .u212contract{background:#fffaf0f2}
+.desk-overlay .u212speech{position:absolute;top:5%;left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:11px 15px;border:1px solid #c8b28c;border-radius:13px;background:#fffbf1;color:#493a29;font-size:clamp(14px,3.5vw,18px);line-height:1.4;box-shadow:0 4px 14px #0004}
+.desk-overlay .u212speech strong{display:block;margin-bottom:3px;color:#78603b;font-size:.82em}
+.desk-overlay .u212speech:after{bottom:-9px;left:calc(50% - 8px);width:16px;height:10px;clip-path:polygon(0 0,100% 0,50% 100%)}
 /* The backdrop and foreground desk are shared by every visitor. */
 .u212desk.u212screen{gap:6px}
 .u212desk .u212stage{flex:0 0 clamp(130px,calc(50dvh - 64px),520px);max-height:none!important}
@@ -319,13 +329,13 @@ header.guild-summary.guild-centered{display:grid;grid-template-columns:minmax(0,
 .header-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.header-tools .gold{overflow-wrap:anywhere;white-space:normal;text-align:right;line-height:1.1}.settings-shortcut{flex:none;width:36px;min-height:40px;padding:0;font-size:21px;line-height:1}#tutorialOverlay>.settings-shortcut{position:absolute;top:max(6px,env(safe-area-inset-top));right:10px}#gameSettings{color:var(--ink);width:min(calc(100% - 24px),490px);margin:auto}#gameSettings::backdrop{background:#44372988}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
-const VERSION='0.2.43 · 귀환 보고 정산 흐름', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
+const VERSION='0.2.44 · 창구 오버레이 전환', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
 const CHAR=[['ed','에드윈','검사',0,9,6,4,'성실함','왕국에서 이름을 알리고 싶다.','#7b553a','#7a7250'],['lin','리네','궁수',0,5,11,5,'독립적','가족의 빚을 갚기 위해 활을 들었다.','#9d5036','#506744'],['mel','멜라','성직자',0,4,5,11,'자비로움','변경 지역에 작은 신전을 세우고 싶다.','#c1ae75','#857d64'],['ron','론','도적',0,5,12,4,'기회주의','누구에게도 얽매이지 않는 삶을 원한다.','#352e2a','#5a5149'],['gar','가르트','용병',1,14,7,5,'냉소적','전쟁 중 헤어진 전우를 찾고 있다.','#a3a09a','#656d66'],['ila','일라','마법사',1,4,7,15,'탐구심','고대 유적의 비밀에 관심이 많다.','#b6b6b2','#526581'],['bor','보렌','기사',2,19,9,7,'정의로움','자신의 기사단을 되살리고 싶다.','#815735','#696d72'],['sia','시아','궁수',2,8,20,9,'신중함','미지의 숲을 탐사하고 싶다.','#463429','#536d53'],['els','엘시아','마법사',3,7,12,25,'자존심','추방당한 마법학파에 실력을 증명하고 싶다.','#d0c6b1','#50466c'],['dar','다렌','기사',4,32,20,14,'명예','왕국을 위협하는 마수를 토벌하고 싶다.','#70573d','#877a56'],['val','발렌','용병',5,42,28,21,'대담함','전설의 드래곤에게 도전하고 싶다.','#363d43','#72514b']];
 const ITEMS=[['rust','낡은 철검','right',2,0,16,0,'검사,기사,용병,도적'],['wood','나무 방패','left',0,3,20,0,'검사,기사,용병'],['leather','가죽 갑옷','body',0,4,30,0,''],['boots','가죽 장화','feet',1,1,18,0,''],['cap','가죽 모자','head',0,2,16,0,''],['bow','사냥용 활','two',5,0,45,0,'궁수'],['staff','나무 지팡이','two',5,1,42,0,'마법사,성직자'],['dag','철제 단검','hand',3,0,25,0,'도적,검사,용병'],['iron','철제 장검','right',7,0,85,1,'검사,기사,용병'],['helm','철제 투구','head',0,6,60,1,''],['chain','사슬 갑옷','body',0,9,110,1,''],['ring','은반지','acc',3,1,55,0,''],['great','강철 양손검','two',13,1,200,2,'검사,기사,용병'],['longbow','장궁','two',12,0,180,2,'궁수'],['arcane','비전 지팡이','two',15,2,230,2,'마법사,성직자'],['plate','강철 판금','body',0,18,330,3,''],['royal','왕실의 검','right',25,3,680,4,'검사,기사,용병'],['dragon','용린 갑옷','body',5,32,1400,5,'']];
 const QUESTS=[['약초 채집','채집',0,1,'성직자,마법사'],['농장 슬라임 퇴치','토벌',0,1,'검사,마법사,용병'],['가축 수색','수색',0,1,'궁수,도적'],['물품 운송','운송',0,1,'기사,검사'],['고블린 토벌','토벌',1,2,'검사,용병,마법사'],['북쪽 숲 늑대 퇴치','토벌',1,2,'궁수,검사'],['상인 경호','호위',1,2,'기사,용병'],['폐가 조사','조사',1,2,'도적,마법사'],['교역로 도적 토벌','토벌',2,3,'용병,궁수,검사'],['소규모 던전 토벌','던전',2,3,'기사,마법사,성직자'],['고블린 야영지 소탕','토벌',2,3,'검사,궁수,용병'],['성주: 도적단 소탕','토벌',3,4,'기사,용병,궁수'],['성주: 중형 던전 공략','던전',3,4,'기사,마법사,성직자'],['왕실: 국경 요새 방어','호위',4,5,'기사,용병,성직자'],['왕실: 거대 마수 토벌','토벌',4,5,'검사,마법사,궁수'],['왕실: 드래곤 토벌','토벌',5,6,'기사,마법사,성직자,궁수'],['왕실: 초대형 던전 원정','던전',5,6,'기사,마법사,성직자,도적']];
 const GDEF=[['wolf','은빛 늑대',0,'공격적',0],['axe','강철 도끼',1,'용병 중심',0],['lion','황금 사자',2,'귀족 후원',1],['sun','백야 기사단',3,'명예 중시',1],['raven','검은 까마귀',4,'실리 중시',2],['crown','황금 왕관',5,'왕실 계약',2]];
 const $=x=>document.getElementById(x), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), pick=a=>a[rnd(0,a.length-1)], money=n=>Math.round(n).toLocaleString('ko-KR')+' G', region=r=>r<2?0:r<4?1:2, rest=()=>S.day%5===0, date=()=>`${Math.floor((S.day-1)/240)+1}년 ${Math.floor((S.day-1)%240/20)+1}월 ${(S.day-1)%20+1}일`, id=()=>++S.seq;
-let S=null,tab='guild',sub='open',sel='ed',modal=null,party=[],audioCtx=null,toastTimer,muted=false;
+let S=null,tab='guild',sub='open',sel='ed',modal=null,party=[],audioCtx=null,toastTimer,muted=false,deskOverlayOpen=false;
 function audio(){if(muted)return null;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!audioCtx||audioCtx.state==='closed')audioCtx=new A();if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});return audioCtx}catch{return null}}
 function sound(type='click'){const a=audio();if(!a)return;try{const t=a.currentTime;const tones={click:[350],stamp:[120,80],coin:[650,900,1200],success:[440,554,660],fail:[240,170],day:[330,440]}[type]||[350];tones.forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain(),s=t+i*.075,d=type==='stamp'?.07:.09;o.type=type==='stamp'?'triangle':'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(type==='click'?.025:.07,s+.008);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.01)})}catch{}}
 let audioReturnPending=false;const audioIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -362,10 +372,22 @@ function art(a){let hair=a?.hair||'#56483a',cloth=a?.cloth||'#75664a',skin=a?.id
 }
 function portrait(a,large=false){return `<img class="portrait ${large?'large':''}" alt="${esc(a.name||'방문객')}" src="${characterImage(a)}">`}
 function hall(person=null){return `<div class="scene"><svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges"><rect width="360" height="150" fill="#c8b18b"/><rect y="10" width="360" height="87" fill="#e4d0a6"/><path d="M0 16h360M0 37h360M0 59h360M0 81h360" stroke="#c9b288" stroke-width="2"/><path d="M20 0v105M125 0v105M245 0v105M340 0v105" stroke="#94734f" stroke-width="9"/><path d="M20 0v105M125 0v105M245 0v105M340 0v105" stroke="#ad8960" stroke-width="3"/><rect y="0" width="360" height="13" fill="#a17d55"/><path d="M0 105h360v45H0z" fill="#d0af81"/><path d="M20 150l72-45m15 45 35-45m55 45-5-45m94 45-46-45" stroke="#b89a70" stroke-width="2"/><rect x="140" y="21" width="85" height="63" fill="#9a794e"/><rect x="145" y="26" width="75" height="53" fill="#bca274"/>${[[151,31,15,19],[172,32,18,23],[197,30,17,20],[155,55,23,17],[187,58,20,15]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f6e7bd"/><path d="M${x+3} ${y+5}h${w-6}m-${w-6} 4h${w-8}" stroke="#9c8056"/>`).join('')}<rect x="31" y="28" width="75" height="57" fill="#9a764c"/><rect x="35" y="30" width="67" height="50" fill="#9db7aa"/><rect x="39" y="34" width="59" height="42" fill="#c6e0e1"/><path d="M68 32v47M37 54h64" stroke="#ab885e" stroke-width="4"/><path d="M40 66l15-16 14 14 12-12 15 13v11H40z" fill="#a2b58a"/><path d="M255 32h65v5h-65zm0 27h65v5h-65z" fill="#a28257"/><path d="M261 16h9v16h-9zm12 4h7v12h-7zm9-8h8v20h-8zm20 10h12v10h-12z" fill="#b08758"/><path d="M261 44h12v15h-12zm18 4h8v11h-8zm20-8h10v19h-10z" fill="#84916a"/><rect x="0" y="117" width="360" height="33" fill="#b78d5a"/><rect x="0" y="111" width="360" height="10" fill="#d9b480"/><rect x="0" y="121" width="360" height="3" fill="#a17c4f"/><path d="M20 130h320M20 141h320" stroke="#c29b67"/><path d="M32 110h55l7-7H43z" fill="#f2dfae"/><path d="M46 106h32m-32 3h22" stroke="#9b7d52"/><rect x="293" y="105" width="15" height="6" fill="#805c40"/><rect x="297" y="96" width="8" height="10" fill="#a97b5e"/><path d="M18 58h4v10h-4zM337 58h4v10h-4z" fill="#b78f4d"/><path d="M20 48l4 11h-8zM339 48l4 11h-8z" fill="#eac47a"/><path d="M20 52l12 25H8zM339 52l12 25h-24z" fill="#f1c579" opacity=".09"/></svg>${person?`<img class="person" alt="${esc(person.name||'방문객')}" src="${characterImage(person)}" onclick="personInfo()">`:''}<div class="placard">${person?'방문객 응대 · 인물을 누르면 정보 확인':'변경 마을 · 길드 접수처'}</div></div>`}
-function openModal(title,fn){modal={title,fn};redrawModal()}function redrawModal(){if(!modal)return;$('pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">닫기</button><h2 style="margin-bottom:14px">${esc(modal.title)}</h2>${modal.fn()}</div></div>`}function closeModal(){modal=null;$('pop').innerHTML=''}function navto(t){if(tutorialTabLocked(t))return;if(t==='advs'){rosterMember=null;rosterGroup='owned'}if(S.tutorialScene==='goDesk'&&t==='desk'){tab=t;setTutorial('firstPaper');return;}
-if(S.tutorialScene==='goQuests'&&t==='quests'){tab=t;sub='open';setTutorial('assign');return;}
-if(S.tutorialScene==='goGuildEndDay'&&t==='guild'){tab='guild';sub='open';S.tutorialScene='endDay';save();render();document.querySelector('.u213dock button.primary')?.focus();return;}
-tab=t;sub='open';sound();save();render();window.scrollTo(0,0)}function metric(n,v){return `<div class="metric"><small>${n}</small><strong>${v}</strong></div>`}function bulletinAvailable(){
+function openModal(title,fn){modal={title,fn};redrawModal()}function redrawModal(){if(!modal)return;$('pop').innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">닫기</button><h2 style="margin-bottom:14px">${esc(modal.title)}</h2>${modal.fn()}</div></div>`}function closeModal(){modal=null;$('pop').innerHTML=''}function navto(t){
+ if(t==='desk'){
+  if(deskOverlayOpen){closeDeskOverlay();return;}
+  if(tutorialTabLocked(t))return;
+  deskOverlayOpen=true;
+  if(S.tutorialScene==='goDesk')S.tutorialScene='firstPaper';
+  save();render();return;
+ }
+ if(tutorialTabLocked(t))return;
+ deskOverlayOpen=false;
+ if(t==='advs'){rosterMember=null;rosterGroup='owned'}
+ if(S.tutorialScene==='goQuests'&&t==='quests'){tab=t;sub='open';setTutorial('assign');return;}
+ if(S.tutorialScene==='goGuildEndDay'&&t==='guild'){tab='guild';sub='open';S.tutorialScene='endDay';save();render();document.querySelector('.u213dock button.primary')?.focus();return;}
+ tab=t;sub='open';sound();save();render();window.scrollTo(0,0)
+}
+function metric(n,v){return `<div class="metric"><small>${n}</small><strong>${v}</strong></div>`}function bulletinAvailable(){
  return (S.bulletinIssueDay ?? (S.day>=6?6:0))>0;
 }
 function unreadBulletin(type){
@@ -509,7 +531,19 @@ function animateDeskVisitors(previous){
  }
  if(arriving)walk(arriving,false,previous?700:0);
 }
-function render(){const previousClient=document.querySelector('.u212stage [data-client]');if(!S){$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" placeholder="길드 이름을 입력하세요" required><label for="playername024">신청인 이름</label><input id="playername024" maxlength="40" placeholder="이름을 입력하세요" required><fieldset><legend>성별</legend><div class="grid2"><label><input type="radio" name="gender024" value="male" required><span class="register0211-check" aria-hidden="true"></span><span>남성</span></label><label><input type="radio" name="gender024" value="female" required><span class="register0211-check" aria-hidden="true"></span><span>여성</span></label></div></fieldset><div id="registerError024" role="status"></div><button type="submit" class="wide line">작성완료</button></form><small>${VERSION}</small></div>`;return}if(S.prologue024?.active){renderIntro024();return;}let menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];let key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);if(key!==screenKey){screenKey=key;screenPage=0;} let body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();$('app').innerHTML=header()+`<main class="content ${tab==='guild'||tab==='desk'?'u212main':''}">${body}</main>`+(u212nav()||`<nav>${menus.map(([k,n,i])=>`<button class="${tab===k?'active':''}" onclick="navto('${k}')" ${tutorialTarget(k)?'data-guide':''} ${tutorialTabLocked(k)?'disabled':''} ${tab===k?'aria-current="page"':''}><b>${u216icon(k)}</b>${n}</button>`).join('')}</nav>`);paginateScreen();animateDeskVisitors(previousClient);renderTutorialOverlay()}
+function render(){
+ if(tab==='desk'){tab='guild';deskOverlayOpen=true;}
+ const previousClient=document.querySelector('.u212stage [data-client]');
+ if(!S){deskOverlayOpen=false;$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" placeholder="길드 이름을 입력하세요" required><label for="playername024">신청인 이름</label><input id="playername024" maxlength="40" placeholder="이름을 입력하세요" required><fieldset><legend>성별</legend><div class="grid2"><label><input type="radio" name="gender024" value="male" required><span class="register0211-check" aria-hidden="true"></span><span>남성</span></label><label><input type="radio" name="gender024" value="female" required><span class="register0211-check" aria-hidden="true"></span><span>여성</span></label></div></fieldset><div id="registerError024" role="status"></div><button type="submit" class="wide line">작성완료</button></form><small>${VERSION}</small></div>`;return}
+ if(S.prologue024?.active){deskOverlayOpen=false;renderIntro024();return;}
+ const menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];
+ const key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);
+ if(key!==screenKey){screenKey=key;screenPage=0;}
+ const body=({guild:dashboard,desk,advs,quests,region:regionUI})[tab]();
+ const nav=u212nav()||`<nav>${menus.map(([k,n,i])=>`<button class="${tab===k||k==='desk'&&deskOverlayOpen?'active':''}" onclick="navto('${k}')" ${tutorialTarget(k)?'data-guide':''} ${tutorialTabLocked(k)?'disabled':''} ${tab===k||k==='desk'&&deskOverlayOpen?'aria-current="page"':''}><b>${u216icon(k)}</b>${n}</button>`).join('')}</nav>`;
+ $('app').innerHTML=header()+`<main class="content ${tab==='guild'||tab==='desk'?'u212main':''}">${body}</main>`+nav+(deskOverlayOpen?deskOverlayMarkup():'');
+ paginateScreen();animateDeskVisitors(previousClient);renderTutorialOverlay();
+}
 function start(){const f=$('register024'),name=$('guildname').value.trim(),player=$('playername024').value.trim(),gender=f.querySelector('input[name="gender024"]:checked')?.value;const p=validateProfile024(player,gender,name);if(!p){$('registerError024').textContent='이름과 길드명을 각각 1~20자로 입력하고 성별을 선택해 주세요.';return;}if(f.inert)return;showFoldedApplication(f,p);}
 const G160_SHAPES={shield:'방패형',circle:'원형'};
 const G160_BG={black:['검정','#252529'],red:['붉은색','#932f35'],blue:['파란색','#233e70'],yellow:['노란색','#d6a62d']};
@@ -725,7 +759,7 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
    `<button class="primary small tutorial-stamp" data-guide onclick="acceptQ(${q.id})">도장 찍기</button>`:
    '<div class="tutorial-folded"><button class="wide" data-guide onclick="openFirstContract024()">의뢰서 펼치기</button></div>';
  }
- else if(k==='counter'){panel=u212title('의뢰 접수 창구');}
+ else if(k==='counter'){const line=tutorialLines[S.tutorialScene];who=S.tutorialScene.startsWith('farmer')?'농장주':char(S.founder024).name;speech=line?.[1]||'';panel=u212title('의뢰 접수 창구')+(line?'<button class="wide primary line" onclick="nextTutorial(S.tutorialScene)">'+esc(line[2])+'</button>':'');}
  else if(k==='client'){person=client();who=q.client;label=q.client;info=(S.visits+1)+'/4번째 방문객';speech=q.title+' 의뢰를 맡기고 싶습니다. 이 정도 보상이면 가능하겠습니까?';panel=u212title(q.title,money(q.price))+u212pair('확인된 정보',[R[q.asked?q.actual:q.rank]+'급 · '+q.days+'일',REG[q.reg],'마감 '+q.deadline+'일'],q.asked?'조사 결과':'미확인 정보',[q.asked?(q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음'):'숨은 위험 미조사','협상 '+q.tries+'/2회'],!q.asked);}
  else if(k==='hire'||k==='first'){person=a;who=a.name;label=a.name;info=R[a.rank]+'급 '+a.job;speech=k==='first'?'제가 첫 번째 소속 모험가가 되어도 될까요? 서로 도우면서 성장해 나가는 겁니다.':'새로운 길드를 찾고 있습니다. '+a.story+' 조건을 제안해 주시겠습니까?';panel=u212title('모험가 영입 계약',k==='first'?'무료':money(10+a.rank*18))+u212pair('모험가 정보',[R[a.rank]+'급 '+a.job,'전력 '+power(a),a.trait],'계약 조건',['모험가 몫 '+(v.share||70)+'%','길드 몫 '+(100-(v.share||70))+'%',k==='first'?'창립 멤버':'계약금 '+money(10+a.rank*18)]);}
  else if(k==='gear'&&S.tutorialScene==='stamped'){panel=u212title(quest(S.firstQuest024).title,money(quest(S.firstQuest024).price))+'<div class="tutorial-imprint" aria-label="길드 문양 인영">'+guild160SVG(S.emblem)+'</div>';}
@@ -735,7 +769,7 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
  const clientMenu=k==='client';
  const clientPanel=clientMenu?u212clientPanel(q)+'<div class="u212choice-row"><button onclick="acceptQ('+q.id+')">의뢰 수락</button><button onclick="declineDeskClient()">거절</button></div>':panel;
  const menu=clientMenu?'<div class="u212interaction"><div class="u212menulist" role="group" aria-label="의뢰 응대 메뉴"><button type="button" aria-pressed="'+((S.deskAction||'question')==='question')+'" onclick="u212selectDeskAction(\'question\')">질문</button><button type="button" aria-pressed="'+(S.deskAction==='negotiate')+'" onclick="u212selectDeskAction(\'negotiate\')">협상</button></div><div class="u212contract">'+clientPanel+'</div></div>':'<div class="u212contract '+(k==='tutorial'&&q.read024?'tutorial-paper':'')+'">'+panel+'</div>';
- return '<div class="u212screen u212desk">'+'<div class="u212stage">'+receptionStage(k,person) +(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+esc(speech)+'</div>':'')+menu+'</div>';
+ return '<div class="u212screen u212desk">'+'<div class="u212stage">'+receptionStage(k,person)+(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+esc(speech)+'</div>':'')+(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+menu+'</div>';
 }
 const farmerPortrait='assets/characters/npc/farmer/neutral.webp';
 function receptionDialogue(scene){
@@ -748,16 +782,17 @@ function receptionStage(kind,person){
   npc='<img class="reception-npc" data-client="tutorial-farmer" src="'+farmerPortrait+'" alt="농장주">';
  }else if(receptionDialogue(scene)){
   const founder=char(S.founder024);
-  npc=tutorialPortrait(founder).replace('<img ','<img class="reception-npc" ');
+  npc=tutorialPortrait(founder).replace('<img ','<img class="reception-npc" data-client="tutorial-founder" ');
  }else if(person&&person.guild!=='player'){
   npc='<img class="reception-npc" '+(kind==='client'?'data-client="'+S.day+'-'+S.visits+'-'+S.visitor.qid+'" ':'')+'src="'+characterImage(person)+'" alt="'+esc(person.name)+'" onclick="u212person()">';
  }
- return '<img class="reception-layer reception-bg" src="assets/story/guild_office_reception_bg.webp" alt="">'+npc+
-  '<img class="reception-layer reception-desk" src="assets/story/guild_office_reception_desk.webp" alt="">';
+ return npc+'<img class="reception-layer reception-desk" src="assets/story/guild_office_reception_desk.webp" alt="">';
 }
 function u212person(){let x=u212context();if(x.k==='gear'){let a=x.a;openModal('인물 정보',()=>portrait(a,true)+'<h3>'+esc(a.name)+' · '+R[a.rank]+'급 '+esc(a.job)+'</h3><p>'+esc(a.trait)+' · '+esc(a.story)+'</p><p>전력 '+power(a)+'</p>');return;}personInfo();}
 function u212haggle(){let q=u212context().q;if(!q||q.tries>=2)return;openModal('보상 협상',()=>'<p>현재 보상 <b class="gold">'+money(q.price)+'</b></p><div class="grid2 line"><button onclick="closeModal();haggle('+q.id+',10)">보상 +10% 제안</button><button onclick="closeModal();haggle('+q.id+',20)">보상 +20% 제안</button></div>')}
 function u212share(){let x=u212context();if(x.k!=='hire')return;openModal('보상 분배율',()=>'<p>모험가 몫 <b id="shareval">'+x.v.share+'%</b></p><input aria-label="모험가 몫" type="range" min="60" max="90" step="5" value="'+x.v.share+'" oninput="S.visitor.share=+this.value;document.getElementById(\'shareval\').textContent=this.value+\'%\';save();render()"><p>60% ~ 90% · 5% 단위</p><button class="primary wide line" onclick="closeModal();render()">확인</button>')}
+function deskOverlayMarkup(){return '<section class="desk-overlay" role="dialog" aria-modal="true" aria-label="창구"><div class="desk-overlay-inner"><button type="button" class="desk-overlay-close" aria-label="창구 닫기" onclick="closeDeskOverlay()">×</button>'+u212desk()+'</div></section>'}
+function closeDeskOverlay(){deskOverlayOpen=false;save();render()}
 function u212nav(){return '';}
 
 dashboard=u212guild;
@@ -809,19 +844,14 @@ function nextTutorial(scene){
  if(scene==='farewell'){tab='quests';sub='active';S.tutorialScene='goGuildEndDay';save();render();document.querySelector('nav [data-guide]')?.focus();return;}
  if(scene==='returnClaim'){const report=S.reports.find(r=>r.qid===S.tutorialReturnQuest&&r.tutorialRewardPending&&!r.paid);if(report){gain(report.gold||65,'첫 의뢰 보수');report.paid=true;report.tutorialRewardPending=false;report.read=true;const q=quest(report.qid);if(q)q.paid=true;}S.tutorialScene='returnThanks';save();renderTutorialOverlay();return;}
  if(scene==='returnThanks'){S.tutorial024='done';S.tutorialScene='';S.tutorialReturnQuest=null;save();render();return;}
- if(scene==='officeEncourage'&&next==='counter'){tab='desk';S.tutorialScene=next;save();render();return;}
- if(tutorialLines[next]){
-  if(scene==='counterInvite'){
-   const npc=document.querySelector('.reception-npc');
-   if(npc){npc.src=farmerPortrait;npc.alt='농장주';npc.dataset.client='tutorial-farmer';animateDeskVisitors(null);}
-  }
-  S.tutorialScene=next;
-  save();
-  renderTutorialOverlay();
- }else{
-  setTutorial(next);
-  if(modal)redrawModal();
+ if(scene==='officeEncourage'&&next==='counter'){tab='guild';deskOverlayOpen=true;S.tutorialScene=next;save();render();return;}
+ if(receptionDialogue(scene)){
+  S.tutorialScene=next;save();render();
+  if(scene==='farmerRequest')document.querySelector('.tutorial-folded button')?.focus();
+  return;
  }
+ if(tutorialLines[next]){S.tutorialScene=next;save();renderTutorialOverlay();}
+ else{setTutorial(next);if(modal)redrawModal();}
  if(scene==='farmerRequest')document.querySelector('.tutorial-folded button')?.focus();
  if(scene==='stamped')document.querySelector('nav [data-guide]')?.focus();
 }
@@ -842,6 +872,7 @@ function renderTutorialOverlay(){
    renderTutorialOverlay();
   }},1150);
  }
+ if(receptionDialogue(scene)){const app=$('app');app.inert=false;$('pop').inert=false;$('tutorialOverlay')?.remove();return;}
  const line=tutorialLines[scene],app=$('app');
  let overlay=$('tutorialOverlay');
  app.inert=!!line;
