@@ -22,7 +22,7 @@ nav button{color:#756a56}nav button.active{background:#e3e9d6;color:#3a5435}
 .portrait{background:#e9e2d3;border-color:#cfc1a4}
 .tabs .active{background:#e1e7d3;color:#354f32;border-color:#94a17f}
 .log{color:#5f594a;border-color:#e0d6c2}
-.overlay{background:#44372988}.modal{background:#fffbf2;border-color:#bdab89;box-shadow:0 20px 60px #3a2c2638}
+.overlay{background:#443729b3}.modal{background:#fffbf2;border-color:#bdab89;box-shadow:0 20px 60px #3a2c2638}
 .toast{background:#f6e9cc;border-color:#bba06d;color:#533d24;box-shadow:0 4px 15px #49392424}
 .warning{background:#f7ead3;border-color:#b98b45;color:#75501e}
 .badge{background:#e0e9d5;color:#3b5d39}
@@ -65,7 +65,7 @@ nav button{min-height:48px}
 /* v0.1.60 — Guild heraldry */
 .guild160-open{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5px 9px;border:1px solid #ab9267;border-radius:5px;background:#f2e5c8;color:#51391f;font:inherit;cursor:pointer;box-sizing:border-box}
 .guild160-open svg{width:34px;height:34px;flex:none}
-.guild160-overlay{position:absolute;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#17110dd9;padding:8px;box-sizing:border-box}
+.guild160-overlay{position:absolute;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#17110de8;padding:8px;box-sizing:border-box}
 .guild160-card{width:min(100%,440px);max-height:100%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:#e9d9b7;color:#513d28;border:1px solid #a68a5b;border-radius:9px;padding:10px;box-shadow:0 8px 30px #0008;font:13px sans-serif;text-align:left;display:flex;flex-direction:column;gap:7px}
 .guild160-card h2{font-size:17px;text-align:center;margin:0;color:#5b432a}
 .guild160-preview{display:flex;align-items:center;justify-content:center;gap:14px;background:#f5e9d0;border:1px solid #c4ad82;border-radius:6px;padding:4px}
@@ -235,7 +235,7 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 @media(max-width:360px){.u212head .title{font-size:16px}.u212head .gold{font-size:20px!important}nav button{font-size:12px}}
 @media(max-height:650px){.u212speech{font-size:14px;padding:4px 7px}.u212speech strong{font-size:15px}.u213dock .u216icon{width:19px;height:19px}}
 
-#tutorialOverlay{position:fixed;inset:0;z-index:1001;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 12px max(16px,env(safe-area-inset-bottom));animation:tutorial-fade .18s ease-out}
+#tutorialOverlay{position:fixed;inset:0;z-index:1001;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 12px max(16px,env(safe-area-inset-bottom));animation:tutorial-fade .18s ease-out}
 @keyframes tutorial-fade{from{opacity:0}to{opacity:1}}
 #tutorialOverlay>img{width:min(94%,460px);min-height:0;height:min(61dvh,640px);object-fit:contain;object-position:center bottom}
 .tutorial-dialog{width:min(100%,460px);min-height:clamp(230px,30dvh,330px);background:var(--panel);display:flex;flex-direction:column;gap:8px}
@@ -291,7 +291,7 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .tutorial-dialog button+button{margin-top:4px}
 
 /* Counter is a modal scene layered over the current game screen. */
-.desk-overlay{position:fixed;inset:0;z-index:15;display:flex;justify-content:center;overflow:hidden;background:rgba(0,0,0,.72)}
+.desk-overlay{position:fixed;inset:0;z-index:15;display:flex;justify-content:center;overflow:hidden;background:rgba(0,0,0,.82)}
 .desk-overlay-inner{position:relative;width:min(100%,780px);height:100dvh;box-sizing:border-box;padding:clamp(10px,2vh,20px);padding-top:max(56px,calc(env(safe-area-inset-top) + 50px));padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .desk-overlay-close{position:absolute;top:max(8px,env(safe-area-inset-top));right:14px;z-index:8;width:42px;height:42px;border-radius:50%;padding:0!important;background:#f8f2e7;color:#514131;border:1px solid #c7b08e;font-size:29px;line-height:1}
 .desk-overlay .u212desk{height:100%;width:100%;min-height:0;gap:10px}
@@ -330,7 +330,7 @@ header.guild-summary.guild-centered{display:grid;grid-template-columns:minmax(0,
 .guild-identity{display:flex;align-items:center;gap:5px;min-width:0}.guild-identity small{white-space:nowrap}.guild-centered .guild160-hud,.guild-centered .guild160-hud svg{width:clamp(42px,12vw,54px);height:clamp(42px,12vw,54px);padding:0}.guild-centered .gold{justify-self:end}
 .guild-centered .fame-panel{display:grid;justify-items:center;align-content:center;gap:1px;width:100%;background:transparent;border:0;padding:2px}.fame-panel small{line-height:1.15}.fame-track{position:relative;width:100%;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.fame-track i{position:absolute;height:100%}.fame-track:after{content:'';position:absolute;left:50%;height:100%;border-left:1px solid var(--muted)}
 .u213dock{grid-template-columns:repeat(4,minmax(0,1fr))}.u213dock button{gap:3px}.u213dock .u216icon{width:17px;height:17px}@media(max-width:375px){.u213dock button{flex-direction:column}.guild-identity small{font-size:10px}}
-.header-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.header-tools .gold{overflow-wrap:anywhere;white-space:normal;text-align:right;line-height:1.1}.settings-shortcut{flex:none;width:36px;min-height:40px;padding:0;font-size:21px;line-height:1}#tutorialOverlay>.settings-shortcut{position:absolute;top:max(6px,env(safe-area-inset-top));right:10px}#gameSettings{color:var(--ink);width:min(calc(100% - 24px),490px);margin:auto}#gameSettings::backdrop{background:#44372988}
+.header-tools{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.header-tools .gold{overflow-wrap:anywhere;white-space:normal;text-align:right;line-height:1.1}.settings-shortcut{flex:none;width:36px;min-height:40px;padding:0;font-size:21px;line-height:1}#tutorialOverlay>.settings-shortcut{position:absolute;top:max(6px,env(safe-area-inset-top));right:10px}#gameSettings{color:var(--ink);width:min(calc(100% - 24px),490px);margin:auto}#gameSettings::backdrop{background:#443729b3}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
 const VERSION='0.2.45 · 창구 응대 통합', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
