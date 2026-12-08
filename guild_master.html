@@ -368,7 +368,7 @@ function personInfo(){let v=S.visitor;if(!v)return;let a=v.who?char(v.who):null;
 function advs(){
  let aa=owned();if(!aa.length)return '<div class="empty">소속 모험가가 없습니다.</div>';
  let a=aa.find(x=>x.id===sel)||aa[0];sel=a.id;
- if(S.tutorialScene==='gear'&&a.id===S.founder024)return founderGearScreen(a);
+ 
  let slot=(s)=>{let i=SLOT.find(x=>x[0]===s);let two=s==='left'&&item(a.eq.right)?.[2]==='two';return `<button class="slot" ${two?'disabled':''} onclick="equipment('${a.id}','${s}')"><small>${i[1]}</small><b>${u216icon(s)}</b><span>${two?'양손 무기':esc(item(a.eq[s])?.[1]||'미장착')}</span></button>`};
  return `<div class="row spread"><h2>소속 모험가</h2><span class="tag">${aa.length}/${CAP[S.rank]}명</span></div><div class="tabs">${aa.map(x=>`<button class="${x.id===a.id?'active':''}" onclick="sel='${x.id}';render()">${x.name} · ${R[x.rank]}</button>`).join('')}</div><div class="panel"><div class="equip"><div class="slots">${slot('head')}${slot('right')}${slot('feet')}</div><div style="text-align:center">${portrait(a,true)}<h3>${a.name}</h3><small>${R[a.rank]}급 ${a.job}</small><p class="${a.state==='hurt'?'bad':'good'}">${state(a)}</p></div><div class="slots">${slot('body')}${slot('left')}${slot('acc')}</div></div><div class="grid3 line">${metric('힘',a.str)}${metric('민첩',a.dex)}${metric('지력',a.int)}</div><div class="row spread line"><span>종합 전력</span><strong class="gold" style="font-size:25px">${power(a)}</strong></div><div class="row spread"><small>경험치</small><small>${a.rank===5?'최고 등급':a.xp+' / '+(60+a.rank*30)}</small></div><div class="bar"><i style="width:${a.rank===5?100:a.xp/(60+a.rank*30)*100}%"></i></div><p class="line muted">${a.trait} · ${esc(a.story)}<br>모험가 몫 ${a.share}% · 성공 ${a.wins}건</p><div class="grid2 line"><button onclick="advHistory('${a.id}')">수행 기록</button><button onclick="navto('quests')">의뢰 배정</button></div></div><div class="section"><h3>전체 모험가</h3></div>${aa.map(x=>`<div class="entry" onclick="sel='${x.id}';render();window.scrollTo(0,0)">${portrait(x)}<div class="grow"><b>${x.name}</b><br><small>${R[x.rank]}급 ${x.job} · 전력 ${power(x)}</small></div><span class="${x.state==='hurt'?'bad':'good'}">${state(x)}</span></div>`).join('')}`
 }
@@ -659,28 +659,6 @@ header=function(){return u212oldHeader().replace('<header>','<header class="u212
 dashboard=u212guild;
 desk=u212desk;
 
-const tutorialGearSlots=[['right','무기','rust'],['body','갑옷','leather'],['feet','신발','boots']];
-function founderGearScreen(a){
- const q=quest(S.firstQuest024),step=tutorialGearSlots.find(([slot])=>!a.eq[slot])||tutorialGearSlots[2];
- const chosen=S.tutorialGearSlot||step[0],wanted=tutorialGearSlots.find(([slot])=>slot===chosen);
- const inventory=S.inv.filter(v=>compatible(a,chosen,item(v.key)));
- const slots=['head','right','feet','body','left','acc'];
- const slotButton=key=>{
-  const meta=SLOT.find(x=>x[0]===key),two=key==='left'&&item(a.eq.right)?.[2]==='two';
-  return `<button class="slot ${chosen===key?'tutorial-selected':''}" ${two?'disabled':''} ${chosen===key?'data-guide':''} onclick="selectTutorialGear('${key}')"><small>${meta[1]}</small><b>${u216icon(key)}</b><span>${two?'양손 무기':esc(item(a.eq[key])?.[1]||'미장착')}</span></button>`;
- };
- return `<div class="row spread"><h2>장비</h2><span class="tag">전투력 ${power(a)} / ${q.need024}</span></div>
- <div class="panel"><div class="equip"><div class="slots">${slotButton('head')}${slotButton('right')}${slotButton('feet')}</div>
- <div class="tutorial-center-portrait">${tutorialPortrait(a)}<h3>${esc(a.name)}</h3><small>E급 검사</small></div>
- <div class="slots">${slotButton('body')}${slotButton('left')}${slotButton('acc')}</div></div>
- <h3 class="line">창고 장비</h3><div class="stack">${inventory.map(v=>`<button class="row" ${v.key===wanted[2]?'data-guide':''} onclick="wearTutorialGear('${chosen}',${v.id})"><span class="grow">${esc(item(v.key)[1])}</span>착용</button>`).join('')||'<div class="empty">이 부위에 착용할 장비가 없습니다.</div>'}</div>
- <p class="line">무기 → 갑옷 → 신발 순서로 착용해 주세요.</p><button class="wide line" onclick="founderParty024(quest(S.firstQuest024))">이전</button></div>`;
-}
-function selectTutorialGear(slot){
- const expected=tutorialGearSlots.find(([key])=>!char(S.founder024).eq[key])?.[0];
- if(slot!==expected)return msg('먼저 '+tutorialGearSlots.find(([key])=>key===expected)?.[1]+' 칸을 선택해 주세요.');
- S.tutorialGearSlot=slot;save();render();
-}
 const tutorialLines={
  officeQuestion:['neutral','설마… 여기가 길드 사무실이에요?','네. 여기에요.','officeAwkward'],
  officeAwkward:['awkward','아하하! 처음부터 모든 게 완벽할 순 없죠. 안 그래요?','계속','officeTogether'],
@@ -708,7 +686,7 @@ function tutorialTarget(tabName){
  return tabName==='desk'&&S.tutorialScene==='goDesk'||tabName==='quests'&&S.tutorialScene==='goQuests';
 }
 function tutorialTabLocked(name){
- if(name==='guild'||name==='desk'||!S.tutorialScene)return false;
+ if(name==='guild'||name==='desk')return false;
  const scene=S.tutorialScene;
  if(name==='quests')return !['goQuests','assign','shortage','gear','farewell'].includes(scene);
  if(name==='advs')return !['gear','farewell'].includes(scene);
