@@ -257,6 +257,8 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .tutorial-dialog>b{flex:none}
 .tutorial-dialog p{margin:0;min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}
 .tutorial-choices{margin-top:auto;width:100%;flex:none}
+/* Suppress touch focus rings only on dialogue choices; keep keyboard focus accessible. */
+@media(pointer:coarse){#tutorialOverlay .tutorial-choices button:focus-visible,.intro024-choices button:focus-visible{outline:none;outline-offset:0}}
 /* Riana dialogue only: fixed canvas anchor, expression-specific face alignment. */
 #tutorialOverlay>img.riana-dialogue-portrait{
  position:absolute;left:50%;
@@ -1601,7 +1603,6 @@ function revealDialogueChoices(container,finishedAt=performance.now()){
   container.classList.add('dialogue-choices-entering');
   container.inert=false;
   syncTutorialGuide064();
-  if(container.closest('#tutorialOverlay')&&document.activeElement===document.body)first.focus({preventScroll:true});
  },delay);
 }
 
@@ -1771,7 +1772,6 @@ function renderTutorialOverlay(){
  bindSpeech084('overlay',dialogue.querySelector('.speech084-text'),scene,null,
   waitForChoices?finishedAt=>revealDialogueChoices(choices,finishedAt):null);
  overlay.onclick=ev=>{if(scene==='returnClaim'&&!ev.target.closest('.tutorial-dialog'))nextTutorial(scene)};
- if(!waitForChoices)buttons[0]?.focus({preventScroll:true});
  syncOverlaySettings083();
  syncTutorialGuide064();
 }
