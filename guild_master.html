@@ -252,6 +252,17 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .tutorial-dialog{width:min(100%,460px);min-height:clamp(230px,30dvh,330px);background:var(--panel);display:flex;flex-direction:column;gap:8px}
 .tutorial-dialog p{margin:0;min-height:4.5em}
 .tutorial-choices{margin-top:auto;width:100%}
+/* Riana dialogue only: fixed canvas anchor, expression-specific face alignment. */
+#tutorialOverlay>img.riana-dialogue-portrait{
+ position:absolute;left:50%;
+ bottom:calc(clamp(230px,30dvh,330px) + max(16px,env(safe-area-inset-bottom)));
+ width:min(94%,457.1429px,43.5714dvh,max(0px,calc((100dvh - clamp(230px,30dvh,330px) - max(16px,env(safe-area-inset-bottom)) - 16px) * .7142857)));
+ height:auto;aspect-ratio:5/7;flex:none;
+ transform:translateX(-50%) translate(var(--riana-x,0%),var(--riana-y,0%)) scale(var(--riana-scale,.88));
+ transform-origin:center bottom;pointer-events:none;
+}
+#tutorialOverlay.riana-dialogue-active>.tutorial-dialog{position:relative;z-index:1}
+#tutorialOverlay.riana-dialogue-active>.settings-shortcut{z-index:2}
 [data-guide]{outline:2px solid #b57924;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffe3a4}
 .tutorial-avatar{position:relative;width:clamp(96px,27vw,132px);aspect-ratio:1.13;flex:none;overflow:hidden;border-radius:6px;background:#e1cba8}
 .tutorial-avatar img{
@@ -1598,6 +1609,25 @@ function waitForDialogue014(scene,next,waitForArt=false){
  }
  syncTutorialGuide064();
 }
+const rianaDialogueAdjustments={
+ neutral:{scale:.88,x:0,y:0},
+ happy:{scale:.94,x:.8,y:1},
+ awkward:{scale:1.02,x:1.9,y:4.7},
+ surprised:{scale:.88,x:-.9,y:0}
+};
+function syncRianaDialoguePortrait(overlay,img,expression,isFarmer,founder){
+ const active=!!expression&&!isFarmer&&founder.gender==='female';
+ overlay.classList.toggle('riana-dialogue-active',active);
+ img.classList.toggle('riana-dialogue-portrait',active);
+ if(active){
+  const a=rianaDialogueAdjustments[expression]||rianaDialogueAdjustments.neutral;
+  img.style.setProperty('--riana-scale',String(a.scale));
+  img.style.setProperty('--riana-x',a.x+'%');
+  img.style.setProperty('--riana-y',a.y+'%');
+ }else{
+  for(const key of ['--riana-scale','--riana-x','--riana-y'])img.style.removeProperty(key);
+ }
+}
 function renderTutorialOverlay(){
  const scene=S.tutorialScene;
  if(!tutorialLines[scene])detachSpeech084('overlay');
@@ -1633,6 +1663,7 @@ function renderTutorialOverlay(){
  const img=overlay.querySelector('img');
  img.hidden=!expression;
  img.classList.toggle('farmer-dialogue-portrait',isFarmer);
+ syncRianaDialoguePortrait(overlay,img,expression,isFarmer,founder);
  if(expression){
   const source=isFarmer?farmerPortrait:'assets/characters/npc/'+(founder.gender==='female'?'riana':'edwin')+'/'+expression+'.webp';
   if(img.getAttribute('src')!==source)img.src=source;
