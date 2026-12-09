@@ -523,6 +523,8 @@ html.intro-dark083 .wrap{box-shadow:none}
 .desk-client .request-only035 .request-paper{width:calc(min(64%,280px) - 20px);height:calc(min(64cqw,280px) / 2.25);min-height:0;max-height:58%;padding:4px}
 .desk-client .request-only035 .request-paper .request-seal{width:clamp(42px,12vw,64px)}
 .desk-client .request-only035 .request-paper .request-seal{transform:translateY(24px)}
+/* Keep the folded request hidden and non-interactive until its client arrives. */
+.u212desk[data-request-arrival] .request-paper{visibility:hidden;pointer-events:none}
 
 /* v0.3.10 — opaque, independent office backdrop prevents iOS double darkening during NPC compositing. */
 .desk-overlay{background:#29251f;isolation:isolate}
@@ -804,7 +806,10 @@ function animateDeskVisitors(previous){
  const stage=document.querySelector('.u212desk .u212stage');
  if(!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const arriving=stage.querySelector('[data-client]');
- if(arriving && (previous?.dataset.client===arriving.dataset.client||farmerDialogueLeaving091&&arriving.dataset.client==='tutorial-farmer'))return;
+ const sameClient=arriving&&previous?.dataset.client===arriving.dataset.client;
+ const interruptedArrival=sameClient&&previous.hasAttribute('data-client-arriving');
+ if(arriving&&((sameClient&&!interruptedArrival)||farmerDialogueLeaving091&&arriving.dataset.client==='tutorial-farmer'))return;
+ if(interruptedArrival)previous=null;
  const distance=stage.clientWidth*.72;
  function walk(node,leaving,delay){
   const frames=[0,.17,.33,.5,.67,.83,1].map((t,i)=>{
@@ -824,10 +829,20 @@ function animateDeskVisitors(previous){
   walk(previous,true,0).finished.then(()=>previous.remove(),()=>previous.remove());
  }
  if(arriving){
-  const speech=stage.closest('.u212desk').querySelector('.u212speech');
+  const desk=stage.closest('.u212desk'),speech=desk.querySelector('.u212speech');
   if(speech)speech.classList.add('pending');
+  if(desk.querySelector('.request-paper'))desk.setAttribute('data-request-arrival','');
+  arriving.setAttribute('data-client-arriving','');
   const arrival=walk(arriving,false,previous?700:0);
-  const finished=arrival.finished.then(()=>{arrival.cancel();speech?.classList.remove('pending')},()=>{speech?.classList.remove('pending')});
+  const reveal=()=>{
+   if(!arriving.isConnected)return;
+   arriving.removeAttribute('data-client-arriving');
+   desk.removeAttribute('data-request-arrival');
+   speech?.classList.remove('pending');
+  };
+  const finished=arrival.finished.then(()=>{
+   arrival.cancel();reveal();
+  },reveal);
   return finished;
  }
 }
@@ -1110,7 +1125,7 @@ function requestSeal016(rank){
  return '<img class="request-seal" src="assets/ui/wax_seal_'+grade.toLowerCase()+'.webp" alt="'+grade+'급" draggable="false">';
 }
 function toggleRequestPaper(id){
- const q=counterQuest(id);if(!q||document.getElementById('quest-document'))return;
+ const q=counterQuest(id);if(!q||document.getElementById('quest-document')||document.querySelector('.u212desk[data-request-arrival]'))return;
  if(q.tries>=negotiationLimit033(q))q.draftPrice=q.price;
  q.read024=true;save();paperSound();
  const cover=document.querySelector('.request-paper');
