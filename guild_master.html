@@ -483,13 +483,20 @@ html.intro-dark083 .wrap{box-shadow:none}
 .request-seal:after{content:'';position:absolute;inset:5px;border-radius:50%;border:1px solid #843e33;box-shadow:0 1px 1px #c0846d,inset 0 1px 2px #653027;pointer-events:none}.request-paper.opened{transform-origin:top;animation:request-open .28s ease-out}.request-paper.folded{animation:request-fold .22s ease-out}@keyframes request-open{from{transform:perspective(550px) rotateX(-50deg)}}@keyframes request-fold{from{transform:perspective(550px) rotateX(25deg)}}@media(prefers-reduced-motion:reduce){.desk-client .request-paper{animation:none}}
 .proposal-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.proposal-steps button{padding:2px;min-height:32px}.desk-client .u212contract{overflow:auto}
 #quest-document{position:fixed;inset:var(--paper-top) 0 auto;box-sizing:border-box;margin:0 auto;width:min(90%,620px);height:var(--paper-height);max-width:none;max-height:none;border:1px solid #aa9470;border-radius:6px;box-shadow:0 8px 26px #0006;color:var(--ink);padding:clamp(12px,4vw,26px);background:#efe1c6 url('assets/ui/paper.webp') center/cover;font-family:var(--ui-serif);overflow:auto}
-#quest-document[open]{display:flex;flex-direction:column;transform-origin:center;animation:document-spread .42s ease-out}
+#quest-document[open]{display:flex;flex-direction:column;animation:paper-lift .58s ease-in-out both}
 #quest-document::backdrop{background:rgba(0,0,0,.56)}
 #quest-document header{position:static;display:flex;align-items:center;justify-content:space-between;background:transparent;border-bottom:1px solid #aa9470;padding:0 0 10px}
 #quest-document article{padding:clamp(12px,3dvh,24px) 0;flex:1;min-height:0;overflow:auto}#quest-document h2{margin:.4em 0 1em}#quest-document p{margin:.7em 0}.request-risk{margin-top:1em}
 #quest-document footer{text-align:right;padding-top:12px;border-top:1px solid #aa9470}.stamp-area{height:76px;width:76px;border:2px dashed #93584b;border-radius:50%;background:transparent;color:#854431}.stamp-area svg{width:100%;height:100%}.signed .stamp-area{border-style:solid;animation:seal-press .25s ease-out}
-#quest-document[open]:before,#quest-document[open]:after{content:'';position:absolute;left:0;right:0;height:49%;z-index:2;pointer-events:none;background:#efe1c6 url('assets/ui/paper.webp') center/cover;backface-visibility:hidden;animation:unfold-leaf .42s ease-in forwards}#quest-document:before{top:0;transform-origin:top}#quest-document:after{bottom:0;transform-origin:bottom;animation-delay:.06s!important}@keyframes unfold-leaf{from{transform:perspective(900px) rotateX(0)}to{transform:perspective(900px) rotateX(105deg);visibility:hidden}}@media(prefers-reduced-motion:reduce){#quest-document[open]:before,#quest-document[open]:after{display:none}}
-@keyframes document-spread{0%{transform:perspective(900px) rotateX(-68deg) scale(.65,.4)}65%{transform:perspective(900px) rotateX(8deg) scale(.95,1)}100%{transform:none}}@keyframes seal-press{from{transform:scale(1.28);opacity:.35}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#quest-document[open],.signed .stamp-area{animation:none}}
+#quest-document[open]::before,#quest-document[open]::after{content:'';position:absolute;left:0;right:0;height:33.34%;pointer-events:none;background:#efe1c6 url('assets/ui/paper.webp') center/cover;animation:paper-flap .30s ease-in-out both}
+#quest-document[open]::before{top:0;transform-origin:bottom;--fold-angle:180deg;animation-delay:.18s}
+#quest-document[open]::after{bottom:0;transform-origin:top;--fold-angle:-180deg;animation-delay:.28s}
+@keyframes paper-lift{0%{transform:translate(var(--paper-x,0px),var(--paper-y,0px)) scale(var(--paper-scale,1));clip-path:inset(33.33% 0)}32%{transform:none;clip-path:inset(33.33% 0)}82%{clip-path:inset(0 0 8%)}100%{transform:none;clip-path:inset(0)}}
+@keyframes paper-flap{from{transform:rotateX(var(--fold-angle));filter:brightness(.83)}to{transform:rotateX(0);filter:brightness(1);visibility:hidden}}
+#quest-document[open] > *{animation:paper-ink .15s .46s both}
+@keyframes paper-ink{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#quest-document[open]::before,#quest-document[open]::after{display:none}#quest-document[open] > *{animation:none}}
+@keyframes seal-press{from{transform:scale(1.28);opacity:.35}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#quest-document[open],.signed .stamp-area{animation:none}}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
 const VERSION='0.2.99 · 창구에 농부의 마지막 대사 유지', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
@@ -1043,7 +1050,14 @@ function toggleRequestPaper(id){
   sheet.oncancel=e=>e.preventDefault();
   setTimeout(()=>{sheet.close();acceptQ(id)},280);
  };
+ const cover=document.querySelector('.request-paper')?.getBoundingClientRect();
  document.body.append(sheet);sheet.showModal();
+ if(cover){
+  const width=sheet.offsetWidth;
+  sheet.style.setProperty('--paper-x',(cover.left+cover.width/2-document.documentElement.clientWidth/2)+'px');
+  sheet.style.setProperty('--paper-y',(cover.top+cover.height/2-parseFloat(sheet.style.getPropertyValue('--paper-top'))-sheet.offsetHeight/2)+'px');
+  sheet.style.setProperty('--paper-scale',String(cover.width/width));
+ }
 }
 function proposalText(q,value){
  const percent=Math.round((value-q.base)*100/q.base);
