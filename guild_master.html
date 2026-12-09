@@ -476,6 +476,11 @@ html.intro-dark083 .wrap{box-shadow:none}
 .register024 .register046-seal svg{opacity:.94;mix-blend-mode:multiply}
 .register024 .paper{border-color:#b79b73}
 .register-fold-back{border-color:#b79b73}
+.desk-client .u212interaction{flex:0 0 clamp(150px,32dvh,255px);grid-template-rows:minmax(0,1fr)}.desk-client .u212menulist{overflow:auto}
+.desk-client .request-paper{display:grid;place-content:center;gap:4px;position:relative;isolation:isolate;width:100%;min-height:74px;padding:12px;color:#463424;border:1px solid #b99e71;background:#ebd7ae url('assets/ui/paper.webp') center/cover;box-shadow:1px 3px 0 #c4aa80}
+.request-paper.folded:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(24deg,transparent 49%,#a8875b80 50%,transparent 51%) left/51% 100% no-repeat,linear-gradient(-24deg,transparent 49%,#a8875b80 50%,transparent 51%) right/51% 100% no-repeat}
+.request-seal{padding:5px 8px;border-radius:50%;color:#ffe2ad;background:#884033;border:3px double #bd7360}.request-paper.opened{transform-origin:top;animation:request-open .28s ease-out}.request-paper.folded{animation:request-fold .22s ease-out}@keyframes request-open{from{transform:perspective(550px) rotateX(-50deg)}}@keyframes request-fold{from{transform:perspective(550px) rotateX(25deg)}}@media(prefers-reduced-motion:reduce){.desk-client .request-paper{animation:none}}
+.proposal-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.proposal-steps button{padding:2px;min-height:32px}.desk-client .u212contract{overflow:auto}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
 const VERSION='0.2.99 · 창구에 농부의 마지막 대사 유지', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
@@ -499,13 +504,13 @@ function supply(){let max=S.rank;for(let i=0;i<3+Math.floor(max/2);i++){let r=Ma
 function marketAdd(g,q,amount){S.market.push({g,reg:q.reg,day:S.day,amount});S.market=S.market.filter(x=>x.day>=S.day-60)}function shares(reg){let sums={player:0};for(let g of S.g.filter(g=>g.reg<=reg))sums[g.id]=0;for(let m of S.market.filter(m=>m.reg===reg&&m.day>S.day-20))sums[m.g]=(sums[m.g]||0)+m.amount;let total=Object.values(sums).reduce((a,b)=>a+b,0);return Object.entries(sums).map(([g,n])=>({g,n,p:total?100*n/total:0})).sort((a,b)=>b.p-a.p)}function pname(g){return g==='player'?S.name:S.g.find(x=>x.id===g)?.name||g}function shareNow(){return shares(region(S.rank)).find(x=>x.g==='player')?.p||0}
 function chance(q,team){if(!team.length)return 0;let p=team.map(char).filter(Boolean);let total=p.reduce((n,a)=>n+power(a)*(q.jobs.includes(a.job)?1.2:.9),0),need=[20,36,76,150,280,480][q.asked?q.actual:q.rank];return clamp(Math.round(35+47*total/need-5*Math.max(0,q.rank-Math.max(...p.map(a=>a.rank)))),8,96)}function estimateChance(q,team){if(!team.length)return '—';let hi=chance({...q,asked:true,actual:q.rank},team);let lo=chance({...q,asked:true,actual:Math.min(5,q.rank+1)},team);if(q.asked)return chance(q,team)+'%';return lo===hi?hi+'%':lo+'~'+hi+'%'}function newVisitor(){if(S.tutorial024 && S.tutorial024!=='done')return null;if(S.visits>=4||rest())return null;let pool=S.q.filter(q=>q.status==='market'&&!q.bid&&q.rank<=S.rank+1);if(pool.length)return{kind:'client',qid:pick(pool).id,portrait:pick(CIVILIAN_NPC_PORTRAITS)};return null}function nextVisit(){S.visits++;S.visitor=null;save();render()}function callVisitor(){if(S.visitor)return;const visitor=newVisitor();if(!visitor)return msg('지금은 호출할 의뢰자가 없습니다.');S.visitor=visitor;save();render()}function acceptFirst(){let a=char('ed');a.guild='player';S.first=true;log(a.name+'이(가) 첫 창립 모험가가 되었습니다.');nextVisit();sound('stamp');tab='advs';sel='ed';save();render();msg('첫 모험가 영입 완료. 장비를 맞춰주세요.','success')}
 function hire(k,venue){let a=char(k);if(!a||!S.wanderersUnlocked||tab!=='region'||!rest()||modal?.title!==venue||a.state!=='idle')return;const loc=wandererLocation(a);if(loc.town!==region(S.rank)||loc.venue!==venue)return;if(!a||a.guild||owned().length>=CAP[S.rank])return;let fee=10+a.rank*18;if(S.gold<fee)return msg('계약금이 부족합니다.');let offer=70,prob=clamp(.82+(offer-70)*.018+(S.rep/500)-a.rank*.09,.22,.98);if(Math.random()<prob){spend(fee,'영입 계약금');a.guild='player';a.share=offer;log(a.name+' 영입');sel=a.id;msg('영입 계약 체결','stamp')}else{let g=pick(S.g.filter(g=>Math.abs(g.rank-a.rank)<=1));a.guild=g?.id||null;log(a.name+'의 영입 제안 거절'+(g?' · '+g.name+' 합류':''));msg('다른 조건을 선택했습니다.','fail')}closeModal();save();render()}
-function acceptQ(k){let q=quest(k);if(!q||q.status!=='market'||q.bid)return;if(q.founder024&&S.tutorial024==='client'){if(!q.read024)return msg('먼저 의뢰서를 펼쳐 주세요.');q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;S.visitor=null;S.tutorial024='gear';sound('stamp');setTutorial('stamped');return;}q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;nextVisit();msg('계약서 날인 완료','stamp')}
+function acceptQ(k){let q=quest(k);if(!q||q.status!=='market'||q.bid)return;if(q.founder024&&!q.read024)return msg('먼저 의뢰서를 펼쳐 주세요.');if(q.price<q.base){S.clientAffinity??={};const key=affinityKey(q);S.clientAffinity[key]=Math.min(10,(S.clientAffinity[key]||0)+1+Math.min(2,Math.floor(5*(1-q.price/q.base))))}if(q.founder024&&S.tutorial024==='client'){q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;S.visitor=null;S.tutorial024='gear';sound('stamp');setTutorial('stamped');return;}q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;nextVisit();msg('계약서 날인 완료','stamp')}
 function ask(k){let q=quest(k);q.asked=true;save();render();msg(q.actual>q.rank?'숨은 위험 발견: '+R[q.actual]+'등급 수준':'추가 위험은 발견되지 않았습니다.')}
-function haggle(k,delta){let q=quest(k);if(q.tries>=2)return msg('더 이상 협상하기 어렵습니다.');q.tries++;let offer=Math.round(q.base*(1+delta/100));if(Math.random()<clamp(.98-delta*.018+S.rep*.0005,.25,.98)){q.price=offer;msg('보상 조정에 합의했습니다.','coin')}else{msg('의뢰인이 제안을 거절했습니다.','fail');if(q.tries>=2){q.status='declined';nextVisit();return}}save();render()}
+function haggle(k,delta){const q=counterQuest(k);if(!q)return;q.draftPrice=Math.round(q.base*(1+delta/100));proposeReward(k)}
 function chooseParty(k,bid=false){let q=quest(k);if(q?.founder024&&S.tutorial024==='gear'){founderParty024(q);return;}if(S.tutorial024==='client'||S.tutorial024==='gear')return msg('먼저 첫 의뢰를 진행해 주세요.');party=[];openModal(bid?'경쟁 입찰':'모험가 배정',()=>{let a=idle();let n=estimateChance(q,party);return `<p>${esc(q.title)} · ${R[q.rank]}급 · ${q.days}일</p><p class="muted">권장 인원 ${Math.max(1,q.rank)}명 · ${q.jobs.join(' / ')}</p><div class="stack line">${a.map(x=>`<button class="row ${party.includes(x.id)?'primary':''}" onclick="toggleParty('${x.id}')">${rosterFace(x)}<span class="grow" style="text-align:left"><b>${esc(x.name)}</b><br><small>${R[x.rank]}급 ${esc(x.job)} · 전력 ${power(x)} · ${q.jobs.includes(x.job)?'적성 있음':'일반'}</small><br><small>${x.rank===5?'최고 등급':`경험치 ${x.xp}/${60+x.rank*30} · 다음 등급까지 ${Math.max(0,60+x.rank*30-x.xp)}`}</small><span class="bar roster-xp"><i style="width:${x.rank===5?100:Math.min(100,x.xp/(60+x.rank*30)*100)}%"></i></span></span>${party.includes(x.id)?'✓':'+'}</button>`).join('')||'<div class="empty">대기 중인 모험가가 없습니다.</div>'}</div><div class="line row spread"><span>예상 성공률</span><b class="good">${n}</b></div>${!q.asked?'<p class="muted">미조사 의뢰는 숨은 위험을 고려한 범위입니다.</p>':''}${bid?`<label>요구 보상<input id="bidprice" type="number" min="${Math.round(q.base*.5)}" max="${q.base*2}" value="${q.proposed||q.price}" oninput="quest(${q.id}).proposed=Number(this.value)"></label><small>경쟁 상대: ${S.g.filter(g=>Math.abs(g.rank-q.rank)<=1).map(g=>g.name).join(', ')}</small>`:''}<button class="wide primary" style="margin-top:12px" ${party.length?'':'disabled'} onclick="dispatch(${q.id},${bid})">${bid?'입찰 제안 제출':'파견'}</button>`})}
 function toggleParty(k){if(party.includes(k))party=party.filter(x=>x!==k);else party.push(k);redrawModal()}
 function dispatch(k,bid){let q=quest(k);if(S.tutorial024==='client'||S.tutorial024==='gear'){if(!q?.founder024||!founderReady024(q,party))return msg('첫 검사의 무기, 갑옷, 신발을 장착해 주세요.','fail');}if(!q||!party.length||party.some(k=>char(k).state!=='idle')||q.status!==(bid?'market':'open'))return;let p=chance(q,party);if(bid){let proposed=clamp(Number($('bidprice')?.value)||q.price,Math.round(q.base*.5),q.base*2);let rivals=S.g.filter(g=>Math.abs(g.rank-q.rank)<=1);let strength=p*.45+clamp(S.rep,0,300)*.065+20*(q.base/proposed)+rnd(0,10), win=Math.max(...rivals.map(g=>45+g.rank*5+g.wins*.12+rnd(0,15)),35);if(strength<win){let g=pick(rivals);q.status='rival';marketAdd(g.id,q,q.base);g.wins++;g.gold+=Math.round(q.base*.3);log(q.title+' 입찰 실패 · '+g.name+' 선정');closeModal();save();render();msg('입찰에서 선정되지 않았습니다.','fail');return}q.price=proposed;marketAdd('player',q,q.price);S.rep+=2}q.team=[...party];q.status='active';q.due=S.day+q.days;q.team.forEach(k=>char(k).state='away');if(q.founder024){S.tutorial024='dispatched';S.tutorialScene='farewell';sub='active';}log(q.title+' 파견 · '+q.team.map(k=>char(k).name).join(', '));closeModal();save();render();if(!q.founder024)msg(bid?'입찰 성공 · 원정대 파견':'파견 완료','stamp')}
-function resolve(q){let actual={...q,asked:true};let team=q.team.map(char);let p=chance(actual,q.team),roll=rnd(1,100);let outcome=q.founder024?'성공':roll<=p?'성공':roll<=p+14?'부분 성공':'실패';let reward=Math.round(q.price*(outcome==='성공'?1:outcome==='부분 성공'?.45:0));let cut=Math.round(reward*(1-team.reduce((n,a)=>n+a.share,0)/team.length/100));q.status='done';q.paid=false;q.result=outcome;q.settled=S.day;const firstTutorialQuest=q.founder024||q.id===S.firstQuest024;if(firstTutorialQuest){cut=65;}if(outcome==='성공'){S.wins++;S.rep+=2+q.rank; if(Math.random()<.25)addItem(pick(ITEMS.filter(i=>i[6]<=q.rank+1))[0])}else if(outcome==='실패')S.rep=Math.max(0,S.rep-2);for(let a of team){a.state='idle';a.hist.unshift({title:q.title,result:outcome,day:S.day});if(outcome==='성공'){a.wins++;a.xp+=18+q.rank*5;while(a.rank<5&&a.xp>=60+a.rank*30){a.xp-=60+a.rank*30;a.rank++;a.str+=3;a.dex+=3;a.int+=2;log(a.name+' '+R[a.rank]+'급 승급')}}if(outcome==='실패'&&Math.random()<Math.max(.025,.14-def(a)*.006)){a.state=Math.random()<.2?'dead':'hurt';a.heal=S.day+3}else if(!q.founder024&&Math.random()<Math.max(.02,.20-def(a)*.008)){a.state='hurt';a.heal=S.day+2}}S.reports.unshift({day:S.day,qid:q.id,title:q.title,result:outcome,gold:cut,team:team.map(a=>a.name+' · '+state(a)).join(', '),teamIds:team.map(a=>a.id),paid:false,tutorialRewardPending:!!q.founder024});log(q.title+' '+outcome);if(q.founder024){S.tutorial024='report';S.tutorialScene='';}}
+function resolve(q){let actual={...q,asked:true};let team=q.team.map(char);let p=chance(actual,q.team),roll=rnd(1,100);let outcome=q.founder024?'성공':roll<=p?'성공':roll<=p+14?'부분 성공':'실패';let reward=Math.round(q.price*(outcome==='성공'?1:outcome==='부분 성공'?.45:0));let cut=Math.round(reward*(1-team.reduce((n,a)=>n+a.share,0)/team.length/100));q.status='done';q.paid=false;q.result=outcome;q.settled=S.day;const firstTutorialQuest=q.founder024||q.id===S.firstQuest024;if(firstTutorialQuest){cut=q.price;}if(outcome==='성공'){S.wins++;S.rep+=2+q.rank; if(Math.random()<.25)addItem(pick(ITEMS.filter(i=>i[6]<=q.rank+1))[0])}else if(outcome==='실패')S.rep=Math.max(0,S.rep-2);for(let a of team){a.state='idle';a.hist.unshift({title:q.title,result:outcome,day:S.day});if(outcome==='성공'){a.wins++;a.xp+=18+q.rank*5;while(a.rank<5&&a.xp>=60+a.rank*30){a.xp-=60+a.rank*30;a.rank++;a.str+=3;a.dex+=3;a.int+=2;log(a.name+' '+R[a.rank]+'급 승급')}}if(outcome==='실패'&&Math.random()<Math.max(.025,.14-def(a)*.006)){a.state=Math.random()<.2?'dead':'hurt';a.heal=S.day+3}else if(!q.founder024&&Math.random()<Math.max(.02,.20-def(a)*.008)){a.state='hurt';a.heal=S.day+2}}S.reports.unshift({day:S.day,qid:q.id,title:q.title,result:outcome,gold:cut,team:team.map(a=>a.name+' · '+state(a)).join(', '),teamIds:team.map(a=>a.id),paid:false,tutorialRewardPending:!!q.founder024});log(q.title+' '+outcome);if(q.founder024){S.tutorial024='report';S.tutorialScene='';}}
 function rivals(){let free=S.q.filter(q=>q.status==='market'&&q.deadline<=S.day+1);for(let q of free){let gs=S.g.filter(g=>g.reg<=q.reg&&Math.abs(g.rank-q.rank)<=1);if(!gs.length)continue;let g=pick(gs);q.status='rival';marketAdd(g.id,q,q.price);g.wins++;g.gold+=Math.round(q.price*.26);g.rep+=1;if(g.wins%15===0&&g.rank<5)g.rank++}if(S.day%5===0){let a=pick(S.people.filter(a=>!a.guild&&a.id!=='ed'&&a.rank<=S.rank));if(a){let g=pick(S.g.filter(g=>Math.abs(g.rank-a.rank)<=1));if(g)a.guild=g.id}}}
 function endDay(){if(!S.first)return;if(['client','gear'].includes(S.tutorial024))return msg('첫 의뢰를 배정한 뒤 하루를 마감해 주세요.');let waiting=S.visitor;openModal('업무 마감',()=>`<p>${waiting?'아직 창구에 방문객이 있습니다. ':''}${idle().length&&S.q.some(q=>q.status==='open')?'대기 모험가와 미배정 의뢰가 있습니다.':''}</p><p class="muted">마감하면 의뢰 진행, 경쟁 길드 수주, 유지비 및 날짜가 갱신됩니다.</p><button class="primary wide line" ${S.tutorialScene==='endDay'?'data-guide':''} onclick="advance()">${rest()?'휴무일 종료':'하루 마감'}</button>`)}
 let dayTransition075=false;
@@ -990,44 +995,64 @@ function u212context(){let v=S.visitor,q=v?.qid?quest(v.qid):null,a=v?.who?char(
 function u212col(title,lines,unknown=false){return '<div class="u212col '+(unknown?'unknown':'')+'"><strong>'+title+'</strong>'+lines.map(l=>'<div>'+esc(l)+'</div>').join('')+'</div>'}
 function u212pair(title1,l1,title2,l2,unknown=false){return '<div class="u212columns">'+u212col(title1,l1)+u212col(title2,l2,unknown)+'</div>'}
 function u212title(title,value=''){return '<div class="row spread"><h3>'+esc(title)+'</h3>'+(value?'<b class="gold">'+esc(value)+'</b>':'')+'</div>'}
-function u212clientPanel(q,action){
- if(action==='negotiate'){
-  return u212title('보상 협상',money(q.price))+
-   '<div class="u212notice">현재 보상과 의뢰 조건을 확인하고 인상안을 고르세요. 남은 협상 '+Math.max(0,2-q.tries)+'회</div>'+
-   '<div class="u212choice-row"><button onclick="haggle('+q.id+',10)">보상 +10% 제안</button><button onclick="haggle('+q.id+',20)">보상 +20% 제안</button></div>';
+function counterQuest(id){
+ const {k,q}=u212context();
+ return (k==='client'||k==='tutorial')&&q?.id===id&&q.status==='market'?q:null;
+}
+function toggleRequestPaper(id){
+ const q=counterQuest(id);if(!q)return;
+ q.paperOpen=!q.paperOpen;
+ if(q.paperOpen)q.read024=true;
+ save();render();paperSound();
+ document.querySelector('.request-paper')?.focus({preventScroll:true});
+}
+function proposalLimit(q){return Math.max(q.price,Math.ceil(q.base*2))}
+function adjustProposal(id,value){
+ const q=counterQuest(id);if(!q||!Number.isFinite(value))return;
+ q.draftPrice=clamp(Math.round(value),1,proposalLimit(q));
+ const slider=document.getElementById('proposal-slider');
+ if(slider){slider.value=q.draftPrice;document.getElementById('proposal-value').textContent=money(q.draftPrice)}
+}
+function affinityKey(q){return q.client+'|'+(q.founder024?farmerPortrait:S.visitor?.portrait||'')}
+function proposeReward(id){
+ const q=counterQuest(id);if(!q||q.tries>=2)return;
+ const offer=clamp(q.draftPrice??q.price,1,proposalLimit(q)),premium=offer/q.base-1;
+ const trust=S.clientAffinity?.[affinityKey(q)]||0;
+ const chance=clamp(.80-1.95*premium+Math.min(.07,trust*.007)+clamp(S.rep*.001,-.08,.08),0,.94);
+ const agreed=offer<=q.price||Math.random()<chance;
+ q.tries++;
+ if(agreed)q.price=offer;
+ q.offerReply=agreed?money(offer)+'에 맡기겠습니다.':money(offer)+'는 어렵습니다.';
+ save();render();
+}
+function requestPanel(q,tutorial){
+ const guide=tutorial?' data-guide':'';
+ if(q.counterTab==='negotiate'){
+  const value=q.draftPrice??q.price;
+  const steps=[-50,-20,-10,-5,5,10,20,50].map(n=>'<button'+guide+' onclick="adjustProposal('+q.id+',Number(document.getElementById(\'proposal-slider\').value)+('+n+'))">'+(n>0?'+':'')+n+'</button>').join('');
+  return u212title(R[q.rank]+'급 · 합의 금액',money(q.price))+'<label for="proposal-slider">제안 금액 <b id="proposal-value">'+money(value)+'</b></label><input id="proposal-slider"'+guide+' type="range" min="1" max="'+proposalLimit(q)+'" value="'+value+'" oninput="adjustProposal('+q.id+',this.valueAsNumber)"><div class="proposal-steps">'+steps+'</div><button class="primary"'+guide+(q.tries>=2?' disabled':'')+' onclick="proposeReward('+q.id+')">제안 · 남은 '+Math.max(0,2-q.tries)+'회</button>'+(q.offerReply?'<p role="status">'+esc(q.offerReply)+'</p>':'');
  }
- return u212title('의뢰 정보',money(q.price))+
-  u212pair('확인된 정보',[R[q.rank]+'급 · '+q.days+'일',REG[q.reg],'마감 '+q.deadline+'일'],q.asked?'조사 결과':'추가 질문',
-   q.asked?[q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음']:['숨은 위험 미조사'],!q.asked)+
-  (q.asked?'<div class="u212notice">질문을 마쳤습니다. 협상 메뉴에서 보상 인상을 제안할 수 있습니다.</div>':'<button class="primary small" onclick="ask('+q.id+')">숨은 위험 질문하기</button>');
+ const inside=q.paperOpen?'<strong>'+esc(q.title)+'</strong><span>'+esc(q.client)+' · '+REG[q.reg]+'</span><span>'+R[q.rank]+'급 · '+q.days+'일 · 마감 '+q.deadline+'일</span><b>보수 '+money(q.price)+'</b>':'<span class="request-seal">'+R[q.rank]+'급</span>';
+ return '<button class="request-paper '+(q.paperOpen?'opened':'folded')+'"'+guide+' aria-expanded="'+!!q.paperOpen+'" aria-label="의뢰서 '+(q.paperOpen?'접기':'펼치기')+'" onclick="toggleRequestPaper('+q.id+')">'+inside+'</button>'+(q.paperOpen?((q.asked?'<small>'+(q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음')+'</small>':'<button'+guide+' onclick="ask('+q.id+')">숨은 위험 질문하기</button>')+'<button class="primary"'+guide+' onclick="acceptQ('+q.id+')">'+(tutorial?'도장 찍기':'의뢰 수락')+'</button>'):'');
 }
 function declineDeskClient(){
  const {k,q}=u212context();
  if(k!=='client')return;
  q.status='declined';nextVisit();
 }
-function u212selectDeskAction(action){S.deskAction=action;render()}
+function u212selectDeskAction(action){const {q}=u212context();if(q){q.counterTab=action;save();render()}}
 function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',panel='',label='',info='';let client=()=>{if(S.visitor&&!S.visitor.portrait){S.visitor.portrait=pick(CIVILIAN_NPC_PORTRAITS);save()}return{name:q.client,hair:'#6d6050',cloth:'#7c694f',job:'농부',gender:'male',portrait:S.visitor?.portrait}};
- if(k==='tutorial'){
-  panel=q.read024?u212title('의뢰 정보',money(q.price))+u212pair('확인된 정보',[R[q.rank]+'급 · '+q.days+'일',REG[q.reg],'마감 '+q.deadline+'일'],q.asked?'조사 결과':'추가 질문',q.asked?[q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음']:['숨은 위험 미조사'],!q.asked)+
-   `<button class="primary small tutorial-stamp" data-guide onclick="acceptQ(${q.id})">도장 찍기</button>`:
-   '<div class="tutorial-folded"><button class="wide" data-guide onclick="openFirstContract024()">의뢰서 펼치기</button></div>';
- }
- else if(k==='counter'){panel=u212title('의뢰 접수 창구');}
+ if(k==='counter'){panel=u212title('의뢰 접수 창구');}
  else if(k==='client'){person=client();who=q.client;label='';info='';speech=q.title+' 의뢰를 맡기고 싶습니다. 이 정도 보상이면 가능하겠습니까?';panel=u212title(q.title,money(q.price))+u212pair('확인된 정보',[R[q.asked?q.actual:q.rank]+'급 · '+q.days+'일',REG[q.reg],'마감 '+q.deadline+'일'],q.asked?'조사 결과':'미확인 정보',[q.asked?(q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음'):'숨은 위험 미조사','협상 '+q.tries+'/2회'],!q.asked);}
  else if(k==='hire'||k==='first'){person=a;who=a.name;label=a.name;info=R[a.rank]+'급 '+a.job;speech=k==='first'?'제가 첫 번째 소속 모험가가 되어도 될까요? 서로 도우면서 성장해 나가는 겁니다.':'새로운 길드를 찾고 있습니다. '+a.story+' 조건을 제안해 주시겠습니까?';panel=u212title('모험가 영입 계약',k==='first'?'무료':money(10+a.rank*18))+u212pair('모험가 정보',[R[a.rank]+'급 '+a.job,'전력 '+power(a),a.trait],'계약 조건',['모험가 몫 '+(v.share||70)+'%','길드 몫 '+(100-(v.share||70))+'%',k==='first'?'창립 멤버':'계약금 '+money(10+a.rank*18)]);}
  else if(k==='gear'&&S.tutorialScene==='stamped'){panel=u212title(quest(S.firstQuest024).title,money(quest(S.firstQuest024).price))+'<div class="tutorial-imprint" aria-label="길드 문양 인영">'+guild160SVG(S.emblem)+'</div>';}
  else if(k==='gear'){return '<div class="u212screen u212desk"><div class="u212stage">'+receptionStage(k,null)+'</div></div>';}
  else if(k==='dispatched'){speech='';panel='<div class="u212duty"><button class="primary" onclick="callVisitor()">의뢰인 호출</button></div>';}
- else {panel=u212title(k==='rest'?'오늘은 휴무일입니다.':'')+'<div class="u212duty">'+(k==='empty'?'<button class="primary" onclick="callVisitor()">의뢰인 호출</button>':k==='rest'?'<button onclick="navto(\'region\')">마을 방문</button>':'')+'</div>';}
- const tutorialClient=k==='tutorial'&&q?.read024,clientMenu=k==='client'||tutorialClient;
- const clientTabs=clientMenu?['question','negotiate'].map(action=>{
-  const inactive=action!==(S.deskAction||'question');
-  const content=u212clientPanel(q,action);
-  return '<div class="desk-tab-content"'+(inactive?' inert aria-hidden="true"':'')+'>'+(tutorialClient?content.replaceAll('<button','<button data-guide'):content)+'</div>';
- }).join(''):'';
- const clientPanel=clientMenu?'<div class="desk-tab-panels">'+clientTabs+'</div>'+'<div class="u212choice-row"><button '+(tutorialClient?'data-guide ':'')+'onclick="acceptQ('+q.id+')">'+(tutorialClient?'도장 찍기':'의뢰 수락')+'</button>'+(tutorialClient?'':'<button onclick="declineDeskClient()">거절</button>')+'</div>':panel;
- const menu=clientMenu?'<div class="u212interaction"><div class="u212menulist" role="group" aria-label="의뢰 응대 메뉴"><button type="button" '+(tutorialClient?'data-guide ':'')+'aria-pressed="'+((S.deskAction||'question')==='question')+'" onclick="u212selectDeskAction(\'question\')">질문</button><button type="button" '+(tutorialClient?'data-guide ':'')+'aria-pressed="'+(S.deskAction==='negotiate')+'" onclick="u212selectDeskAction(\'negotiate\')">협상</button></div><div class="u212contract">'+clientPanel+'</div></div>':'<div class="u212contract '+(k==='tutorial'&&q.read024?'tutorial-paper':'')+'">'+panel+'</div>';
+ else if(k!=='tutorial'){panel=u212title(k==='rest'?'오늘은 휴무일입니다.':'')+'<div class="u212duty">'+(k==='empty'?'<button class="primary" onclick="callVisitor()">의뢰인 호출</button>':k==='rest'?'<button onclick="navto(\'region\')">마을 방문</button>':'')+'</div>';}
+ const tutorialClient=k==='tutorial',clientMenu=k==='client'||tutorialClient;
+ const guide=tutorialClient?' data-guide':'';
+ const tabs=clientMenu?['paper','negotiate'].map((action,i)=>'<button'+guide+' aria-pressed="'+((q.counterTab||'paper')===action)+'" onclick="u212selectDeskAction(\''+action+'\')">'+['의뢰서','협상'][i]+'</button>').join(''):'';
+ const menu=clientMenu?'<div class="u212interaction"><div class="u212menulist">'+tabs+'<button '+(tutorialClient?'disabled title="첫 의뢰는 거절할 수 없습니다."':'onclick="declineDeskClient()"')+'>거절</button></div><div class="u212contract">'+requestPanel(q,tutorialClient)+'</div></div>':'<div class="u212contract">'+panel+'</div>';
  const showFarmerSpeech=k==='tutorial'&&['farmer','firstPaper'].includes(S.tutorialScene);
  const farmerBubble=showFarmerSpeech?'<div class="u212speech tutorial-farmer-speech"><strong>농부</strong>'+esc(tutorialLines.farmerHelp[1])+'</div>':'';
  const bubble=(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+speechMarkup084(speech)+'</div>':'');
@@ -1170,7 +1195,7 @@ function finishFarmerDialogue091(){
   farmerDialogueLeaving091=false;
   if(S!==run||S.tutorialScene!=='farmer')return;
   renderTutorialOverlay();
-  document.querySelector('.tutorial-folded button')?.focus({preventScroll:true});
+  document.querySelector('.request-paper')?.focus({preventScroll:true});
  };
  if(!overlay||window.matchMedia('(prefers-reduced-motion: reduce)').matches||!overlay.animate){finish();return;}
  overlay.inert=true;
