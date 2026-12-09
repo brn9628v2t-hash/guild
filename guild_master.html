@@ -1009,14 +1009,14 @@ function counterQuest(id){
 function toggleRequestPaper(id){
  const q=counterQuest(id);if(!q||document.getElementById('quest-document'))return;
  q.read024=true;save();paperSound();
+ const cover=document.querySelector('.request-paper');
  const sheet=document.createElement('dialog');
  sheet.id='quest-document';sheet.setAttribute('aria-label','펼친 의뢰서');
  sheet.innerHTML='<header><strong>의뢰서</strong><button type="button" autofocus>접기</button></header>'+
   '<article><small>'+R[q.rank]+'급 · '+esc(q.kind)+'</small><h2>'+esc(q.title)+'</h2>'+
   '<p>의뢰인　'+esc(q.client)+'</p><p>지역　'+REG[q.reg]+'</p><p>수행 기간　'+q.days+'일</p><p>마감　'+q.deadline+'일</p><p>합의 보수　<b>'+money(q.price)+'</b></p>'+
   '</article><footer><button class="stamp-area" aria-label="도장을 찍고 의뢰 수락">도장란</button></footer>';
- sheet.querySelector('article').onclick=e=>{if(!sheet.classList.contains('signed')&&!e.target.closest('button'))foldPaper()};
- sheet.querySelector('header button').onclick=()=>foldPaper();
+ sheet.querySelector('header button').onclick=()=>sheet.close();
  const main=document.querySelector('#app > main');
  function sizePaper(){
   const bounds=main.getBoundingClientRect();
@@ -1028,46 +1028,13 @@ function toggleRequestPaper(id){
  observer.observe(main);sizePaper();
  sheet.onclose=()=>{cover?.style.removeProperty('visibility');observer.disconnect();sheet.remove();document.querySelector('.request-paper')?.focus({preventScroll:true})};
  sheet.querySelector('.stamp-area').onclick=()=>{
-  if(closing||sheet.classList.contains('signed'))return;
+  if(sheet.classList.contains('signed'))return;
   sheet.classList.add('signed');sheet.querySelector('.stamp-area').innerHTML=guild160SVG(S.emblem);
   sheet.querySelector('header button').disabled=true;
-  setTimeout(()=>foldPaper(true),280);
+  setTimeout(()=>{sheet.close();acceptQ(id)},280);
  };
- const cover=document.querySelector('.request-paper');
- let motion,closing=false;
- function frames(){
-  const target=sheet.getBoundingClientRect(),source=cover?.getBoundingClientRect();
-  if(!source)return [{transform:'none'}];
-  const dx=source.left+source.width/2-target.left-target.width/2;
-  const dy=source.bottom-target.bottom;
-  const scale=source.width/target.width;
-  const move='translate('+dx+'px,'+dy+'px) scale('+scale+')';
-  const parked='translate(0,0) scale('+scale+')';
-  return [
-   {offset:0,transformOrigin:'bottom center',transform:move},
-   {offset:.32,transformOrigin:'bottom center',transform:parked},
-   {offset:.33,transformOrigin:'bottom center',transform:'translate(0,0) scale(1,'+scale+')'},
-   {offset:1,transformOrigin:'bottom center',transform:'translate(0,0) scale(1,1)'}
-  ];
- }
- function animatePaper(reverse){
-  if(!cover||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
-  return sheet.animate(frames(),{duration:620,direction:reverse?'reverse':'normal',fill:'both'});
- }
- function foldPaper(accept=false){
-  if(closing||(!accept&&sheet.classList.contains('signed')))return;
-  closing=true;
-  const finish=()=>{sheet.close();if(accept)acceptQ(id)};
-  if(motion&&motion.playState==='running')motion.reverse();
-  else{motion?.cancel();motion=animatePaper(true)}
-  if(motion)motion.onfinish=finish;
-  else finish();
- }
- sheet.oncancel=e=>{e.preventDefault();foldPaper()};
  document.body.append(sheet);sheet.showModal();
- motion=animatePaper(false);
  if(cover)cover.style.visibility='hidden';
- if(motion)motion.onfinish=()=>{motion.cancel();motion=null};
 }
 function proposalText(q,value){
  const percent=Math.round((value-q.base)*100/q.base);
@@ -1712,9 +1679,7 @@ S=load();if(S&&S.people&&S.market){for(const r of S.reports||[]){if(r.paid===und
  S.tutorial024==='client'||S.tutorial024==='dispatched'?'desk':S.first?'guild':'desk';
  if(['farewell','goGuildEndDay'].includes(scene))sub='active'}else S=null;render();
 if(S?.tutorialScene==='shortage'||S?.tutorialScene==='gear')founderParty024(quest(S.firstQuest024));
-</script></body></html>#quest-document[open]>*{opacity:0;animation:paper-content-in .18s .3s ease-out forwards}
-@keyframes paper-content-in{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#quest-document[open]>*{opacity:1;animation:none}}@keyframes seal-press{from{transform:scale(1.28);opacity:.35}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#quest-document[open],.signed .stamp-area{animation:none}}
+</script></body></html>@keyframes seal-press{from{transform:scale(1.28);opacity:.35}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#quest-document[open],.signed .stamp-area{animation:none}}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
 const VERSION='0.3.0 · 의뢰 접수 질문 제거', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
