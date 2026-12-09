@@ -467,7 +467,7 @@ html.intro-dark083 .wrap{box-shadow:none}
 .register-fold-back{border-color:#b79b73}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
-const VERSION='0.2.90 · 신청서 필기란과 인쇄 질감', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
+const VERSION='0.2.91 · 첫 의뢰인 대화 오버레이', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
 const CHAR=[['ed','리아나','검사',0,9,6,4,'성실함','왕국에서 이름을 알리고 싶다.','#9a4c35','#465775'],['lin','리네','궁수',0,5,11,5,'독립적','가족의 빚을 갚기 위해 활을 들었다.','#9d5036','#506744'],['mel','멜라','성직자',0,4,5,11,'자비로움','변경 지역에 작은 신전을 세우고 싶다.','#c1ae75','#857d64'],['ron','론','도적',0,5,12,4,'기회주의','누구에게도 얽매이지 않는 삶을 원한다.','#352e2a','#5a5149'],['gar','가르트','용병',1,14,7,5,'냉소적','전쟁 중 헤어진 전우를 찾고 있다.','#a3a09a','#656d66'],['ila','일라','마법사',1,4,7,15,'탐구심','고대 유적의 비밀에 관심이 많다.','#b6b6b2','#526581'],['bor','보렌','기사',2,19,9,7,'정의로움','자신의 기사단을 되살리고 싶다.','#815735','#696d72'],['sia','시아','궁수',2,8,20,9,'신중함','미지의 숲을 탐사하고 싶다.','#463429','#536d53'],['els','엘시아','마법사',3,7,12,25,'자존심','추방당한 마법학파에 실력을 증명하고 싶다.','#d0c6b1','#50466c'],['dar','다렌','기사',4,32,20,14,'명예','왕국을 위협하는 마수를 토벌하고 싶다.','#70573d','#877a56'],['val','발렌','용병',5,42,28,21,'대담함','전설의 드래곤에게 도전하고 싶다.','#363d43','#72514b']];
 const ITEMS=[['rust','낡은 철검','right',2,0,16,0,'검사,기사,용병,도적'],['wood','나무 방패','left',0,3,20,0,'검사,기사,용병'],['leather','가죽 갑옷','body',0,4,30,0,''],['boots','가죽 장화','feet',1,1,18,0,''],['cap','가죽 모자','head',0,2,16,0,''],['bow','사냥용 활','two',5,0,45,0,'궁수'],['staff','나무 지팡이','two',5,1,42,0,'마법사,성직자'],['dag','철제 단검','hand',3,0,25,0,'도적,검사,용병'],['iron','철제 장검','right',7,0,85,1,'검사,기사,용병'],['helm','철제 투구','head',0,6,60,1,''],['chain','사슬 갑옷','body',0,9,110,1,''],['ring','은반지','acc',3,1,55,0,''],['great','강철 양손검','two',13,1,200,2,'검사,기사,용병'],['longbow','장궁','two',12,0,180,2,'궁수'],['arcane','비전 지팡이','two',15,2,230,2,'마법사,성직자'],['plate','강철 판금','body',0,18,330,3,''],['royal','왕실의 검','right',25,3,680,4,'검사,기사,용병'],['dragon','용린 갑옷','body',5,32,1400,5,'']];
 const QUESTS=[['약초 채집','채집',0,1,'성직자,마법사'],['농장 슬라임 퇴치','토벌',0,1,'검사,마법사,용병'],['가축 수색','수색',0,1,'궁수,도적'],['물품 운송','운송',0,1,'기사,검사'],['고블린 토벌','토벌',1,2,'검사,용병,마법사'],['북쪽 숲 늑대 퇴치','토벌',1,2,'궁수,검사'],['상인 경호','호위',1,2,'기사,용병'],['폐가 조사','조사',1,2,'도적,마법사'],['교역로 도적 토벌','토벌',2,3,'용병,궁수,검사'],['소규모 던전 토벌','던전',2,3,'기사,마법사,성직자'],['고블린 야영지 소탕','토벌',2,3,'검사,궁수,용병'],['성주: 도적단 소탕','토벌',3,4,'기사,용병,궁수'],['성주: 중형 던전 공략','던전',3,4,'기사,마법사,성직자'],['왕실: 국경 요새 방어','호위',4,5,'기사,용병,성직자'],['왕실: 거대 마수 토벌','토벌',4,5,'검사,마법사,궁수'],['왕실: 드래곤 토벌','토벌',5,6,'기사,마법사,성직자,궁수'],['왕실: 초대형 던전 원정','던전',5,6,'기사,마법사,성직자,도적']];
@@ -711,7 +711,7 @@ function animateDeskVisitors(previous){
  const stage=document.querySelector('.u212desk .u212stage');
  if(!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const arriving=stage.querySelector('[data-client]');
- if(arriving && previous?.dataset.client===arriving.dataset.client)return;
+ if(arriving && (previous?.dataset.client===arriving.dataset.client||farmerDialogueLeaving091&&arriving.dataset.client==='tutorial-farmer'))return;
  const distance=stage.clientWidth*.72;
  function walk(node,leaving,delay){
   const frames=[0,.17,.33,.5,.67,.83,1].map((t,i)=>{
@@ -998,12 +998,11 @@ function declineDeskClient(){
 function u212selectDeskAction(action){S.deskAction=action;render()}
 function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',panel='',label='',info='';let client=()=>{if(S.visitor&&!S.visitor.portrait){S.visitor.portrait=pick(CIVILIAN_NPC_PORTRAITS);save()}return{name:q.client,hair:'#6d6050',cloth:'#7c694f',job:'농부',gender:'male',portrait:S.visitor?.portrait}};
  if(k==='tutorial'){
-  if(S.tutorialScene==='farmer'){who='농부';speech=tutorialLines.farmerRequest[1];}
   panel=q.read024?u212title('의뢰 정보',money(q.price))+u212pair('확인된 정보',[R[q.rank]+'급 · '+q.days+'일',REG[q.reg],'마감 '+q.deadline+'일'],q.asked?'조사 결과':'추가 질문',q.asked?[q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음']:['숨은 위험 미조사'],!q.asked)+
    `<button class="primary small tutorial-stamp" data-guide onclick="acceptQ(${q.id})">도장 찍기</button>`:
    '<div class="tutorial-folded"><button class="wide" data-guide onclick="openFirstContract024()">의뢰서 펼치기</button></div>';
  }
- else if(k==='counter'){const line=tutorialLines[S.tutorialScene];who=S.tutorialScene.startsWith('farmer')?'농부':char(S.founder024).name;speech=line?.[1]||'';panel=u212title('의뢰 접수 창구')+(line?'<button class="wide primary line" data-tutorial-choice onclick="nextTutorial(S.tutorialScene)">'+esc(line[2])+'</button>':'');}
+ else if(k==='counter'){panel=u212title('의뢰 접수 창구');}
  else if(k==='client'){person=client();who=q.client;label='';info='';speech=q.title+' 의뢰를 맡기고 싶습니다. 이 정도 보상이면 가능하겠습니까?';panel=u212title(q.title,money(q.price))+u212pair('확인된 정보',[R[q.asked?q.actual:q.rank]+'급 · '+q.days+'일',REG[q.reg],'마감 '+q.deadline+'일'],q.asked?'조사 결과':'미확인 정보',[q.asked?(q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음'):'숨은 위험 미조사','협상 '+q.tries+'/2회'],!q.asked);}
  else if(k==='hire'||k==='first'){person=a;who=a.name;label=a.name;info=R[a.rank]+'급 '+a.job;speech=k==='first'?'제가 첫 번째 소속 모험가가 되어도 될까요? 서로 도우면서 성장해 나가는 겁니다.':'새로운 길드를 찾고 있습니다. '+a.story+' 조건을 제안해 주시겠습니까?';panel=u212title('모험가 영입 계약',k==='first'?'무료':money(10+a.rank*18))+u212pair('모험가 정보',[R[a.rank]+'급 '+a.job,'전력 '+power(a),a.trait],'계약 조건',['모험가 몫 '+(v.share||70)+'%','길드 몫 '+(100-(v.share||70))+'%',k==='first'?'창립 멤버':'계약금 '+money(10+a.rank*18)]);}
  else if(k==='gear'&&S.tutorialScene==='stamped'){panel=u212title(quest(S.firstQuest024).title,money(quest(S.firstQuest024).price))+'<div class="tutorial-imprint" aria-label="길드 문양 인영">'+guild160SVG(S.emblem)+'</div>';}
@@ -1024,16 +1023,13 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
 const farmerPortrait='assets/characters/npc/farmer/neutral.webp';
 const CIVILIAN_NPC_PORTRAITS=['assets/characters/npc/farmer/neutral.webp','assets/characters/npc/farmer_middle_aged_female/neutral.webp','assets/characters/npc/farmer_elderly_male/neutral.webp','assets/characters/npc/farmer_elderly_female/neutral.webp'];
 function receptionDialogue(scene){
- return ['farmerGreeting','farmerRequest'].includes(scene);
+ return ['farmerGreeting','farmerBusy','farmerPublicity','rianaSurprised','farmerRival','farmerReputation','rianaReaction','rianaAskQuest','farmerRequest','farmerHelp','rianaConfidence'].includes(scene);
 }
 function receptionStage(kind,person){
  const scene=S.tutorialScene;
  let npc='';
- if(kind==='tutorial'&&['goDesk','firstPaper','farmer'].includes(scene)||scene==='farmerGreeting'||scene==='farmerRequest'){
+ if(kind==='tutorial'&&['goDesk','firstPaper','farmer'].includes(scene)){
   npc='<img class="reception-npc" data-client="tutorial-farmer" src="'+farmerPortrait+'" alt="농부">';
- }else if(receptionDialogue(scene)){
-  const founder=char(S.founder024);
-  npc=tutorialPortrait(founder).replace('<img ','<img class="reception-npc" data-client="tutorial-founder" ');
  }else if(person&&person.guild!=='player'){
   npc='<img class="reception-npc" '+(kind==='client'?'data-client="'+S.day+'-'+S.visits+'-'+S.visitor.qid+'" ':'')+'src="'+characterImage(person)+'" alt="'+esc(person.name)+'" onclick="u212person()">';
  }
@@ -1060,8 +1056,17 @@ const tutorialLines={
  officeWait:[null,'자, 잠깐!','계속','officeSigh'],
  officeSigh:[null,'하아. 어쩔 수 없지.','계속','officeGuest'],
  officeGuest:['neutral','마스터, 창구로 나와보세요. 제가 첫 의뢰인을 모셔왔어요!','계속','goDesk'],
- farmerGreeting:['neutral','여기가 새로 생겼다는 길드요?','계속','farmerRequest'],
- farmerRequest:['neutral','며칠 전부터 농장에 슬라임이 나타나서 골치가 아프다오. 그놈들을 좀 처리해 줄 수 있겠소?','계속','farmer'],
+ farmerGreeting:['neutral','여기가 새로 문을 열었다는 길드요?','계속','farmerBusy'],
+ farmerBusy:['neutral','근처에 있는 길드에 의뢰를 맡기러 갔는데, 일이 밀려 당분간은 맡아 줄 수 없다고 하더군.','계속','farmerPublicity'],
+ farmerPublicity:['neutral','마침 이 아가씨가 새로운 길드가 생겼다고 동네방네 떠들길래 이렇게 찾아왔소.','계속','rianaSurprised'],
+ rianaSurprised:['surprised','네? 이 근처에 다른 길드가 있어요?','계속','farmerRival'],
+ farmerRival:['neutral','은빛 늑대단이라고, 이 마을에서 꽤 오래 활동해 온 길드가 있소.','계속','farmerReputation'],
+ farmerReputation:['neutral','마을 사람들 대부분이 그곳에 의뢰를 맡기곤 하지.','계속','rianaReaction'],
+ rianaReaction:['awkward','으음… 우리도 분발해야겠네요.','계속','rianaAskQuest'],
+ rianaAskQuest:['neutral','참, 어떤 의뢰를 맡기러 오신 거예요?','계속','farmerRequest'],
+ farmerRequest:['neutral','며칠 전부터 농장에 슬라임이 나타나 작물들을 망치고 있소.','계속','farmerHelp'],
+ farmerHelp:['neutral','더 늦기 전에 그놈들을 좀 처리해 주었으면 하는데, 가능하겠소?','계속','rianaConfidence'],
+ rianaConfidence:['happy','걱정 마세요! 저희가 은빛 늑대단보다 더 잘할 수 있다는 걸 보여드릴게요!','계속','farmer'],
  stamped:['happy','우리 길드의 첫 임무네요! 이 의뢰, 저한테 맡겨 주세요.','계속','goQuests'],
  shortage:['awkward','지금 장비로는 조금 힘들겠어요. 혹시 창고에 낡은 장비라도 있나요?','아마 있을 거야','gear'],
  farewell:['neutral','그럼 다녀올게요. 걱정 말고 기다려 주세요!','계속',''],
@@ -1126,7 +1131,7 @@ function tutorialTabLocked(name){
  return true;
 }
 function nextTutorial(scene){
- if(S.tutorialScene!==scene)return;
+ if(S.tutorialScene!==scene||farmerDialogueLeaving091)return;
  const next=tutorialLines[scene][3];
  
  
@@ -1134,15 +1139,29 @@ function nextTutorial(scene){
  if(scene==='returnClaim'){const report=S.reports.find(r=>r.qid===S.tutorialReturnQuest&&r.tutorialRewardPending&&!r.paid);if(report){gain(report.gold||65,'첫 의뢰 보수');report.paid=true;report.tutorialRewardPending=false;report.read=true;const q=quest(report.qid);if(q)q.paid=true;}S.tutorialScene='returnThanks';save();renderTutorialOverlay();return;}
  if(scene==='returnThanks'){S.tutorial024='done';S.tutorialScene='';S.tutorialReturnQuest=null;save();render();return;}
  if(scene==='officeSigh'){tidyOffice();return;}
- if(receptionDialogue(scene)||receptionDialogue(next)){
-  S.tutorialScene=next;save();render();
-  if(scene==='farmerRequest')document.querySelector('.tutorial-folded button')?.focus();
-  return;
+ if(scene==='rianaConfidence'){finishFarmerDialogue091();return;}
+ if(receptionDialogue(scene)&&receptionDialogue(next)){
+  S.tutorialScene=next;save();renderTutorialOverlay();return;
  }
  if(tutorialLines[next]){S.tutorialScene=next;save();renderTutorialOverlay();}
  else{setTutorial(next);if(modal)redrawModal();}
- if(scene==='farmerRequest')document.querySelector('.tutorial-folded button')?.focus();
  if(scene==='stamped')document.querySelector('nav [data-guide]')?.focus();
+}
+let farmerDialogueLeaving091=false;
+function finishFarmerDialogue091(){
+ if(farmerDialogueLeaving091||S.tutorialScene!=='rianaConfidence')return;
+ const run=S,overlay=$('tutorialOverlay');
+ farmerDialogueLeaving091=true;
+ S.tutorialScene='farmer';deskOverlayOpen=true;save();render();
+ const finish=()=>{
+  farmerDialogueLeaving091=false;
+  if(S!==run||S.tutorialScene!=='farmer')return;
+  renderTutorialOverlay();
+  document.querySelector('.tutorial-folded button')?.focus({preventScroll:true});
+ };
+ if(!overlay||window.matchMedia('(prefers-reduced-motion: reduce)').matches||!overlay.animate){finish();return;}
+ overlay.inert=true;
+ overlay.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}).finished.then(finish,finish);
 }
 async function tidyOffice(){
  if(dayTransition075)return;
@@ -1243,7 +1262,7 @@ function syncDeskSpeech084(arrival){
 let tutorialPortraitPreloads=[],officeStartTimer083=0,officeStartFallback083=0,officeStartToken083=0;
 function renderTutorialOverlay(){
  const scene=S.tutorialScene;
- if(!tutorialLines[scene]||receptionDialogue(scene))detachSpeech084('overlay');
+ if(!tutorialLines[scene])detachSpeech084('overlay');
  if(scene==='officeStart'){
   const run=S,founder=char(S.founder024);
   const npc=founder.gender==='female'?'riana':'edwin';
@@ -1275,22 +1294,22 @@ function renderTutorialOverlay(){
   }
   syncTutorialGuide064();return;
  }
- if(receptionDialogue(scene)){const app=$('app');app.inert=false;$('pop').inert=false;$('tutorialOverlay')?.remove();syncTutorialGuide064();return;}
  const line=tutorialLines[scene],app=$('app');
  let overlay=$('tutorialOverlay');
  app.inert=!!line;
  $('pop').inert=!!line;
- if(!line){overlay?.remove();syncTutorialGuide064();return;}
+ if(!line){if(farmerDialogueLeaving091&&overlay){app.inert=true;$('pop').inert=true;syncTutorialGuide064();return;}overlay?.remove();syncTutorialGuide064();return;}
  const [expression,copy,labels]=line,founder=char(S.founder024);
  if(!overlay){
   app.insertAdjacentHTML('afterend','<section id="tutorialOverlay" role="dialog" aria-modal="true">'+settingsShortcut()+'<img hidden><div class="panel tutorial-dialog"><b></b><p></p><div class="stack tutorial-choices"></div></div></section>');
   overlay=$('tutorialOverlay');
  }
- const speaker=expression?founder.name:(S.player?.name||'플레이어');
+ const isFarmer=receptionDialogue(scene)&&scene.startsWith('farmer');
+ const speaker=isFarmer?'농부':expression?founder.name:(S.player?.name||'플레이어');
  const img=overlay.querySelector('img');
  img.hidden=!expression;
  if(expression){
-  const source='assets/characters/npc/'+(founder.gender==='female'?'riana':'edwin')+'/'+expression+'.webp';
+  const source=isFarmer?farmerPortrait:'assets/characters/npc/'+(founder.gender==='female'?'riana':'edwin')+'/'+expression+'.webp';
   if(img.getAttribute('src')!==source)img.src=source;
   img.alt=speaker;
  }
@@ -1577,7 +1596,7 @@ S=load();if(S&&S.people&&S.market){for(const r of S.reports||[]){if(r.paid===und
  if(['officeKnock','officeKnockLine','officeVisitor'].includes(S.tutorialScene))S.tutorialScene='officeLeave';
  if(['counter','counterFarmer','counterRiana','counterInvite'].includes(S.tutorialScene))S.tutorialScene='officeGuest';
  S.visitor=null;
- if(receptionDialogue(S.tutorialScene)||S.tutorialScene==='farmer'||(S.tutorial024==='client'&&!S.tutorialScene))S.tutorialScene='firstPaper';
+ if(S.tutorialScene==='farmer'||(S.tutorial024==='client'&&!S.tutorialScene))S.tutorialScene='firstPaper';
  if(S.tutorial024==='dispatched'&&!S.tutorialScene)S.tutorialScene='goGuildEndDay';
  if(S.tutorial024==='gear'&&!S.tutorialScene)S.tutorialScene='assign';
  }
