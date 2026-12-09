@@ -406,11 +406,11 @@ header.guild-summary.guild-centered{display:grid;grid-template-columns:minmax(0,
 
 /* v0.2.58 — only the tall, tightly cropped male farmer portrait.
    600x840 image begins at y≈0, unlike Riana's y≈200 transparent margin. */
-.u212desk .u212stage .reception-npc[src="assets/characters/npc/farmer/neutral.webp"]{height:66%}
-.u212desk .u212stage .reception-npc.reception-tutorial-farmer{
- width:min(68%,360px);
- height:100%;
+/* The farmer's painted silhouette starts 225px down the 840px canvas. */
+.u212desk .u212stage .reception-npc[src="assets/characters/npc/farmer/neutral.webp"]{
+ width:100%;height:134%;bottom:-1%;
 }
+
 
 /* v0.2.64 — soft pulsing highlight */
 @keyframes tutorialGuidePulse064{0%,100%{outline-color:#b57924;box-shadow:inset 0 0 0 2px #ffe3a4,0 0 0 0 #b5792420}50%{outline-color:#e1b34e;box-shadow:inset 0 0 0 3px #ffe3a4,0 0 9px 2px #b5792477}}
