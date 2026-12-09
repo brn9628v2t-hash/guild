@@ -252,16 +252,6 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .tutorial-dialog{width:min(100%,460px);min-height:clamp(230px,30dvh,330px);background:var(--panel);display:flex;flex-direction:column;gap:8px}
 .tutorial-dialog p{margin:0;min-height:4.5em}
 .tutorial-choices{margin-top:auto;width:100%}
-/* Two-speaker staging is limited to the farmer's tutorial conversation. */
-#tutorialOverlay .reception-dialogue-pair[hidden]{display:none}
-#tutorialOverlay .reception-dialogue-pair{position:absolute;left:50%;bottom:calc(clamp(230px,30dvh,330px) + max(16px,env(safe-area-inset-bottom)));transform:translateX(-50%);width:min(100%,520px);height:min(61dvh,420px);pointer-events:none;overflow:hidden}
-#tutorialOverlay .reception-dialogue-pair img{position:absolute;bottom:0;width:60%;height:100%;object-fit:contain;object-position:center bottom;filter:brightness(.48);transition:filter .3s ease}
-#tutorialOverlay .reception-dialogue-pair .reception-dialogue-left{left:-4%}
-#tutorialOverlay .reception-dialogue-pair .reception-dialogue-right{right:-4%}
-#tutorialOverlay .reception-dialogue-pair img.is-speaking{filter:brightness(1)}
-#tutorialOverlay.reception-dual-dialogue .tutorial-dialog{position:relative;z-index:1}
-#tutorialOverlay.reception-dual-dialogue>.settings-shortcut{z-index:2}
-@media(prefers-reduced-motion:reduce){#tutorialOverlay .reception-dialogue-pair img{transition:none}}
 [data-guide]{outline:2px solid #b57924;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffe3a4}
 .tutorial-avatar{position:relative;width:clamp(96px,27vw,132px);aspect-ratio:1.13;flex:none;overflow:hidden;border-radius:6px;background:#e1cba8}
 .tutorial-avatar img{
@@ -1606,38 +1596,6 @@ function waitForDialogue014(scene,next,waitForArt=false){
  }
  syncTutorialGuide064();
 }
-function receptionRianaExpression(scene){
- let expression='neutral';
- for(const [key,line] of Object.entries(tutorialLines)){
-  if(!receptionDialogue(key))continue;
-  if(!key.startsWith('farmer')&&line[0])expression=line[0];
-  if(key===scene)break;
- }
- return expression;
-}
-function syncReceptionDialoguePortraits(overlay,scene,founder,expression,speaker){
- const dual=receptionDialogue(scene),isFarmer=dual&&scene.startsWith('farmer');
- const single=overlay.querySelector(':scope > img');
- const pair=overlay.querySelector('.reception-dialogue-pair');
- overlay.classList.toggle('reception-dual-dialogue',dual);
- pair.hidden=!dual;
- single.hidden=dual||!expression;
- single.classList.remove('farmer-dialogue-portrait');
- const npc=founder.gender==='female'?'riana':'edwin';
- if(dual){
-  const left=pair.querySelector('.reception-dialogue-left'),right=pair.querySelector('.reception-dialogue-right');
-  const source='assets/characters/npc/'+npc+'/'+receptionRianaExpression(scene)+'.webp';
-  if(left.getAttribute('src')!==source)left.src=source;
-  if(right.getAttribute('src')!==farmerPortrait)right.src=farmerPortrait;
-  left.alt=founder.name;right.alt='농부';
-  left.classList.toggle('is-speaking',!isFarmer);
-  right.classList.toggle('is-speaking',isFarmer);
- }else if(expression){
-  const source='assets/characters/npc/'+npc+'/'+expression+'.webp';
-  if(single.getAttribute('src')!==source)single.src=source;
-  single.alt=speaker;
- }
-}
 function renderTutorialOverlay(){
  const scene=S.tutorialScene;
  if(!tutorialLines[scene])detachSpeech084('overlay');
@@ -1665,12 +1623,19 @@ function renderTutorialOverlay(){
  app.inert=true;$('pop').inert=true;
  const [expression,copy,labels]=line,founder=char(S.founder024);
  if(!overlay){
-  app.insertAdjacentHTML('afterend','<section id="tutorialOverlay" role="dialog" aria-modal="true">'+settingsShortcut()+'<img hidden><div class="reception-dialogue-pair" hidden><img class="reception-dialogue-left" alt=""><img class="reception-dialogue-right" alt=""></div><div class="panel tutorial-dialog"><b></b><p></p><div class="stack tutorial-choices"></div></div></section>');
+  app.insertAdjacentHTML('afterend','<section id="tutorialOverlay" role="dialog" aria-modal="true">'+settingsShortcut()+'<img hidden><div class="panel tutorial-dialog"><b></b><p></p><div class="stack tutorial-choices"></div></div></section>');
   overlay=$('tutorialOverlay');
  }
  const isFarmer=receptionDialogue(scene)&&scene.startsWith('farmer');
  const speaker=isFarmer?'농부':expression?founder.name:(S.player?.name||'플레이어');
- syncReceptionDialoguePortraits(overlay,scene,founder,expression,speaker);
+ const img=overlay.querySelector('img');
+ img.hidden=!expression;
+ img.classList.toggle('farmer-dialogue-portrait',isFarmer);
+ if(expression){
+  const source=isFarmer?farmerPortrait:'assets/characters/npc/'+(founder.gender==='female'?'riana':'edwin')+'/'+expression+'.webp';
+  if(img.getAttribute('src')!==source)img.src=source;
+  img.alt=speaker;
+ }
  overlay.setAttribute('aria-label',speaker);
  overlay.querySelector('b').textContent=speaker;
  const dialogue=overlay.querySelector('p');
