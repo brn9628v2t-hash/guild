@@ -610,7 +610,7 @@ function supply(){let max=S.rank;for(let i=0;i<3+Math.floor(max/2);i++){let r=Ma
 function marketAdd(g,q,amount){S.market.push({g,reg:q.reg,day:S.day,amount});S.market=S.market.filter(x=>x.day>=S.day-60)}function shares(reg){let sums={player:0};for(let g of S.g.filter(g=>g.reg<=reg))sums[g.id]=0;for(let m of S.market.filter(m=>m.reg===reg&&m.day>S.day-20))sums[m.g]=(sums[m.g]||0)+m.amount;let total=Object.values(sums).reduce((a,b)=>a+b,0);return Object.entries(sums).map(([g,n])=>({g,n,p:total?100*n/total:0})).sort((a,b)=>b.p-a.p)}function pname(g){return g==='player'?S.name:S.g.find(x=>x.id===g)?.name||g}function shareNow(){return shares(region(S.rank)).find(x=>x.g==='player')?.p||0}
 function chance(q,team){if(!team.length)return 0;let p=team.map(char).filter(Boolean);let total=p.reduce((n,a)=>n+power(a)*(q.jobs.includes(a.job)?1.2:.9),0),need=[20,36,76,150,280,480][q.asked?q.actual:q.rank];return clamp(Math.round(35+47*total/need-5*Math.max(0,q.rank-Math.max(...p.map(a=>a.rank)))),8,96)}function estimateChance(q,team){if(!team.length)return '—';let hi=chance({...q,asked:true,actual:q.rank},team);let lo=chance({...q,asked:true,actual:Math.min(5,q.rank+1)},team);if(q.asked)return chance(q,team)+'%';return lo===hi?hi+'%':lo+'~'+hi+'%'}function newVisitor(){if(S.tutorial024 && S.tutorial024!=='done')return null;if(S.visits>=4||rest())return null;let pool=S.q.filter(q=>q.status==='market'&&!q.bid&&q.rank<=S.rank+1);if(pool.length)return{kind:'client',qid:pick(pool).id,portrait:pick(CIVILIAN_NPC_PORTRAITS)};return null}function nextVisit(){S.visits++;S.visitor=null;save();render()}function callVisitor(){if(S.visitor)return;const visitor=newVisitor();if(!visitor)return msg('지금은 호출할 의뢰자가 없습니다.');S.visitor=visitor;save();render()}function acceptFirst(){let a=char('ed');a.guild='player';S.first=true;log(a.name+'이(가) 첫 창립 모험가가 되었습니다.');nextVisit();sound('stamp');tab='advs';sel='ed';save();render();msg('첫 모험가 영입 완료. 장비를 맞춰주세요.','success')}
 function hire(k,venue){let a=char(k);if(!a||!S.wanderersUnlocked||tab!=='region'||!rest()||modal?.title!==venue||a.state!=='idle')return;const loc=wandererLocation(a);if(loc.town!==region(S.rank)||loc.venue!==venue)return;if(!a||a.guild||owned().length>=CAP[S.rank])return;let fee=10+a.rank*18;if(S.gold<fee)return msg('계약금이 부족합니다.');let offer=70,prob=clamp(.82+(offer-70)*.018+(S.rep/500)-a.rank*.09,.22,.98);if(Math.random()<prob){spend(fee,'영입 계약금');a.guild='player';a.share=offer;log(a.name+' 영입');sel=a.id;msg('영입 계약 체결','stamp')}else{let g=pick(S.g.filter(g=>Math.abs(g.rank-a.rank)<=1));a.guild=g?.id||null;log(a.name+'의 영입 제안 거절'+(g?' · '+g.name+' 합류':''));msg('다른 조건을 선택했습니다.','fail')}closeModal();save();render()}
-function acceptQ(k){let q=quest(k);if(!q||q.status!=='market'||q.bid)return;if(q.founder024&&!q.read024)return msg('먼저 의뢰서를 펼쳐 주세요.');if(q.price<q.base){S.clientAffinity??={};const key=affinityKey(q);S.clientAffinity[key]=Math.min(10,(S.clientAffinity[key]||0)+1+Math.min(2,Math.floor(5*(1-q.price/q.base))))}if(q.founder024&&S.tutorial024==='client'){q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;S.visitor=null;S.tutorial024='gear';sound('stamp');setTutorial('stamped');return;}q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;nextVisit();msg('의뢰 수락 완료','stamp')}
+function acceptQ(k){let q=quest(k);if(!q||q.status!=='market'||q.bid)return;if(q.founder024&&!q.read024)return msg('먼저 의뢰서를 펼쳐 주세요.');if(tutorialRewardNegotiation(q)&&!requestCanAccept(q))return msg('먼저 보수 협상을 완료해 주세요.');if(q.price<q.base){S.clientAffinity??={};const key=affinityKey(q);S.clientAffinity[key]=Math.min(10,(S.clientAffinity[key]||0)+1+Math.min(2,Math.floor(5*(1-q.price/q.base))))}if(q.founder024&&S.tutorial024==='client'){q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;S.visitor=null;S.tutorial024='gear';sound('stamp');setTutorial('stamped');return;}q.status='open';marketAdd('player',q,q.price);log(q.title+' 수주');S.rep+=1;nextVisit();msg('의뢰 수락 완료','stamp')}
 function haggle(k,delta){const q=counterQuest(k);if(!q)return;q.draftPrice=Math.round(q.base*(1+delta/100));proposeReward(k)}
 function chooseParty(k,bid=false){let q=quest(k);if(q?.founder024&&S.tutorial024==='gear'){founderParty024(q);return;}if(S.tutorial024==='client'||S.tutorial024==='gear')return msg('먼저 첫 의뢰를 진행해 주세요.');party=[];openModal(bid?'경쟁 입찰':'모험가 배정',()=>{let a=idle();let n=estimateChance(q,party);return `<p>${esc(q.title)} · ${R[q.rank]}급 · ${q.days}일</p><p class="muted">권장 인원 ${Math.max(1,q.rank)}명 · ${q.jobs.join(' / ')}</p><div class="stack line">${a.map(x=>`<button class="row ${party.includes(x.id)?'primary':''}" onclick="toggleParty('${x.id}')">${rosterFace(x)}<span class="grow" style="text-align:left"><b>${esc(x.name)}</b><br><small>${R[x.rank]}급 ${esc(x.job)} · 전력 ${power(x)} · ${q.jobs.includes(x.job)?'적성 있음':'일반'}</small><br><small>${x.rank===5?'최고 등급':`경험치 ${x.xp}/${60+x.rank*30} · 다음 등급까지 ${Math.max(0,60+x.rank*30-x.xp)}`}</small><span class="bar roster-xp"><i style="width:${x.rank===5?100:Math.min(100,x.xp/(60+x.rank*30)*100)}%"></i></span></span>${party.includes(x.id)?'✓':'+'}</button>`).join('')||'<div class="empty">대기 중인 모험가가 없습니다.</div>'}</div><div class="line row spread"><span>예상 성공률</span><b class="good">${n}</b></div>${!q.asked?'<p class="muted">실제 위험도에 따라 성공률이 달라질 수 있습니다.</p>':''}${bid?`<label>요구 보상<input id="bidprice" type="number" min="${Math.round(q.base*.5)}" max="${q.base*2}" value="${q.proposed||q.price}" oninput="quest(${q.id}).proposed=Number(this.value)"></label><small>경쟁 상대: ${S.g.filter(g=>Math.abs(g.rank-q.rank)<=1).map(g=>g.name).join(', ')}</small>`:''}<button class="wide primary" style="margin-top:12px" ${party.length?'':'disabled'} onclick="dispatch(${q.id},${bid})">${bid?'입찰 제안 제출':'파견'}</button>`})}
 function toggleParty(k){if(party.includes(k))party=party.filter(x=>x!==k);else party.push(k);redrawModal()}
@@ -1220,7 +1220,7 @@ function requestSeal016(rank){
 }
 function toggleRequestPaper(id){
  const q=counterQuest(id);if(!q||document.getElementById('quest-document')||document.querySelector('.u212desk[data-request-arrival]'))return;
- if(q.tries>=negotiationLimit033(q))q.draftPrice=q.price;
+ if(!requestCanAdjust(q))q.draftPrice=q.price;
  q.read024=true;save();paperSound();
  const cover=document.querySelector('.request-paper');
  const sheet=document.createElement('dialog');
@@ -1230,14 +1230,14 @@ function toggleRequestPaper(id){
   '<p><b>의뢰인</b>　'+esc(q.client)+'</p><p><b>지역</b>　'+REG[q.reg]+'</p><p><b>수행 기간</b>　'+q.days+'일</p><p><b>마감</b>　'+q.deadline+'일</p><p><b>협의 보수</b>　<b id="request-agreed031">'+proposalText(q,q.draftPrice??q.price)+'</b></p>'+
   '<section class="request-negotiation031" aria-label="보수 협상">'+
  
-  '<input id="proposal-slider" aria-label="협의 보수 조절" type="range" min="1" max="'+proposalLimit(q)+'" value="'+(q.draftPrice??q.price)+'"'+(q.tries>=negotiationLimit033(q)?' disabled':'')+'>'+
-  '<div class="request-proposal-action031"><small id="request-tries031">남은 협상 '+Math.max(0,negotiationLimit033(q)-q.tries)+'회</small><div class="request-proposal-buttons032"><button type="button" id="request-reset032" aria-label="현재 협의 보수로 되돌리기"'+(q.tries>=negotiationLimit033(q)||(q.draftPrice??q.price)===q.price?' disabled':'')+'>되돌리기</button><button type="button" id="request-propose031"'+(q.tries>=negotiationLimit033(q)||(q.draftPrice??q.price)===q.price?' disabled':'')+'>제안</button></div></div>'+
+  '<input id="proposal-slider" aria-label="협의 보수 조절" type="range" min="1" max="'+proposalLimit(q)+'" value="'+(q.draftPrice??q.price)+'"'+(requestCanAdjust(q)?'':' disabled')+' >'+
+  '<div class="request-proposal-action031"><small id="request-tries031">남은 협상 '+requestRemainingNegotiations(q)+'회</small><div class="request-proposal-buttons032"><button type="button" id="request-reset032" aria-label="현재 협의 보수로 되돌리기"'+(!requestCanAdjust(q)||(q.draftPrice??q.price)===q.price?' disabled':'')+'>되돌리기</button><button type="button" id="request-propose031"'+(!requestCanPropose(q)?' disabled':'')+'>제안</button></div></div>'+
   '<div class="request-reply031" id="request-reply031" role="status" aria-live="polite">'+(q.offerReply?'<b>'+esc(q.client)+'</b>　'+esc(q.offerReply):'')+'</div></section>'+
-  '</article><footer class="request-decisions035"><button type="button" id="request-decline035"'+(u212context().k==='tutorial'?' disabled title="첫 의뢰는 거절할 수 없습니다."':'')+'>거절</button><button type="button" id="request-assign035"'+(requestAssignDisabled(q)?' disabled':'')+'>배정</button><button type="button" class="primary" id="request-accept035"'+((q.draftPrice??q.price)!==q.price?' disabled':'')+'>수락</button></footer>';
+  '</article><footer class="request-decisions035"><button type="button" id="request-decline035"'+(u212context().k==='tutorial'?' disabled title="첫 의뢰는 거절할 수 없습니다."':'')+'>거절</button><button type="button" id="request-assign035"'+(requestAssignDisabled(q)?' disabled':'')+'>배정</button><button type="button" class="primary" id="request-accept035"'+(!requestCanAccept(q)?' disabled':'')+'>수락</button></footer>';
  sheet.querySelector('header button').onclick=()=>sheet.close();
  sheet.querySelector('#proposal-slider').oninput=e=>adjustProposal(id,e.target.valueAsNumber);
  sheet.querySelector('#request-propose031').onclick=()=>proposeReward(id);
- sheet.querySelector('#request-reset032').onclick=()=>{const current=counterQuest(id);if(!current||current.tries>=negotiationLimit033(current)||deciding)return;adjustProposal(id,current.price);save()};
+ sheet.querySelector('#request-reset032').onclick=()=>{const current=counterQuest(id);if(!current||!requestCanAdjust(current)||deciding)return;adjustProposal(id,current.price);save()};
  sheet.oncancel=e=>{if(deciding)e.preventDefault()};
  const main=document.querySelector('#app > main');
  function sizePaper(){
@@ -1260,42 +1260,75 @@ function toggleRequestPaper(id){
   if(q.status==='open'){navto('quests');chooseParty(id,false);}
  };
  sheet.querySelector('#request-accept035').onclick=()=>{
-  if(deciding||!counterQuest(id)||(q.draftPrice??q.price)!==q.price)return;
+  if(deciding||!counterQuest(id)||!requestCanAccept(q))return;
   deciding=true;sheet.close();acceptQ(id);
  };
  document.body.append(sheet);sheet.showModal();
+ syncRequestNegotiationGuide(q,sheet);
  if(cover)cover.style.visibility='hidden';
 }
 function requestAssignDisabled(q){
  return u212context().k!=='client'||!idle().length||(q.draftPrice??q.price)!==q.price;
 }
+function tutorialRewardNegotiation(q){
+ return !!q?.founder024&&q.id===S.firstQuest024&&S.tutorial024==='client'&&q.status==='market';
+}
+function proposalPercent(q,value){return Math.round((value-q.base)*100/q.base)}
+function tutorialOfferInRange(q,value){const p=proposalPercent(q,value);return p>=3&&p<=9}
+function tutorialRewardAgreed(q){
+ return q.tutorialRewardAgreed===true||(q.tries>0&&tutorialOfferInRange(q,q.price));
+}
+function requestCanAdjust(q){
+ return tutorialRewardNegotiation(q)?!tutorialRewardAgreed(q):q.tries<negotiationLimit033(q);
+}
+function requestCanPropose(q){
+ const offer=q.draftPrice??q.price;
+ return requestCanAdjust(q)&&offer!==q.price&&(!tutorialRewardNegotiation(q)||tutorialOfferInRange(q,offer));
+}
+function requestCanAccept(q){
+ return (q.draftPrice??q.price)===q.price&&(!tutorialRewardNegotiation(q)||tutorialRewardAgreed(q));
+}
+function requestRemainingNegotiations(q){
+ const remaining=Math.max(0,negotiationLimit033(q)-q.tries);
+ return tutorialRewardNegotiation(q)&&!tutorialRewardAgreed(q)?Math.max(1,remaining):remaining;
+}
+function syncRequestNegotiationGuide(q,sheet=document.getElementById('quest-document')){
+ if(!sheet||!tutorialRewardNegotiation(q))return;
+ const agreed=tutorialRewardAgreed(q),ready=requestCanPropose(q);
+ sheet.querySelector('#proposal-slider').toggleAttribute('data-guide',!agreed&&!ready);
+ sheet.querySelector('#request-propose031').toggleAttribute('data-guide',!agreed&&ready);
+ sheet.querySelector('#request-accept035').toggleAttribute('data-guide',agreed&&requestCanAccept(q));
+ if(!agreed)sheet.querySelector('#request-reply031').textContent=ready?'제안 버튼을 눌러 보세요.':'협의 보수를 +3~9%로 조절해 보세요.';
+}
 function proposalText(q,value){
- const percent=Math.round((value-q.base)*100/q.base);
+ const percent=proposalPercent(q,value);
  return money(value)+' ('+(percent>0?'+':'')+percent+'%)';
 }
 function proposalLimit(q){return Math.max(q.price,Math.ceil(q.base*2))}
 function adjustProposal(id,value){
- const q=counterQuest(id);if(!q||q.tries>=negotiationLimit033(q)||!Number.isFinite(value))return;
+ const q=counterQuest(id);if(!q||!requestCanAdjust(q)||!Number.isFinite(value))return;
  q.draftPrice=clamp(Math.round(value),1,proposalLimit(q));
  const slider=document.getElementById('proposal-slider');
  if(slider){slider.value=q.draftPrice;document.getElementById('request-agreed031').textContent=proposalText(q,q.draftPrice)}
  const button=document.getElementById('request-propose031');
- if(button)button.disabled=q.tries>=negotiationLimit033(q)||q.draftPrice===q.price;
+ if(button)button.disabled=!requestCanPropose(q);
  const reset=document.getElementById('request-reset032');
- if(reset)reset.disabled=q.tries>=negotiationLimit033(q)||q.draftPrice===q.price;
- const accept=document.getElementById('request-accept035');if(accept)accept.disabled=q.draftPrice!==q.price;
+ if(reset)reset.disabled=!requestCanAdjust(q)||q.draftPrice===q.price;
+ const accept=document.getElementById('request-accept035');if(accept)accept.disabled=!requestCanAccept(q);
  const assign=document.getElementById('request-assign035');if(assign)assign.disabled=requestAssignDisabled(q);
+ syncRequestNegotiationGuide(q);
 }
 function affinityKey(q){return q.client+'|'+(q.founder024?farmerPortrait:S.visitor?.portrait||'')}
 function negotiationLimit033(q){const affinity=clamp(Number(S.clientAffinity?.[affinityKey(q)])||0,0,10);return 3+Math.floor(affinity/5)}
 function proposeReward(id){
- const q=counterQuest(id);if(!q||q.tries>=negotiationLimit033(q))return;
+ const q=counterQuest(id);if(!q||!requestCanPropose(q))return;
  const offer=clamp(q.draftPrice??q.price,1,proposalLimit(q)),premium=offer/q.base-1;
  const trust=S.clientAffinity?.[affinityKey(q)]||0;
  const chance=clamp(.80-1.95*premium+Math.min(.07,trust*.007)+clamp(S.rep*.001,-.08,.08),0,.94);
- const agreed=offer<=q.price||Math.random()<chance;
+ const tutorial=tutorialRewardNegotiation(q);
+ const agreed=tutorial||offer<=q.price||Math.random()<chance;
  q.tries++;
- if(agreed)q.price=offer;
+ if(agreed){q.price=offer;if(tutorial)q.tutorialRewardAgreed=true;}
  q.offerReply=agreed?money(offer)+'에 맡기겠습니다.':money(offer)+'는 어렵습니다.';
  q.draftPrice=q.price;
  save();
@@ -1303,15 +1336,16 @@ function proposeReward(id){
  if(!sheet){render();return;}
  const slider=sheet.querySelector('#proposal-slider'),button=sheet.querySelector('#request-propose031');
  sheet.querySelector('#request-agreed031').textContent=proposalText(q,q.price);
- slider.max=proposalLimit(q);slider.value=q.draftPrice??q.price;slider.disabled=q.tries>=negotiationLimit033(q);
- sheet.querySelector('#request-accept035').disabled=false;
+ slider.max=proposalLimit(q);slider.value=q.draftPrice??q.price;slider.disabled=!requestCanAdjust(q);
+ sheet.querySelector('#request-accept035').disabled=!requestCanAccept(q);
  sheet.querySelector('#request-assign035').disabled=requestAssignDisabled(q);
- sheet.querySelector('#request-tries031').textContent='남은 협상 '+Math.max(0,negotiationLimit033(q)-q.tries)+'회';
- button.disabled=q.tries>=negotiationLimit033(q)||(q.draftPrice??q.price)===q.price;
- sheet.querySelector('#request-reset032').disabled=button.disabled;
+ sheet.querySelector('#request-tries031').textContent='남은 협상 '+requestRemainingNegotiations(q)+'회';
+ button.disabled=!requestCanPropose(q);
+ sheet.querySelector('#request-reset032').disabled=!requestCanAdjust(q)||(q.draftPrice??q.price)===q.price;
  const reply=sheet.querySelector('#request-reply031');
  const speaker=document.createElement('b');speaker.textContent=q.client;
  reply.replaceChildren(speaker,document.createTextNode('　'+q.offerReply));
+ syncRequestNegotiationGuide(q,sheet);
 }
 function requestPanel(q,tutorial){
  const guide=tutorial?' data-guide':'';
