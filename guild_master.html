@@ -268,7 +268,7 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 }
 #tutorialOverlay.riana-dialogue-active>.tutorial-dialog{position:relative;z-index:1}
 #tutorialOverlay.riana-dialogue-active>.settings-shortcut{z-index:2}
-[data-guide]{outline:2px solid #b57924;outline-offset:-2px;box-shadow:inset 0 0 0 3px #ffe3a4}
+[data-guide]:not(:disabled){outline:3px solid #e6a32b;outline-offset:-2px;box-shadow:inset 0 0 0 2px #fff1ae,0 0 0 2px #f0b94680}
 .tutorial-avatar{position:relative;width:clamp(96px,27vw,132px);aspect-ratio:1.13;flex:none;overflow:hidden;border-radius:6px;background:#e1cba8}
 .tutorial-avatar img{
  position:absolute;
@@ -428,10 +428,13 @@ header.guild-summary.guild-centered{display:grid;grid-template-columns:minmax(0,
 }
 
 
-/* v0.2.64 — soft pulsing highlight */
-@keyframes tutorialGuidePulse064{0%,100%{outline-color:#b57924;box-shadow:inset 0 0 0 2px #ffe3a4,0 0 0 0 #b5792420}50%{outline-color:#e1b34e;box-shadow:inset 0 0 0 3px #ffe3a4,0 0 9px 2px #b5792477}}
-[data-guide]:not(:disabled){animation:tutorialGuidePulse064 1.8s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){[data-guide]:not(:disabled){animation:none}}
+/* Strong golden outline + floating pointer; no layout changes. */
+@keyframes tutorialGuidePulse064{0%,100%{outline-color:#d88b13;box-shadow:inset 0 0 0 2px #fff1ae,0 0 0 2px #f0b94680}50%{outline-color:#ffcc4d;box-shadow:inset 0 0 0 3px #fff1ae,0 0 0 5px #f0b94680,0 0 13px 2px #dc941c}}
+[data-guide]:not(:disabled){animation:tutorialGuidePulse064 1.3s ease-in-out infinite}
+.tutorial-guide-arrow064{position:fixed;z-index:2147483000;width:25px;height:25px;pointer-events:none;display:grid;place-items:center;transform:translateX(-50%);filter:drop-shadow(0 1px 2px #5b3418);color:#ffc74d}
+.tutorial-guide-arrow064 svg{display:block;width:100%;height:100%;animation:tutorialGuideArrow064 .85s ease-in-out infinite}
+@keyframes tutorialGuideArrow064{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){[data-guide]:not(:disabled),.tutorial-guide-arrow064 svg{animation:none}}
 
 
 /* v0.2.69 — return report is a single selectable card */
@@ -1298,7 +1301,8 @@ function syncRequestNegotiationGuide(q,sheet=document.getElementById('quest-docu
  sheet.querySelector('#proposal-slider').toggleAttribute('data-guide',!agreed&&!ready);
  sheet.querySelector('#request-propose031').toggleAttribute('data-guide',!agreed&&ready);
  sheet.querySelector('#request-accept035').toggleAttribute('data-guide',agreed&&requestCanAccept(q));
- if(!agreed)sheet.querySelector('#request-reply031').textContent=ready?'제안 버튼을 눌러 보세요.':'';
+ if(!agreed)sheet.querySelector('#request-reply031').textContent='';
+ refreshTutorialGuideArrow064();
 }
 function proposalText(q,value){
  const percent=proposalPercent(q,value);
@@ -1461,6 +1465,47 @@ function tutorialActionAllowed064(el){
  if(S.tutorialScene==='returnClaim'&&el.closest('#tutorialOverlay')&&!el.closest('.tutorial-dialog'))return true;
  return false;
 }
+let tutorialGuideArrow064=null,tutorialGuideArrowFrame064=0;
+function refreshTutorialGuideArrow064(){
+ if(tutorialGuideArrowFrame064)return;
+ tutorialGuideArrowFrame064=requestAnimationFrame(updateTutorialGuideArrow064);
+}
+function updateTutorialGuideArrow064(){
+ tutorialGuideArrowFrame064=0;
+ const dialog=Array.from(document.querySelectorAll('dialog[open]')).pop();
+ const root=dialog||(S&&tutorialInteractionActive064()?tutorialGuideRoot064():null);
+ let target=null,rect=null;
+ if(root){
+  for(const el of root.querySelectorAll('[data-guide]:not(:disabled)')){
+   if(el.closest('[inert],[hidden]')||getComputedStyle(el).visibility!=='visible')continue;
+   const r=el.getBoundingClientRect();
+   if(r.width<=0||r.height<=0||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)continue;
+   let visible=true;
+   for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){
+    const style=getComputedStyle(p);
+    if(/auto|scroll|hidden|clip/.test(style.overflowY)){
+     const pr=p.getBoundingClientRect();if(r.bottom<=pr.top||r.top>=pr.bottom){visible=false;break;}
+    }
+   }
+   if(!visible)continue;
+   target=el;rect=r;break;
+  }
+ }
+ if(!target){tutorialGuideArrow064?.remove();tutorialGuideArrow064=null;return;}
+ const parent=dialog||document.body;
+ if(!tutorialGuideArrow064){
+  const arrow=document.createElement('span');arrow.className='tutorial-guide-arrow064';arrow.setAttribute('aria-hidden','true');
+  arrow.innerHTML='<svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><path d="M9 2h10v12h7L14 26 2 14h7z" fill="currentColor" stroke="#774714" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  tutorialGuideArrow064=arrow;
+ }
+ if(tutorialGuideArrow064.parentElement!==parent)parent.append(tutorialGuideArrow064);
+ tutorialGuideArrow064.style.left=Math.max(14,Math.min(innerWidth-14,rect.left+rect.width/2))+'px';
+ tutorialGuideArrow064.style.top=Math.max(6,rect.top-29)+'px';
+}
+const tutorialGuideArrowObserver064=new MutationObserver(refreshTutorialGuideArrow064);
+tutorialGuideArrowObserver064.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-guide','disabled','inert','hidden','open','data-request-arrival']});
+window.addEventListener('resize',refreshTutorialGuideArrow064);
+document.addEventListener('scroll',refreshTutorialGuideArrow064,true);
 function syncTutorialGuide064(){
  const active=tutorialInteractionActive064();
  const all=document.querySelectorAll('#app button,#pop button,#tutorialOverlay button,#app input,#pop input,#app select,#pop select');
@@ -1468,6 +1513,7 @@ function syncTutorialGuide064(){
   if(el.hasAttribute('data-tutorial-lock064')){el.disabled=false;el.removeAttribute('data-tutorial-lock064');}
   if(active&&!el.disabled&&!tutorialActionAllowed064(el)){el.disabled=true;el.setAttribute('data-tutorial-lock064','');}
  }
+ refreshTutorialGuideArrow064();
 }
 document.addEventListener('click',ev=>{
  if(dayTransition075){ev.preventDefault();ev.stopImmediatePropagation();return;}
