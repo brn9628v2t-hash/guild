@@ -1040,9 +1040,13 @@ function toggleRequestPaper(id){
   if(!source)return [{transform:'none'}];
   const dx=source.left+source.width/2-target.left-target.width/2;
   const dy=source.bottom-target.bottom;
+  const scale=source.width/target.width;
+  const move='translate('+dx+'px,'+dy+'px) scale('+scale+')';
+  const parked='translate(0,0) scale('+scale+')';
   return [
-   {offset:0,transformOrigin:'bottom center',transform:'translate('+dx+'px,'+dy+'px) scale('+source.width/target.width+','+source.height/target.height+')'},
-   {offset:.28,transformOrigin:'bottom center',transform:'translate(0,0) scale('+source.width/target.width+','+source.height/target.height+')'},
+   {offset:0,transformOrigin:'bottom center',transform:move},
+   {offset:.32,transformOrigin:'bottom center',transform:parked},
+   {offset:.33,transformOrigin:'bottom center',transform:'translate(0,0) scale(1,'+scale+')'},
    {offset:1,transformOrigin:'bottom center',transform:'translate(0,0) scale(1,1)'}
   ];
  }
