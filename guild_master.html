@@ -482,11 +482,11 @@ html.intro-dark083 .wrap{box-shadow:none}
 .request-seal{position:relative;display:inline-grid;place-items:center;width:clamp(56px,16vw,72px);aspect-ratio:1;box-sizing:border-box;border-radius:48% 52% 47% 50% / 52% 46% 54% 48%;border:1px solid #70342d;background:radial-gradient(ellipse at 36% 26%,#b06957,#964d40 54%,#7d392f 82%);box-shadow:inset 1px 2px 2px #cc8c72,inset -2px -3px 3px #673027,1px 3px 3px #48201555;color:#77392f;font:700 clamp(21px,5.8vw,27px)/1 Georgia,var(--ui-serif);letter-spacing:.015em;text-shadow:0 -1px 1px #542820,0 1px 0 #c78a72}
 .request-seal:after{content:'';position:absolute;inset:5px;border-radius:50%;border:1px solid #843e33;box-shadow:0 1px 1px #c0846d,inset 0 1px 2px #653027;pointer-events:none}.request-paper.opened{transform-origin:top;animation:request-open .28s ease-out}.request-paper.folded{animation:request-fold .22s ease-out}@keyframes request-open{from{transform:perspective(550px) rotateX(-50deg)}}@keyframes request-fold{from{transform:perspective(550px) rotateX(25deg)}}@media(prefers-reduced-motion:reduce){.desk-client .request-paper{animation:none}}
 .proposal-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.proposal-steps button{padding:2px;min-height:32px}.desk-client .u212contract{overflow:auto}
-#quest-document{position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(100%,780px);height:100dvh;max-width:none;max-height:none;border:0;color:var(--ink);padding:max(20px,env(safe-area-inset-top)) 6% max(20px,env(safe-area-inset-bottom));background:#efe1c6 url('assets/ui/paper.webp') center/cover;font-family:var(--ui-serif);overflow:auto}
+#quest-document{position:fixed;inset:var(--paper-top) 0 auto;box-sizing:border-box;margin:0 auto;width:min(90%,620px);height:var(--paper-height);max-width:none;max-height:none;border:1px solid #aa9470;border-radius:6px;box-shadow:0 8px 26px #0006;color:var(--ink);padding:clamp(12px,4vw,26px);background:#efe1c6 url('assets/ui/paper.webp') center/cover;font-family:var(--ui-serif);overflow:auto}
 #quest-document[open]{display:flex;flex-direction:column;transform-origin:center;animation:document-spread .42s ease-out}
-#quest-document::backdrop{background:#211910de}
+#quest-document::backdrop{background:rgba(0,0,0,.56)}
 #quest-document header{position:static;display:flex;align-items:center;justify-content:space-between;background:transparent;border-bottom:1px solid #aa9470;padding:0 0 10px}
-#quest-document article{padding:5vh 0;flex:1}#quest-document h2{margin:.4em 0 1em}#quest-document p{margin:.7em 0}.request-risk{margin-top:1em}
+#quest-document article{padding:clamp(12px,3dvh,24px) 0;flex:1;min-height:0;overflow:auto}#quest-document h2{margin:.4em 0 1em}#quest-document p{margin:.7em 0}.request-risk{margin-top:1em}
 #quest-document footer{text-align:right;padding-top:12px;border-top:1px solid #aa9470}.stamp-area{height:76px;width:76px;border:2px dashed #93584b;border-radius:50%;background:transparent;color:#854431}.stamp-area svg{width:100%;height:100%}.signed .stamp-area{border-style:solid;animation:seal-press .25s ease-out}
 #quest-document[open]:before,#quest-document[open]:after{content:'';position:absolute;left:0;right:0;height:49%;z-index:2;pointer-events:none;background:#efe1c6 url('assets/ui/paper.webp') center/cover;backface-visibility:hidden;animation:unfold-leaf .42s ease-in forwards}#quest-document:before{top:0;transform-origin:top}#quest-document:after{bottom:0;transform-origin:bottom;animation-delay:.06s!important}@keyframes unfold-leaf{from{transform:perspective(900px) rotateX(0)}to{transform:perspective(900px) rotateX(105deg);visibility:hidden}}@media(prefers-reduced-motion:reduce){#quest-document[open]:before,#quest-document[open]:after{display:none}}
 @keyframes document-spread{0%{transform:perspective(900px) rotateX(-68deg) scale(.65,.4)}65%{transform:perspective(900px) rotateX(8deg) scale(.95,1)}100%{transform:none}}@keyframes seal-press{from{transform:scale(1.28);opacity:.35}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#quest-document[open],.signed .stamp-area{animation:none}}
@@ -1026,7 +1026,16 @@ function toggleRequestPaper(id){
  showRisk();
  sheet.querySelector('article').onclick=e=>{if(!sheet.classList.contains('signed')&&!e.target.closest('button,.request-risk'))sheet.close()};
  sheet.querySelector('header button').onclick=()=>sheet.close();
- sheet.onclose=()=>{sheet.remove();document.querySelector('.request-paper')?.focus({preventScroll:true})};
+ const main=document.querySelector('#app > main');
+ function sizePaper(){
+  const bounds=main.getBoundingClientRect();
+  const gap=Math.min(18,bounds.height*.04);
+  sheet.style.setProperty('--paper-top',(bounds.top+gap)+'px');
+  sheet.style.setProperty('--paper-height',(bounds.height-2*gap)+'px');
+ }
+ const observer=new ResizeObserver(sizePaper);
+ observer.observe(main);sizePaper();
+ sheet.onclose=()=>{observer.disconnect();sheet.remove();document.querySelector('.request-paper')?.focus({preventScroll:true})};
  sheet.querySelector('.stamp-area').onclick=()=>{
   if(sheet.classList.contains('signed'))return;
   sheet.classList.add('signed');sheet.querySelector('.stamp-area').innerHTML=guild160SVG(S.emblem);
