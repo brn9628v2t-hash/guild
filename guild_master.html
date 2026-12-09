@@ -479,7 +479,8 @@ html.intro-dark083 .wrap{box-shadow:none}
 .desk-client .u212interaction{flex:0 0 clamp(150px,32dvh,255px);grid-template-rows:minmax(0,1fr)}.desk-client .u212menulist{overflow:auto}
 .desk-client .request-paper{display:grid;place-content:center;gap:4px;position:relative;isolation:isolate;width:100%;min-height:148px;padding:12px;color:#463424;border:1px solid #b99e71;background:#ebd7ae url('assets/ui/paper.webp') center/cover;box-shadow:1px 3px 0 #c4aa80}
 .request-paper.folded:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(24deg,transparent 49%,#a8875b80 50%,transparent 51%) left/51% 100% no-repeat,linear-gradient(-24deg,transparent 49%,#a8875b80 50%,transparent 51%) right/51% 100% no-repeat}
-.request-seal{padding:5px 8px;border-radius:50%;color:#ffe2ad;background:#884033;border:3px double #bd7360}.request-paper.opened{transform-origin:top;animation:request-open .28s ease-out}.request-paper.folded{animation:request-fold .22s ease-out}@keyframes request-open{from{transform:perspective(550px) rotateX(-50deg)}}@keyframes request-fold{from{transform:perspective(550px) rotateX(25deg)}}@media(prefers-reduced-motion:reduce){.desk-client .request-paper{animation:none}}
+.request-seal{position:relative;display:inline-grid;place-items:center;width:clamp(56px,16vw,72px);aspect-ratio:1;box-sizing:border-box;border-radius:48% 52% 47% 50% / 52% 46% 54% 48%;border:1px solid #70342d;background:radial-gradient(ellipse at 36% 26%,#b06957,#964d40 54%,#7d392f 82%);box-shadow:inset 1px 2px 2px #cc8c72,inset -2px -3px 3px #673027,1px 3px 3px #48201555;color:#77392f;font:700 clamp(21px,5.8vw,27px)/1 Georgia,var(--ui-serif);letter-spacing:.015em;text-shadow:0 -1px 1px #542820,0 1px 0 #c78a72}
+.request-seal:after{content:'';position:absolute;inset:5px;border-radius:50%;border:1px solid #843e33;box-shadow:0 1px 1px #c0846d,inset 0 1px 2px #653027;pointer-events:none}.request-paper.opened{transform-origin:top;animation:request-open .28s ease-out}.request-paper.folded{animation:request-fold .22s ease-out}@keyframes request-open{from{transform:perspective(550px) rotateX(-50deg)}}@keyframes request-fold{from{transform:perspective(550px) rotateX(25deg)}}@media(prefers-reduced-motion:reduce){.desk-client .request-paper{animation:none}}
 .proposal-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.proposal-steps button{padding:2px;min-height:32px}.desk-client .u212contract{overflow:auto}
 #quest-document{position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(100%,780px);height:100dvh;max-width:none;max-height:none;border:0;color:var(--ink);padding:max(20px,env(safe-area-inset-top)) 6% max(20px,env(safe-area-inset-bottom));background:#efe1c6 url('assets/ui/paper.webp') center/cover;font-family:var(--ui-serif);overflow:auto}
 #quest-document[open]{display:flex;flex-direction:column;transform-origin:center;animation:document-spread .42s ease-out}
@@ -1036,7 +1037,7 @@ function toggleRequestPaper(id){
  document.body.append(sheet);sheet.showModal();
 }
 function proposalText(q,value){
- const percent=Math.round((value/q.base-1)*1000)/10;
+ const percent=Math.round((value-q.base)*100/q.base);
  return money(value)+' ('+(percent>0?'+':'')+percent+'%)';
 }
 function proposalLimit(q){return Math.max(q.price,Math.ceil(q.base*2))}
