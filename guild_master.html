@@ -536,6 +536,10 @@ html.intro-dark083 .wrap{box-shadow:none}
 .desk-with-tray012:not(.desk-client) .u212interaction.request-only035{position:relative;flex:0 0 clamp(150px,32dvh,255px);align-self:stretch;width:100%;max-height:44%;min-height:0;padding:0;gap:0;margin-top:0;z-index:3;isolation:isolate;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;grid-template-columns:minmax(0,1fr)}
 .desk-overlay .desk-with-tray012:not(.desk-client) .request-only035 .u212contract{position:absolute;top:0;left:-1.55%;z-index:1;display:flex;align-items:center;justify-content:center;min-height:0;width:103.1%;height:130%;aspect-ratio:auto;transform:translateY(calc(-13% - 12px));padding:0;overflow:visible;pointer-events:none;background:transparent;border:0;box-shadow:none}
 .tray-panel012{pointer-events:auto;max-width:82%;max-height:70%;min-width:0;overflow:auto;background:#fffaf0f2;border:1px solid #c9b48f;border-radius:8px;padding:8px}
+/* Reserve the same dialogue space with or without a normal reception client. */
+.desk-overlay .desk-normal-layout{position:relative}
+.desk-overlay .desk-normal-layout>.desk-speech-space{position:relative;top:auto;left:auto;transform:none;align-self:center;margin:0 0 6px;visibility:hidden;pointer-events:none}
+.desk-overlay .desk-normal-layout>.u212speech:not(.desk-speech-space){position:absolute;top:0;left:50%;transform:translateX(-50%);margin:0}
 /* Request document controls and individual return report cards. */
 #quest-document header button{border:0;box-shadow:none;outline:0}
 #quest-document header button:focus-visible{text-decoration:underline;text-underline-offset:4px}
@@ -1254,11 +1258,13 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
  else if(k==='dispatched'){speech='';panel='<div class="u212duty"><button class="primary" onclick="callVisitor()">의뢰인 호출</button></div>';}
  else if(k!=='tutorial'){panel=u212title(k==='rest'?'오늘은 휴무일입니다.':'')+'<div class="u212duty">'+(k==='empty'?'<button class="primary" onclick="callVisitor()">의뢰인 호출</button>':k==='rest'?'<button onclick="navto(\'region\')">마을 방문</button>':'')+'</div>';}
  const tutorialClient=k==='tutorial',clientMenu=k==='client'||tutorialClient,clientLayout=clientMenu||k==='declining';
+ const normalLayout=['empty','client','declining'].includes(k);
+ const speechSpace=normalLayout?'<div class="u212speech desk-speech-space" aria-hidden="true"><strong>상단 대표</strong>왕실: 초대형 던전 원정 의뢰를 맡기고 싶습니다. 이 정도 보상이면 가능하겠습니까?</div>':'';
  const menu='<div class="u212interaction request-only035"><img class="reception-tray036" src="assets/story/guild_reception_tray.webp" alt="" aria-hidden="true" draggable="false"><div class="u212contract">'+(clientMenu?requestPanel(q,tutorialClient):panel?'<div class="tray-panel012">'+panel+'</div>':'')+'</div></div>';
  const showFarmerSpeech=k==='tutorial'&&['farmer','firstPaper'].includes(S.tutorialScene);
  const farmerBubble=showFarmerSpeech?'<div class="u212speech tutorial-farmer-speech"><strong>농부</strong>'+esc(tutorialLines.farmerHelp[1])+'</div>':'';
  const bubble=(speech?'<div class="u212speech">'+(who?'<strong>'+esc(who)+'</strong>':'')+speechMarkup084(speech)+'</div>':'');
- return '<div class="u212screen u212desk desk-with-tray012'+(clientLayout?' desk-client':'')+'">' +farmerBubble+(clientLayout?bubble:'')+'<div class="u212stage">'+receptionStage(k==='declining'?'client':k,person)+(clientLayout?'':bubble)+(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+menu+'</div>';
+ return '<div class="u212screen u212desk desk-with-tray012'+(clientLayout?' desk-client':'')+(normalLayout?' desk-normal-layout':'')+'">' +farmerBubble+(clientLayout?bubble:'')+speechSpace+'<div class="u212stage">'+receptionStage(k==='declining'?'client':k,person)+(clientLayout?'':bubble)+(label?'<div class="u212personlabel"><b>'+esc(label)+'</b>'+esc(info)+'</div><button class="u212infotouch" aria-label="인물 정보" onclick="u212person()">'+u216icon('info')+'</button>':'')+'</div>'+menu+'</div>';
 }
 const farmerPortrait='assets/characters/npc/farmer/neutral.webp';
 const CIVILIAN_NPC_PORTRAITS=['assets/characters/npc/farmer/neutral.webp','assets/characters/npc/farmer_middle_aged_female/neutral.webp','assets/characters/npc/farmer_elderly_male/neutral.webp','assets/characters/npc/farmer_elderly_female/neutral.webp'];
