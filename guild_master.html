@@ -477,10 +477,18 @@ html.intro-dark083 .wrap{box-shadow:none}
 .register024 .paper{border-color:#b79b73}
 .register-fold-back{border-color:#b79b73}
 .desk-client .u212interaction{flex:0 0 clamp(150px,32dvh,255px);grid-template-rows:minmax(0,1fr)}.desk-client .u212menulist{overflow:auto}
-.desk-client .request-paper{display:grid;place-content:center;gap:4px;position:relative;isolation:isolate;width:100%;min-height:74px;padding:12px;color:#463424;border:1px solid #b99e71;background:#ebd7ae url('assets/ui/paper.webp') center/cover;box-shadow:1px 3px 0 #c4aa80}
+.desk-client .request-paper{display:grid;place-content:center;gap:4px;position:relative;isolation:isolate;width:100%;min-height:148px;padding:12px;color:#463424;border:1px solid #b99e71;background:#ebd7ae url('assets/ui/paper.webp') center/cover;box-shadow:1px 3px 0 #c4aa80}
 .request-paper.folded:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(24deg,transparent 49%,#a8875b80 50%,transparent 51%) left/51% 100% no-repeat,linear-gradient(-24deg,transparent 49%,#a8875b80 50%,transparent 51%) right/51% 100% no-repeat}
 .request-seal{padding:5px 8px;border-radius:50%;color:#ffe2ad;background:#884033;border:3px double #bd7360}.request-paper.opened{transform-origin:top;animation:request-open .28s ease-out}.request-paper.folded{animation:request-fold .22s ease-out}@keyframes request-open{from{transform:perspective(550px) rotateX(-50deg)}}@keyframes request-fold{from{transform:perspective(550px) rotateX(25deg)}}@media(prefers-reduced-motion:reduce){.desk-client .request-paper{animation:none}}
 .proposal-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.proposal-steps button{padding:2px;min-height:32px}.desk-client .u212contract{overflow:auto}
+#quest-document{position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(100%,780px);height:100dvh;max-width:none;max-height:none;border:0;color:var(--ink);padding:max(20px,env(safe-area-inset-top)) 6% max(20px,env(safe-area-inset-bottom));background:#efe1c6 url('assets/ui/paper.webp') center/cover;font-family:var(--ui-serif);overflow:auto}
+#quest-document[open]{display:flex;flex-direction:column;transform-origin:center;animation:document-spread .42s ease-out}
+#quest-document::backdrop{background:#211910de}
+#quest-document header{position:static;display:flex;align-items:center;justify-content:space-between;background:transparent;border-bottom:1px solid #aa9470;padding:0 0 10px}
+#quest-document article{padding:5vh 0;flex:1}#quest-document h2{margin:.4em 0 1em}#quest-document p{margin:.7em 0}.request-risk{margin-top:1em}
+#quest-document footer{text-align:right;padding-top:12px;border-top:1px solid #aa9470}.stamp-area{height:76px;width:76px;border:2px dashed #93584b;border-radius:50%;background:transparent;color:#854431}.stamp-area svg{width:100%;height:100%}.signed .stamp-area{border-style:solid;animation:seal-press .25s ease-out}
+#quest-document[open]:before,#quest-document[open]:after{content:'';position:absolute;left:0;right:0;height:49%;z-index:2;pointer-events:none;background:#efe1c6 url('assets/ui/paper.webp') center/cover;backface-visibility:hidden;animation:unfold-leaf .42s ease-in forwards}#quest-document:before{top:0;transform-origin:top}#quest-document:after{bottom:0;transform-origin:bottom;animation-delay:.06s!important}@keyframes unfold-leaf{from{transform:perspective(900px) rotateX(0)}to{transform:perspective(900px) rotateX(105deg);visibility:hidden}}@media(prefers-reduced-motion:reduce){#quest-document[open]:before,#quest-document[open]:after{display:none}}
+@keyframes document-spread{0%{transform:perspective(900px) rotateX(-68deg) scale(.65,.4)}65%{transform:perspective(900px) rotateX(8deg) scale(.95,1)}100%{transform:none}}@keyframes seal-press{from{transform:scale(1.28);opacity:.35}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#quest-document[open],.signed .stamp-area{animation:none}}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
 const VERSION='0.2.99 · 창구에 농부의 마지막 대사 유지', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['변경 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
@@ -1000,18 +1008,43 @@ function counterQuest(id){
  return (k==='client'||k==='tutorial')&&q?.id===id&&q.status==='market'?q:null;
 }
 function toggleRequestPaper(id){
- const q=counterQuest(id);if(!q)return;
- q.paperOpen=!q.paperOpen;
- if(q.paperOpen)q.read024=true;
- save();render();paperSound();
- document.querySelector('.request-paper')?.focus({preventScroll:true});
+ const q=counterQuest(id);if(!q||document.getElementById('quest-document'))return;
+ q.read024=true;save();paperSound();
+ const sheet=document.createElement('dialog');
+ sheet.id='quest-document';sheet.setAttribute('aria-label','펼친 의뢰서');
+ sheet.innerHTML='<header><strong>의뢰서</strong><button type="button" autofocus>접기</button></header>'+
+  '<article><small>'+R[q.rank]+'급 · '+esc(q.kind)+'</small><h2>'+esc(q.title)+'</h2>'+
+  '<p>의뢰인　'+esc(q.client)+'</p><p>지역　'+REG[q.reg]+'</p><p>수행 기간　'+q.days+'일</p><p>마감　'+q.deadline+'일</p><p>합의 보수　<b>'+money(q.price)+'</b></p>'+
+  '<div class="request-risk"></div></article><footer><button class="stamp-area" aria-label="도장을 찍고 의뢰 수락">도장란</button></footer>';
+ function showRisk(){
+  const risk=sheet.querySelector('.request-risk');
+  if(q.asked){risk.textContent=q.actual>q.rank?'조사 결과 · 예상보다 위험도 높음':'조사 결과 · 추가 위험 없음';return}
+  const button=document.createElement('button');button.textContent='숨은 위험 질문하기';
+  button.onclick=()=>{q.asked=true;save();showRisk()};risk.replaceChildren(button);
+ }
+ showRisk();
+ sheet.querySelector('article').onclick=e=>{if(!sheet.classList.contains('signed')&&!e.target.closest('button,.request-risk'))sheet.close()};
+ sheet.querySelector('header button').onclick=()=>sheet.close();
+ sheet.onclose=()=>{sheet.remove();document.querySelector('.request-paper')?.focus({preventScroll:true})};
+ sheet.querySelector('.stamp-area').onclick=()=>{
+  if(sheet.classList.contains('signed'))return;
+  sheet.classList.add('signed');sheet.querySelector('.stamp-area').innerHTML=guild160SVG(S.emblem);
+  sheet.querySelector('header button').disabled=true;
+  sheet.oncancel=e=>e.preventDefault();
+  setTimeout(()=>{sheet.close();acceptQ(id)},280);
+ };
+ document.body.append(sheet);sheet.showModal();
+}
+function proposalText(q,value){
+ const percent=Math.round((value/q.base-1)*1000)/10;
+ return money(value)+' ('+(percent>0?'+':'')+percent+'%)';
 }
 function proposalLimit(q){return Math.max(q.price,Math.ceil(q.base*2))}
 function adjustProposal(id,value){
  const q=counterQuest(id);if(!q||!Number.isFinite(value))return;
  q.draftPrice=clamp(Math.round(value),1,proposalLimit(q));
  const slider=document.getElementById('proposal-slider');
- if(slider){slider.value=q.draftPrice;document.getElementById('proposal-value').textContent=money(q.draftPrice)}
+ if(slider){slider.value=q.draftPrice;document.getElementById('proposal-value').textContent=proposalText(q,q.draftPrice)}
 }
 function affinityKey(q){return q.client+'|'+(q.founder024?farmerPortrait:S.visitor?.portrait||'')}
 function proposeReward(id){
@@ -1029,11 +1062,9 @@ function requestPanel(q,tutorial){
  const guide=tutorial?' data-guide':'';
  if(q.counterTab==='negotiate'){
   const value=q.draftPrice??q.price;
-  const steps=[-50,-20,-10,-5,5,10,20,50].map(n=>'<button'+guide+' onclick="adjustProposal('+q.id+',Number(document.getElementById(\'proposal-slider\').value)+Math.sign('+n+')*Math.max(1,Math.round('+q.base+'*'+Math.abs(n)+'/100)))">'+(n>0?'+':'')+n+'%</button>').join('');
-  return u212title(R[q.rank]+'급 · 합의 금액',money(q.price))+'<label for="proposal-slider">제안 금액 <b id="proposal-value">'+money(value)+'</b></label><input id="proposal-slider"'+guide+' type="range" min="1" max="'+proposalLimit(q)+'" value="'+value+'" oninput="adjustProposal('+q.id+',this.valueAsNumber)"><div class="proposal-steps">'+steps+'</div><button class="primary"'+guide+(q.tries>=2?' disabled':'')+' onclick="proposeReward('+q.id+')">제안 · 남은 '+Math.max(0,2-q.tries)+'회</button>'+(q.offerReply?'<p role="status">'+esc(q.offerReply)+'</p>':'');
+  return u212title(R[q.rank]+'급 · 합의 금액',money(q.price))+'<label for="proposal-slider">제안 금액 <b id="proposal-value">'+proposalText(q,value)+'</b></label><input id="proposal-slider"'+guide+' type="range" min="1" max="'+proposalLimit(q)+'" value="'+value+'" oninput="adjustProposal('+q.id+',this.valueAsNumber)"><button class="primary"'+guide+(q.tries>=2?' disabled':'')+' onclick="proposeReward('+q.id+')">제안 · 남은 '+Math.max(0,2-q.tries)+'회</button>'+(q.offerReply?'<p role="status">'+esc(q.offerReply)+'</p>':'');
  }
- const inside=q.paperOpen?'<strong>'+esc(q.title)+'</strong><span>'+esc(q.client)+' · '+REG[q.reg]+'</span><span>'+R[q.rank]+'급 · '+q.days+'일 · 마감 '+q.deadline+'일</span><b>보수 '+money(q.price)+'</b>':'<span class="request-seal">'+R[q.rank]+'급</span>';
- return '<button class="request-paper '+(q.paperOpen?'opened':'folded')+'"'+guide+' aria-expanded="'+!!q.paperOpen+'" aria-label="의뢰서 '+(q.paperOpen?'접기':'펼치기')+'" onclick="toggleRequestPaper('+q.id+')">'+inside+'</button>'+(q.paperOpen?((q.asked?'<small>'+(q.actual>q.rank?'예상보다 위험도 높음':'추가 위험 없음')+'</small>':'<button'+guide+' onclick="ask('+q.id+')">숨은 위험 질문하기</button>')+'<button class="primary"'+guide+' onclick="acceptQ('+q.id+')">'+(tutorial?'도장 찍기':'의뢰 수락')+'</button>'):'');
+ return '<button class="request-paper folded"'+guide+' aria-haspopup="dialog" aria-label="의뢰서 펼치기" onclick="toggleRequestPaper('+q.id+')"><span class="request-seal">'+R[q.rank]+'급</span></button>';
 }
 function declineDeskClient(){
  const {k,q}=u212context();
@@ -1132,7 +1163,7 @@ function tutorialGuideRoot064(){
 function tutorialActionAllowed064(el){
  if(!tutorialInteractionActive064())return true;
  if(!el?.closest)return false;
- if(el.closest('#gameSettings,.settings-shortcut'))return true;
+ if(el.closest('#gameSettings,.settings-shortcut,#quest-document'))return true;
  const root=tutorialGuideRoot064();
  const target=el.closest('[data-guide],[data-tutorial-choice]');
  if(target&&root?.contains(target)&&!target.disabled&&!target.closest('[inert],[hidden]'))return true;
