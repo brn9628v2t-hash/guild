@@ -554,7 +554,12 @@ html.intro-dark083 .wrap{box-shadow:none}
 .report-item .roster-face{width:42px;height:48px;flex:none}
 .report-item .report-pixel-face img{width:220%;transform:translate(-50%,-27%)}
 .report-item .report-amount{flex:none;white-space:nowrap}
-.report-item.report-read{opacity:.46}
+.report-card069.report-item{position:relative;isolation:isolate;overflow:hidden}
+.report-complete-stamp{position:absolute;z-index:2;right:12px;top:50%;width:min(34%,108px);height:90%;object-fit:contain;pointer-events:none;opacity:0;transform:translateY(-50%);filter:brightness(0) invert(65%)}
+.report-item[data-report-stamping] .report-complete-stamp{animation:reportStampPress .26s ease-out both}
+.report-item[data-report-stamping]{pointer-events:none}
+@keyframes reportStampPress{0%{opacity:0;transform:translateY(-50%) scale(1.65)}70%{opacity:1;transform:translateY(-50%) scale(.94)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.report-item[data-report-stamping] .report-complete-stamp{animation:none;opacity:1}}
 button.report-card069:not(:disabled){transition:transform .12s ease,background-color .12s ease,box-shadow .12s ease;touch-action:manipulation}
 button.report-card069:not(:disabled):active{transform:translateY(2px) scale(.98);background:#e7dcc6;box-shadow:inset 0 2px 5px #795a3633}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
@@ -1097,19 +1102,42 @@ function reportPortraits(r){
  if(!members.length&&r.team)for(const a of S.people)if(r.team.split(', ').some(name=>name===a.name||name.startsWith(a.name+' · ')))members.push(a);
  return '<span class="report-portraits">'+(members.length?members.map(a=>'<span class="roster-face'+(a.job==='검사'||a.id==='ed'||a.portrait?'':' report-pixel-face')+'"><img src="'+esc(characterImage(a))+'" alt="'+esc(a.name)+'"></span>').join(''):'<span class="roster-face" aria-label="초상화 정보 없음">'+u216icon('user')+'</span>')+'</span>';
 }
+function pendingReturnReport(r){return !r.read&&!r.paid}
 function u212reports(){
- openModal('귀환 보고',()=>S.reports.length?S.reports.map((r,index)=>{
-  const pending=r.tutorialRewardPending&&!r.paid;
-  const founder=pending&&(r.teamIds||[S.founder024]).includes(S.founder024)?char(S.founder024):null;
-  const body=reportPortraits(r)+'<span class="grow"><b>'+esc(r.title)+'</b><br><small class="'+(r.result==='성공'?'good':'bad')+'">'+esc(r.result)+'</small><br><small>'+esc(r.team)+'</small><br><small>'+(r.paid?'보상 지급 완료':pending?'결과 확인':'임무 목록에서 모험가를 선택해 정산')+'</small></span><b class="report-amount '+(r.result==='성공'?'good':'bad')+'">'+money(r.gold)+'</b>';
-  if(founder)return '<button type="button" class="entry wide report-card069 report-item" data-guide onclick="beginTutorialReturn('+Number(r.qid)+',\''+esc(founder.id)+'\')">'+body+'</button>';
-  if(!r.read&&!r.paid)return '<button type="button" class="entry wide report-card069 report-item" onclick="readReturnReport('+index+')">'+body+'</button>';
-  return '<div class="entry report-item report-read">'+body+'</div>';
- }).join(''):'<p class="muted">아직 귀환 보고가 없습니다.</p>');
+ openModal('귀환 보고',()=>{
+  const cards=S.reports.map((r,index)=>{
+   if(!pendingReturnReport(r))return '';
+   const pending=r.tutorialRewardPending&&!r.paid;
+   const founder=pending&&(r.teamIds||[S.founder024]).includes(S.founder024)?char(S.founder024):null;
+   const body=reportPortraits(r)+'<span class="grow"><b>'+esc(r.title)+'</b><br><small class="'+(r.result==='성공'?'good':'bad')+'">'+esc(r.result)+'</small><br><small>'+esc(r.team)+'</small><br><small>'+(pending?'결과 확인':'임무 목록에서 모험가를 선택해 정산')+'</small></span><b class="report-amount '+(r.result==='성공'?'good':'bad')+'">'+money(r.gold)+'</b>';
+   const stamp='<img class="report-complete-stamp" src="assets/ui/stamp_complete.webp" alt="" aria-hidden="true" draggable="false">';
+   return '<button type="button" class="entry wide report-card069 report-item" '+(founder?'data-guide ':'')+'onclick="stampReturnReport(this,'+index+')">'+body+stamp+'</button>';
+  }).join('');
+  return cards||'<p class="muted">아직 귀환 보고가 없습니다.</p>';
+ });
 }
-function readReturnReport(index){
- const r=S.reports[index];if(!r||r.read||r.paid||r.tutorialRewardPending)return;
- r.read=true;save();render();redrawModal();
+function stampReturnReport(button,index){
+ const r=S.reports[index],view=modal,run=S;
+ if(!r||!pendingReturnReport(r)||!view||view.title!=='귀환 보고'||view.reportStamping||!button?.isConnected)return;
+ const tutorial=!!r.tutorialRewardPending;
+ const founder=tutorial?char(S.founder024):null;
+ const q=tutorial?quest(r.qid):null;
+ if(tutorial&&(S.tutorial024!=='report'||!founder||!q?.team.includes(founder.id)))return;
+ view.reportStamping=true;
+ button.setAttribute('data-report-stamping','');
+ button.setAttribute('aria-disabled','true');
+ sound('stamp');
+ if(!tutorial){r.read=true;save();}
+ setTimeout(()=>{
+  view.reportStamping=false;
+  if(S!==run)return;
+  if(tutorial){
+   if(modal===view)beginTutorialReturn(r.qid,founder.id);
+   return;
+  }
+  render();
+  if(modal===view)redrawModal();
+ },650);
 }
 function beginTutorialReturn(qid,aid){const q=quest(qid),r=S.reports.find(x=>x.qid===+qid&&x.tutorialRewardPending&&!x.paid);if(S.tutorial024!=='report'||!q||!r||aid!==S.founder024||!q.team.includes(aid))return;closeModal();r.read=true;S.tutorialReturnQuest=q.id;S.tutorialScene='returnReport';save();render()}
 function claimMissionReport(qid,aid){const q=quest(qid),r=S.reports.find(x=>x.qid===+qid);if(!q||q.status!=='done'||q.founder024||q.paid||!r||r.paid||!q.team.includes(aid))return;if(r.gold>0)gain(r.gold,q.title+' 정산');else log(q.title+' 정산 · 보상 없음');q.paid=true;r.paid=true;r.read=true;save();render();if(r.gold>0)msg(q.title+' 보상 지급 완료 · '+money(r.gold),'coin');else msg(q.title+' 결과 확인 완료','success')}
@@ -1117,9 +1145,9 @@ function returnedAdventurerButtons(q){return '<div class="stack" style="margin-t
 function u212tasks(){let urgent=S.q.filter(q=>q.status==='open'&&q.deadline<=S.day+1),open=S.q.filter(q=>q.status==='open').length;openModal('중요 업무',()=>urgent.map(q=>'<button class="wide line" onclick="closeModal();navto(\'quests\')">마감 임박 · '+esc(q.title)+' ('+(q.deadline===S.day?'오늘':'내일')+')</button>').join('')+(S.visitor?'<button class="wide line" onclick="closeModal();navto(\'desk\')">창구 방문객 응대</button>':'')+(open?'<button class="wide line" onclick="closeModal();navto(\'quests\')">미배정 의뢰 '+open+'건 · 대기 '+idle().length+'명</button>':'')+(!urgent.length&&!S.visitor&&!open?'<p>처리할 중요 업무가 없습니다.</p>':''))}
 
 function u213management(){openModal('길드 관리',()=>'<div class="grid2">'+metric('소속 / 정원',owned().length+'/'+CAP[S.rank])+metric('대기 인원',idle().length+'명')+metric('보유 장비',S.inv.length+'개')+metric('누적 성공',S.wins+'건')+'</div><div class="grid2 line"><button onclick="warehouse()">장비 창고</button>'+managementButton('facility','시설 관리',S.facilitiesUnlocked)+''+managementButton('staff','직원 관리',S.staffUnlocked)+'<button onclick="settings()">설정</button><button onclick="promotion()">승급 신청</button></div>'+(rest()?'<div class="grid2 line"><button onclick="shop()">마을 상점</button><button onclick="welfare()">치료 · 훈련</button></div>':''))}
-function u213ledger(){openModal('길드 장부',()=>'<div class="grid2">'+metric('미배정 의뢰',S.q.filter(q=>q.status==='open').length+'건')+metric('수행 중',S.q.filter(q=>q.status==='active').length+'건')+'</div><div class="stack line"><button onclick="finance()">재정 장부</button><button onclick="u212reports()">귀환 보고 · '+S.reports.filter(r=>r.day===S.day).length+'건</button><button onclick="records()">사건 기록</button><button onclick="u212tasks()">중요 업무</button></div>')}
+function u213ledger(){openModal('길드 장부',()=>'<div class="grid2">'+metric('미배정 의뢰',S.q.filter(q=>q.status==='open').length+'건')+metric('수행 중',S.q.filter(q=>q.status==='active').length+'건')+'</div><div class="stack line"><button onclick="finance()">재정 장부</button><button onclick="u212reports()">귀환 보고 · '+S.reports.filter(pendingReturnReport).length+'건</button><button onclick="records()">사건 기록</button><button onclick="u212tasks()">중요 업무</button></div>')}
 function u212guild(){
- let reports=S.reports.filter(r=>!r.read).length,urgent=S.q.filter(q=>q.status==='open'&&q.deadline<=S.day+1).length,open=S.q.filter(q=>q.status==='open').length;
+ let reports=S.reports.filter(pendingReturnReport).length,urgent=S.q.filter(q=>q.status==='open'&&q.deadline<=S.day+1).length,open=S.q.filter(q=>q.status==='open').length;
  let tutorialReport=S.reports.some(r=>!r.read&&r.tutorialRewardPending&&!r.paid);let notice=tutorialReport?['귀환 보고 '+S.reports.filter(r=>!r.read&&r.tutorialRewardPending&&!r.paid).length+'건','u212reports()']:urgent?['마감 임박 의뢰 '+urgent+'건','u212tasks()']:reports?['귀환 보고 '+reports+'건','u212reports()']:S.tutorial024==='client'&&['goDesk','firstPaper'].includes(S.tutorialScene)?['창구 의뢰서 확인',"navto('desk')"]:S.visitor?['창구 방문객 대기',"navto('desk')"]:open&&idle().length?['미배정 의뢰 '+open+'건',"navto('quests')"]:null;
  return '<div class="u212screen u212guild u213guild"><div class="guild-office-area"><div class="u212stage"><div class="scene" aria-hidden="true"></div><img class="u214officeart" src="'+(S.officeTidied?tidyOfficeArt:'assets/story/initial_guild_office_01.webp')+'" alt="" aria-hidden="true" onerror="this.hidden=true">'+(notice?'<button class="u213notice" '+((S.tutorialScene==='returnReport'||S.tutorial024==='report')?'data-guide':'')+' onclick="'+esc(notice[1])+'"><span aria-hidden="true">!</span> '+esc(notice[0])+' <span aria-hidden="true">›</span></button>':'')+'</div><div class="guild-home-actions"><div class="guild-management-shortcuts" role="group" aria-label="길드 관리 바로가기"><button type="button" onclick="warehouse()">장비 창고</button>'+managementButton('facility','시설 관리',S.facilitiesUnlocked)+''+managementButton('staff','직원 관리',S.staffUnlocked)+'</div><div class="u213dock">'+u212btn('장부','▤','u213ledger()','',false,reports)+u212btn('소식','▤','guildBulletins()','bulletin-dock',!bulletinAvailable(),Number(unreadBulletin('news'))+Number(unreadBulletin('decree')))+u212btn('하루 마감','☾','endDay()','primary')+'</div></div></div></div>';
 }
