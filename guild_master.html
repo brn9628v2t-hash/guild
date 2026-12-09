@@ -580,15 +580,22 @@ html.intro-dark083 .wrap{box-shadow:none}
 @media(prefers-reduced-motion:reduce){.report-item[data-report-stamping] .report-complete-stamp{animation:none;opacity:1}}
 button.report-card069:not(:disabled){transition:transform .12s ease,background-color .12s ease,box-shadow .12s ease;touch-action:manipulation}
 button.report-card069:not(:disabled):active{transform:translateY(2px) scale(.98);background:#e7dcc6;box-shadow:inset 0 2px 5px #795a3633}
+
+.dev-test-registration{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px}
+.dev-test-registration button{font-size:11px;min-height:26px;padding:3px 8px;background:transparent;color:var(--muted);border:1px solid currentColor}
+#gameSettings #devTestSelect0322{width:100%;margin-top:5px;min-height:44px}
+#devTestQuick0322{position:fixed;left:max(4px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));z-index:10020;width:auto;min-width:38px;height:25px;min-height:25px;padding:2px 5px;font:700 10px/1 system-ui;background:#403b32e8;color:#ffedbd;border:1px solid #a18d67;border-radius:4px;box-shadow:none;opacity:.88}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
-const VERSION='0.3.21 · 첫 의뢰 귀환 대사 수정', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['코르펜 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
+const VERSION='0.3.22 · 개발용 테스트 모드', KEY='guild-master-new-v020', R=['E','D','C','B','A','S'], BASE=[65,145,320,740,1650,4000], REG=['코르펜 마을','지역 도시','왕국'], SLOT=[['head','투구','◈'],['right','오른손','⚔'],['feet','신발','▥'],['body','갑옷','▦'],['left','왼손','⛨'],['acc','장신구','◇']], CAP=[4,6,9,12,16,20], NEED=[0,24,65,125,215,340], WINS=[0,7,18,35,60,90], FEES=[0,75,180,400,850,1800], UP=[3,6,13,28,60,120];
 const CHAR=[['ed','리아나','검사',0,9,6,4,'성실함','왕국에서 이름을 알리고 싶다.','#9a4c35','#465775'],['lin','리네','궁수',0,5,11,5,'독립적','가족의 빚을 갚기 위해 활을 들었다.','#9d5036','#506744'],['mel','멜라','성직자',0,4,5,11,'자비로움','변경 지역에 작은 신전을 세우고 싶다.','#c1ae75','#857d64'],['ron','론','도적',0,5,12,4,'기회주의','누구에게도 얽매이지 않는 삶을 원한다.','#352e2a','#5a5149'],['gar','가르트','용병',1,14,7,5,'냉소적','전쟁 중 헤어진 전우를 찾고 있다.','#a3a09a','#656d66'],['ila','일라','마법사',1,4,7,15,'탐구심','고대 유적의 비밀에 관심이 많다.','#b6b6b2','#526581'],['bor','보렌','기사',2,19,9,7,'정의로움','자신의 기사단을 되살리고 싶다.','#815735','#696d72'],['sia','시아','궁수',2,8,20,9,'신중함','미지의 숲을 탐사하고 싶다.','#463429','#536d53'],['els','엘시아','마법사',3,7,12,25,'자존심','추방당한 마법학파에 실력을 증명하고 싶다.','#d0c6b1','#50466c'],['dar','다렌','기사',4,32,20,14,'명예','왕국을 위협하는 마수를 토벌하고 싶다.','#70573d','#877a56'],['val','발렌','용병',5,42,28,21,'대담함','전설의 드래곤에게 도전하고 싶다.','#363d43','#72514b']];
 const ITEMS=[['rust','낡은 철검','right',2,0,16,0,'검사,기사,용병,도적'],['wood','나무 방패','left',0,3,20,0,'검사,기사,용병'],['leather','가죽 갑옷','body',0,4,30,0,''],['boots','가죽 장화','feet',1,1,18,0,''],['cap','가죽 모자','head',0,2,16,0,''],['bow','사냥용 활','two',5,0,45,0,'궁수'],['staff','나무 지팡이','two',5,1,42,0,'마법사,성직자'],['dag','철제 단검','hand',3,0,25,0,'도적,검사,용병'],['iron','철제 장검','right',7,0,85,1,'검사,기사,용병'],['helm','철제 투구','head',0,6,60,1,''],['chain','사슬 갑옷','body',0,9,110,1,''],['ring','은반지','acc',3,1,55,0,''],['great','강철 양손검','two',13,1,200,2,'검사,기사,용병'],['longbow','장궁','two',12,0,180,2,'궁수'],['arcane','비전 지팡이','two',15,2,230,2,'마법사,성직자'],['plate','강철 판금','body',0,18,330,3,''],['royal','왕실의 검','right',25,3,680,4,'검사,기사,용병'],['dragon','용린 갑옷','body',5,32,1400,5,'']];
 const QUESTS=[["말썽꾼 퇴치","토벌",0,1,"검사,마법사,용병","볼퍼팅어들이 밭을 헤집고 작물을 망치고 있습니다. 숫자가 늘어나기 전에 퇴치해주십시오."],["말썽꾼 퇴치","토벌",0,1,"검사,마법사,용병","거대쥐가 순무를 다 갉아먹고 있습니다. 손해가 커지기 전에 쥐들을 내쫓아 주십시오."],["일손 돕기","지원",0,1,"기사,검사","일손이 너무 부족합니다. 해가 지기전에 끝내야하니 도와주세요."],["가축 수색","수색",0,1,"궁수,도적","우리 집 소가 사라졌어요. 소 없인 농사를 지을 수 없습니다. 제발 찾아주세요."],["가축 수색","수색",0,1,"궁수,도적","우리 말이 아무래도 옆 집 말과 함께 사랑의 도피를 한 것 같소. 찾아주시오."],["물품 운송","운송",0,1,"기사,검사","이걸 건넛 마을 포밀에 가져다주세요. 제가 가고 싶지만 여유가 없네요."],["물품 운송","운송",0,1,"기사,검사","밭의 작물을 창고로 옮겨 놓을 사람이 필요합니다. 혼자하려니 벅차네요."],['고블린 토벌','토벌',1,2,'검사,용병,마법사'],['북쪽 숲 늑대 퇴치','토벌',1,2,'궁수,검사'],['상인 경호','호위',1,2,'기사,용병'],['폐가 조사','조사',1,2,'도적,마법사'],['교역로 도적 토벌','토벌',2,3,'용병,궁수,검사'],['소규모 던전 토벌','던전',2,3,'기사,마법사,성직자'],['고블린 야영지 소탕','토벌',2,3,'검사,궁수,용병'],['성주: 도적단 소탕','토벌',3,4,'기사,용병,궁수'],['성주: 중형 던전 공략','던전',3,4,'기사,마법사,성직자'],['왕실: 국경 요새 방어','호위',4,5,'기사,용병,성직자'],['왕실: 거대 마수 토벌','토벌',4,5,'검사,마법사,궁수'],['왕실: 드래곤 토벌','토벌',5,6,'기사,마법사,성직자,궁수'],['왕실: 초대형 던전 원정','던전',5,6,'기사,마법사,성직자,도적']];
 const GDEF=[['wolf','은빛 늑대',0,'공격적',0],['axe','강철 도끼',1,'용병 중심',0],['lion','황금 사자',2,'귀족 후원',1],['sun','백야 기사단',3,'명예 중시',1],['raven','검은 까마귀',4,'실리 중시',2],['crown','황금 왕관',5,'왕실 계약',2]];
 const $=x=>document.getElementById(x), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1)), pick=a=>a[rnd(0,a.length-1)], money=n=>Math.round(n).toLocaleString('ko-KR')+' G', region=r=>r<2?0:r<4?1:2, rest=()=>S.day%5===0, date=()=>`${Math.floor((S.day-1)/240)+1}년 ${Math.floor((S.day-1)%240/20)+1}월 ${(S.day-1)%20+1}일`, id=()=>++S.seq;
 let S=null,tab='guild',sub='open',sel='ed',modal=null,party=[],audioCtx=null,toastTimer,muted=false,deskOverlayOpen=false;
+const devTestStage0322=new URLSearchParams(location.search).get('test'),devTestMode0322=devTestStage0322!==null;
+let devTestBuilding0322=false;
 function audio(){if(muted)return null;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!audioCtx||audioCtx.state==='closed')audioCtx=new A();if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});return audioCtx}catch{return null}}
 function sound(type='click'){const a=audio();if(!a)return;try{const t=a.currentTime;if(type==='knock'){[0,.18,.36].forEach((delay,i)=>{let o=a.createOscillator(),g=a.createGain(),s=t+delay,d=.07;o.type='triangle';o.frequency.setValueAtTime(i===1?125:105,s);o.frequency.exponentialRampToValueAtTime(62,s+d);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.09,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.01)});return}const tones={click:[350],stamp:[120,80],coin:[650,900,1200],success:[440,554,660],fail:[240,170],day:[330,440]}[type]||[350];tones.forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain(),s=t+i*.075,d=type==='stamp'?.07:.09;o.type=type==='stamp'?'triangle':'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(type==='click'?.025:.07,s+.008);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.01)})}catch{}}
 let audioReturnPending=false;const audioIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -596,7 +603,7 @@ function audioGesture(e){if(!e.isTrusted||muted||document.hidden)return;if(audio
 for(const e of ['pointerdown','touchend','click','keydown'])document.addEventListener(e,audioGesture,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audioReturnPending=true;if(S)save()}else if(audioCtx&&!muted)audio()});
 window.addEventListener('pagehide',()=>{audioReturnPending=true;if(S)save()});window.addEventListener('pageshow',()=>{if(audioCtx&&!muted)audio()});window.addEventListener('focus',()=>{if(audioCtx&&!muted)audio()});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}}function msg(t,type){if(type)sound(type);$('toast').innerHTML='<div class="toast">'+esc(t)+'</div>';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').innerHTML='',2300)}function log(t){S.log.unshift({day:S.day,t});S.log=S.log.slice(0,160)}function spend(n,t){if(S.gold<n){msg('골드가 부족합니다.','fail');return false}S.gold-=n;S.out+=n;log(t+' −'+money(n));return true}function gain(n,t){S.gold+=n;S.in+=n;log(t+' +'+money(n))}function item(k){return ITEMS.find(x=>x[0]===k)}function char(k){return S.people.find(a=>a.id===k)}function owned(){return S.people.filter(a=>a.guild==='player'&&a.state!=='dead'&&a.state!=='lost')}function idle(){return owned().filter(a=>a.state==='idle')}function quest(k){return S.q.find(q=>q.id===+k)}function state(a){return ({idle:'대기 중',away:'수행 중',hurt:'치료 중',dead:'사망',lost:'실종'})[a.state]||a.state}function power(a){return a.str+a.dex+a.int+Object.values(a.eq).filter(Boolean).reduce((n,k)=>{let i=item(k);return n+(i?i[3]+i[4]:0)},0)}function def(a){return Object.values(a.eq).filter(Boolean).reduce((n,k)=>n+(item(k)?.[4]||0),0)}function addItem(k){S.inv.push({id:id(),key:k})}function makePerson(c){return {id:c[0],name:c[1],job:c[2],rank:c[3],str:c[4],dex:c[5],int:c[6],trait:c[7],story:c[8],hair:c[9],cloth:c[10],...(c[0]==='ed'?{gender:'female'}:{}),guild:null,state:'idle',eq:{},xp:0,aff:0,share:70,hist:[],wins:0,heal:0}}
+function save(){if(devTestMode0322)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}}function msg(t,type){if(type)sound(type);$('toast').innerHTML='<div class="toast">'+esc(t)+'</div>';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').innerHTML='',2300)}function log(t){S.log.unshift({day:S.day,t});S.log=S.log.slice(0,160)}function spend(n,t){if(S.gold<n){msg('골드가 부족합니다.','fail');return false}S.gold-=n;S.out+=n;log(t+' −'+money(n));return true}function gain(n,t){S.gold+=n;S.in+=n;log(t+' +'+money(n))}function item(k){return ITEMS.find(x=>x[0]===k)}function char(k){return S.people.find(a=>a.id===k)}function owned(){return S.people.filter(a=>a.guild==='player'&&a.state!=='dead'&&a.state!=='lost')}function idle(){return owned().filter(a=>a.state==='idle')}function quest(k){return S.q.find(q=>q.id===+k)}function state(a){return ({idle:'대기 중',away:'수행 중',hurt:'치료 중',dead:'사망',lost:'실종'})[a.state]||a.state}function power(a){return a.str+a.dex+a.int+Object.values(a.eq).filter(Boolean).reduce((n,k)=>{let i=item(k);return n+(i?i[3]+i[4]:0)},0)}function def(a){return Object.values(a.eq).filter(Boolean).reduce((n,k)=>n+(item(k)?.[4]||0),0)}function addItem(k){S.inv.push({id:id(),key:k})}function makePerson(c){return {id:c[0],name:c[1],job:c[2],rank:c[3],str:c[4],dex:c[5],int:c[6],trait:c[7],story:c[8],hair:c[9],cloth:c[10],...(c[0]==='ed'?{gender:'female'}:{}),guild:null,state:'idle',eq:{},xp:0,aff:0,share:70,hist:[],wins:0,heal:0}}
 function init(name,profile=null,address=''){S={name,address,player:profile,adventurerMenuUnlocked:false,emblem:guild160Clean(guildMasterEmblemDraft),day:1,rank:0,gold:10,rep:0,wins:0,seq:0,people:CHAR.map(makePerson),inv:[],q:[],log:[],g:GDEF.map(g=>({id:g[0],name:g[1],rank:g[2],style:g[3],reg:g[4],gold:200+g[2]*200,rep:15+g[2]*30,wins:0})),market:[],visitor:null,visits:0,first:false,in:0,out:0,news:'왕국의 변경 재건 지원으로 새로운 길드 설립이 허가되었습니다.',decree:'E~D등급은 정식 감찰 유예 대상입니다. 수배자 신고는 가능합니다.',reports:[],staff:[],fac:[],history:[],muted:false};addItem('rust');addItem('leather');addItem('boots');if(profile){initFounder024(profile);}else{log('E등급 길드 설립 승인');}for(let i=0;i<5;i++)newQuest(0);tab='desk';save();render()}
 function newQuest(r){let pool=QUESTS.filter(x=>x[2]===r);let t=pick(pool);if(!t)return;let offer=Math.round(BASE[r]*rnd(85,120)/100);let q={id:id(),title:t[0],kind:t[1],rank:r,actual:Math.min(5,r+(Math.random()<.17?1:0)),days:t[3],jobs:t[4].split(','),price:offer,base:offer,deadline:S.day+5+r,reg:region(r),status:'market',client:r===0?'농부':pick(['마을 주민','농장주','여행 상인','상단 대표']),...(t[5]?{clientSpeech:t[5]}:{}),asked:false,tries:0,team:[],bid:false};if(r>=2&&Math.random()<.55||r>=3){q.bid=true;q.client=r>=4?'왕실 전령':'성주 대리인';q.deadline=S.day+3}S.q.push(q);return q}
 function supply(){let max=S.rank;for(let i=0;i<3+Math.floor(max/2);i++){let r=Math.random()<.7?max:rnd(0,max);newQuest(r)}if(max>0&&Math.random()<.17)newQuest(Math.min(5,max+1));}
@@ -781,10 +788,10 @@ function settings(){
  if($('gameSettings'))return;
  const dialog=document.createElement('dialog');
  dialog.id='gameSettings';dialog.className='modal';dialog.setAttribute('aria-label','설정');
- dialog.innerHTML=`<button class="close" onclick="this.closest('dialog').close()">닫기</button><h2>설정</h2><div class="row spread"><span>효과음</span><button onclick="toggleSound(this)">${muted?'꺼짐':'켜짐'}</button></div><button class="wide line" onclick="sound('success')">효과음 테스트</button><p class="muted line">자동 저장 · 기존 길드 데모와 별도 저장<br>${VERSION}</p><button class="wide danger line" onclick="resetGame()">새 게임 (저장 초기화)</button>`;
+ dialog.innerHTML=`<button class="close" onclick="this.closest('dialog').close()">닫기</button><h2>설정</h2><div class="row spread"><span>효과음</span><button onclick="toggleSound(this)">${muted?'꺼짐':'켜짐'}</button></div><button class="wide line" onclick="sound('success')">효과음 테스트</button><p class="muted line">자동 저장 · 기존 길드 데모와 별도 저장<br>${VERSION}</p><button class="wide line" onclick="devTestMenu0322()">개발용 테스트 모드${devTestMode0322?' · 실행 중':''}</button><button class="wide danger line" onclick="resetGame()">${devTestMode0322?'새 테스트 게임':'새 게임 (저장 초기화)'}</button>`;
  dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
 }
-function toggleSound(button){muted=!muted;S.muted=muted;save();if(!muted)sound('click');button.textContent=muted?'꺼짐':'켜짐'}function resetGame(){if(!confirm('현재 길드 기록을 모두 초기화할까요?'))return;try{localStorage.removeItem(KEY)}catch{msg('저장 기록을 초기화할 수 없습니다.');return}
+function toggleSound(button){muted=!muted;S.muted=muted;save();if(!muted)sound('click');button.textContent=muted?'꺼짐':'켜짐'}function resetGame(){if(devTestMode0322){if(confirm('테스트를 등록 신청서부터 다시 시작할까요?'))devTestNavigate0322('registration');return;}if(!confirm('현재 길드 기록을 모두 초기화할까요?'))return;try{localStorage.removeItem(KEY)}catch{msg('저장 기록을 초기화할 수 없습니다.');return}
  // Prevent pagehide and visibilitychange from saving the retired guild during reload.
  S=null;
  location.reload();
@@ -911,11 +918,12 @@ function refreshReceptionScene(oldOverlay,nextOverlay){
  oldContract.replaceWith(nextContract);
 }
 function render(){
+ if(devTestBuilding0322)return;
  syncIntroTheme083();
  if(tab==='desk'){tab='guild';deskOverlayOpen=true;}
  const previousClient=document.querySelector('.u212stage [data-client]');
  const previousClientSize=deskPortraitSize(previousClient);
- if(!S){deskOverlayOpen=false;$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" novalidate oninput="updateRegisterComplete052()" onchange="updateRegisterComplete052()" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" required><div class="register052-address-label" id="guildAddressLabel052">주소지</div><div id="guildAddress047" class="register047-address" aria-labelledby="guildAddressLabel052">${esc(getRegistrationAddress047())}</div><label for="playername024">길드장</label><input id="playername024" maxlength="40" aria-label="길드장 이름" oninput="updateRegisterSeal046()" required><div id="founderLabel055" class="register052-address-label">소속 모험가</div><div id="foundername046" class="register055-affiliation" aria-labelledby="founderLabel055"></div><div class="register046-sealrow"><span id="registerSeal046" class="register046-seal" role="img" aria-label="길드장 날인">${registerSeal046('')}</span></div><div id="registerError024" role="status"></div></form><button type="submit" form="register024" id="registerComplete046" class="register046-complete" disabled>작성완료</button><small>${VERSION}</small></div>`;return}
+ if(!S){deskOverlayOpen=false;$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" novalidate oninput="updateRegisterComplete052()" onchange="updateRegisterComplete052()" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" required><div class="register052-address-label" id="guildAddressLabel052">주소지</div><div id="guildAddress047" class="register047-address" aria-labelledby="guildAddressLabel052">${esc(getRegistrationAddress047())}</div><label for="playername024">길드장</label><input id="playername024" maxlength="40" aria-label="길드장 이름" oninput="updateRegisterSeal046()" required><div id="founderLabel055" class="register052-address-label">소속 모험가</div><div id="foundername046" class="register055-affiliation" aria-labelledby="founderLabel055"></div><div class="register046-sealrow"><span id="registerSeal046" class="register046-seal" role="img" aria-label="길드장 날인">${registerSeal046('')}</span></div><div id="registerError024" role="status"></div></form><button type="submit" form="register024" id="registerComplete046" class="register046-complete" disabled>작성완료</button><div class="dev-test-registration"><button type="button" onclick="devTestMenu0322()">개발용 테스트 모드</button><small>${VERSION}</small></div></div>`;return}
  if(S.prologue024?.active){deskOverlayOpen=false;renderIntro024();return;}
  const menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];
  const key=tab+':'+(tab==='quests'?sub:tab==='advs'?sel:tab==='desk'?JSON.stringify([S.day,S.visits,S.visitor?.kind,S.visitor?.qid,S.visitor?.who]):S.day);
@@ -1953,6 +1961,89 @@ function unfoldContract(paper,finish){
 }
 
 if(document.fonts){document.fonts.ready.then(()=>{if(S&&!S.prologue024?.active)scheduleScreenLayout()}).catch(()=>{});document.fonts.addEventListener?.('loadingdone',()=>{if(S&&!S.prologue024?.active)scheduleScreenLayout()});}
+
+/* Developer test checkpoints; isolated from the normal save. */
+const DEV_TEST_GROUPS0322=[["오프닝",[["registration","길드 등록 신청서"],["intro-clerk","길드 등록 담당관"],["intro-past","주인공의 과거"],["intro-meet","리아나와의 첫 만남"],["intro-approve","길드 설립 승인"]]],["1일 차",[["officeStart","인게임 진입"],["officeQuestion","사무실 첫 대화"],["officeAwkward","사무실에 대한 반응"],["officeTogether","사무실 정리 이야기"],["officeHope","사무실의 미래"],["officeEncourage","리아나의 다짐"],["officeLeave","리아나의 외출"],["officeWait","주인공의 반응"],["officeSigh","사무실 정리 직전"],["officeGuestPause013","정리된 사무실"],["officeGuest","첫 의뢰인 안내"],["goDesk","창구 이동 직전"]]],["첫 의뢰인 대화",[["farmerGreeting","농민 등장"],["farmerBusy","다른 길드의 사정"],["farmerPublicity","리아나의 홍보"],["rianaSurprised","리아나의 놀란 반응"],["farmerRival","경쟁 길드 소개"],["farmerReputation","경쟁 길드의 평판"],["rianaReaction","리아나의 반응"],["rianaAskQuest","의뢰 내용 질문"],["farmerRequest","볼퍼팅어 의뢰"],["farmerHelp","농민의 부탁"],["rianaConfidence","리아나의 마지막 대사"],["farmer","접힌 의뢰서 / 접수"]]],["의뢰 수행",[["stamped","의뢰 접수 완료 대화"],["goQuests","의뢰 메뉴 이동"],["assign","첫 의뢰 배정"],["shortage","장비 부족 대화"],["gear","장비 착용"],["ready","장비 완료 / 파견 직전"],["farewell","첫 파견 대화"],["goGuildEndDay","길드 화면 이동"],["endDay","하루 마감"]]],["2일 차",[["report-list","귀환 보고"],["returnReport","리아나의 귀환 대화"],["returnThanksLine","농민의 반응"],["returnRivalHope","경쟁 길드 이야기"],["returnRewardMention","보수 이야기"],["returnRewardLine","첫 의뢰 보수 대화"],["returnClaim","보수 획득 직전"],["returnThanks","마지막 대화"],["done","튜토리얼 종료"]]]];
+
+const DEV_TEST_IDS0322=new Set(DEV_TEST_GROUPS0322.flatMap(g=>g[1].map(x=>x[0])));
+function devTestNavigate0322(stage){
+ const url=new URL(location.href);
+ if(stage===null)url.searchParams.delete('test');else if(DEV_TEST_IDS0322.has(stage))url.searchParams.set('test',stage);else return;
+ location.assign(url.href);
+}
+function devTestMenu0322(){
+ let dialog=$('gameSettings');
+ if(!dialog){dialog=document.createElement('dialog');dialog.id='gameSettings';dialog.className='modal';dialog.onclose=()=>dialog.remove();document.body.append(dialog);}
+ dialog.setAttribute('aria-label','개발용 테스트 모드');
+ const selected=DEV_TEST_IDS0322.has(devTestStage0322)?devTestStage0322:'officeStart';
+ const options=DEV_TEST_GROUPS0322.map(([group,items])=>'<optgroup label="'+esc(group)+'">'+items.map(([id,label])=>'<option value="'+esc(id)+'" '+(id===selected?'selected':'')+'>'+esc(label)+'</option>').join('')+'</optgroup>').join('');
+ dialog.innerHTML='<button class="close" onclick="this.closest(\'dialog\').close()">닫기</button><h2>개발용 테스트 모드</h2><p class="muted line">'+(devTestMode0322?'테스트 실행 중 · 일반 저장과 분리됨':'기존 길드 기록은 그대로 보존됩니다.')+'<br>선택한 시점의 상태를 새로 구성합니다. 테스트 진행은 저장하지 않습니다.</p><label for="devTestSelect0322">시작 지점</label><select id="devTestSelect0322">'+options+'</select><button class="wide primary line" onclick="devTestNavigate0322($(\'devTestSelect0322\').value)">선택한 장면부터 시작</button>'+(devTestMode0322?'<button class="wide line" onclick="devTestNavigate0322(null)">테스트 종료 · 일반 게임 복귀</button>':'');
+ if(!dialog.open)dialog.showModal();
+}
+function devTestBuild0322(requested){
+ const stage=DEV_TEST_IDS0322.has(requested)?requested:'registration';
+ devTestBuilding0322=true;
+ const previousMute=muted;muted=true;
+ try{
+  if(stage==='registration'){S=null;tab='guild';deskOverlayOpen=false;return;}
+  const base=validateProfile024('테스트','테스트 길드');
+  init(base.guildName,{name:base.name},getRegistrationAddress047());
+  tab='guild';deskOverlayOpen=false;
+  if(stage.startsWith('intro-')){
+   const scene={'intro-clerk':1,'intro-past':2,'intro-meet':3,'intro-approve':4}[stage];
+   S.prologue024.step=Math.max(0,introScenes024().findIndex(x=>x[0]===scene));
+   return;
+  }
+  completeIntro024();
+  const q=quest(S.firstQuest024),a=char(S.founder024);
+  const beforeTidying=['officeStart','officeQuestion','officeAwkward','officeTogether','officeHope','officeEncourage','officeLeave','officeWait','officeSigh'];
+  S.officeTidied=!beforeTidying.includes(stage);
+  if(beforeTidying.includes(stage)||['officeGuestPause013','officeGuest','goDesk'].includes(stage)){S.tutorialScene=stage;return;}
+  if(receptionDialogue(stage)||stage==='farmer'){S.tutorialScene=stage;deskOverlayOpen=true;return;}
+  q.read024=true;
+  acceptQ(q.id);
+  if(stage==='stamped'||stage==='goQuests'){S.tutorialScene=stage;deskOverlayOpen=true;return;}
+  tab='quests';sub='open';S.tutorialScene='assign';
+  if(stage==='assign')return;
+  if(stage==='shortage'){S.tutorialScene='shortage';return;}
+  if(stage==='gear'){openTutorialGear();return;}
+  for(const [slot,key] of tutorialGear){
+   const inv=S.inv.find(x=>x.key===key);
+   if(!inv)throw Error('테스트 장비 누락: '+key);
+   a.eq[slot]=key;S.inv=S.inv.filter(x=>x.id!==inv.id);
+  }
+  S.tutorialGearSlot=null;
+  if(!founderReady024(q,[a.id]))throw Error('테스트 파견 조건 불충족');
+  if(stage==='ready')return;
+  party=[a.id];dispatch(q.id,false);
+  if(q.status!=='active')throw Error('테스트 파견 실패');
+  if(stage==='farewell')return;
+  if(stage==='goGuildEndDay'){S.tutorialScene=stage;return;}
+  tab='guild';sub='open';S.tutorialScene='endDay';
+  if(stage==='endDay')return;
+  advanceDay075();
+  if(stage==='report-list')return;
+  const report=S.reports.find(r=>r.qid===q.id&&r.tutorialRewardPending&&!r.paid);
+  if(!report)throw Error('테스트 귀환 보고 누락');
+  S.tutorialReturnQuest=q.id;report.read=true;S.tutorialScene=stage;
+  if(stage==='returnThanks'||stage==='done'){
+   gain(report.gold||65,'첫 의뢰 보수');report.paid=true;report.tutorialRewardPending=false;q.paid=true;
+  }
+  if(stage==='done'){S.tutorial024='done';S.tutorialScene='';S.tutorialReturnQuest=null;}
+ }finally{
+  muted=previousMute;if(S)S.muted=muted;devTestBuilding0322=false;
+ }
+}
+function devTestBoot0322(){
+ try{devTestBuild0322(devTestStage0322);render();
+  if(S&&['shortage','ready'].includes(devTestStage0322))founderParty024(quest(S.firstQuest024));
+  const button=document.createElement('button');button.id='devTestQuick0322';button.className='settings-shortcut dev-test-quick';button.type='button';button.textContent='TEST';button.setAttribute('aria-label','테스트 지점 변경 또는 종료');button.onclick=devTestMenu0322;document.body.append(button);
+ }catch(err){
+  console.error('Test checkpoint failed',err);devTestBuilding0322=false;S=null;tab='guild';deskOverlayOpen=false;render();alert('테스트 시작 지점을 구성하지 못했습니다. 일반 저장 데이터는 변경되지 않았습니다.');
+ }
+}
+
+if(devTestMode0322){devTestBoot0322();}else{
 S=load();if(S&&S.people&&S.market){for(const q of S.q||[])if(q.title==='농장 슬라임 퇴치')q.title='농장 볼퍼팅어 퇴치';for(const report of S.reports||[])if(report.title==='농장 슬라임 퇴치')report.title='농장 볼퍼팅어 퇴치';for(const r of S.reports||[]){if(r.paid===undefined)r.paid=!r.tutorialRewardPending;if(!r.qid&&r.tutorialRewardPending)r.qid=S.firstQuest024;if(!r.teamIds?.length&&r.tutorialRewardPending)r.teamIds=[S.founder024]}for(const q of S.q||[]){if(q.status==='done'&&q.paid===undefined)q.paid=!S.reports.some(r=>r.qid===q.id&&r.tutorialRewardPending&&!r.paid)}if(S.tutorial024==='report'&&S.tutorialScene==='returnReport'){S.tutorialScene='';for(const r of S.reports||[])if(r.tutorialRewardPending&&!r.paid)r.read=false;}if(S.visitor?.declineLine&&quest(S.visitor.qid)?.status==='declined'){S.visits++;S.visitor=null;save();}if(S.visitor?.kind==='hire')S.visitor=newVisitor();S.emblem=guild160Clean(S.emblem);muted=!!S.muted;let eQuestMigrated=false;for(const q of S.q||[]){if(q.rank!==0||q.founder024||q.id===S.firstQuest024||q.status!=='market'||q.clientSpeech)continue;const t=pick(QUESTS.filter(x=>x[2]===0));Object.assign(q,{title:t[0],kind:t[1],days:t[3],jobs:t[4].split(','),client:'농부',clientSpeech:t[5]});eQuestMigrated=true;}if(eQuestMigrated)save();if(S.tutorial024 && S.tutorial024!=='done'){
  if(['officeKnock','officeKnockLine','officeVisitor'].includes(S.tutorialScene))S.tutorialScene='officeLeave';
  if(['counter','counterFarmer','counterRiana','counterInvite'].includes(S.tutorialScene))S.tutorialScene='officeGuest';
@@ -1969,4 +2060,5 @@ S=load();if(S&&S.people&&S.market){for(const q of S.q||[])if(q.title==='농장 �
  S.tutorial024==='client'||S.tutorial024==='dispatched'?'desk':S.first?'guild':'desk';
  if(['farewell','goGuildEndDay'].includes(scene))sub='active'}else S=null;render();
 if(S?.tutorialScene==='shortage'||S?.tutorialScene==='gear')founderParty024(quest(S.firstQuest024));
+}
 </script></body></html>
