@@ -483,19 +483,11 @@ html.intro-dark083 .wrap{box-shadow:none}
 .request-seal:after{content:'';position:absolute;inset:5px;border-radius:50%;border:1px solid #843e33;box-shadow:0 1px 1px #c0846d,inset 0 1px 2px #653027;pointer-events:none}.request-paper.opened{transform-origin:top;animation:request-open .28s ease-out}.request-paper.folded{animation:request-fold .22s ease-out}@keyframes request-open{from{transform:perspective(550px) rotateX(-50deg)}}@keyframes request-fold{from{transform:perspective(550px) rotateX(25deg)}}@media(prefers-reduced-motion:reduce){.desk-client .request-paper{animation:none}}
 .proposal-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.proposal-steps button{padding:2px;min-height:32px}.desk-client .u212contract{overflow:auto}
 #quest-document{position:fixed;inset:var(--paper-top) 0 auto;box-sizing:border-box;margin:0 auto;width:min(90%,620px);height:var(--paper-height);max-width:none;max-height:none;border:1px solid #aa9470;border-radius:6px;box-shadow:0 8px 26px #0006;color:var(--ink);padding:clamp(12px,4vw,26px);background:#efe1c6 url('assets/ui/paper.webp') center/cover;font-family:var(--ui-serif);overflow:auto}
-#quest-document[open]{display:flex;flex-direction:column;animation:paper-lift .58s ease-in-out both}
+#quest-document[open]{display:flex;flex-direction:column}
 #quest-document::backdrop{background:rgba(0,0,0,.56)}
 #quest-document header{position:static;display:flex;align-items:center;justify-content:space-between;background:transparent;border-bottom:1px solid #aa9470;padding:0 0 10px}
 #quest-document article{padding:clamp(12px,3dvh,24px) 0;flex:1;min-height:0;overflow:auto}#quest-document h2{margin:.4em 0 1em}#quest-document p{margin:.7em 0}.request-risk{margin-top:1em}
 #quest-document footer{text-align:right;padding-top:12px;border-top:1px solid #aa9470}.stamp-area{height:76px;width:76px;border:2px dashed #93584b;border-radius:50%;background:transparent;color:#854431}.stamp-area svg{width:100%;height:100%}.signed .stamp-area{border-style:solid;animation:seal-press .25s ease-out}
-#quest-document[open]::before,#quest-document[open]::after{content:'';position:absolute;left:0;right:0;height:33.34%;pointer-events:none;background:#efe1c6 url('assets/ui/paper.webp') center/cover;animation:paper-flap .30s ease-in-out both}
-#quest-document[open]::before{top:0;transform-origin:bottom;--fold-angle:180deg;animation-delay:.18s}
-#quest-document[open]::after{bottom:0;transform-origin:top;--fold-angle:-180deg;animation-delay:.28s}
-@keyframes paper-lift{0%{transform:translate(var(--paper-x,0px),var(--paper-y,0px)) scale(var(--paper-scale,1));clip-path:inset(33.33% 0)}32%{transform:none;clip-path:inset(33.33% 0)}82%{clip-path:inset(0 0 8%)}100%{transform:none;clip-path:inset(0)}}
-@keyframes paper-flap{from{transform:rotateX(var(--fold-angle));filter:brightness(.83)}to{transform:rotateX(0);filter:brightness(1);visibility:hidden}}
-#quest-document[open] > *{animation:paper-ink .15s .46s both}
-@keyframes paper-ink{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#quest-document[open]::before,#quest-document[open]::after{display:none}#quest-document[open] > *{animation:none}}
 @keyframes seal-press{from{transform:scale(1.28);opacity:.35}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){#quest-document[open],.signed .stamp-area{animation:none}}
 </style></head><body><div id="app" class="wrap"></div><div id="pop"></div><div id="toast"></div><script>
 'use strict';
@@ -1031,8 +1023,8 @@ function toggleRequestPaper(id){
   button.onclick=()=>{q.asked=true;save();showRisk()};risk.replaceChildren(button);
  }
  showRisk();
- sheet.querySelector('article').onclick=e=>{if(!sheet.classList.contains('signed')&&!e.target.closest('button,.request-risk'))sheet.close()};
- sheet.querySelector('header button').onclick=()=>sheet.close();
+ sheet.querySelector('article').onclick=e=>{if(!sheet.classList.contains('signed')&&!e.target.closest('button,.request-risk'))foldPaper()};
+ sheet.querySelector('header button').onclick=()=>foldPaper();
  const main=document.querySelector('#app > main');
  function sizePaper(){
   const bounds=main.getBoundingClientRect();
@@ -1042,22 +1034,45 @@ function toggleRequestPaper(id){
  }
  const observer=new ResizeObserver(sizePaper);
  observer.observe(main);sizePaper();
- sheet.onclose=()=>{observer.disconnect();sheet.remove();document.querySelector('.request-paper')?.focus({preventScroll:true})};
+ sheet.onclose=()=>{cover?.style.removeProperty('visibility');observer.disconnect();sheet.remove();document.querySelector('.request-paper')?.focus({preventScroll:true})};
  sheet.querySelector('.stamp-area').onclick=()=>{
-  if(sheet.classList.contains('signed'))return;
+  if(closing||sheet.classList.contains('signed'))return;
   sheet.classList.add('signed');sheet.querySelector('.stamp-area').innerHTML=guild160SVG(S.emblem);
   sheet.querySelector('header button').disabled=true;
-  sheet.oncancel=e=>e.preventDefault();
-  setTimeout(()=>{sheet.close();acceptQ(id)},280);
+  setTimeout(()=>foldPaper(true),280);
  };
- const cover=document.querySelector('.request-paper')?.getBoundingClientRect();
- document.body.append(sheet);sheet.showModal();
- if(cover){
-  const width=sheet.offsetWidth;
-  sheet.style.setProperty('--paper-x',(cover.left+cover.width/2-document.documentElement.clientWidth/2)+'px');
-  sheet.style.setProperty('--paper-y',(cover.top+cover.height/2-parseFloat(sheet.style.getPropertyValue('--paper-top'))-sheet.offsetHeight/2)+'px');
-  sheet.style.setProperty('--paper-scale',String(cover.width/width));
+ const cover=document.querySelector('.request-paper');
+ let motion,closing=false;
+ function frames(){
+  const target=sheet.getBoundingClientRect(),source=cover.getBoundingClientRect();
+  const dx=source.left+source.width/2-target.left-target.width/2;
+  const dy=source.top+source.height/2-target.top-target.height/2;
+  const folded='inset(33.333% 0 33.333% 0 round 4px)';
+  return [
+   {offset:0,transform:'translate('+dx+'px,'+dy+'px) scale('+source.width/target.width+','+3*source.height/target.height+')',clipPath:folded},
+   {offset:.30,transform:'none',clipPath:folded},
+   {offset:.64,transform:'none',clipPath:'inset(0 0 33.333% 0 round 4px)'},
+   {offset:1,transform:'none',clipPath:'inset(0 0 0 0 round 4px)'}
+  ];
  }
+ function animatePaper(reverse){
+  if(!cover||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+  return sheet.animate(frames(),{duration:620,direction:reverse?'reverse':'normal',fill:'both'});
+ }
+ function foldPaper(accept=false){
+  if(closing||(!accept&&sheet.classList.contains('signed')))return;
+  closing=true;
+  const finish=()=>{sheet.close();if(accept)acceptQ(id)};
+  if(motion&&motion.playState==='running')motion.reverse();
+  else{motion?.cancel();motion=animatePaper(true)}
+  if(motion)motion.onfinish=finish;
+  else finish();
+ }
+ sheet.oncancel=e=>{e.preventDefault();foldPaper()};
+ document.body.append(sheet);sheet.showModal();
+ motion=animatePaper(false);
+ if(cover)cover.style.visibility='hidden';
+ if(motion)motion.onfinish=()=>{motion.cancel();motion=null};
 }
 function proposalText(q,value){
  const percent=Math.round((value-q.base)*100/q.base);
