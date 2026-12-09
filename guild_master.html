@@ -802,12 +802,22 @@ function syncDeskOverlayBounds061(){
 function scheduleScreenLayout(){if(layoutFrame)cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;paginateScreen();syncDeskOverlayBounds061();syncOverlaySettings083();syncTutorialGuide064()});}
 window.addEventListener('resize',scheduleScreenLayout);window.visualViewport?.addEventListener('resize',scheduleScreenLayout);
 
-function animateDeskVisitors(previous){
+function deskPortraitSize(node){
+ if(!node)return null;
+ const style=getComputedStyle(node);
+ return {width:style.width,height:style.height,bottom:style.bottom};
+}
+function keepDeskPortraitSize(node,size){
+ if(node&&size)Object.assign(node.style,size);
+}
+function animateDeskVisitors(previous,previousSize){
  const stage=document.querySelector('.u212desk .u212stage');
  if(!stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const arriving=stage.querySelector('[data-client]');
  const sameClient=arriving&&previous?.dataset.client===arriving.dataset.client;
  const interruptedArrival=sameClient&&previous.hasAttribute('data-client-arriving');
+ // A shorter refusal bubble must not enlarge the same visitor before departure.
+ if(sameClient&&S.visitor?.declineLine)keepDeskPortraitSize(arriving,previousSize);
  if(arriving&&((sameClient&&!interruptedArrival)||farmerDialogueLeaving091&&arriving.dataset.client==='tutorial-farmer'))return;
  if(interruptedArrival)previous=null;
  const distance=stage.clientWidth*.72;
@@ -825,6 +835,8 @@ function animateDeskVisitors(previous){
   previous.removeAttribute('onclick');
   previous.style.pointerEvents='none';
   previous.setAttribute('aria-hidden','true');
+  // The new, empty counter has a taller stage. Keep the original portrait dimensions.
+  keepDeskPortraitSize(previous,previousSize);
   stage.append(previous);
   walk(previous,true,0).finished.then(()=>previous.remove(),()=>previous.remove());
  }
@@ -852,6 +864,7 @@ function render(){
  syncIntroTheme083();
  if(tab==='desk'){tab='guild';deskOverlayOpen=true;}
  const previousClient=document.querySelector('.u212stage [data-client]');
+ const previousClientSize=deskPortraitSize(previousClient);
  if(!S){deskOverlayOpen=false;$('app').innerHTML=`<div class="setup register024"><form id="register024" class="paper" novalidate oninput="updateRegisterComplete052()" onchange="updateRegisterComplete052()" onsubmit="event.preventDefault();start()"><h2>길드 등록 신청서</h2><button type="button" id="guildMasterEmblemButton" class="guild160-open register0211-emblem" aria-label="길드 문양 수정" title="길드 문양 수정" onclick="guildMasterEdit(true)">${guildMasterSetupMarkup()}</button><label for="guildname">길드명</label><input id="guildname" maxlength="40" required><div class="register052-address-label" id="guildAddressLabel052">주소지</div><div id="guildAddress047" class="register047-address" aria-labelledby="guildAddressLabel052">${esc(getRegistrationAddress047())}</div><label for="playername024">길드장</label><input id="playername024" maxlength="40" aria-label="길드장 이름" oninput="updateRegisterSeal046()" required><div id="founderLabel055" class="register052-address-label">소속 모험가</div><div id="foundername046" class="register055-affiliation" aria-labelledby="founderLabel055"></div><div class="register046-sealrow"><span id="registerSeal046" class="register046-seal" role="img" aria-label="길드장 날인">${registerSeal046('')}</span></div><div id="registerError024" role="status"></div></form><button type="submit" form="register024" id="registerComplete046" class="register046-complete" disabled>작성완료</button><small>${VERSION}</small></div>`;return}
  if(S.prologue024?.active){deskOverlayOpen=false;renderIntro024();return;}
  const menus=[['guild','길드','⌂'],['desk','창구','▣'],['advs','모험가','♟'],['quests','의뢰','▤'],['region','지역','⚑']];
@@ -879,7 +892,7 @@ function render(){
    if(oldDesk)oldDesk.replaceWith(nextDesk);else app.append(nextDesk);
   }else app.innerHTML=markup;
  }else app.innerHTML=markup;
- paginateScreen();syncDeskOverlayBounds061();const arrival=animateDeskVisitors(previousClient);syncDeskSpeech084(arrival);renderTutorialOverlay();
+ paginateScreen();syncDeskOverlayBounds061();const arrival=animateDeskVisitors(previousClient,previousClientSize);syncDeskSpeech084(arrival);renderTutorialOverlay();
 }
 
 function registerSeal046(value){
