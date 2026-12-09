@@ -284,8 +284,6 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 .tutorial-paper,.tutorial-folded{background:#f4e8ce}
 .tutorial-folded{padding:6px;border:1px solid #bba689}
 .tutorial-stamp{justify-self:start}
-.tutorial-imprint{width:70px;height:70px;transform:rotate(-10deg);filter:grayscale(1) sepia(1) saturate(4) hue-rotate(315deg);margin:3px auto}
-.tutorial-imprint svg{width:100%;height:100%}
 .tutorial-gear-view{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tutorial-gear-person{display:grid;align-content:start;text-align:center}
 .tutorial-gear-person img{width:100%;height:min(24dvh,200px);object-fit:contain}
@@ -296,13 +294,7 @@ nav button .u216icon{width:23px;height:23px;margin-bottom:3px}
 
 .register-fold-stage{position:absolute;inset:0;z-index:15;pointer-events:none}
 .register-fold-packet{position:absolute;margin:0;perspective:900px}.register-fold-packet.fold-centered066{left:50%!important;top:calc(50% - 29px)!important;transform:translate(-50%,-50%)!important}
-.register-fold-bottom,.register-fold-front,.register-fold-back{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
-.register-fold-bottom{border-radius:0 0 8px 8px;box-shadow:0 5px 17px #55381d32}
-.register-fold-top{position:absolute;inset:-100% 0 100%;transform-origin:center bottom;transform-style:preserve-3d}
-.register-fold-front,.register-fold-back{backface-visibility:hidden}
-.register-fold-front{border-radius:8px 8px 0 0}
-.register-fold-back{transform:rotateX(180deg);border-radius:0 0 8px 8px;background:linear-gradient(#e6d4ac,#f4e8ce 14%,#f0e0bf);border:1px solid #bba689;box-shadow:0 4px 14px #55381d38}
-.register-fold-packet .paper{position:absolute;left:0;width:100%;margin:0}
+.register-fold-static088{position:absolute;inset:0;border:1px solid #b79b73;border-radius:0 0 4px 4px;background:#f4e8ce url("assets/ui/paper.webp") center top/100% 200% no-repeat}
 .register-fold-submit{position:absolute;top:calc(100% + 16px);left:0;width:100%;pointer-events:auto}
 .register-fold-submit[hidden]{display:none}
 .tutorial-selected{outline:2px solid #d8b579;outline-offset:1px}.tutorial-center-portrait{display:grid;justify-items:center;align-content:start;text-align:center}.tutorial-center-portrait img{width:100%;height:clamp(190px,34dvh,300px);object-fit:contain;object-position:center bottom}.tutorial-center-portrait h3{margin:4px 0 0}
@@ -482,7 +474,6 @@ html.intro-dark083 .wrap{box-shadow:none}
 
 /* v0.2.89 — identical paper texture in the editable form, 3D and CSS fallback. */
 .register024 .paper{background-color:#f4e8ce;background-image:url("assets/ui/paper.webp");background-size:100% 100%;background-repeat:no-repeat;background-origin:border-box;background-clip:border-box;box-shadow:none}
-.register-fold-back{background:#f4e8ce url("assets/ui/paper.webp") center top/100% 200% no-repeat;border-color:#bba689;box-shadow:none}
 
 /* v0.2.90 — registration-only typography and ink on parchment. */
 .register024 .paper h2{font-family:var(--ui-serif);font-weight:700;color:#49301e}
@@ -494,7 +485,6 @@ html.intro-dark083 .wrap{box-shadow:none}
 .register024 .register0211-emblem svg{opacity:.87;mix-blend-mode:multiply}
 .register024 .register046-seal svg{opacity:.94;mix-blend-mode:multiply}
 .register024 .paper{border-color:#b79b73}
-.register-fold-back{border-color:#b79b73}
 .desk-client .u212interaction{flex:0 0 clamp(150px,32dvh,255px);grid-template-rows:minmax(0,1fr)}.desk-client .u212menulist{overflow:auto}
 .desk-client .request-paper{display:grid;place-content:center;gap:4px;position:relative;isolation:isolate;width:100%;min-height:148px;padding:12px;color:#463424;border:1px solid #b99e71;background:#ebd7ae url('assets/ui/paper.webp') center/cover;box-shadow:1px 3px 0 #c4aa80}
 .request-paper.folded:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(24deg,transparent 49%,#a8875b80 50%,transparent 51%) left/51% 100% no-repeat,linear-gradient(-24deg,transparent 49%,#a8875b80 50%,transparent 51%) right/51% 100% no-repeat}
@@ -1060,7 +1050,7 @@ function introScenes024(){const a=char(S.founder024),p=S.player.name,g=S.name;re
  [4,'clerk','','탁!',null,'stamp'],
  [4,'clerk','길드 등록 담당관',g+'의 설립을 승인합니다. 귀하의 길드는 E등급 길드로 정식 등록되었습니다.']
  ];}
-function introArt024(kind){if(!['clerk','sword'].includes(kind))return '';const a=kind==='clerk'?{name:'길드 등록 담당관',hair:'#98948a',cloth:'#66594a'}:char(S.founder024);const fallback=hall(a).replace('onclick="personInfo()"','').replace(/<div class="placard">.*?<\/div>/,'');const gender=a.gender==='female'?'female':'male';const src=kind==='clerk'?'assets/story/guild_registration_office.webp':'assets/story/guild_founder_'+gender+'.webp';return '<div class="intro024-registration"><img src="'+src+'" alt="'+(kind==='clerk'?'길드 등록 담당관':gender==='female'?'여성 검사':'남성 검사')+'" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden>'+fallback+'</div></div>';}
+function introArt024(kind){if(!['clerk','sword'].includes(kind))return '';const a=char(S.founder024),gender=a.gender==='female'?'female':'male';const src=kind==='clerk'?'assets/story/guild_registration_office.webp':'assets/story/guild_founder_'+gender+'.webp';return '<div class="intro024-registration"><img src="'+src+'" alt="'+(kind==='clerk'?'길드 등록 담당관':gender==='female'?'여성 검사':'남성 검사')+'" onerror="this.hidden=true"></div>';}
 function renderIntro024(){clearTimeout(introTimer024);const progress=S.prologue024;if(progress.layout!==2){progress.layout=2;progress.step=0;save();}const key=++introKey024,scenes=introScenes024();const [scene,kind,who,line,choices,effect]=scenes[progress.step]||scenes[0];introComplete024=false;let root=$('introRoot024');const artKey=scene+':'+kind;if(!root||root.dataset.art!==artKey){const art=introArt024(kind);$('app').innerHTML='<section id="introRoot024" data-art="'+artKey+'" class="intro024 '+(kind==='call'?'intro024-shake':'')+'" onclick="introNext024()"><div class="intro024-top"><small>길드 설립</small><small>'+scene+' / 5</small>'+settingsShortcut()+'</div><div class="intro024-center">'+(art?'<div class="intro024-art">'+art+'</div>':'')+'<div class="intro024-copy"><strong id="introWho024"></strong><div class="intro024-text"><span id="introReserve024" class="intro024-reserve" aria-hidden="true"></span><span id="introText024"></span></div><div id="introChoices024" class="intro024-choices" hidden></div></div></div></section>';root=$('introRoot024');}
 const speaker=$('introWho024'),reserve=$('introReserve024'),lineEl=$('introText024'),choiceEl=$('introChoices024');speaker.textContent=who;speaker.hidden=!who;reserve.textContent=line;lineEl.textContent='';choiceEl.innerHTML=choices?choices.map((label,i)=>'<button type="button" onclick="event.stopPropagation();introChoose024('+i+')">'+esc(label)+'</button>').join(''):'';
 choiceEl.hidden=!choices;
@@ -1368,7 +1358,6 @@ function u212desk(){let {k,a,q,v}=u212context(),person=null,who='',speech='',pan
  if(k==='counter'){panel=u212title('의뢰 접수 창구');}
  else if(k==='client'||k==='declining'){person=client();who=q.client;label='';info='';speech=k==='declining'?v.declineLine:(q.clientSpeech||q.title+' 의뢰를 맡기고 싶습니다. 이 정도 보상이면 가능하겠습니까?');}
  else if(k==='hire'||k==='first'){person=a;who=a.name;label=a.name;info=R[a.rank]+'급 '+a.job;speech=k==='first'?'제가 첫 번째 소속 모험가가 되어도 될까요? 서로 도우면서 성장해 나가는 겁니다.':'새로운 길드를 찾고 있습니다. '+a.story+' 조건을 제안해 주시겠습니까?';panel=u212title('모험가 영입 계약',k==='first'?'무료':money(10+a.rank*18))+u212pair('모험가 정보',[R[a.rank]+'급 '+a.job,'전력 '+power(a),a.trait],'계약 조건',['모험가 몫 '+(v.share||70)+'%','길드 몫 '+(100-(v.share||70))+'%',k==='first'?'창립 멤버':'계약금 '+money(10+a.rank*18)]);}
- else if(k==='gear'&&S.tutorialScene==='stamped'){panel=u212title(quest(S.firstQuest024).title,money(quest(S.firstQuest024).price))+'<div class="tutorial-imprint" aria-label="길드 문양 인영">'+guild160SVG(S.emblem)+'</div>';}
  else if(k==='gear'){panel='';}
  else if(k==='dispatched'){speech='';panel='<div class="u212duty"><button class="primary" onclick="callVisitor()">의뢰인 호출</button></div>';}
  else if(k!=='tutorial'){panel=u212title(k==='rest'?'오늘은 휴무일입니다.':'')+'<div class="u212duty">'+(k==='empty'?'<button class="primary" onclick="callVisitor()">의뢰인 호출</button>':k==='rest'?'<button onclick="navto(\'region\')">마을 방문</button>':'')+'</div>';}
@@ -1879,7 +1868,7 @@ async function registrationTextures088(form,rect){
 }
 async function showFoldedApplication(form,profile){
  if(registrationFoldBusy088||form.inert)return;
- if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){showFoldedApplicationLegacy088(form,profile);return;}
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){showFoldedApplicationStatic088(form,profile);return;}
  registrationFoldBusy088=true;
  const complete=$('registerComplete046');
  if(form.contains(document.activeElement))document.activeElement.blur();
@@ -1961,72 +1950,29 @@ async function showFoldedApplication(form,profile){
  }catch(err){
   console.warn('Registration 3D fallback',err);cleanup();
   if(!form.isConnected||S)return;
-  form.inert=false;form.style.visibility='';if(complete){complete.disabled=false;complete.style.visibility=''}
-  showFoldedApplicationLegacy088(form,profile);
+  showFoldedApplicationStatic088(form,profile);
  }
 }
-function showFoldedApplicationLegacy088(form,profile){
- const rect=form.getBoundingClientRect(),halfHeight=rect.height/2;
- const stage=document.createElement('div');
- stage.className='register-fold-stage';
- $('app').append(stage);
- const stageRect=stage.getBoundingClientRect();
- const packet=document.createElement('div');
- packet.className='register-fold-packet register024';
- Object.assign(packet.style,{left:rect.left-stageRect.left+'px',top:rect.top+halfHeight-stageRect.top+'px',width:rect.width+'px',height:halfHeight+'px'});
- function copyPaper(offset){
-  const copy=form.cloneNode(true);
-  copy.removeAttribute('id');
-  copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-  copy.inert=true;
-  copy.setAttribute('aria-hidden','true');
-  Object.assign(copy.style,{top:offset+'px',height:rect.height+'px'});
-  return copy;
- }
- const bottom=document.createElement('div');
- bottom.className='register-fold-bottom';
- bottom.append(copyPaper(-halfHeight));
- const flap=document.createElement('div');
- flap.className='register-fold-top';
- const front=document.createElement('div');
- front.className='register-fold-front';
- front.append(copyPaper(0));
- const back=document.createElement('div');
- back.className='register-fold-back';
- flap.append(front,back);
- const submit=document.createElement('button');
- submit.type='button';
- submit.className='register-fold-submit';
- submit.textContent='제출하기';
- submit.hidden=true;
- submit.addEventListener('click',()=>{
-  if(submit.disabled)return;
-  submit.disabled=true;
-  stage.remove();
-  sound('click');
-  init(profile.guildName,{name:profile.name},profile.address||getRegistrationAddress047());
- });
- packet.append(bottom,flap,submit);
- stage.append(packet);
+function showFoldedApplicationStatic088(form,profile){
+ if(!form.isConnected||S||registrationFoldBusy088)return;
+ registrationFoldBusy088=true;
+ const rect=form.getBoundingClientRect();
+ const stage=document.createElement('div');stage.className='register-fold-stage';
+ const packet=document.createElement('div');packet.className='register-fold-packet register024 fold-centered066';
+ const paper=document.createElement('div');paper.className='register-fold-static088';paper.setAttribute('aria-hidden','true');
+ const submit=document.createElement('button');submit.type='button';submit.className='register-fold-submit';submit.textContent='제출하기';
+ packet.append(paper,submit);stage.append(packet);$('app').append(stage);
+ const fit=Math.max(.1,Math.min(1,(stage.clientWidth-12)/Math.max(1,rect.width),(stage.clientHeight-100)/Math.max(1,rect.height/2)));
+ packet.style.width=rect.width*fit+'px';packet.style.height=rect.height*fit/2+'px';
  if(form.contains(document.activeElement))document.activeElement.blur();
- form.inert=true;
- form.style.visibility='hidden';
+ form.inert=true;form.style.visibility='hidden';
  const complete=$('registerComplete046');if(complete){complete.disabled=true;complete.style.visibility='hidden';}
  paperSound();
- const destination=(stage.clientHeight-halfHeight-58)/2;
- const shift=destination-(rect.top+halfHeight-stageRect.top);
- const finish=()=>{
-  packet.classList.add('fold-centered066');
-  flap.style.transform='rotateX(-180deg)';
-  submit.hidden=false;
-  // Avoid a focus-driven viewport scroll after the iOS keyboard closes.
+ submit.onclick=()=>{
+  if(submit.disabled)return;
+  submit.disabled=true;registrationFoldBusy088=false;stage.remove();
+  sound('click');init(profile.guildName,{name:profile.name},profile.address||getRegistrationAddress047());
  };
- if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
- const timing={duration:520,easing:'cubic-bezier(.35,.05,.25,1)'};
- Promise.all([
-  packet.animate([{transform:'translateY(0)'},{transform:'translateY('+shift+'px)'}],timing).finished,
-  flap.animate([{transform:'rotateX(0)'},{transform:'rotateX(-180deg)'}],timing).finished
- ]).then(finish,finish);
 }
 function unfoldContract(paper,finish){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
@@ -2081,7 +2027,11 @@ function devTestBuild0322(requested){
   if(beforeTidying.includes(stage)||['officeGuestPause013','officeGuest','goDesk'].includes(stage)){S.tutorialScene=stage;return;}
   if(receptionDialogue(stage)||stage==='farmer'){S.tutorialScene=stage;deskOverlayOpen=true;return;}
   q.read024=true;
+  q.draftPrice=Math.round(q.base*1.05);
+  proposeReward(q.id);
+  if(!requestCanAccept(q))throw Error('테스트 보수 협상 실패');
   acceptQ(q.id);
+  if(q.status!=='open')throw Error('테스트 의뢰 수락 실패');
   if(stage==='stamped'||stage==='goQuests'){S.tutorialScene=stage;deskOverlayOpen=true;return;}
   tab='quests';sub='open';S.tutorialScene='assign';
   if(stage==='assign')return;
