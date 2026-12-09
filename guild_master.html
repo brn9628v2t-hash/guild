@@ -825,8 +825,8 @@ function animateDeskVisitors(previous,previousSize){
   const frames=[0,.17,.33,.5,.67,.83,1].map((t,i)=>{
    const shade=leaving?t:1-t;
    const x=distance*(leaving?t:t-1);
-   // Animate only the portrait's transform/opacity; avoid animated filters on iOS.
-   return {offset:t,transform:'translate3d(calc(-50% + '+x+'px),'+(i%2?-3:0)+'px,0)',opacity:1-.48*shade};
+   // Fade the portrait between a black silhouette and its original colors.
+   return {offset:t,transform:'translate3d(calc(-50% + '+x+'px),'+(i%2?-3:0)+'px,0)',opacity:1-.48*shade,filter:'brightness('+(1-shade)+')'};
   });
   return node.animate(frames,{duration:leaving?800:900,delay,easing:'ease-in-out',fill:'both'});
  }
