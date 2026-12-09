@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#29221a">
+<title>변경의 길드 · 종이 접기 실험실</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#211c16;color:#f1e3c8;font-family:system-ui,-apple-system,sans-serif}
+main{max-width:740px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}h1{font-size:20px;margin:3px 0}small,p{color:#bfae92}small{font-size:12px}p{font-size:13px;line-height:1.6;margin:8px 0}
+.tag{font-size:11px;color:#d7c7aa;border:1px solid #66543b;padding:5px 8px;border-radius:4px;white-space:nowrap}
+#stage{height:clamp(300px,54dvh,530px);position:relative;overflow:hidden;border:1px solid #67523a;border-radius:10px;background:#4d3926}
+#stage canvas{width:100%;height:100%;display:block;touch-action:manipulation}
+#status{position:absolute;left:12px;top:12px;font-size:12px;background:#261d15d9;color:#f2dec0;border:1px solid #806847;padding:6px 10px;border-radius:5px;pointer-events:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;background:#29221a;color:#e3d0ad;line-height:1.65}#loading[hidden]{display:none}
+.controls{border:1px solid #544737;border-radius:10px;background:#2e271e;padding:14px;margin-top:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.label{font-size:13px;color:#ddc9a9}output{font-variant-numeric:tabular-nums;color:#e8d5ae;font-size:13px}
+input[type=range]{width:100%;accent-color:#d5ad68;margin:14px 0;cursor:pointer}button,input[type=text]{font:inherit;border:1px solid #806748;border-radius:6px;min-height:44px;color:#f5e8d0;background:#483a29;padding:10px 12px}
+button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.38;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #e0bb7b;outline-offset:2px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}button.primary{background:#d5ad68;color:#2e2114;border-color:#dfbd82;font-weight:700}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}input[type=text]{width:100%;min-width:0;background:#211c16}
+.divider{border-top:1px solid #554734;margin:14px 0}footer{font-size:12px;color:#a99b84;margin:12px 0;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>변경의 길드 / 별도 실험 페이지</small><h1>종이 접기 · 펼치기</h1></div><span class="tag">Three.js · 3D</span></header>
+<div id="stage"><div id="status">준비 중</div><div id="loading" role="status">3D 장면 불러오는 중…</div></div>
+<div class="controls">
+<div class="row"><label class="label" for="fold">접힌 정도</label><output id="percent" for="fold">0%</output></div>
+<input id="fold" type="range" min="0" max="100" step="1" value="0" disabled>
+<div class="buttons"><button id="close" class="primary" disabled>종이 접기</button><button id="open" disabled>종이 펼치기</button></div>
+<p>슬라이더를 움직여 종이가 휘어지는 과정도 확인할 수 있습니다. 종이 자체를 누르면 접기와 펼치기가 전환됩니다.</p>
+<div class="divider"></div>
+<label class="label" for="guildName">문서에 표시할 길드명</label>
+<div class="field"><input type="text" id="guildName" maxlength="18" value="변경의 길드" disabled><button id="seal" disabled>날인</button></div>
+<p>길드명을 바꾸거나 날인한 뒤 종이를 접어 보세요. 글씨와 인장이 종이 표면에 붙어서 함께 움직입니다.</p>
+</div>
+<footer>독립 테스트 · 기존 게임 및 저장 데이터에 연결되지 않습니다.</footer>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+(async()=>{
+try{
+const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setClearColor(0x4e3927);
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x4e3927);
+const camera=new THREE.OrthographicCamera(-3,3,3,-3,.1,50);
+camera.position.set(0,-4.8,9.6);camera.lookAt(0,-.1,0);
+const ambient=new THREE.HemisphereLight(0xfff0d4,0x80674f,1.5);scene.add(ambient);
+const key=new THREE.DirectionalLight(0xffecd1,2.1);key.position.set(-3,4,7);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.1,far:20});
+key.shadow.bias=-.00015;key.shadow.normalBias=.013;key.shadow.radius=3;scene.add(key);
+const W=2.55,H=3.55,ARC=.17;
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function rng(seed){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}
+const wood=canvas(768,768),wc=wood.getContext('2d'),rand=rng(73);
+wc.fillStyle='#63482e';wc.fillRect(0,0,768,768);
+for(let i=0;i<260;i++){let y=rand()*768;wc.strokeStyle='rgba(36,20,9,'+(.025+rand()*.12)+')';wc.lineWidth=1+rand()*3;wc.beginPath();wc.moveTo(0,y);wc.bezierCurveTo(260,y+(rand()-.5)*22,540,y+(rand()-.5)*18,768,y+(rand()-.5)*10);wc.stroke()}
+for(let y=0;y<768;y+=192){wc.fillStyle='#3e2a19';wc.fillRect(0,y,768,2);wc.fillStyle='#8a6540';wc.fillRect(0,y+2,768,1)}
+const woodTex=new THREE.CanvasTexture(wood);woodTex.colorSpace=THREE.SRGBColorSpace;woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;woodTex.repeat.set(3,3);
+const table=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({map:woodTex,roughness:.95}));table.position.z=-.09;table.receiveShadow=true;scene.add(table);
+const front=canvas(900,1250),back=canvas(900,1250);
+const frontTex=new THREE.CanvasTexture(front),backTex=new THREE.CanvasTexture(back);
+for(const t of [frontTex,backTex]){t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}
+function parchment(ctx,backSide){
+ const g=ctx.createLinearGradient(0,0,900,1250);g.addColorStop(0,'#e3cda1');g.addColorStop(.45,'#f7e8c5');g.addColorStop(1,'#e4cda2');ctx.fillStyle=g;ctx.fillRect(0,0,900,1250);
+ const r=rng(backSide?58:41);for(let i=0;i<16000;i++){ctx.fillStyle=r()>.5?'rgba(103,70,32,.055)':'rgba(255,255,239,.11)';ctx.fillRect(r()*900,r()*1250,1+r()*2,1+r()*2)}
+ const crease=ctx.createLinearGradient(0,608,0,642);crease.addColorStop(0,'rgba(110,77,35,0)');crease.addColorStop(.46,'rgba(110,77,35,.16)');crease.addColorStop(.53,'rgba(255,253,230,.42)');crease.addColorStop(1,'rgba(110,77,35,0)');ctx.fillStyle=crease;ctx.fillRect(0,608,900,34);
+ ctx.strokeStyle='#997a49';ctx.lineWidth=2;ctx.strokeRect(20,20,860,1210);
+}
+let stamped=false;
+function refreshTextures(){
+ const f=front.getContext('2d'),b=back.getContext('2d');parchment(f,false);parchment(b,true);
+ f.fillStyle='#63482d';f.textAlign='center';f.font='26px serif';f.fillText('王 國  ·  GUILD UNION',450,100);
+ f.font='bold 48px serif';f.fillText('길드 등록 신청서',450,178);
+ f.strokeStyle='#9d7c48';f.lineWidth=3;f.beginPath();f.moveTo(85,218);f.lineTo(815,218);f.stroke();
+ f.font='28px serif';f.textAlign='left';f.fillText('신청 길드명',94,306);f.font='bold 40px serif';f.fillText($('guildName').value.trim()||'미정',94,378,710);
+ f.strokeStyle='#a78e67';f.lineWidth=2;f.beginPath();f.moveTo(94,396);f.lineTo(806,396);f.stroke();
+ f.font='27px serif';f.fillText('주소지',94,472);f.font='32px serif';f.fillText('오르델 마을, 남문길 다섯 번째 집',94,532,710);
+ f.font='28px serif';f.fillText('길드장',94,720);f.font='34px serif';f.fillText('신청인',94,775);
+ f.font='28px serif';f.fillText('소속 모험가',94,855);f.font='34px serif';f.fillText('리아나',94,910);
+ f.fillStyle='#765c38';f.font='24px serif';f.fillText('위와 같이 길드 설립을 신청합니다.',94,1010);
+ f.strokeStyle='#a78e67';f.strokeRect(657,1044,146,146);f.textAlign='center';f.fillStyle='#a78e67';f.font='26px serif';f.fillText('날인',730,1128);
+ if(stamped){f.save();f.translate(730,1117);f.rotate(-.19);f.strokeStyle='#a33e30';f.fillStyle='#a33e30';f.lineWidth=6;for(const radius of [70,58]){f.beginPath();f.arc(0,0,radius,0,Math.PI*2);f.stroke()}f.font='bold 29px serif';f.fillText('길드장',0,-4);f.font='22px serif';f.fillText('승 인',0,32);f.restore()}
+ // The visible back of the top half is vertically reflected by the fold.
+ b.save();b.translate(0,625);b.scale(1,-1);b.fillStyle='#735631';b.textAlign='center';b.font='bold 36px serif';b.fillText('길드 등록 신청서',450,250);b.font='27px serif';b.fillText('왕국 길드 연합',450,304);b.restore();
+ frontTex.needsUpdate=true;backTex.needsUpdate=true;
+}
+refreshTextures();
+const geometry=new THREE.PlaneGeometry(W,H,32,96);
+const positions=geometry.attributes.position,original=Float32Array.from(positions.array);
+const fm=new THREE.MeshStandardMaterial({map:frontTex,side:THREE.FrontSide,roughness:.94,metalness:0,shadowSide:THREE.DoubleSide});
+const bm=new THREE.MeshStandardMaterial({map:backTex,side:THREE.BackSide,roughness:.96,metalness:0});
+const paper=new THREE.Mesh(geometry,fm),reverse=new THREE.Mesh(geometry,bm);
+paper.castShadow=true;paper.receiveShadow=true;reverse.receiveShadow=true;
+paper.frustumCulled=reverse.frustumCulled=false;
+const group=new THREE.Group();group.add(paper,reverse);group.position.z=.035;scene.add(group);
+let progress=0,anim=null,dirty=true;
+function bend(s,angle){
+ if(s<=0||angle<1e-7)return [s,0];
+ const radius=ARC/angle;
+ if(s<ARC){const a=s/radius;return [radius*Math.sin(a),radius*(1-Math.cos(a))]}
+ return [radius*Math.sin(angle)+(s-ARC)*Math.cos(angle),radius*(1-Math.cos(angle))+(s-ARC)*Math.sin(angle)];
+}
+function applyFold(value){
+ progress=Math.max(0,Math.min(1,value));const angle=progress*(Math.PI-.015);
+ for(let i=0;i<positions.count;i++){
+  const x=original[i*3],s=original[i*3+1],p=bend(s,angle);
+  // Tiny free-edge curl, zero at the fold and at both animation endpoints.
+  const edge=Math.max(0,s/(H/2));
+  const curl=.055*Math.sin(Math.PI*progress)*edge*edge*(.3+.7*Math.pow(Math.abs(x)/(W/2),2));
+  positions.setXYZ(i,x,p[0],p[1]+curl);
+ }
+ positions.needsUpdate=true;geometry.computeVertexNormals();
+ $('fold').value=String(Math.round(progress*100));$('percent').value=Math.round(progress*100)+'%';
+ $('status').textContent=progress<=.001?'펼쳐진 문서':progress>=.999?'접힌 문서':'종이 변형 중';
+ $('close').disabled=progress>=.999;$('open').disabled=progress<=.001;dirty=true;
+}
+function animateTo(target){
+ if(Math.abs(target-progress)<.001)return;
+ anim={from:progress,to:target,start:performance.now(),duration:Math.max(160,1050*Math.abs(target-progress))};
+}
+$('fold').addEventListener('input',e=>{anim=null;applyFold(Number(e.target.value)/100)});
+$('close').onclick=()=>animateTo(1);$('open').onclick=()=>animateTo(0);
+renderer.domElement.addEventListener('click',()=>animateTo((anim?anim.to:progress)>.5?0:1));
+$('guildName').addEventListener('input',()=>{refreshTextures();dirty=true});
+$('seal').onclick=()=>{stamped=!stamped;$('seal').textContent=stamped?'날인 취소':'날인';refreshTextures();dirty=true};
+function resize(){const w=stage.clientWidth,h=stage.clientHeight,aspect=w/Math.max(1,h),vertical=Math.max(4.65,3.45/aspect);camera.left=-vertical*aspect/2;camera.right=vertical*aspect/2;camera.top=vertical/2;camera.bottom=-vertical/2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);dirty=true}
+new ResizeObserver(resize).observe(stage);resize();
+for(const id of ['fold','guildName','seal'])$(id).disabled=false;
+applyFold(0);$('loading').hidden=true;
+function loop(now){requestAnimationFrame(loop);if(anim){const t=Math.min(1,(now-anim.start)/anim.duration),e=t*t*(3-2*t);applyFold(anim.from+(anim.to-anim.from)*e);if(t===1)anim=null}if(dirty){renderer.render(scene,camera);dirty=false}}
+requestAnimationFrame(loop);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();$('loading').hidden=false;$('loading').textContent='3D 그래픽 연결이 중단되었습니다. 페이지를 새로고침해 주세요.'});
+}catch(err){console.error(err);$('loading').textContent='3D 장면을 불러오지 못했습니다. 인터넷 연결 또는 WebGL 지원 여부를 확인한 후 새로고침해 주세요.';$('status').textContent='실행 오류'}
+})();
+</script>
+</body>
+</html>
