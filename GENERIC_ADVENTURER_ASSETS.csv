@@ -1,0 +1,53 @@
+﻿ID,파일명,직업,종족,성별,외형 연령대,체격,외형 특징,무장 수준,주요 장비,가로,세로,바이트,경로
+swordsman_male_01,swordsman_male_01.webp,검사,인간,남성,청년,마른 편,곱슬 갈색 머리와 주근깨,낡은 장비,한손검 · 짙은 가죽 조끼,600,840,119668,assets/new_art/characters/adventurers/generic/swordsman/swordsman_male_01.webp
+swordsman_male_02,swordsman_male_02.webp,검사,엘프,남성,중년,늘씬함,긴 흑발과 각진 턱,관리된 장비,양손검 · 회청색 경갑,600,840,129656,assets/new_art/characters/adventurers/generic/swordsman/swordsman_male_02.webp
+swordsman_female_01,swordsman_female_01.webp,검사,인간,여성,중년,건장함,짧은 적갈색 머리와 눈썹 흉터,숙련 장비,한손검 · 적갈색 가죽 갑옷,600,840,115766,assets/new_art/characters/adventurers/generic/swordsman/swordsman_female_01.webp
+swordsman_female_02,swordsman_female_02.webp,검사,다크엘프,여성,청년,탄탄함,회보라 피부와 땋은 백발,소박한 장비,검 · 흑회색 가죽 경갑,600,840,132354,assets/new_art/characters/adventurers/generic/swordsman/swordsman_female_02.webp
+warrior_male_01,warrior_male_01.webp,전사,하프오크,남성,중년,매우 건장함,올리브색 피부와 작은 엄니,숙련 장비,전투 도끼 · 두꺼운 가죽 갑옷,600,840,119084,assets/new_art/characters/adventurers/generic/warrior/warrior_male_01.webp
+warrior_male_02,warrior_male_02.webp,전사,드워프,남성,노년,낮고 넓은 체격,구릿빛 피부와 갈라진 회색 수염,숙련 장비,전투 망치 · 철제 견갑,600,840,103328,assets/new_art/characters/adventurers/generic/warrior/warrior_male_02.webp
+warrior_female_01,warrior_female_01.webp,전사,인간,여성,청년,큰 체격,올라간 턱과 짧은 흑갈색 머리,소박한 장비,대검 · 가죽 경갑,600,840,117430,assets/new_art/characters/adventurers/generic/warrior/warrior_female_01.webp
+warrior_female_02,warrior_female_02.webp,전사,수인,여성,중년,매우 건장함,회색 늑대 수인과 짧은 귀,관리된 장비,전투 도끼 · 금속 견갑,600,840,142340,assets/new_art/characters/adventurers/generic/warrior/warrior_female_02.webp
+knight_male_01,knight_male_01.webp,기사,인간,남성,중년,넓은 체격,검은 피부와 짧은 수염,관리된 장비,검 · 둥근 방패 · 사슬 갑옷,600,840,123684,assets/new_art/characters/adventurers/generic/knight/knight_male_01.webp
+knight_male_02,knight_male_02.webp,기사,인간,남성,노년,마른 편,올백 백발과 긴 얼굴,숙련 장비,검 · 연꼴 방패 · 판금 갑옷,600,840,98872,assets/new_art/characters/adventurers/generic/knight/knight_male_02.webp
+knight_female_01,knight_female_01.webp,기사,엘프,여성,청년,늘씬함,날렵한 귀와 남색 단발,관리된 장비,검 · 철제 방패 · 사슬 갑옷,600,840,123664,assets/new_art/characters/adventurers/generic/knight/knight_female_01.webp
+knight_female_02,knight_female_02.webp,기사,드워프,여성,중년,낮고 넓은 체격,곱슬 구리색 머리와 둥근 코,비교적 고급,검 · 방패 · 판금 갑옷,600,840,105976,assets/new_art/characters/adventurers/generic/knight/knight_female_02.webp
+archer_male_01,archer_male_01.webp,궁수,인간,남성,청년,마른 편,흑발 포니테일과 가는 눈,소박한 장비,단궁 · 화살통,600,840,143948,assets/new_art/characters/adventurers/generic/archer/archer_male_01.webp
+archer_male_02,archer_male_02.webp,궁수,엘프,남성,노년,마른 편,회녹색 긴 머리와 깊은 눈가,숙련 장비,장궁 · 화살통 · 가죽 조끼,600,840,137926,assets/new_art/characters/adventurers/generic/archer/archer_male_02.webp
+archer_female_01,archer_female_01.webp,궁수,수인,여성,청년,탄탄함,적갈색 여우 수인과 뾰족한 귀,관리된 장비,합성궁 · 화살통,600,840,127344,assets/new_art/characters/adventurers/generic/archer/archer_female_01.webp
+archer_female_02,archer_female_02.webp,궁수,인간,여성,중년,건장함,짙은 피부와 굵은 땋은 머리,숙련 장비,장궁 · 화살통 · 손목 보호구,600,840,115232,assets/new_art/characters/adventurers/generic/archer/archer_female_02.webp
+scout_male_01,scout_male_01.webp,정찰자,엘프,남성,청년,늘씬함,빨간 단발과 주근깨,소박한 장비,가벼운 망토 · 단검 · 지도,600,840,123976,assets/new_art/characters/adventurers/generic/scout/scout_male_01.webp
+scout_male_02,scout_male_02_cat.webp,정찰자,수인,남성,중년,마른 편,"갈색 줄무늬와 짧은 삼각 귀, 크림색 주둥이의 고양이 수인",관리된 장비,소형 활 · 화살통 · 망토 · 가죽 가방,600,840,130278,assets/new_art/characters/adventurers/generic/scout/scout_male_02_cat.webp
+scout_female_01,scout_female_01.webp,정찰자,인간,여성,청년,마른 편,단발 검은 머리와 넓은 이마,낡은 장비,단검 · 짧은 망토 · 물통,600,840,106748,assets/new_art/characters/adventurers/generic/scout/scout_female_01.webp
+scout_female_02,scout_female_02.webp,정찰자,하프오크,여성,청년,큰 체격,푸른 올리브 피부와 작은 엄니,소박한 장비,소형 활 · 가벼운 망토,600,840,111804,assets/new_art/characters/adventurers/generic/scout/scout_female_02.webp
+rogue_male_01,rogue_male_01.webp,도적,인간,남성,중년,탄탄함,삭발과 뺨 흉터,낡은 장비,단검 · 낡은 가죽 조끼,600,840,109522,assets/new_art/characters/adventurers/generic/rogue/rogue_male_01.webp
+rogue_male_02,rogue_male_02.webp,도적,다크엘프,남성,청년,마른 편,청회색 피부와 짧은 백금발,관리된 장비,단검 쌍 · 가죽 앞자락,600,840,117418,assets/new_art/characters/adventurers/generic/rogue/rogue_male_02.webp
+rogue_female_01,rogue_female_01.webp,도적,인간,여성,청년,탄탄함,밤색 곱슬머리와 둥근 뺨,소박한 장비,단검 · 허리 공구 주머니,600,840,138876,assets/new_art/characters/adventurers/generic/rogue/rogue_female_01.webp
+rogue_female_02,rogue_female_02.webp,도적,수인,여성,중년,마른 편,검은 고양이 수인과 찢어진 귀,숙련 장비,단검 · 짧은 가죽 망토,600,840,119900,assets/new_art/characters/adventurers/generic/rogue/rogue_female_02.webp
+mage_male_01,mage_male_01.webp,마법사,드워프,남성,노년,낮고 넓은 체격,백발과 풍성한 회색 구레나룻,숙련 장비,연구용 지팡이 · 마도서,600,840,116648,assets/new_art/characters/adventurers/generic/mage/mage_male_01.webp
+mage_male_02,mage_male_02.webp,마법사,인간,남성,청년,마른 편,모래색 곱슬머리와 긴 코,소박한 장비,마도서 · 천 로브,600,840,107824,assets/new_art/characters/adventurers/generic/mage/mage_male_02.webp
+mage_female_01,mage_female_01.webp,마법사,엘프,여성,중년,늘씬함,회금색 머리와 깊은 눈매,관리된 장비,마도서 · 올리브색 로브,600,840,116196,assets/new_art/characters/adventurers/generic/mage/mage_female_01.webp
+mage_female_02,mage_female_02.webp,마법사,인간,여성,노년,넓은 체격,백발 번 헤어와 짙은 피부,숙련 장비,마법 지팡이 · 남색 로브,600,840,112142,assets/new_art/characters/adventurers/generic/mage/mage_female_02.webp
+elementalist_male_01,elementalist_male_01.webp,원소술사,인간,남성,청년,탄탄함,구릿빛 피부와 짧은 곱슬머리,관리된 장비,불꽃형 원소 지팡이 · 적갈색 로브,600,840,129512,assets/new_art/characters/adventurers/generic/elementalist/elementalist_male_01.webp
+elementalist_male_02,elementalist_male_02.webp,원소술사,다크엘프,남성,중년,마른 편,청회색 피부와 긴 은발,숙련 장비,물결형 원소 지팡이 · 청회색 로브,600,840,124032,assets/new_art/characters/adventurers/generic/elementalist/elementalist_male_02.webp
+elementalist_female_01,elementalist_female_01.webp,원소술사,인간,여성,청년,마른 편,짧은 갈색 머리와 올라간 눈매,소박한 장비,바람 원소 지팡이 · 연회색 망토,600,840,121232,assets/new_art/characters/adventurers/generic/elementalist/elementalist_female_01.webp
+elementalist_female_02,elementalist_female_02.webp,원소술사,드워프,여성,중년,낮고 넓은 체격,갈색 피부와 검은 땋은 머리,관리된 장비,대지 원소 지팡이 · 황토색 로브,600,840,118132,assets/new_art/characters/adventurers/generic/elementalist/elementalist_female_02.webp
+shaman_male_01,shaman_male_01.webp,주술사,인간,남성,노년,마른 편,길게 땋은 백발과 각진 광대,숙련 장비,주술 지팡이 · 나무 토템,600,840,138748,assets/new_art/characters/adventurers/generic/shaman/shaman_male_01.webp
+shaman_male_02,shaman_male_02.webp,주술사,하프오크,남성,청년,큰 체격,녹색 피부와 삭발한 옆머리,소박한 장비,주술 지팡이 · 뼈 부적,600,840,127524,assets/new_art/characters/adventurers/generic/shaman/shaman_male_02.webp
+shaman_female_01,shaman_female_01.webp,주술사,수인,여성,중년,탄탄함,회백색 여우 수인과 짙은 귀,관리된 장비,나무 토템 · 직조 망토,600,840,144532,assets/new_art/characters/adventurers/generic/shaman/shaman_female_01.webp
+shaman_female_02,shaman_female_02.webp,주술사,인간,여성,중년,건장함,파마한 검은 머리와 넓은 코,관리된 장비,깃털 주술 지팡이 · 나무 부적,600,840,147954,assets/new_art/characters/adventurers/generic/shaman/shaman_female_02.webp
+cleric_male_01,cleric_male_01.webp,성직자,하프오크,남성,중년,큰 체격,연녹색 피부와 가지런한 엄니,관리된 장비,성직자 지팡이 · 린넨 예복,600,840,96372,assets/new_art/characters/adventurers/generic/cleric/cleric_male_01.webp
+cleric_male_02,cleric_male_02.webp,성직자,인간,남성,노년,마른 편,둥근 이마와 짧은 백발,소박한 장비,성물 · 겹천 예복,600,840,103174,assets/new_art/characters/adventurers/generic/cleric/cleric_male_02.webp
+cleric_female_01,cleric_female_01.webp,성직자,인간,여성,중년,건장함,회색 짧은 곱슬머리와 둥근 얼굴,관리된 장비,린넨 예복 · 성물,600,840,106858,assets/new_art/characters/adventurers/generic/cleric/cleric_female_01.webp
+cleric_female_02,cleric_female_02.webp,성직자,엘프,여성,청년,늘씬함,연갈색 머리와 길고 뾰족한 귀,소박한 장비,성직자 지팡이 · 천 가운,600,840,122288,assets/new_art/characters/adventurers/generic/cleric/cleric_female_02.webp
+paladin_male_01,paladin_male_01.webp,성전사,인간,남성,중년,넓은 체격,두꺼운 흑갈색 수염과 꺾인 코,숙련 장비,철퇴 · 방패 · 금속 흉갑,600,840,99832,assets/new_art/characters/adventurers/generic/paladin/paladin_male_01.webp
+paladin_male_02,paladin_male_02.webp,성전사,다크엘프,남성,중년,탄탄함,보랏빛 회색 피부와 밀어 올린 백발,비교적 고급,검 · 방패 · 청회색 갑옷,600,840,97626,assets/new_art/characters/adventurers/generic/paladin/paladin_male_02.webp
+paladin_female_01,paladin_female_01.webp,성전사,인간,여성,청년,큰 체격,굵은 적발 땋은 머리와 사각턱,관리된 장비,철퇴 · 철제 방패 · 사슬 갑옷,600,840,114762,assets/new_art/characters/adventurers/generic/paladin/paladin_female_01.webp
+paladin_female_02,paladin_female_02.webp,성전사,하프오크,여성,중년,건장함,모스그린 피부와 짧은 회색 곱슬머리,숙련 장비,검 · 방패 · 강철 흉갑,600,840,101362,assets/new_art/characters/adventurers/generic/paladin/paladin_female_02.webp
+alchemist_male_01,alchemist_male_01.webp,연금술사,인간,남성,중년,마른 편,곱슬 수염과 얇은 둥근 안경,소박한 장비,가죽 앞치마 · 물약 병,600,840,122560,assets/new_art/characters/adventurers/generic/alchemist/alchemist_male_01.webp
+alchemist_male_02,alchemist_male_02.webp,연금술사,드워프,남성,청년,낮고 넓은 체격,밝은 갈색 머리와 짧은 수염,관리된 장비,허리 파우치 · 물약 병 · 약절구,600,840,103722,assets/new_art/characters/adventurers/generic/alchemist/alchemist_male_02.webp
+alchemist_female_01,alchemist_female_01.webp,연금술사,인간,여성,노년,넓은 체격,짧은 은회색 머리와 둥근 안경,숙련 장비,가죽 앞치마 · 물약 병 · 약초 가방,600,840,123472,assets/new_art/characters/adventurers/generic/alchemist/alchemist_female_01.webp
+alchemist_female_02,alchemist_female_02.webp,연금술사,다크엘프,여성,청년,마른 편,회청색 피부와 넓은 은색 머리띠,관리된 장비,작업 조끼 · 유리병 · 가죽 파우치,600,840,119730,assets/new_art/characters/adventurers/generic/alchemist/alchemist_female_02.webp
+bard_male_01,bard_male_01.webp,음유시인,수인,남성,청년,마른 편,황갈색 고양이 수인과 검은 귀끝,소박한 장비,나무 피리 · 짧은 여행복,600,840,134264,assets/new_art/characters/adventurers/generic/bard/bard_male_01.webp
+bard_male_02,bard_male_02.webp,음유시인,인간,남성,노년,건장함,흰 콧수염과 큰 옆머리,숙련 장비,류트 · 짙은 청록색 여행복,600,840,125286,assets/new_art/characters/adventurers/generic/bard/bard_male_02.webp
+bard_female_01,bard_female_01.webp,음유시인,엘프,여성,청년,늘씬함,진갈색 단발과 긴 귀,관리된 장비,손하프 · 붉은 여행복,600,840,137856,assets/new_art/characters/adventurers/generic/bard/bard_female_01.webp
+bard_female_02,bard_female_02.webp,음유시인,인간,여성,중년,넓은 체격,짧은 밤색 곱슬머리와 주근깨,관리된 장비,틀북 · 황토색 여행복,600,840,116224,assets/new_art/characters/adventurers/generic/bard/bard_female_02.webp

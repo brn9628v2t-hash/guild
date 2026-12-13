@@ -1,0 +1,490 @@
+{
+  "version": 2,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "propCanvas": {
+    "width": 560,
+    "height": 560
+  },
+  "coordinates": {
+    "origin": "top-left",
+    "quadOrder": [
+      "topLeft",
+      "topRight",
+      "bottomRight",
+      "bottomLeft"
+    ],
+    "scale": "normalized x/y measured independently against displayed background",
+    "rotation": "clockwise degrees; already included in quad",
+    "field": "mount-local normalized x,y,w,h"
+  },
+  "layerOrder": [
+    "background",
+    "castShadow",
+    "mount",
+    "backgroundColorMask",
+    "motifColorMask",
+    "texture",
+    "lighting",
+    "occlusionIfPresent"
+  ],
+  "shapeAssets": {
+    "shield": "assets/new_art/heraldry/shapes/crest_shape_shield.webp",
+    "round": "assets/new_art/heraldry/shapes/crest_shape_round.webp"
+  },
+  "symbolAssets": {
+    "wolf": "assets/new_art/heraldry/symbols/crest_wolf.webp",
+    "deer": "assets/new_art/heraldry/symbols/crest_deer.webp",
+    "lion": "assets/new_art/heraldry/symbols/crest_lion.webp",
+    "crossed_swords": "assets/new_art/heraldry/symbols/crest_crossed_swords.webp",
+    "shield_sword": "assets/new_art/heraldry/symbols/crest_shield_sword.webp",
+    "sword_hammer": "assets/new_art/heraldry/symbols/crest_sword_hammer.webp",
+    "skull": "assets/new_art/heraldry/symbols/crest_skull.webp"
+  },
+  "palette": {
+    "black": [
+      "검정",
+      "#2c2a2c"
+    ],
+    "red": [
+      "붉은색",
+      "#a7353b"
+    ],
+    "blue": [
+      "파란색",
+      "#315981"
+    ],
+    "yellow": [
+      "노란색",
+      "#d4a13a"
+    ],
+    "gold": [
+      "금색",
+      "#dfb967"
+    ],
+    "silver": [
+      "은색",
+      "#bfcdd2"
+    ],
+    "green": [
+      "초록색",
+      "#3d7754"
+    ],
+    "white": [
+      "흰색",
+      "#f7f2e2"
+    ]
+  },
+  "fieldColors": [
+    "black",
+    "red",
+    "blue",
+    "yellow"
+  ],
+  "inkColors": [
+    "gold",
+    "silver",
+    "black",
+    "red",
+    "yellow",
+    "green",
+    "white"
+  ],
+  "tiers": {
+    "e_dirty": {
+      "name": "E등급 · 청소 전",
+      "material": "먼지와 잡동사니",
+      "rank": "E",
+      "region": "코르펜 마을",
+      "background": "assets/new_art/backgrounds/guild/main/guild_main_e_dirty_noon.webp",
+      "occlusion": null,
+      "origin": null,
+      "extent": null,
+      "nominalSizePx": null,
+      "rotationDegrees": null,
+      "quad": null,
+      "field": null,
+      "wave": 0,
+      "shadowOffset": null,
+      "detailCrop": null,
+      "mount": null,
+      "maskImage": null,
+      "texture": null,
+      "overlay": null,
+      "castShadow": null,
+      "previousLighting": "assets/new_art/backgrounds/guild/main/guild_main_e_dirty.webp"
+    },
+    "e_clean": {
+      "name": "E등급 · 정리 후",
+      "material": "목제 현판",
+      "rank": "E",
+      "region": "코르펜 마을",
+      "background": "assets/new_art/backgrounds/guild/main/guild_main_e_clean_noon.webp",
+      "occlusion": null,
+      "quad": [
+        [
+          0.535,
+          0.311
+        ],
+        [
+          0.754,
+          0.307
+        ],
+        [
+          0.759,
+          0.442
+        ],
+        [
+          0.537,
+          0.445
+        ]
+      ],
+      "field": [
+        0.28,
+        0.29,
+        0.44,
+        0.42
+      ],
+      "wave": 0,
+      "shadowOffset": [
+        0.0045,
+        0.003
+      ],
+      "detailCrop": [
+        0.426,
+        0.175,
+        0.425,
+        0.425
+      ],
+      "mount": "assets/new_art/heraldry/mounts/crest_mount_e.webp",
+      "maskImage": "assets/new_art/heraldry/masks/print_e.webp",
+      "texture": "assets/new_art/heraldry/textures/crest_grain_e.webp",
+      "overlay": "assets/new_art/heraldry/shading/crest_light_e.webp",
+      "castShadow": "assets/new_art/heraldry/shading/crest_shadow_e.webp",
+      "origin": [
+        0.64625,
+        0.37625
+      ],
+      "extent": [
+        0.224,
+        0.138
+      ],
+      "rotationDegrees": -1.86,
+      "nominalSizePx": [
+        238.24,
+        258.27
+      ],
+      "previousLighting": "assets/new_art/backgrounds/guild/main/guild_main_e_clean.webp"
+    },
+    "d": {
+      "name": "D등급 · 안정기",
+      "material": "작은 천 깃발",
+      "rank": "D",
+      "region": "코르펜 마을",
+      "background": "assets/new_art/backgrounds/guild/main/guild_main_d_noon.webp",
+      "occlusion": null,
+      "quad": [
+        [
+          0.519,
+          0.296
+        ],
+        [
+          0.768,
+          0.291
+        ],
+        [
+          0.771,
+          0.454
+        ],
+        [
+          0.524,
+          0.459
+        ]
+      ],
+      "field": [
+        0.263,
+        0.298,
+        0.474,
+        0.424
+      ],
+      "wave": 0.85,
+      "shadowOffset": [
+        0.005,
+        0.0032
+      ],
+      "detailCrop": [
+        0.399,
+        0.145,
+        0.47,
+        0.47
+      ],
+      "mount": "assets/new_art/heraldry/mounts/crest_mount_d.webp",
+      "maskImage": "assets/new_art/heraldry/masks/print_d.webp",
+      "texture": "assets/new_art/heraldry/textures/crest_grain_d.webp",
+      "overlay": "assets/new_art/heraldry/shading/crest_light_d.webp",
+      "castShadow": "assets/new_art/heraldry/shading/crest_shadow_d.webp",
+      "origin": [
+        0.6455,
+        0.375
+      ],
+      "extent": [
+        0.252,
+        0.168
+      ],
+      "rotationDegrees": -2.044,
+      "nominalSizePx": [
+        268.01,
+        312.99
+      ],
+      "previousLighting": "assets/new_art/backgrounds/guild/main/guild_main_d.webp"
+    },
+    "c": {
+      "name": "C등급 · 이전 직후",
+      "material": "도시형 금속 현판",
+      "rank": "C",
+      "region": "지방 도시",
+      "background": "assets/new_art/backgrounds/guild/main/guild_main_c.webp",
+      "occlusion": null,
+      "quad": [
+        [
+          0.554,
+          0.266
+        ],
+        [
+          0.76,
+          0.263
+        ],
+        [
+          0.763,
+          0.384
+        ],
+        [
+          0.557,
+          0.387
+        ]
+      ],
+      "field": [
+        0.175,
+        0.185,
+        0.65,
+        0.625
+      ],
+      "wave": 0,
+      "shadowOffset": [
+        0.0048,
+        0.0025
+      ],
+      "detailCrop": [
+        0.43,
+        0.115,
+        0.45,
+        0.45
+      ],
+      "mount": "assets/new_art/heraldry/mounts/crest_mount_c.webp",
+      "maskImage": "assets/new_art/heraldry/masks/print_c.webp",
+      "texture": "assets/new_art/heraldry/textures/crest_grain_c.webp",
+      "overlay": "assets/new_art/heraldry/shading/crest_light_c.webp",
+      "castShadow": "assets/new_art/heraldry/shading/crest_shadow_c.webp",
+      "origin": [
+        0.6585,
+        0.325
+      ],
+      "extent": [
+        0.209,
+        0.124
+      ],
+      "rotationDegrees": -1.483,
+      "nominalSizePx": [
+        222.55,
+        232.34
+      ]
+    },
+    "b": {
+      "name": "B등급 · 성장기",
+      "material": "장식 대형 깃발",
+      "rank": "B",
+      "region": "지방 도시",
+      "background": "assets/new_art/backgrounds/guild/main/guild_main_b.webp",
+      "occlusion": null,
+      "quad": [
+        [
+          0.535,
+          0.228
+        ],
+        [
+          0.789,
+          0.226
+        ],
+        [
+          0.792,
+          0.445
+        ],
+        [
+          0.538,
+          0.447
+        ]
+      ],
+      "field": [
+        0.235,
+        0.303,
+        0.53,
+        0.348
+      ],
+      "wave": 1.02,
+      "shadowOffset": [
+        0.0052,
+        0.0031
+      ],
+      "detailCrop": [
+        0.416,
+        0.095,
+        0.484,
+        0.484
+      ],
+      "mount": "assets/new_art/heraldry/mounts/crest_mount_b.webp",
+      "maskImage": "assets/new_art/heraldry/masks/print_b.webp",
+      "texture": "assets/new_art/heraldry/textures/crest_grain_b.webp",
+      "overlay": "assets/new_art/heraldry/shading/crest_light_b.webp",
+      "castShadow": "assets/new_art/heraldry/shading/crest_shadow_b.webp",
+      "origin": [
+        0.6635,
+        0.3365
+      ],
+      "extent": [
+        0.257,
+        0.221
+      ],
+      "rotationDegrees": -0.802,
+      "nominalSizePx": [
+        274.35,
+        420.49
+      ]
+    },
+    "a": {
+      "name": "A등급 · 이전 직후",
+      "material": "조각 금속 문장",
+      "rank": "A",
+      "region": "왕국 수도",
+      "background": "assets/new_art/backgrounds/guild/main/guild_main_a.webp",
+      "occlusion": null,
+      "quad": [
+        [
+          0.381,
+          0.27
+        ],
+        [
+          0.624,
+          0.269
+        ],
+        [
+          0.626,
+          0.465
+        ],
+        [
+          0.384,
+          0.467
+        ]
+      ],
+      "field": [
+        0.225,
+        0.275,
+        0.55,
+        0.44
+      ],
+      "wave": 0,
+      "shadowOffset": [
+        0.0055,
+        0.0031
+      ],
+      "detailCrop": [
+        0.257,
+        0.11,
+        0.5,
+        0.5
+      ],
+      "mount": "assets/new_art/heraldry/mounts/crest_mount_a.webp",
+      "maskImage": "assets/new_art/heraldry/masks/print_a.webp",
+      "texture": "assets/new_art/heraldry/textures/crest_grain_a.webp",
+      "overlay": "assets/new_art/heraldry/shading/crest_light_a.webp",
+      "castShadow": "assets/new_art/heraldry/shading/crest_shadow_a.webp",
+      "origin": [
+        0.50375,
+        0.36775
+      ],
+      "extent": [
+        0.245,
+        0.198
+      ],
+      "rotationDegrees": -0.419,
+      "nominalSizePx": [
+        261.92,
+        377.29
+      ]
+    },
+    "s": {
+      "name": "S등급 · 최고 등급",
+      "material": "자수 태피스트리",
+      "rank": "S",
+      "region": "왕국 수도",
+      "background": "assets/new_art/backgrounds/guild/main/guild_main_s.webp",
+      "occlusion": null,
+      "quad": [
+        [
+          0.35,
+          0.264
+        ],
+        [
+          0.649,
+          0.263
+        ],
+        [
+          0.651,
+          0.483
+        ],
+        [
+          0.352,
+          0.485
+        ]
+      ],
+      "field": [
+        0.235,
+        0.293,
+        0.53,
+        0.379
+      ],
+      "wave": 1.2,
+      "shadowOffset": [
+        0.006,
+        0.0035
+      ],
+      "detailCrop": [
+        0.246,
+        0.118,
+        0.51,
+        0.51
+      ],
+      "mount": "assets/new_art/heraldry/mounts/crest_mount_s.webp",
+      "maskImage": "assets/new_art/heraldry/masks/print_s.webp",
+      "texture": "assets/new_art/heraldry/textures/crest_grain_s.webp",
+      "overlay": "assets/new_art/heraldry/shading/crest_light_s.webp",
+      "castShadow": "assets/new_art/heraldry/shading/crest_shadow_s.webp",
+      "origin": [
+        0.5005,
+        0.37375
+      ],
+      "extent": [
+        0.301,
+        0.222
+      ],
+      "rotationDegrees": -0.341,
+      "nominalSizePx": [
+        322.93,
+        423.37
+      ]
+    }
+  },
+  "pending": [],
+  "lighting": "noon"
+}

@@ -1,0 +1,75 @@
+﻿파일명,용도,등급,가로,세로,바이트,경로
+guild_main_e_dirty_noon.webp,메인 배경,e_dirty,1080,1920,385426,assets/new_art/backgrounds/guild/main/guild_main_e_dirty_noon.webp
+guild_main_e_clean_noon.webp,메인 배경,e_clean,1080,1920,396032,assets/new_art/backgrounds/guild/main/guild_main_e_clean_noon.webp
+crest_mount_e.webp,설치 소품,e_clean,560,560,189606,assets/new_art/heraldry/mounts/crest_mount_e.webp
+print_e.webp,인쇄 마스크,e_clean,560,560,258,assets/new_art/heraldry/masks/print_e.webp
+crest_grain_e.webp,표면 재질,e_clean,560,560,56096,assets/new_art/heraldry/textures/crest_grain_e.webp
+crest_light_e.webp,표면 명암,e_clean,560,560,20508,assets/new_art/heraldry/shading/crest_light_e.webp
+crest_shadow_e.webp,투사 그림자,e_clean,560,560,5886,assets/new_art/heraldry/shading/crest_shadow_e.webp
+guild_main_d_noon.webp,메인 배경,d,1080,1920,382638,assets/new_art/backgrounds/guild/main/guild_main_d_noon.webp
+crest_mount_d.webp,설치 소품,d,560,560,215260,assets/new_art/heraldry/mounts/crest_mount_d.webp
+print_d.webp,인쇄 마스크,d,560,560,912,assets/new_art/heraldry/masks/print_d.webp
+crest_grain_d.webp,표면 재질,d,560,560,72004,assets/new_art/heraldry/textures/crest_grain_d.webp
+crest_light_d.webp,표면 명암,d,560,560,19986,assets/new_art/heraldry/shading/crest_light_d.webp
+crest_shadow_d.webp,투사 그림자,d,560,560,12164,assets/new_art/heraldry/shading/crest_shadow_d.webp
+guild_main_c.webp,메인 배경,c,1080,1920,380882,assets/new_art/backgrounds/guild/main/guild_main_c.webp
+crest_mount_c.webp,설치 소품,c,560,560,253330,assets/new_art/heraldry/mounts/crest_mount_c.webp
+print_c.webp,인쇄 마스크,c,560,560,4462,assets/new_art/heraldry/masks/print_c.webp
+crest_grain_c.webp,표면 재질,c,560,560,82476,assets/new_art/heraldry/textures/crest_grain_c.webp
+crest_light_c.webp,표면 명암,c,560,560,24324,assets/new_art/heraldry/shading/crest_light_c.webp
+crest_shadow_c.webp,투사 그림자,c,560,560,11646,assets/new_art/heraldry/shading/crest_shadow_c.webp
+guild_main_b.webp,메인 배경,b,1080,1920,388798,assets/new_art/backgrounds/guild/main/guild_main_b.webp
+crest_mount_b.webp,설치 소품,b,560,560,183454,assets/new_art/heraldry/mounts/crest_mount_b.webp
+print_b.webp,인쇄 마스크,b,560,560,1008,assets/new_art/heraldry/masks/print_b.webp
+crest_grain_b.webp,표면 재질,b,560,560,59846,assets/new_art/heraldry/textures/crest_grain_b.webp
+crest_light_b.webp,표면 명암,b,560,560,16790,assets/new_art/heraldry/shading/crest_light_b.webp
+crest_shadow_b.webp,투사 그림자,b,560,560,14106,assets/new_art/heraldry/shading/crest_shadow_b.webp
+guild_main_a.webp,메인 배경,a,1080,1920,373050,assets/new_art/backgrounds/guild/main/guild_main_a.webp
+crest_mount_a.webp,설치 소품,a,560,560,220126,assets/new_art/heraldry/mounts/crest_mount_a.webp
+print_a.webp,인쇄 마스크,a,560,560,4032,assets/new_art/heraldry/masks/print_a.webp
+crest_grain_a.webp,표면 재질,a,560,560,59412,assets/new_art/heraldry/textures/crest_grain_a.webp
+crest_light_a.webp,표면 명암,a,560,560,20724,assets/new_art/heraldry/shading/crest_light_a.webp
+crest_shadow_a.webp,투사 그림자,a,560,560,10942,assets/new_art/heraldry/shading/crest_shadow_a.webp
+guild_main_s.webp,메인 배경,s,1080,1920,385766,assets/new_art/backgrounds/guild/main/guild_main_s.webp
+crest_mount_s.webp,설치 소품,s,560,560,244350,assets/new_art/heraldry/mounts/crest_mount_s.webp
+print_s.webp,인쇄 마스크,s,560,560,264,assets/new_art/heraldry/masks/print_s.webp
+crest_grain_s.webp,표면 재질,s,560,560,78824,assets/new_art/heraldry/textures/crest_grain_s.webp
+crest_light_s.webp,표면 명암,s,560,560,11734,assets/new_art/heraldry/shading/crest_light_s.webp
+crest_shadow_s.webp,투사 그림자,s,560,560,14020,assets/new_art/heraldry/shading/crest_shadow_s.webp
+crest_shape_shield.webp,형태 마스크,공용,512,512,8426,assets/new_art/heraldry/shapes/crest_shape_shield.webp
+crest_shape_round.webp,형태 마스크,공용,512,512,9908,assets/new_art/heraldry/shapes/crest_shape_round.webp
+crest_wolf.webp,문양 마스크,공용,512,512,28942,assets/new_art/heraldry/symbols/crest_wolf.webp
+crest_deer.webp,문양 마스크,공용,512,512,26358,assets/new_art/heraldry/symbols/crest_deer.webp
+crest_lion.webp,문양 마스크,공용,512,512,37352,assets/new_art/heraldry/symbols/crest_lion.webp
+crest_crossed_swords.webp,문양 마스크,공용,512,512,31904,assets/new_art/heraldry/symbols/crest_crossed_swords.webp
+crest_shield_sword.webp,문양 마스크,공용,512,512,13258,assets/new_art/heraldry/symbols/crest_shield_sword.webp
+crest_sword_hammer.webp,문양 마스크,공용,512,512,18374,assets/new_art/heraldry/symbols/crest_sword_hammer.webp
+crest_skull.webp,문양 마스크,공용,512,512,14556,assets/new_art/heraldry/symbols/crest_skull.webp
+guild_main_e_dirty.webp,조명 비교 원본,e_dirty,1080,1920,375564,assets/new_art/backgrounds/guild/main/guild_main_e_dirty.webp
+guild_main_e_clean.webp,조명 비교 원본,e_clean,1080,1920,357196,assets/new_art/backgrounds/guild/main/guild_main_e_clean.webp
+guild_main_d.webp,조명 비교 원본,d,1080,1920,386576,assets/new_art/backgrounds/guild/main/guild_main_d.webp
+guild_main_e_clean_deer_noon.webp,문장 합성 예시,검수,540,960,140484,assets/new_art/heraldry/main_review/guild_main_e_clean_deer_noon.webp
+guild_main_d_deer_noon.webp,문장 합성 예시,검수,540,960,167842,assets/new_art/heraldry/main_review/guild_main_d_deer_noon.webp
+guild_main_c_deer.webp,문장 합성 예시,검수,540,960,125430,assets/new_art/heraldry/main_final/guild_main_c_deer.webp
+guild_main_b_deer.webp,문장 합성 예시,검수,540,960,130450,assets/new_art/heraldry/main_final/guild_main_b_deer.webp
+guild_main_a_deer.webp,문장 합성 예시,검수,540,960,139474,assets/new_art/heraldry/main_final/guild_main_a_deer.webp
+guild_main_s_deer.webp,문장 합성 예시,검수,540,960,139358,assets/new_art/heraldry/main_final/guild_main_s_deer.webp
+guild_main_e_clean_wolf_noon.webp,문장 합성 예시,검수,540,960,140396,assets/new_art/heraldry/main_review/guild_main_e_clean_wolf_noon.webp
+guild_main_d_wolf_noon.webp,문장 합성 예시,검수,540,960,167610,assets/new_art/heraldry/main_review/guild_main_d_wolf_noon.webp
+guild_main_c_wolf.webp,문장 합성 예시,검수,540,960,125028,assets/new_art/heraldry/main_final/guild_main_c_wolf.webp
+guild_main_b_wolf.webp,문장 합성 예시,검수,540,960,130292,assets/new_art/heraldry/main_final/guild_main_b_wolf.webp
+guild_main_a_wolf.webp,문장 합성 예시,검수,540,960,139758,assets/new_art/heraldry/main_final/guild_main_a_wolf.webp
+guild_main_s_wolf.webp,문장 합성 예시,검수,540,960,139238,assets/new_art/heraldry/main_final/guild_main_s_wolf.webp
+guild_main_e_clean_hammer_noon.webp,문장 합성 예시,검수,540,960,140342,assets/new_art/heraldry/main_review/guild_main_e_clean_hammer_noon.webp
+guild_main_d_hammer_noon.webp,문장 합성 예시,검수,540,960,167858,assets/new_art/heraldry/main_review/guild_main_d_hammer_noon.webp
+guild_main_c_hammer.webp,문장 합성 예시,검수,540,960,125236,assets/new_art/heraldry/main_final/guild_main_c_hammer.webp
+guild_main_b_hammer.webp,문장 합성 예시,검수,540,960,130508,assets/new_art/heraldry/main_final/guild_main_b_hammer.webp
+guild_main_a_hammer.webp,문장 합성 예시,검수,540,960,139436,assets/new_art/heraldry/main_final/guild_main_a_hammer.webp
+guild_main_s_hammer.webp,문장 합성 예시,검수,540,960,139254,assets/new_art/heraldry/main_final/guild_main_s_hammer.webp
+guild_growth_all.webp,비교 시트,검수,1780,534,235794,assets/new_art/heraldry/main_final/guild_growth_all.webp
+guild_growth_korpen.webp,비교 시트,검수,1000,652,154474,assets/new_art/heraldry/main_final/guild_growth_korpen.webp
+guild_growth_provincial.webp,비교 시트,검수,680,652,96888,assets/new_art/heraldry/main_final/guild_growth_provincial.webp
+guild_growth_capital.webp,비교 시트,검수,680,652,98490,assets/new_art/heraldry/main_final/guild_growth_capital.webp
+guild_furnishing_comparison.webp,비교 시트,검수,1452,1172,225380,assets/new_art/heraldry/main_final/guild_furnishing_comparison.webp
+guild_crests_all.webp,비교 시트,검수,1494,1206,304618,assets/new_art/heraldry/main_final/guild_crests_all.webp
+korpen_noon_comparison.webp,조명 비교표,검수,1090,1288,306036,assets/new_art/heraldry/main_review/korpen_noon_comparison.webp
