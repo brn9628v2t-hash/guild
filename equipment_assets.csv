@@ -1,0 +1,201 @@
+﻿에셋 명칭,카테고리,품질,계열,파일 경로,제작 상태,파일 식별자
+단검,검,일반,단검,assets/new_art/equipment/weapons/swords/dagger.webp,신규 제작,dagger
+숏소드,검,일반,,assets/new_art/equipment/weapons/swords/shortsword.webp,신규 제작,shortsword
+롱소드,검,일반,검,assets/new_art/equipment/weapons/swords/iron_longsword.webp,신규 제작,iron_longsword
+브로드소드,검,일반,,assets/new_art/equipment/weapons/swords/broadsword.webp,신규 제작,broadsword
+레이피어,검,일반,,assets/new_art/equipment/weapons/swords/rapier.webp,신규 제작,rapier
+시미터,검,일반,,assets/new_art/equipment/weapons/swords/scimitar.webp,신규 제작,scimitar
+양손검,검,일반,,assets/new_art/equipment/weapons/swords/two_handed_sword.webp,신규 제작,two_handed_sword
+대검,검,일반,,assets/new_art/equipment/weapons/swords/greatsword.webp,신규 제작,greatsword
+낡은 철검,검,낡은,검,assets/new_art/equipment/weapons/swords/rusty_iron_sword.webp,신규 제작,rusty_iron_sword
+고급 검,검,고급,검,assets/new_art/equipment/weapons/swords/steel_longsword.webp,신규 제작,steel_longsword
+희귀 검,검,희귀,검,assets/new_art/equipment/weapons/swords/moonstone_longsword.webp,신규 제작,moonstone_longsword
+전설 검,검,전설,검,assets/new_art/equipment/weapons/swords/sunforged_longsword.webp,신규 제작,sunforged_longsword
+송곳 단검,검,미지정,단검,assets/new_art/equipment/weapons/swords/bodkin_dagger.webp,신규 제작,bodkin_dagger
+잎날 단검,검,미지정,단검,assets/new_art/equipment/weapons/swords/leaf_blade_dagger.webp,신규 제작,leaf_blade_dagger
+받이 단검,검,미지정,단검,assets/new_art/equipment/weapons/swords/parrying_dagger.webp,신규 제작,parrying_dagger
+색스 단검,검,미지정,단검,assets/new_art/equipment/weapons/swords/seax_dagger.webp,신규 제작,seax_dagger
+손도끼,도끼,일반,,assets/new_art/equipment/weapons/axes/hand_axe.webp,신규 제작,hand_axe
+전투 도끼,도끼,일반,전투 도끼,assets/new_art/equipment/weapons/axes/battle_axe.webp,신규 제작,battle_axe
+양손 도끼,도끼,일반,,assets/new_art/equipment/weapons/axes/two_handed_axe.webp,신규 제작,two_handed_axe
+낡은 전투 도끼,도끼,낡은,전투 도끼,assets/new_art/equipment/weapons/axes/worn_battle_axe.webp,신규 제작,worn_battle_axe
+고급 전투 도끼,도끼,고급,전투 도끼,assets/new_art/equipment/weapons/axes/forged_battle_axe.webp,신규 제작,forged_battle_axe
+희귀 전투 도끼,도끼,희귀,전투 도끼,assets/new_art/equipment/weapons/axes/obsidian_battle_axe.webp,신규 제작,obsidian_battle_axe
+전설 전투 도끼,도끼,전설,전투 도끼,assets/new_art/equipment/weapons/axes/oathkeeper_battle_axe.webp,신규 제작,oathkeeper_battle_axe
+곤봉,둔기,일반,,assets/new_art/equipment/weapons/blunt/club.webp,신규 제작,club
+철퇴,둔기,일반,,assets/new_art/equipment/weapons/blunt/mace.webp,신규 제작,mace
+전투 망치,둔기,일반,,assets/new_art/equipment/weapons/blunt/war_hammer.webp,신규 제작,war_hammer
+양손 전투 망치,둔기,일반,,assets/new_art/equipment/weapons/blunt/two_handed_war_hammer.webp,신규 제작,two_handed_war_hammer
+모닝스타,둔기,일반,,assets/new_art/equipment/weapons/blunt/morning_star.webp,신규 제작,morning_star
+창,장병기,일반,,assets/new_art/equipment/weapons/polearms/spear.webp,신규 제작,spear
+장창,장병기,일반,,assets/new_art/equipment/weapons/polearms/pike.webp,신규 제작,pike
+할버드,장병기,일반,,assets/new_art/equipment/weapons/polearms/halberd.webp,신규 제작,halberd
+글레이브,장병기,일반,,assets/new_art/equipment/weapons/polearms/glaive.webp,신규 제작,glaive
+단궁,원거리 무기,일반,,assets/new_art/equipment/weapons/ranged/shortbow.webp,신규 제작,shortbow
+장궁,원거리 무기,일반,장궁,assets/new_art/equipment/weapons/ranged/longbow.webp,신규 제작,longbow
+합성궁,원거리 무기,일반,,assets/new_art/equipment/weapons/ranged/composite_bow.webp,신규 제작,composite_bow
+석궁,원거리 무기,일반,,assets/new_art/equipment/weapons/ranged/crossbow.webp,신규 제작,crossbow
+투척용 단검,원거리 무기,일반,투척용 단검,assets/new_art/equipment/weapons/ranged/throwing_knife.webp,신규 제작,throwing_knife
+낡은 장궁,원거리 무기,낡은,장궁,assets/new_art/equipment/weapons/ranged/worn_longbow.webp,신규 제작,worn_longbow
+고급 장궁,원거리 무기,고급,장궁,assets/new_art/equipment/weapons/ranged/masterwork_longbow.webp,신규 제작,masterwork_longbow
+희귀 장궁,원거리 무기,희귀,장궁,assets/new_art/equipment/weapons/ranged/thornwood_longbow.webp,신규 제작,thornwood_longbow
+전설 장궁,원거리 무기,전설,장궁,assets/new_art/equipment/weapons/ranged/dawnwood_longbow.webp,신규 제작,dawnwood_longbow
+균형형 투척용 단검,원거리 무기,미지정,투척용 단검,assets/new_art/equipment/weapons/ranged/balanced_throwing_knife.webp,신규 제작,balanced_throwing_knife
+날개형 투척용 단검,원거리 무기,미지정,투척용 단검,assets/new_art/equipment/weapons/ranged/winged_throwing_knife.webp,신규 제작,winged_throwing_knife
+마법 완드,마법·신성 무기,일반,,assets/new_art/equipment/weapons/magic/magic_wand.webp,신규 제작,magic_wand
+원소술사 지팡이,마법·신성 무기,일반,원소술사 지팡이,assets/new_art/equipment/weapons/magic/elementalist_staff.webp,신규 제작,elementalist_staff
+주술사 지팡이,마법·신성 무기,일반,주술사 지팡이,assets/new_art/equipment/weapons/magic/shaman_staff.webp,신규 제작,shaman_staff
+성직자 지팡이,마법·신성 무기,일반,성직자 지팡이,assets/new_art/equipment/weapons/magic/cleric_staff.webp,신규 제작,cleric_staff
+마도서,마법·신성 무기,일반,마도서,assets/new_art/equipment/weapons/magic/grimoire.webp,신규 제작,grimoire
+수정구,마법·신성 무기,일반,,assets/new_art/equipment/weapons/magic/crystal_ball.webp,신규 제작,crystal_ball
+성물,마법·신성 무기,일반,,assets/new_art/equipment/weapons/magic/holy_relic.webp,신규 제작,holy_relic
+주술 토템,마법·신성 무기,일반,주술 토템,assets/new_art/equipment/weapons/magic/shaman_totem.webp,신규 제작,shaman_totem
+낡은 마법 지팡이,마법·신성 무기,낡은,마법 지팡이,assets/new_art/equipment/weapons/magic/worn_magic_staff.webp,신규 제작,worn_magic_staff
+고급 마법 지팡이,마법·신성 무기,고급,마법 지팡이,assets/new_art/equipment/weapons/magic/crafted_magic_staff.webp,신규 제작,crafted_magic_staff
+희귀 마법 지팡이,마법·신성 무기,희귀,마법 지팡이,assets/new_art/equipment/weapons/magic/amethyst_magic_staff.webp,신규 제작,amethyst_magic_staff
+전설 마법 지팡이,마법·신성 무기,전설,마법 지팡이,assets/new_art/equipment/weapons/magic/starwood_magic_staff.webp,신규 제작,starwood_magic_staff
+잿불 마도서,마법·신성 무기,미지정,마도서,assets/new_art/equipment/weapons/magic/ember_grimoire.webp,신규 제작,ember_grimoire
+서리 마도서,마법·신성 무기,미지정,마도서,assets/new_art/equipment/weapons/magic/frost_grimoire.webp,신규 제작,frost_grimoire
+덩굴 마도서,마법·신성 무기,미지정,마도서,assets/new_art/equipment/weapons/magic/verdant_grimoire.webp,신규 제작,verdant_grimoire
+흑요석 마도서,마법·신성 무기,미지정,마도서,assets/new_art/equipment/weapons/magic/obsidian_grimoire.webp,신규 제작,obsidian_grimoire
+늑대 주술 토템,마법·신성 무기,미지정,주술 토템,assets/new_art/equipment/weapons/magic/wolf_shaman_totem.webp,신규 제작,wolf_shaman_totem
+까마귀 주술 토템,마법·신성 무기,미지정,주술 토템,assets/new_art/equipment/weapons/magic/raven_shaman_totem.webp,신규 제작,raven_shaman_totem
+불씨 원소술사 지팡이,마법·신성 무기,미지정,원소술사 지팡이,assets/new_art/equipment/weapons/magic/ember_elemental_staff.webp,신규 제작,ember_elemental_staff
+서리 원소술사 지팡이,마법·신성 무기,미지정,원소술사 지팡이,assets/new_art/equipment/weapons/magic/frost_elemental_staff.webp,신규 제작,frost_elemental_staff
+돌풍 원소술사 지팡이,마법·신성 무기,미지정,원소술사 지팡이,assets/new_art/equipment/weapons/magic/gale_elemental_staff.webp,신규 제작,gale_elemental_staff
+암석 원소술사 지팡이,마법·신성 무기,미지정,원소술사 지팡이,assets/new_art/equipment/weapons/magic/stone_elemental_staff.webp,신규 제작,stone_elemental_staff
+선조 주술사 지팡이,마법·신성 무기,미지정,주술사 지팡이,assets/new_art/equipment/weapons/magic/ancestor_shaman_staff.webp,신규 제작,ancestor_shaman_staff
+늑대 주술사 지팡이,마법·신성 무기,미지정,주술사 지팡이,assets/new_art/equipment/weapons/magic/wolf_shaman_staff.webp,신규 제작,wolf_shaman_staff
+까마귀 주술사 지팡이,마법·신성 무기,미지정,주술사 지팡이,assets/new_art/equipment/weapons/magic/raven_shaman_staff.webp,신규 제작,raven_shaman_staff
+뿌리 주술사 지팡이,마법·신성 무기,미지정,주술사 지팡이,assets/new_art/equipment/weapons/magic/root_shaman_staff.webp,신규 제작,root_shaman_staff
+새벽 성직자 지팡이,마법·신성 무기,미지정,성직자 지팡이,assets/new_art/equipment/weapons/magic/dawn_cleric_staff.webp,신규 제작,dawn_cleric_staff
+순례자 성직자 지팡이,마법·신성 무기,미지정,성직자 지팡이,assets/new_art/equipment/weapons/magic/pilgrim_cleric_staff.webp,신규 제작,pilgrim_cleric_staff
+기도 성직자 지팡이,마법·신성 무기,미지정,성직자 지팡이,assets/new_art/equipment/weapons/magic/vigil_cleric_staff.webp,신규 제작,vigil_cleric_staff
+성소 성직자 지팡이,마법·신성 무기,미지정,성직자 지팡이,assets/new_art/equipment/weapons/magic/sanctuary_cleric_staff.webp,신규 제작,sanctuary_cleric_staff
+마법 지팡이,마법·신성 무기,일반,마법 지팡이,assets/new_art/equipment/weapons/staff.webp,기존 에셋 재사용,staff
+채찍,기타 무기,일반,,assets/new_art/equipment/weapons/other/whip.webp,신규 제작,whip
+너클,기타 무기,일반,,assets/new_art/equipment/weapons/other/knuckles.webp,신규 제작,knuckles
+건틀릿,기타 무기,일반,,assets/new_art/equipment/weapons/other/combat_gauntlets.webp,신규 제작,combat_gauntlets
+원형 목제 방패,방패,일반,원형 목제 방패,assets/new_art/equipment/shields/wooden_shield.webp,신규 제작,wooden_shield
+철제 원형 방패,방패,일반,,assets/new_art/equipment/shields/iron_round_shield.webp,신규 제작,iron_round_shield
+소형 방패,방패,일반,,assets/new_art/equipment/shields/buckler.webp,신규 제작,buckler
+연꼴 방패,방패,일반,,assets/new_art/equipment/shields/kite_shield.webp,신규 제작,kite_shield
+기사 방패,방패,일반,,assets/new_art/equipment/shields/knight_shield.webp,신규 제작,knight_shield
+대형 방패,방패,일반,,assets/new_art/equipment/shields/large_shield.webp,신규 제작,large_shield
+타워 실드,방패,일반,,assets/new_art/equipment/shields/tower_shield.webp,신규 제작,tower_shield
+마법 방패,방패,일반,,assets/new_art/equipment/shields/magic_shield.webp,신규 제작,magic_shield
+낡은 원형 목제 방패,방패,낡은,원형 목제 방패,assets/new_art/equipment/shields/worn_wooden_shield.webp,신규 제작,worn_wooden_shield
+고급 원형 목제 방패,방패,고급,원형 목제 방패,assets/new_art/equipment/shields/banded_wooden_shield.webp,신규 제작,banded_wooden_shield
+희귀 원형 목제 방패,방패,희귀,원형 목제 방패,assets/new_art/equipment/shields/ironwood_shield.webp,신규 제작,ironwood_shield
+전설 원형 목제 방패,방패,전설,원형 목제 방패,assets/new_art/equipment/shields/ancient_oak_shield.webp,신규 제작,ancient_oak_shield
+평상복,몸통 방어구,일반,,assets/new_art/equipment/armor/body/everyday_clothes.webp,신규 제작,everyday_clothes
+천 갑옷,몸통 방어구,일반,,assets/new_art/equipment/armor/body/cloth_armor.webp,신규 제작,cloth_armor
+누비 갑옷,몸통 방어구,일반,,assets/new_art/equipment/armor/body/gambeson.webp,신규 제작,gambeson
+강화 가죽 갑옷,몸통 방어구,일반,,assets/new_art/equipment/armor/body/reinforced_leather_armor.webp,신규 제작,reinforced_leather_armor
+사슬 갑옷,몸통 방어구,일반,,assets/new_art/equipment/armor/body/chainmail.webp,신규 제작,chainmail
+미늘 갑옷,몸통 방어구,일반,,assets/new_art/equipment/armor/body/scale_armor.webp,신규 제작,scale_armor
+철제 흉갑,몸통 방어구,일반,,assets/new_art/equipment/armor/body/iron_cuirass.webp,신규 제작,iron_cuirass
+판금 갑옷,몸통 방어구,일반,판금 갑옷,assets/new_art/equipment/armor/body/steel_plate_armor.webp,신규 제작,steel_plate_armor
+기사 갑옷,몸통 방어구,일반,,assets/new_art/equipment/armor/body/knight_armor.webp,신규 제작,knight_armor
+마법사 로브,몸통 방어구,일반,,assets/new_art/equipment/armor/body/wizard_robe.webp,신규 제작,wizard_robe
+성직자 로브,몸통 방어구,일반,,assets/new_art/equipment/armor/body/cleric_robe.webp,신규 제작,cleric_robe
+주술사 의복,몸통 방어구,일반,,assets/new_art/equipment/armor/body/shaman_clothing.webp,신규 제작,shaman_clothing
+정찰자 경장갑,몸통 방어구,일반,,assets/new_art/equipment/armor/body/scout_light_armor.webp,신규 제작,scout_light_armor
+낡은 가죽 갑옷,몸통 방어구,낡은,가죽 갑옷,assets/new_art/equipment/armor/body/worn_leather_armor.webp,신규 제작,worn_leather_armor
+고급 가죽 갑옷,몸통 방어구,고급,가죽 갑옷,assets/new_art/equipment/armor/body/masterwork_leather_armor.webp,신규 제작,masterwork_leather_armor
+희귀 가죽 갑옷,몸통 방어구,희귀,가죽 갑옷,assets/new_art/equipment/armor/body/drakehide_armor.webp,신규 제작,drakehide_armor
+전설 가죽 갑옷,몸통 방어구,전설,가죽 갑옷,assets/new_art/equipment/armor/body/warden_leather_armor.webp,신규 제작,warden_leather_armor
+낡은 판금 갑옷,몸통 방어구,낡은,판금 갑옷,assets/new_art/equipment/armor/body/worn_plate_armor.webp,신규 제작,worn_plate_armor
+고급 판금 갑옷,몸통 방어구,고급,판금 갑옷,assets/new_art/equipment/armor/body/masterwork_plate_armor.webp,신규 제작,masterwork_plate_armor
+희귀 판금 갑옷,몸통 방어구,희귀,판금 갑옷,assets/new_art/equipment/armor/body/meteor_plate_armor.webp,신규 제작,meteor_plate_armor
+전설 판금 갑옷,몸통 방어구,전설,판금 갑옷,assets/new_art/equipment/armor/body/sentinel_plate_armor.webp,신규 제작,sentinel_plate_armor
+가죽 갑옷,몸통 방어구,일반,가죽 갑옷,assets/new_art/equipment/armor/leather_armor.webp,기존 에셋 재사용,leather_armor
+천 모자,머리 방어구,일반,,assets/new_art/equipment/armor/head/cloth_cap.webp,신규 제작,cloth_cap
+가죽 모자,머리 방어구,일반,,assets/new_art/equipment/armor/head/leather_cap.webp,신규 제작,leather_cap
+가죽 후드,머리 방어구,일반,,assets/new_art/equipment/armor/head/leather_hood.webp,신규 제작,leather_hood
+사슬 두건,머리 방어구,일반,,assets/new_art/equipment/armor/head/chain_coif.webp,신규 제작,chain_coif
+철제 투구,머리 방어구,일반,,assets/new_art/equipment/armor/head/iron_helmet.webp,신규 제작,iron_helmet
+기사 투구,머리 방어구,일반,,assets/new_art/equipment/armor/head/knight_helmet.webp,신규 제작,knight_helmet
+마법사 모자,머리 방어구,일반,,assets/new_art/equipment/armor/head/wizard_hat.webp,신규 제작,wizard_hat
+마법사 후드,머리 방어구,일반,,assets/new_art/equipment/armor/head/wizard_hood.webp,신규 제작,wizard_hood
+성직자 모자,머리 방어구,일반,,assets/new_art/equipment/armor/head/cleric_hat.webp,신규 제작,cleric_hat
+천 장갑,손 방어구,일반,,assets/new_art/equipment/armor/hands/cloth_gloves.webp,신규 제작,cloth_gloves
+가죽 장갑,손 방어구,일반,,assets/new_art/equipment/armor/hands/leather_gloves.webp,신규 제작,leather_gloves
+강화 가죽 장갑,손 방어구,일반,,assets/new_art/equipment/armor/hands/reinforced_leather_gloves.webp,신규 제작,reinforced_leather_gloves
+철제 건틀릿,손 방어구,일반,,assets/new_art/equipment/armor/hands/iron_gauntlets.webp,신규 제작,iron_gauntlets
+판금 건틀릿,손 방어구,일반,,assets/new_art/equipment/armor/hands/plate_gauntlets.webp,신규 제작,plate_gauntlets
+마법 장갑,손 방어구,일반,,assets/new_art/equipment/armor/hands/magic_gloves.webp,신규 제작,magic_gloves
+낡은 신발,발 방어구,낡은,,assets/new_art/equipment/armor/feet/worn_shoes.webp,신규 제작,worn_shoes
+가죽 신발,발 방어구,일반,,assets/new_art/equipment/armor/feet/leather_shoes.webp,신규 제작,leather_shoes
+강화 가죽 장화,발 방어구,일반,,assets/new_art/equipment/armor/feet/reinforced_leather_boots.webp,신규 제작,reinforced_leather_boots
+철제 부츠,발 방어구,일반,,assets/new_art/equipment/armor/feet/iron_boots.webp,신규 제작,iron_boots
+판금 부츠,발 방어구,일반,,assets/new_art/equipment/armor/feet/plate_boots.webp,신규 제작,plate_boots
+마법사 신발,발 방어구,일반,,assets/new_art/equipment/armor/feet/wizard_shoes.webp,신규 제작,wizard_shoes
+가죽 장화,발 방어구,일반,,assets/new_art/equipment/armor/boots.webp,기존 에셋 재사용,leather_boots
+천 바지,하체 방어구,일반,,assets/new_art/equipment/armor/legs/cloth_trousers.webp,신규 제작,cloth_trousers
+가죽 바지,하체 방어구,일반,,assets/new_art/equipment/armor/legs/leather_trousers.webp,신규 제작,leather_trousers
+사슬 하체 방어구,하체 방어구,일반,,assets/new_art/equipment/armor/legs/chain_leggings.webp,신규 제작,chain_leggings
+철제 각반,하체 방어구,일반,,assets/new_art/equipment/armor/legs/iron_greaves.webp,신규 제작,iron_greaves
+판금 하체 방어구,하체 방어구,일반,,assets/new_art/equipment/armor/legs/plate_leg_armor.webp,신규 제작,plate_leg_armor
+가죽 견갑,기타 방어구,일반,,assets/new_art/equipment/armor/other/leather_pauldrons.webp,신규 제작,leather_pauldrons
+철제 견갑,기타 방어구,일반,,assets/new_art/equipment/armor/other/iron_pauldrons.webp,신규 제작,iron_pauldrons
+판금 견갑,기타 방어구,일반,,assets/new_art/equipment/armor/other/plate_pauldrons.webp,신규 제작,plate_pauldrons
+가죽 허리띠,기타 방어구,일반,,assets/new_art/equipment/armor/other/leather_belt.webp,신규 제작,leather_belt
+강화 허리띠,기타 방어구,일반,,assets/new_art/equipment/armor/other/reinforced_belt.webp,신규 제작,reinforced_belt
+여행용 망토,기타 방어구,일반,,assets/new_art/equipment/armor/cloaks/travel_cloak.webp,신규 제작,travel_cloak
+정찰자 망토,기타 방어구,일반,,assets/new_art/equipment/armor/cloaks/scout_cloak.webp,신규 제작,scout_cloak
+마법사 망토,기타 방어구,일반,,assets/new_art/equipment/armor/cloaks/wizard_cloak.webp,신규 제작,wizard_cloak
+기사 망토,기타 방어구,일반,,assets/new_art/equipment/armor/cloaks/knight_cloak.webp,신규 제작,knight_cloak
+철제 반지,반지,일반,,assets/new_art/equipment/accessories/rings/iron_ring.webp,신규 제작,iron_ring
+은반지,반지,일반,,assets/new_art/equipment/accessories/rings/silver_ring.webp,신규 제작,silver_ring
+금반지,반지,일반,,assets/new_art/equipment/accessories/rings/gold_ring.webp,신규 제작,gold_ring
+루비 반지,반지,일반,,assets/new_art/equipment/accessories/rings/ruby_ring.webp,신규 제작,ruby_ring
+사파이어 반지,반지,일반,,assets/new_art/equipment/accessories/rings/sapphire_ring.webp,신규 제작,sapphire_ring
+에메랄드 반지,반지,일반,,assets/new_art/equipment/accessories/rings/emerald_ring.webp,신규 제작,emerald_ring
+마석 반지,반지,일반,,assets/new_art/equipment/accessories/rings/mana_stone_ring.webp,신규 제작,mana_stone_ring
+가죽끈 목걸이,목걸이,일반,,assets/new_art/equipment/accessories/necklaces/leather_cord_necklace.webp,신규 제작,leather_cord_necklace
+은목걸이,목걸이,일반,,assets/new_art/equipment/accessories/necklaces/silver_necklace.webp,신규 제작,silver_necklace
+금목걸이,목걸이,일반,,assets/new_art/equipment/accessories/necklaces/gold_necklace.webp,신규 제작,gold_necklace
+수정 목걸이,목걸이,일반,,assets/new_art/equipment/accessories/necklaces/crystal_necklace.webp,신규 제작,crystal_necklace
+마석 목걸이,목걸이,일반,,assets/new_art/equipment/accessories/necklaces/mana_stone_necklace.webp,신규 제작,mana_stone_necklace
+성스러운 목걸이,목걸이,일반,,assets/new_art/equipment/accessories/necklaces/holy_necklace.webp,신규 제작,holy_necklace
+팔찌,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/bracelet.webp,신규 제작,bracelet
+귀걸이,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/earrings.webp,신규 제작,earrings
+브로치,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/brooch.webp,신규 제작,brooch
+부적,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/talisman.webp,신규 제작,talisman
+호신석,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/ward_stone.webp,신규 제작,ward_stone
+마법의 인장,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/magic_seal.webp,신규 제작,magic_seal
+행운의 부적,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/lucky_charm.webp,신규 제작,lucky_charm
+성스러운 부적,기타 장신구,일반,,assets/new_art/equipment/accessories/charms/holy_talisman.webp,신규 제작,holy_talisman
+여행용 배낭,보조 장비,일반,,assets/new_art/equipment/tools/travel/adventurer_backpack.webp,신규 제작,adventurer_backpack
+가죽 파우치,보조 장비,일반,,assets/new_art/equipment/tools/travel/leather_pouch.webp,신규 제작,leather_pouch
+화살통,보조 장비,일반,,assets/new_art/equipment/tools/travel/quiver.webp,신규 제작,quiver
+화살,보조 장비,일반,,assets/new_art/equipment/tools/travel/arrow.webp,신규 제작,arrow
+석궁용 볼트,보조 장비,일반,,assets/new_art/equipment/tools/travel/crossbow_bolt.webp,신규 제작,crossbow_bolt
+밧줄,보조 장비,일반,,assets/new_art/equipment/tools/travel/rope.webp,신규 제작,rope
+횃불,보조 장비,일반,,assets/new_art/equipment/tools/travel/torch.webp,신규 제작,torch
+랜턴,보조 장비,일반,,assets/new_art/equipment/tools/travel/lantern.webp,신규 제작,lantern
+나침반,보조 장비,일반,,assets/new_art/equipment/tools/travel/compass.webp,신규 제작,compass
+지도,보조 장비,일반,,assets/new_art/equipment/tools/field/map.webp,신규 제작,map
+곡괭이,보조 장비,일반,,assets/new_art/equipment/tools/field/pickaxe.webp,신규 제작,pickaxe
+삽,보조 장비,일반,,assets/new_art/equipment/tools/field/shovel.webp,신규 제작,shovel
+벌목용 도끼,보조 장비,일반,,assets/new_art/equipment/tools/field/woodcutting_axe.webp,신규 제작,woodcutting_axe
+채집용 낫,보조 장비,일반,,assets/new_art/equipment/tools/field/harvesting_sickle.webp,신규 제작,harvesting_sickle
+약초 채집 가방,보조 장비,일반,,assets/new_art/equipment/tools/field/herb_gathering_bag.webp,신규 제작,herb_gathering_bag
+자물쇠 해제 도구,보조 장비,일반,,assets/new_art/equipment/tools/field/lockpick_kit.webp,신규 제작,lockpick_kit
+사냥용 덫,보조 장비,일반,,assets/new_art/equipment/tools/field/hunting_trap.webp,신규 제작,hunting_trap
+망원경,보조 장비,일반,,assets/new_art/equipment/tools/field/spyglass.webp,신규 제작,spyglass
+돋보기,보조 장비,일반,,assets/new_art/equipment/tools/kits/magnifying_glass.webp,신규 제작,magnifying_glass
+연금술 도구,보조 장비,일반,,assets/new_art/equipment/tools/kits/alchemy_kit.webp,신규 제작,alchemy_kit
+응급 치료 도구,보조 장비,일반,,assets/new_art/equipment/tools/kits/first_aid_kit.webp,신규 제작,first_aid_kit
+휴대용 조리 도구,보조 장비,일반,,assets/new_art/equipment/tools/kits/camp_cooking_kit.webp,신규 제작,camp_cooking_kit
+침낭,보조 장비,일반,,assets/new_art/equipment/tools/kits/bedroll.webp,신규 제작,bedroll
+물통,보조 장비,일반,,assets/new_art/equipment/tools/kits/canteen.webp,신규 제작,canteen
+류트,보조 장비,일반,악기,assets/new_art/equipment/tools/kits/lute.webp,신규 제작,lute
+나무 피리,보조 장비,미지정,악기,assets/new_art/equipment/tools/kits/wooden_flute.webp,신규 제작,wooden_flute
+틀북,보조 장비,미지정,악기,assets/new_art/equipment/tools/kits/frame_drum.webp,신규 제작,frame_drum
+손하프,보조 장비,미지정,악기,assets/new_art/equipment/tools/kits/hand_harp.webp,신규 제작,hand_harp
+뿔나팔,보조 장비,미지정,악기,assets/new_art/equipment/tools/kits/hand_horn.webp,신규 제작,hand_horn
+소형 포션,포션,미지정,포션,assets/new_art/equipment/consumables/potions/small_potion.webp,신규 제작,small_potion
+중형 포션,포션,미지정,포션,assets/new_art/equipment/consumables/potions/medium_potion.webp,신규 제작,medium_potion
+대형 포션,포션,미지정,포션,assets/new_art/equipment/consumables/potions/large_potion.webp,신규 제작,large_potion

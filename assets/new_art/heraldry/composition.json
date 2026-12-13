@@ -1,0 +1,518 @@
+{
+  "canvas": {
+    "width": 900,
+    "height": 1600
+  },
+  "propCanvas": {
+    "width": 560,
+    "height": 560
+  },
+  "coordinateFormat": "Normalized top-left origin x/y. Destination corners TL, TR, BR, BL. Field is mount-local x/y/width/height. Angles in clockwise degrees.",
+  "compositeOrder": [
+    "background",
+    "cast_shadow",
+    "mount",
+    "emblem_field_clipped_by_mask",
+    "material_overlay_clipped_to_print"
+  ],
+  "tiers": {
+    "e": {
+      "name": "목제 현판",
+      "material": "오른쪽 벽 · 나뭇결 인쇄",
+      "quad": [
+        [
+          0.487,
+          0.223
+        ],
+        [
+          0.697,
+          0.215
+        ],
+        [
+          0.701,
+          0.34
+        ],
+        [
+          0.492,
+          0.346
+        ]
+      ],
+      "field": [
+        0.28,
+        0.29,
+        0.44,
+        0.42
+      ],
+      "mask": [
+        "polygon",
+        [
+          [
+            0.12,
+            0.26
+          ],
+          [
+            0.88,
+            0.26
+          ],
+          [
+            0.88,
+            0.74
+          ],
+          [
+            0.12,
+            0.74
+          ]
+        ]
+      ],
+      "rotationDegrees": -3.9,
+      "wave": 0,
+      "lightingStrength": 0.82,
+      "shadow": {
+        "offset": [
+          0.004,
+          0.0025
+        ],
+        "blur": 0.0048,
+        "opacity": 0.41
+      },
+      "detailCrop": [
+        0.425,
+        0.138,
+        0.335,
+        0.335
+      ],
+      "mountCenterPx": [
+        534.83,
+        449.6
+      ],
+      "nominalSizePx": [
+        188.89,
+        198.44
+      ],
+      "background": "backgrounds/guild_rank_e.webp",
+      "mount": "mounts/mount_e.webp",
+      "overlay": "overlays/material_e.webp",
+      "maskImage": "masks/print_e.webp"
+    },
+    "d": {
+      "name": "소형 천 깃발",
+      "material": "선반 아래 · 린넨 주름",
+      "quad": [
+        [
+          0.488,
+          0.239
+        ],
+        [
+          0.715,
+          0.236
+        ],
+        [
+          0.717,
+          0.388
+        ],
+        [
+          0.491,
+          0.394
+        ]
+      ],
+      "field": [
+        0.263,
+        0.298,
+        0.474,
+        0.424
+      ],
+      "mask": [
+        "polygon",
+        [
+          [
+            0.22,
+            0.27
+          ],
+          [
+            0.78,
+            0.27
+          ],
+          [
+            0.78,
+            0.86
+          ],
+          [
+            0.5,
+            0.77
+          ],
+          [
+            0.22,
+            0.86
+          ]
+        ]
+      ],
+      "rotationDegrees": -1.35,
+      "wave": 0.85,
+      "lightingStrength": 1.06,
+      "shadow": {
+        "offset": [
+          0.005,
+          0.003
+        ],
+        "blur": 0.0055,
+        "opacity": 0.4
+      },
+      "detailCrop": [
+        0.418,
+        0.166,
+        0.366,
+        0.366
+      ],
+      "mountCenterPx": [
+        542.48,
+        502.8
+      ],
+      "nominalSizePx": [
+        203.99,
+        245.61
+      ],
+      "background": "backgrounds/guild_rank_d.webp",
+      "mount": "mounts/mount_d.webp",
+      "overlay": "overlays/material_d.webp",
+      "maskImage": "masks/print_d.webp"
+    },
+    "c": {
+      "name": "금속 장식 문장",
+      "material": "벽 중앙 · 철제 원형 장식",
+      "quad": [
+        [
+          0.462,
+          0.231
+        ],
+        [
+          0.706,
+          0.225
+        ],
+        [
+          0.711,
+          0.372
+        ],
+        [
+          0.465,
+          0.379
+        ]
+      ],
+      "field": [
+        0.175,
+        0.185,
+        0.65,
+        0.625
+      ],
+      "mask": [
+        "ellipse",
+        [
+          0.151,
+          0.151,
+          0.849,
+          0.849
+        ]
+      ],
+      "rotationDegrees": -2.55,
+      "wave": 0,
+      "lightingStrength": 1.06,
+      "shadow": {
+        "offset": [
+          0.006,
+          0.003
+        ],
+        "blur": 0.0045,
+        "opacity": 0.45
+      },
+      "detailCrop": [
+        0.408,
+        0.141,
+        0.355,
+        0.355
+      ],
+      "mountCenterPx": [
+        527.4,
+        482.8
+      ],
+      "nominalSizePx": [
+        220.75,
+        236.03
+      ],
+      "background": "backgrounds/guild_rank_c.webp",
+      "mount": "mounts/mount_c.webp",
+      "overlay": "overlays/material_c.webp",
+      "maskImage": "masks/print_c.webp"
+    },
+    "b": {
+      "name": "장식 대형 깃발",
+      "material": "벽걸이 · 금색 천 테두리",
+      "quad": [
+        [
+          0.466,
+          0.186
+        ],
+        [
+          0.733,
+          0.18
+        ],
+        [
+          0.737,
+          0.408
+        ],
+        [
+          0.469,
+          0.414
+        ]
+      ],
+      "field": [
+        0.235,
+        0.3,
+        0.53,
+        0.36
+      ],
+      "mask": [
+        "polygon",
+        [
+          [
+            0.19,
+            0.22
+          ],
+          [
+            0.82,
+            0.22
+          ],
+          [
+            0.82,
+            0.86
+          ],
+          [
+            0.52,
+            0.805
+          ],
+          [
+            0.19,
+            0.86
+          ]
+        ]
+      ],
+      "rotationDegrees": -2.3,
+      "wave": 1.12,
+      "lightingStrength": 1.14,
+      "shadow": {
+        "offset": [
+          0.0065,
+          0.004
+        ],
+        "blur": 0.006,
+        "opacity": 0.41
+      },
+      "detailCrop": [
+        0.393,
+        0.113,
+        0.415,
+        0.415
+      ],
+      "mountCenterPx": [
+        541.12,
+        475.2
+      ],
+      "nominalSizePx": [
+        240.94,
+        364.81
+      ],
+      "background": "backgrounds/guild_rank_b.webp",
+      "mount": "mounts/mount_b.webp",
+      "overlay": "overlays/material_b.webp",
+      "maskImage": "masks/print_b.webp"
+    },
+    "a": {
+      "name": "고급 금속 문장",
+      "material": "벽 중앙 · 조각 금속 테두리",
+      "quad": [
+        [
+          0.448,
+          0.185
+        ],
+        [
+          0.728,
+          0.178
+        ],
+        [
+          0.735,
+          0.38
+        ],
+        [
+          0.453,
+          0.386
+        ]
+      ],
+      "field": [
+        0.225,
+        0.275,
+        0.55,
+        0.44
+      ],
+      "mask": [
+        "ellipse",
+        [
+          0.202,
+          0.158,
+          0.798,
+          0.842
+        ]
+      ],
+      "rotationDegrees": -2.55,
+      "wave": 0,
+      "lightingStrength": 1.22,
+      "shadow": {
+        "offset": [
+          0.008,
+          0.004
+        ],
+        "blur": 0.005,
+        "opacity": 0.49
+      },
+      "detailCrop": [
+        0.384,
+        0.112,
+        0.414,
+        0.414
+      ],
+      "mountCenterPx": [
+        531.9,
+        451.6
+      ],
+      "nominalSizePx": [
+        253.12,
+        322.45
+      ],
+      "background": "backgrounds/guild_rank_a.webp",
+      "mount": "mounts/mount_a.webp",
+      "overlay": "overlays/material_a.webp",
+      "maskImage": "masks/print_a.webp"
+    },
+    "s": {
+      "name": "대형 태피스트리",
+      "material": "대형 벽걸이 · 직조 천과 술 장식",
+      "quad": [
+        [
+          0.409,
+          0.166
+        ],
+        [
+          0.77,
+          0.159
+        ],
+        [
+          0.771,
+          0.472
+        ],
+        [
+          0.413,
+          0.48
+        ]
+      ],
+      "field": [
+        0.235,
+        0.292,
+        0.53,
+        0.35
+      ],
+      "mask": [
+        "polygon",
+        [
+          [
+            0.205,
+            0.215
+          ],
+          [
+            0.795,
+            0.215
+          ],
+          [
+            0.795,
+            0.803
+          ],
+          [
+            0.205,
+            0.803
+          ]
+        ]
+      ],
+      "rotationDegrees": -2.0,
+      "wave": 1.36,
+      "lightingStrength": 1.16,
+      "shadow": {
+        "offset": [
+          0.008,
+          0.0045
+        ],
+        "blur": 0.0065,
+        "opacity": 0.5
+      },
+      "detailCrop": [
+        0.345,
+        0.078,
+        0.493,
+        0.493
+      ],
+      "mountCenterPx": [
+        531.67,
+        510.8
+      ],
+      "nominalSizePx": [
+        323.77,
+        501.61
+      ],
+      "background": "backgrounds/guild_rank_s.webp",
+      "mount": "mounts/mount_s.webp",
+      "overlay": "overlays/material_s.webp",
+      "maskImage": "masks/print_s.webp"
+    }
+  },
+  "shapes": {
+    "round": "원형",
+    "shield": "방패형"
+  },
+  "motifs": {
+    "wolf": "늑대",
+    "deer": "사슴",
+    "lion": "사자",
+    "crossed_swords": "교차한 검",
+    "shield": "방패",
+    "raven": "까마귀"
+  },
+  "palette": {
+    "charcoal": [
+      "먹색",
+      "#30343a"
+    ],
+    "red": [
+      "적색",
+      "#a13236"
+    ],
+    "blue": [
+      "청색",
+      "#285582"
+    ],
+    "yellow": [
+      "황색",
+      "#d5a637"
+    ],
+    "green": [
+      "녹색",
+      "#346954"
+    ],
+    "ivory": [
+      "상아색",
+      "#f8e7bb"
+    ],
+    "gold": [
+      "금색",
+      "#dfb25e"
+    ],
+    "silver": [
+      "은색",
+      "#bdcbd0"
+    ]
+  }
+}
