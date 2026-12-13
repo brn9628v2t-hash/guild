@@ -737,7 +737,7 @@ article .row {
   height: 86%;
   position: absolute;
   bottom: -5%;
-  left: -7%;
+  left: 0;
   object-position: center bottom;
   animation: enter 0.48s ease-out both;
 }
@@ -787,9 +787,10 @@ article .row {
 }
 #speech {
   position: absolute;
-  right: 4%;
+  left: 50%;
   top: 4%;
-  width: 52%;
+  width: min(70%, 380px);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 .bubble {
@@ -809,7 +810,7 @@ article .row {
   content: '';
   position: absolute;
   bottom: -9px;
-  left: 22%;
+  left: calc(50% - 7px);
   background: #fff4d9;
   width: 13px;
   height: 13px;
@@ -1100,7 +1101,7 @@ article .row {
     font-size: 12px;
   }
   #speech {
-    width: 48%;
+    width: min(72%, 380px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1155,8 +1156,7 @@ button.hero {
 }
 @media (max-height: 640px) {
   #speech {
-    width: 51%;
-    right: 3%;
+    width: min(72%, 380px);
   }
   .bubble {
     font-size: 12px;
