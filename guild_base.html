@@ -1947,6 +1947,7 @@ const places = [
     19,
     '포션은 창고나 장비 화면에서 쓰실 수 있어요.',
   ],
+  ['tavern', '선술집', '선술집 주인', 'villagers/innkeeper', 17, 78, '새로운 동료를 찾으십니까?'],
   ['inn', '여관', '여관 주인', 'villagers/innkeeper', 22, 66, '따뜻한 식사로 피로를 풀고 가세요.'],
   ['temple', '신전', '치유사', 'villagers/elf_apron_woman', 50, 14, '다친 분을 데려오세요.'],
   ['carpenter', '목공소', '목수', 'villagers/half_orc_burgher', 31, 28, '어느 시설부터 손볼까요?'],
@@ -1986,7 +1987,7 @@ const places = [
   x,
   y,
   line,
-  bg: 'story/korpen/korpen_' + (id === 'alley' ? 'village_gate' : id),
+  bg: 'story/korpen/korpen_' + (id === 'alley' ? 'village_gate' : id === 'tavern' ? 'inn' : id),
 }))
 const place = (id) => places.find((p) => p.id === id)
 const clients = [
@@ -2335,33 +2336,40 @@ function totals(s, start, end) {
   return { plus, minus, net: plus + minus }
 }
 const shopNames=[
- {blacksmith:'대장간',general_store:'잡화점',alchemy_shop:'약초상'},
- {blacksmith:'전문 대장간',general_store:'잡화점',alchemy_shop:'연금술 상점',magic:'마법용품점',jewelry:'보석 세공소'},
- {blacksmith:'장인 대장간',market_square:'대형 상회',alchemy_shop:'연금술 공방',magic:'마법 공방',jewelry:'보석 세공소'}
+ {blacksmith:'대장간',general_store:'잡화점',alchemy_shop:'약초상',tavern:'선술집'},
+ {blacksmith:'전문 대장간',general_store:'잡화점',alchemy_shop:'연금술 공방',magic:'마법 공방',jewelry:'세공소',tavern:'선술집'},
+ {blacksmith:'장인 대장간',general_store:'잡화점',alchemy_shop:'연금술 공방',magic:'마법 공방',jewelry:'세공소',tavern:'선술집'}
 ]
 const regionIndex=s=>Math.floor(s.rank/2)
 const shopLevel=(s,r,k)=>s.shops[r+'_'+k]||0
-const shopCost=(s,r,k)=>Math.round(180*(r+1)**2*1.6**shopLevel(s,r,k))
+const shopCost=(s,r,k)=>[200,1000,5000][r]*2**shopLevel(s,r,k)
 const shopPrice=(s,i,r,k)=>Math.max(1,Math.round(i.price*(1-.03*shopLevel(s,r,k))))
+const weekOf=s=>Math.floor((s.day-1)/5)
 function shopCategory(i,r){
  if(i.heal)return 'alchemy_shop'
  if(r>0&&i.cat.includes('마법'))return 'magic'
  if(r>0&&i.slot==='장신구')return 'jewelry'
- if(i.shop==='blacksmith')return 'blacksmith'
- return r===2?'market_square':'general_store'
+ if(i.slot==='무기'||i.cat==='방패'||/철|사슬|금속/.test(i.name))return 'blacksmith'
+ return 'general_store'
 }
+const activeItem=i=>i.variant&&!i.legacyVariant
+const basic=(i,r)=>r===0&&activeItem(i)&&i.rank===0&&i.q===1
 function assortment(s,r,k,custom=false){
- const lv=shopLevel(s,r,k),max=Math.min(s.rank,r*2+1)
- const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&i.rank<=max&&(!i.variant||(!i.legacyVariant&&i.rank>=r*2&&i.q<=(lv>=5?3:lv>=2?2:1))))
- if(custom)return stock.filter(i=>i.variant&&i.q<=2).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name))
- if(lv>=3&&stock.some(i=>i.variant&&i.q===2)){
-   // Reserve a specialist slot in the weekly selection for an upgraded-quality regional item.
-   const week=Math.floor((s.day-1)/5), special=stock.filter(i=>i.variant&&i.q===2);const first=special[week%special.length];stock.splice(stock.indexOf(first),1);
-   const hash=id=>{let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};return [first,...stock.sort((a,b)=>hash(a.id)-hash(b.id)||a.id.localeCompare(b.id)).slice(0,Math.min(15,5+lv*2))]
- }
- const week=Math.floor((s.day-1)/5)
+ if(k==='tavern')return []
+ const lv=shopLevel(s,r,k),max=Math.min(5,s.rank+1,r*2+1+Number(lv>=3))
+ const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&((activeItem(i)&&i.rank>=r*2&&i.rank<=max&&i.q<=(lv>=5?3:lv>=2?2:1))||(!i.variant&&i.heal&&i.rank<=max)))
+ if(custom)return lv<4?[]:stock.filter(activeItem).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name))
+ const basics=stock.filter(i=>basic(i,r)),limited=stock.filter(i=>!basic(i,r)),week=weekOf(s)
  function hash(id){let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
- return stock.sort((a,b)=>hash(a.id)-hash(b.id)||a.id.localeCompare(b.id)).slice(0,Math.min(16,6+lv*2))
+ limited.sort((a,b)=>hash(a.id)-hash(b.id)||a.id.localeCompare(b.id))
+ const selected=[]
+ if(lv>=3){const i=limited.findIndex(x=>activeItem(x)&&x.q===(lv>=5?3:2));if(i>=0)selected.push(...limited.splice(i,1))}
+ return [...basics,...selected,...limited.slice(0,6+lv*2-selected.length)]
+}
+function sold(s,i,r,k){return !basic(i,r)&&s.shopStock?.week===weekOf(s)&&!!s.shopStock.used[r+'_'+k+'_'+i.id]}
+function orderCost(s,i,r,k,custom=false){
+ const price=shopPrice(s,i,r,k)+(custom?Math.round(i.price*.2):0)
+ return price+(r<regionIndex(s)?Math.max(1,Math.ceil(price*.05)):0)
 }
 function invest(s,r,k){
  check(off(s)&&r===regionIndex(s)&&shopNames[r]?.[k]&&shopLevel(s,r,k)<5,'현재 지역의 휴무일에 투자하세요.')
@@ -2373,11 +2381,41 @@ function order(s,id,r,k,custom=false){
  check(off(s)&&r>=0&&r<=regionIndex(s)&&shopNames[r]?.[k]&&i,'주문 조건을 확인하세요.')
  check(!custom||shopLevel(s,r,k)>=4,'주문 제작은 투자 Lv.4부터 가능합니다.')
  check(assortment(s,r,k,custom).some(x=>x.id===id),'현재 판매 목록에 없습니다.')
- const remote=r<regionIndex(s),price=shopPrice(s,i,r,k)
- if(!remote&&!custom){check(s.gold>=price,'골드가 부족합니다.');add(s,id);cash(s,-price,'구입 · '+i.name);return}
- const shipping=remote?Math.max(5,Math.ceil(price*.05)):0
- cash(s,-price-shipping,'주문 · '+i.name)
- s.orders.push({id,due:s.day+(custom?3:2)+(remote?regionIndex(s)-r:0)})
+ check(custom||!sold(s,i,r,k),'이번 주 재고가 소진되었습니다.')
+ const remote=r<regionIndex(s),price=orderCost(s,i,r,k,custom)
+ check(s.gold>=price,'골드가 부족합니다.')
+ if(!remote&&!custom){add(s,id);cash(s,-price,'구입 · '+i.name)}
+ else {cash(s,-price,'주문 · '+i.name);s.orders.push({id,due:s.day+(custom?Math.min(7,3+i.rank):2)+(remote?regionIndex(s)-r:0)})}
+ if(!custom&&!basic(i,r)){if(s.shopStock?.week!==weekOf(s))s.shopStock={week:weekOf(s),used:{}};s.shopStock.used[r+'_'+k+'_'+id]=true}
+}
+const preferredJobs={blacksmith:['검사','전사','기사','성전사'],general_store:['궁수','정찰자','도적'],alchemy_shop:['성직자','주술사','연금술사'],magic:['마법사','원소술사']}
+const recruitable=(s,a)=>a&&!a.member&&!a.away&&!a.condition&&a.rank<=s.rank+1&&a.ban<=s.day&&a.tired<R.maxFatigue
+function encounters(s){
+ const region=regionIndex(s),week=weekOf(s)
+ if(!s.shopMeet||s.shopMeet.week!==week||s.shopMeet.region!==region)s.shopMeet={week,region,day:0,tavern:[],daily:{},met:{},tavernReady:false}
+ const e=s.shopMeet,queued=new Set(s.queue.map(v=>v.id))
+ const pool=Object.values(s.people).filter(a=>recruitable(s,a)&&!queued.has(a.id))
+ const take=(list,k,lv=0)=>{
+  if(!list.length)return null
+  const weighted=list.map(a=>({a,w:(a.rank>=[0,1,2][region]&&a.rank>=s.rank-2?3:1)*(preferredJobs[k]?.includes(a.job)?3:1)*(k==='tavern'&&lv>=2&&a.rank>=s.rank?2:1)*(k==='tavern'&&lv>=4&&!a.visits?3:1)}))
+  let roll=Math.random()*weighted.reduce((n,x)=>n+x.w,0)
+  const found=weighted.find(x=>(roll-=x.w)<0)?.a||list.at(-1)
+  list.splice(list.indexOf(found),1);return found.id
+ }
+ if(!e.tavernReady){const lv=shopLevel(s,region,'tavern'),count=2+s.rank+Math.floor((lv+1)/2);for(let i=0;i<count&&pool.length;i++)e.tavern.push(take(pool,'tavern',lv));e.tavernReady=true}
+ if(e.day!==s.day){e.day=s.day;e.daily={};e.met={};const list=pool.filter(a=>!e.tavern.includes(a.id));for(const k of Object.keys(shopNames[region]))if(k!=='tavern'&&Math.random()<.35&&list.length)e.daily[k]=[take(list,k)]}
+ return e
+}
+function guests(s,r,k){
+ if(r!==regionIndex(s)||!off(s)||!s.shopMeet||s.shopMeet.region!==r||s.shopMeet.week!==weekOf(s))return []
+ const e=s.shopMeet,ids=k==='tavern'?e.tavern:e.day===s.day?e.daily[k]||[]:[]
+ return ids.map(id=>s.people[id]).filter(a=>recruitable(s,a)&&!s.queue.some(v=>v.id===a.id))
+}
+function meet(s,r,k,id,hire=false){
+ const a=guests(s,r,k).find(a=>a.id===id);check(a,'현재 만날 수 없는 모험가입니다.')
+ const e=s.shopMeet
+ if(hire){check(e.met[id]===s.day,'먼저 말을 걸어 보세요.');modules['people'].contract(s,a,true);e.tavern=e.tavern.filter(x=>x!==id);for(const key of Object.keys(e.daily))e.daily[key]=e.daily[key].filter(x=>x!==id);return}
+ if(e.met[id]!==s.day){e.met[id]=s.day;a.visits++;s.visits[id]=(s.visits[id]||0)+1}
 }
 function deliver(s,notes){
  const waiting=[]
@@ -2390,7 +2428,7 @@ function deliver(s,notes){
 function trade(s,id,buy){
  const i=items[id];check(off(s)&&i,'휴무일에 거래하세요.')
  if(buy){const r=regionIndex(s);return order(s,id,r,shopCategory(i,r))}
- check(['blacksmith','general_store','market_square','alchemy_shop'].includes(s.place),'상점에서 판매하세요.')
+ check(['blacksmith','general_store','market_square','alchemy_shop','magic','jewelry'].includes(s.place),'상점에서 판매하세요.')
  add(s,id,-1);cash(s,sale(i),'판매 · '+i.name)
 }
 const wage=a=>R.wages[a.rank]
@@ -2422,7 +2460,7 @@ function forecast(s){
  for(let d=s.day;d<=end;d++)total+=bills(s,d).filter(x=>x.label!=='왕국 세금').reduce((n,x)=>n+x.amount,0)
  return {next,nextTotal:bills(s,next).reduce((n,x)=>n+x.amount,0),taxDay:Math.ceil(s.day/60)*60,total}
 }
-return {cash,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver}})();
+return {cash,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
 modules['people']=(()=>{
 const { Specialties } = modules['specialties'];
 const { generic } = modules['catalog'];
@@ -3010,10 +3048,11 @@ function visitor(s, id, first = false) {
 }
 function dayQueue(s) {
   s.queue = []
-  if (off(s)) return
+  if (off(s)) {modules['economy'].encounters(s);return}
   const pool = Object.values(s.people).filter(
     (a) =>
       !a.member &&
+      !(s.shopMeet?.week===Math.floor((s.day-1)/5)&&s.shopMeet.region===Math.floor(s.rank/2)&&s.shopMeet.tavern.includes(a.id)) &&
       !a.away &&
       !a.condition &&
       a.rank <= s.rank + 1 &&
@@ -3040,6 +3079,7 @@ function dayQueue(s) {
   }
   if (s.day % 5 === 1) s.queue.push(visitor(s, s.rank >= R.firstAudit ? 'npc9' : 'npc8'))
   else choose()
+  modules['economy'].encounters(s)
 }
 function arrive(s) {
   const v = s.queue[0]
@@ -3260,7 +3300,7 @@ function start() {
     rep: 0,
     wins: 0,
     level: [1,1,0,0,0],
-    shops:{}, orders:[], debts:[], taxable:0,
+    shops:{}, orders:[], debts:[], taxable:0, shopStock:{week:0,used:{}},shopMeet:null,
     people: createPeople(),
     bag: {},
     jobs: [],
@@ -3366,6 +3406,7 @@ function act(s, op, x, y) {
       trade(s, x, op === 'buy')
       break
     case 'invest': {const [r,k]=x.split(':');invest(s,+r,k);break}
+    case 'shopmeet': case 'shophire': {const [r,k]=y.split(':');modules['economy'].meet(s,+r,k,x,op==='shophire');break}
     case 'order': {const [r,k,custom]=y.split(':');order(s,x,+r,k,custom==='1');break}
     case 'expand':
       check(facilities[x]&&s.level[x]<R.facilityMax[s.rank], '길드 승급이 필요합니다.')
@@ -3377,6 +3418,7 @@ function act(s, op, x, y) {
       cash(s, -R.fees[s.rank + 1], '승급 심사비')
       s.rank++
       s.place = 'guild'
+      modules['economy'].encounters(s)
       break
     case 'visit':
       check(off(s) && place(x))
@@ -3535,6 +3577,9 @@ function decode(text) {
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
   check(s.version === 4, '지원하지 않는 저장 버전입니다.')
+  s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
+  if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
+  s.shopMeet ||= null
   const nat = (n) => Number.isSafeInteger(n) && n >= 0
   const c = s.crest
   check(
@@ -3632,6 +3677,9 @@ function decode(text) {
         : clients.some((c) => c.id === v.id && (c.official || quests[v.q.type])),
     )
   }
+  check(nat(s.shopStock.week)&&s.shopStock.used&&Object.entries(s.shopStock.used).every(([k,v])=>/^[0-2]_[a-z0-9_]+$/.test(k)&&v===true))
+  if(s.shopMeet){const e=s.shopMeet;check(nat(e.week)&&nat(e.region)&&e.region<=2&&nat(e.day)&&Array.isArray(e.tavern)&&e.daily&&e.met&&typeof e.tavernReady==='boolean');const ids=[...e.tavern,...Object.values(e.daily).flat()];check(ids.every(id=>profiles[id])&&new Set(ids).size===ids.length&&Object.entries(e.met).every(([id,d])=>profiles[id]&&nat(d)))}
+  modules['economy'].encounters(s)
   return s
 }
 function save(s, slot = 'auto') {
@@ -3773,7 +3821,7 @@ function reception(s, enter = true) {
 function town(s) {
   return `<div class="townscroll">${pic('view', 'panorama')}<h2>✦ ${region(s)} ✦</h2>
     <div class="map">${pic('map')}${places.map((p, i) => `<button data-do="visit ${p.id}" style="left:${p.x}%;top:${p.y}%">${i + 1}</button>`).join('')}</div>
-    <div class="places">${places.map((p, i) => b('<span>' + (i + 1) + '</span>' + p.name, 'visit ' + p.id)).join('')}</div></div>`
+    <div class="places">${places.map((p, i) => b('<span>' + (i + 1) + '</span>' + p.name, 'visit ' + p.id)).join('')}</div>${b('지역 상점 전체 · 투자 및 영입','show regionalshops','wide')}</div>`
 }
 
 return {header,nav,home,desk,reception,town}})();
@@ -4221,13 +4269,25 @@ function management(s, page, id) {
     case 'customshop':{
       const E=modules['economy'],[r,k]=String(id).split(':'),region=+r,custom=page==='customshop'
       if(!E.shopNames[region]?.[k]||region>E.regionIndex(s))return ['상점',note('아직 이용할 수 없습니다.')]
-      const lv=E.shopLevel(s,region,k),remote=region<E.regionIndex(s)
-      return [E.shopNames[region][k],box(row('투자 단계','Lv.'+lv+' / 5')+row('구매 할인',lv*3+'%')+note(['기본 판매','판매 목록 확대','우수 품질 등장','전문 품목 확대','주문 제작 가능','명품 등장'][lv])+(!remote&&lv<5?b('투자 '+signed(-E.shopCost(s,region,k)),'invest '+id,'wide',!off(s)):'')+(lv>=4&&!custom?go('주문 제작','customshop '+id,'wide'):'')+(remote?note('원거리 배송비 5% (최소 5G) · 배송 기간 발생'):'')+(custom?note('주문 제작 3일 이상'):'') )+E.assortment(s,region,k,custom).map(i=>itemLine(i,0,b(signed(-E.shopPrice(s,i,region,k)),'order '+i.id+' '+id+':'+Number(custom),'',!off(s)))).join('')]
+      const lv=E.shopLevel(s,region,k),remote=region<E.regionIndex(s),tavern=k==='tavern'
+      const investButton=!remote&&lv<5?b('투자 '+signed(-E.shopCost(s,region,k)),'invest '+id,'wide',!off(s)||s.gold<E.shopCost(s,region,k)):''
+      const candidates=E.guests(s,region,k)
+      const rosterUI=remote?'':!off(s)?note('휴무일에 모험가를 만날 수 있습니다.'):tavern?heading('금주의 모험가')+(candidates.length?candidates.map(a=>row(face(a),big(a.name,ranks[a.rank]+'등급 · '+a.job),go('말을 건다','shopguest '+id+':'+a.id))).join(''):note('이번 주 만날 수 있는 모험가가 없습니다.')):candidates.length?box(note('상점에 모험가가 있는 것 같다.')+go('말을 걸어본다','shopguest '+id+':'+candidates[0].id,'wide')):''
+      const goods=E.assortment(s,region,k,custom)
+      const goodsUI=list=>list.map(i=>itemLine(i,0,b(!custom&&E.sold(s,i,region,k)?'재고 소진':signed(-E.orderCost(s,i,region,k,custom)),'order '+i.id+' '+id+':'+Number(custom),'',!off(s)||(!custom&&E.sold(s,i,region,k))||s.gold<E.orderCost(s,i,region,k,custom)))).join('')
+      return [E.shopNames[region][k],box(row('투자 단계','Lv.'+lv+' / 5')+(tavern?row('주간 등장 정원',(2+s.rank+Math.floor((lv+1)/2))+'명')+note(['기본 영입','등장 인원 +1','고등급 등장 확률 증가','등장 인원 +2','미발견 모험가 등장 확률 증가','등장 인원 +3'][lv]+' · 다음 주부터 적용'):row('구매 할인',lv*3+'%')+note(['기본 판매','판매 목록 확대','우수 품질 등장','전문 품목 확대','주문 제작 가능','명품 등장'][lv]))+investButton+(!tavern&&lv>=4&&!custom?go('주문 제작','customshop '+id,'wide'):'')+(remote?note('원거리 배송비 5% · 배송 기간 발생'):'')+(custom?note('주문 제작 3~7일 · 기본 가격의 20% 추가'):'') )+(!custom?rosterUI:'')+(tavern?'':custom?goodsUI(goods):((goods.some(i=>E.basic(i,region))?heading('기본 장비 · 상시 판매')+goodsUI(goods.filter(i=>E.basic(i,region))):'')+heading('주간 한정 재고')+(goodsUI(goods.filter(i=>!E.basic(i,region)))||note('현재 한정 상품이 없습니다.'))))]
+    }
+    case 'shopguest':{
+      const E=modules['economy'],[r,k,pid]=String(id).split(':'),a=E.guests(s,+r,k).find(a=>a.id===pid)
+      if(!a)return ['모험가',note('현재 만날 수 없는 모험가입니다.')]
+      const met=s.shopMeet.met[a.id]===s.day
+      const eligible=!violation(a)&&members(s).length<beds(s)&&s.gold>=hireFee(a)
+      return [a.name,box(row(face(a),big(a.name,summary(a)))+row('종족 · 성격',a.race+' · '+a.trait)+row('등록 상태',violation(a)?'확인 필요':'유효')+row('고용금',hireFee(a)+'G')+row('주급',E.wage(a)+'G')+row('특기',a.skills.join(' · ')||'없음')+(!met?b('말을 건다','shopmeet '+a.id+' '+r+':'+k,'wide'):note('“새로운 길드를 찾고 있습니다.”')+b('영입 계약','shophire '+a.id+' '+r+':'+k,'primary wide',!eligible)+(!eligible?note('등록 상태·고용 정원·자금을 확인하세요.') :'')))]
     }
     case 'venue': {
       const p = place(s.place)
-      const E=modules['economy'],region=E.regionIndex(s),key=region===2&&p.id==='general_store'?'market_square':p.id
-      const shop=E.shopNames[region][key]?E.assortment(s,region,key):[]
+      const E=modules['economy'],region=E.regionIndex(s),key=p.id==='market_square'?'general_store':p.id
+      const shop=E.shopNames[region][key]
       const services = {
         carpenter: go('시설 확장', 'facilities', 'primary wide'),
         guard_post: go('수배지 열람', 'news', 'wide'),
@@ -4238,9 +4298,8 @@ function management(s, page, id) {
         p.name,
         `<div class="venue">${pic(p.bg, 'backdrop')}${pic(p.img, 'host')}<span>${p.npc}</span></div>` +
           note('“' + p.line + '”') +
-          (shop.length
-            ? row(tag(s.gold + 'G'), go('물품 판매', 'sell'))+go('상점 투자 · 상품 목록','regionalshop '+region+':'+key,'wide')+go('지역 상점','regionalshops','wide')+
-              shop.map(i=>itemLine(i,0,b(signed(-E.shopPrice(s,i,region,key)),'order '+i.id+' '+region+':'+key+':0'))).join('')
+          (shop
+            ? (key==='tavern'?'':row(tag(s.gold + 'G'), go('물품 판매', 'sell')))+go(key==='tavern'?'금주의 모험가 · 투자':'상점 투자 · 상품 목록 및 모험가','regionalshop '+region+':'+key,'wide')+go('지역 상점','regionalshops','wide')+(key!=='tavern'&&E.guests(s,region,key).length?note('상점에 모험가가 있는 것 같다.')+go('말을 걸어본다','shopguest '+region+':'+key+':'+E.guests(s,region,key)[0].id,'wide'):'')
             : services[p.id] ||
               roster
                 .map((m) =>
