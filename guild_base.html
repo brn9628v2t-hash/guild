@@ -1530,7 +1530,7 @@ const rules = {
   members: ['lyra'],
   stock: { shortsword: 1, leather_armor: 1, small_potion: 2, compass: 1 },
   need: [48,78,130,220,360,610],
-  pay: [60,120,240,480,960,1920],
+  pay: [60,100,150,240,360,550],
   deadline: 4,
   share: 0,
   freeShare: 80,
@@ -2895,7 +2895,7 @@ function generate(s, client, type = pick(quests.map((_, i) => i)), first = false
   const monster=type===0?(first?pick([0,1]):rank*4+Math.floor(Math.random()*4)):null
   const title = monster === null ? quests[type].title : monsters[monster].name + ' 토벌'
   const need = R.need[rank] + (first ? 0 : pick([-2, 0, 2, 4]) + term * 2)
-  const period=[0,1,2.1,3.3,4.5,5.7,6.95,8.2,9.45,10.7,12,13.3,14.6,15.9,17.2,18.5][duration]
+  const period=duration
   const rate=[1.2,1.3,1,.8,1.5,.9,1.3,1.5,.7,1.2][type]
   const base=Math.round(R.pay[rank]*rate*period*recommended*(term===1?1.25:term===2?1.1:1))
   return Specialties.assign({
