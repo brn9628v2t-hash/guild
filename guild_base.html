@@ -1554,7 +1554,14 @@ const rules = {
   staffHire: 200,
   staffWages: [80,80,90,100,110,120],
   staffFit: 80,
-  falseReportLimit: 3, // provisional until the full inspection system is designed
+  illegalChance: [.05,.07,.09,.11,.13,.15],
+  illegalPay: 2,
+  auditRisk: [.1,.25,.5],
+  informantChance: .30,
+  eraseBase: 250,
+  eraseStep: 50,
+  illegalFine: 2,
+  illegalFameLoss: 2,
   prices: [12, 24, 65, 155, 380],
   points: [2, 4, 7, 12, 20],
   minRank: [0, 0, 1, 2, 4],
@@ -2584,7 +2591,7 @@ const upkeep=s=>Math.round(dailyUpkeepUnits(s)/4)
 const operatingCost=s=>R.rent[s.residenceRank??s.rank]+upkeep(s)
 const operatingAccrue=s=>{s.upkeepUnits+=dailyUpkeepUnits(s)}
 const operatingBill=(s,day=s.day,accrued=false)=>(s.legacyRentBilled?0:R.rent[s.residenceRank??s.rank])+Math.round((s.upkeepUnits+dailyUpkeepUnits(s)*Math.max(0,day-s.day+Number(!accrued)))/80)
-const debtLabels=['모험가 주급','직원 주급','길드 운영비','왕국 세금'],debtKeys=['wage','staff','operation','tax']
+const debtLabels=['모험가 주급','직원 주급','길드 운영비','왕국 세금','미납 벌금'],debtKeys=['wage','staff','operation','tax','fine']
 const debtTotal=(s,label)=>s.debts.filter(b=>!label||b.label===label).reduce((n,b)=>n+b.amount,0)
 const operatingAge=s=>Math.max(0,...s.debts.filter(b=>b.label==='길드 운영비'&&b.amount>0).map(b=>s.day-b.day))
 const resetClosure=s=>{if(!debtTotal(s,'길드 운영비')){s.closure={stage:0,deadline:0,notice:0};if(s.pending==='union_notice')s.pending=null}}
@@ -3096,6 +3103,7 @@ function resolve(s, q, force) {
   q.gross = Math.round(q.price * (success ? 1 : fx.recover))
   if(q.auto){q.settled=false;q.net=q.gross-Math.round(q.gross*q.share/100)}
   else settle(s,q)
+  if(q.illegal)modules['illegal'].record(s,q)
   q.injured = []
   for (const a of team) {
     a.away = 0
@@ -3352,10 +3360,14 @@ function dayQueue(s) {
   // The free-adventurer pool may be exhausted late in the game.
   // Preserve the minimum of one non-client visitor without inventing a new quest.
   if(!s.queue.some(v=>!v.q))s.queue.push(visitor(s,s.rank>=R.firstAudit?'npc9':'npc8'))
-  // A rare optional contract, not a separate progression system.
-  if(s.day>1&&s.day%5===3&&Math.random()<.15){
-    const v=s.queue.find(v=>v.q&&!v.q.royal)
-    if(v){v.q.illegal=true;v.q.title='불법 의뢰 · '+v.q.title;v.q.reply='공식 장부에 공개하기 곤란한 의뢰입니다. 맡으시겠습니까?'}
+  // Independent of the weekly newspaper; replaces one existing client.
+  if(s.day>1&&Math.random()<R.illegalChance[s.rank]){
+    let choices=s.queue.filter(v=>v.q&&!v.q.royal)
+    if(!choices.length){
+      const i=s.queue.findIndex(v=>v.q)
+      if(i>=0){s.queue[i]=visitor(s,clients[3].id);choices=[s.queue[i]]}
+    }
+    if(choices.length)modules['illegal'].mark(pick(choices).q)
   }
   if(modules['economy'].staffActive(s)){
     const incoming=s.queue.filter(v=>v.q&&v.q.rank<s.rank&&!v.q.illegal&&!v.q.royal)
@@ -3461,11 +3473,7 @@ function respond(s, action, arg) {
         s.rep = Math.max(0, s.rep - R.reportPenalty)
         if (s.rank >= R.firstAudit) {
           cash(s, -Math.min(s.gold, R.fine), '감찰 · 허위 신고')
-          s.falseReports=(s.falseReports||0)+1
-          if(s.falseReports>=R.falseReportLimit&&s.rank>0){
-            modules['discipline'].demote(s,'반복 허위 신고')
-            s.falseReports=0
-          }
+          // Ordinary false reports carry only their existing fine and reputation penalty.
         }
       }
       break
@@ -3576,6 +3584,8 @@ function trigger(s) {
   if(s.bankrupt||s.pending)return
   modules['economy'].closureNotice(s)
   if(s.pending)return
+  modules['illegal'].advance(s)
+  if(s.pending)return
   const e = [...events]
     .sort((a, b) => b.priority - a.priority)
     .find(
@@ -3603,6 +3613,84 @@ function decide(s, index) {
 }
 
 return {matches,trigger,decide,events}})();
+modules['illegal']=(()=>{
+ const R=modules['rules'].rules
+ const week=s=>Math.floor((s.day-1)/5)
+ const drawWatch=(roll=Math.random)=>{const n=roll();return n<.75?0:n<.95?1:2}
+ function init(s,roll=Math.random){
+   if(!s.illegalState)s.illegalState={week:week(s),watch:drawWatch(roll),uses:0,offer:[],notice:null}
+   else if(s.illegalState.week!==week(s)){s.illegalState.week=week(s);s.illegalState.watch=drawWatch(roll)}
+   return s.illegalState
+ }
+ function mark(q){
+   if(q.illegal)return
+   q.normalBase=q.base;q.illegal=true;q.base*=R.illegalPay;q.price*=R.illegalPay
+   q.title='불법 의뢰 · '+q.title
+   q.reply='공식 장부에 공개하기 곤란한 의뢰입니다. 맡으시겠습니까?'
+ }
+ const pending=s=>s.jobs.filter(q=>q.illegalAudit==='pending')
+ function record(s,q,roll=Math.random){
+   if(q.illegalAudit)return
+   const z=init(s)
+   q.normalBase??=q.base
+   q.illegalAudit='pending';q.auditDue=Math.ceil(s.day/5)*5;q.auditWatch=z.watch
+   if(roll()<R.informantChance)z.offer=pending(s).map(x=>x.id)
+   // Another completion on the same day joins an already offered batch.
+   if(z.offer.length)z.offer=pending(s).map(x=>x.id)
+ }
+ const targets=s=>{const ids=new Set(s.illegalState.offer);return pending(s).filter(q=>ids.has(q.id))}
+ const fee=s=>targets(s).length*(R.eraseBase+s.illegalState.uses*R.eraseStep)
+ function advance(s,roll=Math.random){
+   if(s.pending||s.bankrupt)return
+   const z=init(s)
+   if(z.notice){s.pending='illegal_notice';return}
+   z.offer=z.offer.filter(id=>pending(s).some(q=>q.id===id))
+   if(z.offer.length){s.pending='illegal_informant';return}
+   const E=modules['economy'],ids=[];let fine=0,paid=0,fame=0
+   for(const q of pending(s).filter(q=>q.auditDue<=s.day)){
+     q.auditDay=s.day
+     if(roll()>=R.auditRisk[q.auditWatch]){q.illegalAudit='clear';continue}
+     q.illegalAudit='caught'
+     q.auditFine=q.normalBase*R.illegalFine
+     q.auditFame=Math.min(s.rep,R.rewards[q.rank]*R.illegalFameLoss)
+     const pay=Math.min(s.gold,q.auditFine)
+     if(pay)E.cash(s,-pay,'불법 의뢰 벌금','',q.id)
+     if(pay<q.auditFine)s.debts.push({label:'미납 벌금',actor:'',amount:q.auditFine-pay,day:s.day})
+     s.rep-=q.auditFame
+     ids.push(q.id);fine+=q.auditFine;paid+=pay;fame+=q.auditFame
+   }
+   if(ids.length){z.notice={ids,fine,paid,fame};s.pending='illegal_notice'}
+ }
+ function decide(s,index){
+   const z=s.illegalState
+   if(s.pending==='illegal_informant'){
+     modules['rules'].check(index===0||index===1)
+     if(index===1){
+       const qs=targets(s),cost=fee(s)
+       modules['rules'].check(qs.length&&s.gold>=cost,'골드가 부족합니다.')
+       modules['economy'].cash(s,-cost,'증거 인멸 비용')
+       for(const q of qs){q.illegalAudit='erased';q.auditDay=s.day}
+       z.uses++
+     }
+     z.offer=[]
+   }else if(s.pending==='illegal_notice'){
+     modules['rules'].check(index===0);z.notice=null
+   }else throw Error('감찰 이벤트가 없습니다.')
+   s.pending=null
+   advance(s)
+ }
+ function migrate(s){
+   if(s.illegalState)return
+   init(s)
+   // Existing signed contracts keep their agreed price; past closed cases are not punished retroactively.
+   for(const q of s.jobs.filter(q=>q.illegal)){
+     q.normalBase=q.base
+     if(['완료','실패'].includes(q.status))q.illegalAudit='legacy'
+   }
+   for(const v of s.queue||[])if(v.q?.illegal){v.q.normalBase=v.q.base;v.q.base*=R.illegalPay;v.q.price*=R.illegalPay}
+ }
+ return {init,mark,record,pending,targets,fee,advance,decide,migrate}
+})();
 modules['discipline']=(()=>{
  const R=modules['rules'].rules
  function demote(s,reason){
@@ -3661,7 +3749,7 @@ function start() {
     rep: 0,
     wins: 0,
     staff:false,staffUnits:0,staffFit:R.staffFit,autoReport:[],
-    residenceRank:0,falseReports:0,lastDemotion:null,
+    residenceRank:0,falseReports:0,lastDemotion:null,illegalState:null,
     level: [1,1,0,0],autoRest:'',
     shops:{}, orders:[], debts:[], taxable:0, shopStock:{week:0,used:{}},shopMeet:null,
     people: createPeople(),
@@ -3687,6 +3775,7 @@ function start() {
   cash(s, R.gold, '설립 자금')
   for (const [id, n] of Object.entries(R.stock)) add(s, id, n)
   modules['competition'].init(s)
+  modules['illegal'].init(s)
   dayQueue(s)
   return s
 }
@@ -3716,6 +3805,7 @@ function nextDay(s, day) {
   if(modules['economy'].closeGuild(s)){s.summary={day,notes,returns:[],daily,week,month,annual,settlement};return}
   s.day++
   s.place = 'guild'
+  modules['illegal'].init(s)
   modules['economy'].issueTax(s)
   deliver(s,notes)
   const returns = active(s)
@@ -3733,6 +3823,7 @@ function nextDay(s, day) {
   modules['competition'].update(s)
   dayQueue(s)
   modules['economy'].closureNotice(s)
+  modules['illegal'].advance(s)
 }
 function act(s, op, x, y) {
   check(!s.bankrupt,'폐쇄된 길드입니다.')
@@ -3847,7 +3938,7 @@ function act(s, op, x, y) {
       nextDay(s, +x)
       break
     case 'decide':
-      if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else if(s.pending==='union_notice'){if(+x===1)modules['economy'].payDebt(s,'operation','all');s.closure.notice=0;s.pending=null;trigger(s)}else decide(s,+x)
+      if(['illegal_informant','illegal_notice'].includes(s.pending)){modules['illegal'].decide(s,+x);trigger(s)}else if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else if(s.pending==='union_notice'){if(+x===1)modules['economy'].payDebt(s,'operation','all');s.closure.notice=0;s.pending=null;trigger(s)}else decide(s,+x)
       return
     default:
       throw Error('알 수 없는 조작')
@@ -3998,6 +4089,7 @@ function decode(text) {
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
   check(s.version === 10, '지원하지 않는 저장 버전입니다.')
+  modules['illegal'].migrate(s)
   s.staff??=false;s.autoReport??=[]
   if(s.residenceRank==null){s.residenceRank=s.rank;s.block=0}
   if(s.staffFit==null){s.staffFit=80;for(const q of s.jobs)if(q.auto&&q.status==='배정 대기')q.status='접수 보류'}
@@ -4014,6 +4106,7 @@ function decode(text) {
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
   s.shopMeet ||= null
   const nat = (n) => Number.isSafeInteger(n) && n >= 0
+  const z=s.illegalState;check(z&&nat(z.week)&&nat(z.watch)&&z.watch<=2&&nat(z.uses)&&Array.isArray(z.offer)&&new Set(z.offer).size===z.offer.length&&z.offer.every(id=>s.jobs.some(q=>q.id===id&&q.illegalAudit==='pending'))&&(!z.notice||(Array.isArray(z.notice.ids)&&z.notice.ids.every(id=>s.jobs.some(q=>q.id===id&&q.illegalAudit==='caught'))&&[z.notice.fine,z.notice.paid,z.notice.fame].every(nat)&&z.notice.paid<=z.notice.fine)))
   const c = s.crest
   check(
     typeof s.name === 'string' &&
@@ -4028,13 +4121,13 @@ function decode(text) {
   check(Number.isInteger(s.royalRelation)&&s.royalRelation>=-100&&s.royalRelation<=100&&nat(s.taxUnits)&&(!s.taxNotice||(nat(s.taxNotice.issued)&&nat(s.taxNotice.amount)&&s.taxNotice.due===s.taxNotice.issued+10&&['open','paid','overdue','exempt'].includes(s.taxNotice.status))))
   check(nat(s.taxable)&&s.shops&&Object.entries(s.shops).every(([k,v])=>/^[0-2]_[a-z_]+$/.test(k)&&nat(v)&&v<=5))
   check(Array.isArray(s.orders)&&s.orders.every(o=>items[o.id]&&nat(o.due)))
-  check(Array.isArray(s.debts)&&s.debts.every(o=>nat(o.amount)&&nat(o.day)&&(!o.actor||profiles[o.actor])&&['모험가 주급','직원 주급','길드 운영비','왕국 세금'].includes(o.label)))
+  check(Array.isArray(s.debts)&&s.debts.every(o=>nat(o.amount)&&nat(o.day)&&(!o.actor||profiles[o.actor])&&['모험가 주급','직원 주급','길드 운영비','왕국 세금','미납 벌금'].includes(o.label)))
   s.legacyRentBilled??=false;check(typeof s.legacyRentBilled==='boolean')
   check(Array.isArray(s.facilityOff)&&s.facilityOff.length===4&&s.facilityOff.every(v=>typeof v==='boolean')&&!s.facilityOff[0]&&nat(s.upkeepUnits))
   check(s.closure&&nat(s.closure.stage)&&s.closure.stage<=3&&nat(s.closure.notice)&&s.closure.notice<=s.closure.stage&&nat(s.closure.deadline)&&(s.closure.stage===3?!!s.closure.deadline:!s.closure.deadline))
   check(!s.bankrupt||(['day','rank','wins','losses','hired','gold','assets','debt','operatingDebt'].every(k=>nat(s.bankrupt[k]))&&s.bankrupt.day===s.day&&s.bankrupt.operatingDebt>0&&!s.pending))
   check(s.place === 'guild' || place(s.place))
-  check(!s.pending || (s.pending==='tax_notice'&&s.taxNotice?.status==='open')||(s.pending==='union_notice'&&s.closure.notice>0)||events.some((e)=>e.id===s.pending))
+  check(!s.pending || (s.pending==='tax_notice'&&s.taxNotice?.status==='open')||(s.pending==='union_notice'&&s.closure.notice>0)||(s.pending==='illegal_informant'&&z.offer.length>0)||(s.pending==='illegal_notice'&&!!z.notice)||events.some((e)=>e.id===s.pending))
   for (const map of [s.trust, s.done, s.flags, s.actions, s.visits, s.beasts, s.seen, s.people, s.bag])
     check(
       map &&
@@ -4060,6 +4153,7 @@ function decode(text) {
         nat(q.duration),
     )
     checkQuestSkills(q)
+    if(q.illegal){check(nat(q.normalBase)&&!q.auto);if(q.illegalAudit){check(['pending','clear','caught','erased','legacy'].includes(q.illegalAudit));if(q.illegalAudit!=='legacy')check(nat(q.auditDue)&&nat(q.auditWatch)&&q.auditWatch<=2&&['완료','실패'].includes(q.status));if(q.illegalAudit==='caught')check(nat(q.auditFine)&&nat(q.auditFame))}}
     if(q.lootItems)check(Array.isArray(q.lootItems)&&q.lootItems.every(id=>items[id]?.directSale)&&q.lootItems.filter(id=>!items[id].collectible).length<=2&&q.lootItems.filter(id=>items[id].collectible).length<=1)
     const ids = actors(q)
     check(
@@ -4489,7 +4583,7 @@ function management(s, page, id) {
           note(
             '위반 신고 시 ' +
               R.bounty +
-              'G 포상. 허위 신고 시 명성과 관계가 하락하며 C등급부터 벌금, 반복 위반 시 강등이 적용될 수 있습니다.',
+              'G 포상. 허위 신고 시 명성이 하락하며 C등급부터 벌금이 부과됩니다.',
           ) +
           b('신고 확정', 'respond report', 'wide danger'),
       ]
@@ -4556,6 +4650,7 @@ function management(s, page, id) {
                     (q.lootItems?.length?note('전리품 · '+Object.entries(q.lootItems.reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>items[id].name+' ('+items[id].quality+') ×'+n).join(' · ')):'') +
                     row('파견 당시 성공률', q.chance + '%') +
                     row(brief(q), q.end ? signed(q.net) + ' / 명성 ' + signed(q.fame, '') : '진행 중') +
+                    (q.illegalAudit==='caught'?note('감찰 적발 · 벌금 '+q.auditFine+'G · 명성 -'+q.auditFame):q.illegalAudit==='erased'?note('기록 처리 완료'):q.illegalAudit==='pending'?note('감찰 결과 대기'):'') +
                     (q.extraLoot
                       ? note(
                           '추가 전리품 · ' + items[q.extraLoot].name + (q.extraSold ? ' 자동 판매' : ''),
@@ -4814,7 +4909,7 @@ function panel(s, page, id) {
     roster = members(s)
   switch (page) {
     case 'bankruptcy':{const z=s.bankrupt;if(!z)return ['길드',note('운영 중입니다.')];return ['파산 엔딩',heading('닫힌 길드의 문')+note('쌓여가는 채무와 계속되는 경영난 끝에 길드 연합은 귀 길드의 운영 허가를 취소했습니다. 당신은 길드의 간판을 내리고 마지막으로 문을 닫았습니다.')+box(row('운영 종료일',stamp(z.day))+row('운영 기간',z.day+'일')+row('최종 등급',ranks[z.rank]+'등급')+row('성공 · 실패 의뢰',z.wins+'건 · '+z.losses+'건')+row('영입한 모험가',z.hired+'명')+row('최종 보유 골드',z.gold+'G')+row('현금 및 물품 처분가',z.assets+'G')+row('최종 부채',z.debt+'G')+row('미납 운영비',z.operatingDebt+'G'))+group(go('운영 기록','history'),go('길드 장부','ledger'))+group(b('기록 내보내기','export'),go('저장 관리','settings'))+b('새로운 시작','reset','primary wide')]}
-    case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt)+(!s.bankrupt&&Math.min(n,s.gold)>1?group('<input id="debt_'+E.debtKeys[i]+'" type="number" min="1" max="'+Math.min(n,s.gold)+'" step="1" placeholder="부분 납부액" aria-label="'+label+' 부분 납부액">',b('부분 납부','paydebt '+E.debtKeys[i]+' custom')):''):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 모험가 주급 → 직원 주급 → 운영비 → 세금.')]}
+    case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt)+(!s.bankrupt&&Math.min(n,s.gold)>1?group('<input id="debt_'+E.debtKeys[i]+'" type="number" min="1" max="'+Math.min(n,s.gold)+'" step="1" placeholder="부분 납부액" aria-label="'+label+' 부분 납부액">',b('부분 납부','paydebt '+E.debtKeys[i]+' custom')):''):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 모험가 주급 → 직원 주급 → 운영비 → 세금 → 벌금.')]}
     case 'guild':
       return [
         '길드 관리',
@@ -4976,13 +5071,14 @@ function panel(s, page, id) {
         heading(region(s) + ' 소식') +
           row(pic(m.img, 'portrait'), big(m.name + ' 출현', region(s) + ' 일대에서 목격되었습니다.')) +
           box('지역 소문 · ' + quests[(w + 3) % quests.length].title + ' 문의가 늘고 있습니다.') +
+          (s.illegalState.watch===1?box(heading('각 지역 경비 및 감시 강화')+note('왕국은 이번 주 허가받지 않은 의뢰에 대한 순찰과 기록 확인을 강화한다고 발표했습니다.')):s.illegalState.watch===2?box(heading('왕실 집중 감찰 시행')+note('왕실은 이번 주 각 지역에 감찰관을 파견하여 길드의 의뢰 기록을 집중 조사할 예정입니다.')):'')+
           heading('왕국 포고령') +
           note(
             '등록 기한과 수배 명단을 대조하십시오. ' +
               (s.rank >= R.firstAudit
                 ? '감찰 시행 · 허위 신고 시 최대 ' +
                   R.fine +
-                  'G 벌금 · 반복 위반 시 강등 및 강등 후 '+R.demotionDays+'일 재승급 제한'
+                  'G 벌금'
                 : 'C등급부터 정식 감찰이 시행됩니다.'),
           ) +
           heading('수배자 · 신고 포상 ' + R.bounty + 'G') +
@@ -5015,6 +5111,14 @@ function panel(s, page, id) {
           heading('특별 수집품 도감 '+Object.keys(s.collection).length+' / 18')+modules['items'].collectibles.map(i=>s.collection[i.id]?row(pic(i.id,'icon',i.name),big(i.name,'최초 '+stamp(s.collection[i.id].day)+' · 획득 '+s.collection[i.id].count+'회'),i.price+'G'):row('미발견 수집품',ranks[i.rank]+'등급','?')).join(''),
       ]
     case 'event': {
+      if(s.pending==='illegal_informant'){
+        const I=modules['illegal'],qs=I.targets(s),cost=I.fee(s)
+        return ['수상한 정보상',row(face(clients[3]),big('수상한 정보상','은밀한 제안'))+box(note('최근 위험한 일을 맡으셨더군요. 문제가 될 만한 기록을 처리해 드리지요. 물론 공짜는 아닙니다.')+row('처리 대상',qs.length+'건')+row('요구 금액',cost+'G'))+group(b('제안 거절','decide 0'),b('기록 처리 의뢰','decide 1','primary',s.gold<cost))]
+      }
+      if(s.pending==='illegal_notice'){
+        const n=s.illegalState.notice,who=s.rank>=2?'왕실 감찰관':'경비대'
+        return [who,box(heading('불법 의뢰 적발 통지')+note('허가받지 않은 의뢰를 수행한 사실이 확인되었습니다.')+row('적발 의뢰',n.ids.length+'건')+row('벌금',n.fine+'G')+row('납부액',n.paid+'G')+row('미납 벌금',(n.fine-n.paid)+'G')+row('명성 감소',signed(-n.fame,'')))+b('확인','decide 0','primary wide')]
+      }
       if(s.pending==='union_notice'){const stage=s.closure.notice,n=E.debtTotal(s,'길드 운영비');return ['길드 연합',box(heading(['','운영비 납부 독촉','길드 폐쇄 경고','길드 폐쇄 예고 통보서'][stage])+note(['','귀 길드의 운영비가 연체되었습니다. 미납 운영비를 납부해 주시기 바랍니다.','운영비 미납이 지속될 경우 길드 운영 허가가 취소될 수 있습니다.','최종 납부 기한까지 미납 운영비를 전액 납부하지 않으면 길드 연합은 귀 길드의 운영 허가를 취소합니다.'][stage])+row('길드명',s.name)+row('미납 운영비',n+'G')+row('최장 연체',E.operatingAge(s)+'일')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+group(b('확인','decide 0'),b('납부 '+Math.min(n,s.gold)+'G','decide 1','primary',!s.gold||!n))]}
       if(s.pending==='tax_notice'){const t=s.taxNotice;return ['왕국 전령',row(face(clients[8]),big('왕국 전령','세금 납부 고지'))+note('왕국 길드령에 따라 귀 길드의 이번 분기 세금이 책정되었습니다. 기한 내에 납부해 주시기 바랍니다.')+box(heading('왕국 세금 납부 고지서')+row('길드명',s.name)+row('길드 등급',ranks[s.rank]+'등급')+row('고지일',stamp(t.issued))+row('납부 기한',stamp(t.due))+row('납부할 세금',tag(t.amount+'G')))+group(b('나중에 납부','decide 0'),b('즉시 납부','decide 1','primary',s.gold<t.amount))]}
       const e = events.find((e) => e.id === s.pending)
