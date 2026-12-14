@@ -1599,15 +1599,14 @@ return {herald,equip,generic,mobile}})();
 modules['items']=(()=>{
 const { equip } = modules['catalog'];
 const { rules:R, check } = modules['rules'];
-// Keep original storage keys for existing weapon, body, shield and accessory slots.
+// Keep existing storage keys for weapon, armor and shield slots.
 const slots = {
   머리: '투구',
   무기: '오른손',
   발: '신발',
   몸통: '갑옷',
-  목걸이: '목걸이',
   보조: '왼손',
-  반지: '반지',
+  장신구: '장신구',
 }
 const categories = {
   '손 방어구': '보조',
@@ -1615,8 +1614,8 @@ const categories = {
   '기타 방어구': '몸통',
 
   장신구: '장신구',
-  목걸이: '목걸이',
-  반지: '반지',
+  목걸이: '장신구',
+  반지: '장신구',
   방패: '보조',
   '보조 장비': '보조',
   포션: '소모품',
@@ -1627,15 +1626,9 @@ const items = Object.fromEntries(
       0,
       ['낡은', '일반', '고급', '희귀', '전설'].indexOf(quality === '미지정' ? '일반' : quality),
     )
-    const previous =
+    const slot =
       categories[cat] ||
       (cat.includes('방어구') ? cat.split(' ')[0] : cat.includes('장신구') ? '장신구' : '무기')
-    const slot =
-      previous === '장신구'
-        ? ['bracelet', 'lucky_charm', 'magic_seal'].includes(id)
-          ? '반지'
-          : '목걸이'
-        : previous
     const two =
       slot === '무기' && (/^(two_handed_|greatsword$)|bow$|staff$/.test(id) || cat === '장병기')
     const heal = R.potions[id]
@@ -1730,8 +1723,9 @@ function wear(s, a, id, remove = false) {
 }
 function migrateEquipment(s, a) {
   const eq = {}
-  // Let an item in its original dedicated slot take priority over a merged slot.
-  const entries = Object.entries(a.eq).sort(([a], [b]) => Number(!!slots[b]) - Number(!!slots[a]))
+  // Prefer the current slot, then the legacy necklace slot, when merging.
+  const priority = (slot) => (slots[slot] ? 2 : slot === '목걸이' ? 1 : 0)
+  const entries = Object.entries(a.eq).sort(([first], [second]) => priority(second) - priority(first))
   for (const [, id] of entries) {
     const item = items[id]
     check(item && slots[item.slot])
@@ -2724,9 +2718,8 @@ const empty = {
   무기: 'shortsword',
   발: 'leather_boots',
   몸통: 'leather_armor',
-  목걸이: 'silver_necklace',
   보조: 'wooden_shield',
-  반지: 'silver_ring',
+  장신구: 'silver_necklace',
 }
 const unavailable = (a) => !!(a.away || a.condition || !a.member)
 const status = (a) =>
@@ -2762,8 +2755,8 @@ function member(a) {
  <div class="member-head"><button aria-label="이전 화면" data-do="back">${svg('back')}</button><h2>${a.name}</h2>${seal(a.rank)}</div>
  <div class="equipment-stage">
    <div class="gear-column">${slot('머리')}${slot('무기')}${slot('발')}</div>
-   <div class="gear-center"><div class="member-figure">${pic(a.sd || a.img, a.sd ? 'full' : 'bust', a.name)}</div>${slot('몸통')}</div>
-   <div class="gear-column">${slot('목걸이')}${slot('보조')}${slot('반지')}</div>
+   <div class="gear-center"><div class="member-figure">${pic(a.sd || a.img, a.sd ? 'full' : 'bust', a.name)}</div></div>
+   <div class="gear-column">${slot('몸통')}${slot('보조')}${slot('장신구')}</div>
  </div>
  <div class="member-status ${a.hurt ? 'minus' : ''}">${status(a)}</div>
  <div class="member-facts"><span>${a.job}</span><span>${a.trait}</span><strong>전력 <b>${power(a)}</b></strong></div>
@@ -3140,7 +3133,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 2,
+    version: 3,
     name: '변경의 길드',
     crest: { shape: 'shield', symbol: 'wolf', field: 'blue', ink: 'gold' },
     motion: true,
@@ -3381,6 +3374,11 @@ const migrations = {
     s.version = 2
     return s
   },
+  2(s) {
+    for (const a of Object.values(s.people)) migrateEquipment(s, a)
+    s.version = 3
+    return s
+  },
 }
 const skillKey = (k) => Object.hasOwn(Specialties.data, k)
 function checkQuestSkills(q) {
@@ -3413,7 +3411,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 2, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 3, '지원하지 않는 저장 버전입니다.')
   const nat = (n) => Number.isSafeInteger(n) && n >= 0
   const c = s.crest
   check(
