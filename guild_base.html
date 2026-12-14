@@ -2594,7 +2594,7 @@ function contract(s,a,join,dev=false,quit=false){
  if(join){
   if(!dev){check(eligibleHire(s,a),'등록 상태·등급·고용 정원·재영입 기한·미지급 주급·자금을 확인하세요.');cash(s,-hireFee(a),'영입 계약금',a.id);a.bond=clamp(a.bond+1,-100,100)}
   a.wageUnits=0;a.discontent=0;a.warnDay=0;a.history.push([s.day,'길드 영입'])
-  s.queue=s.queue.filter(v=>v.id!==a.id||v===s.queue[0])
+  s.queue=s.queue.filter(v=>v.id!==a.id||(!dev&&v===s.queue[0]))
  }else{
   const final=Math.round((a.wageUnits||0)/5)
   if(final&&!dev){const paid=Math.min(s.gold,final);if(paid)cash(s,-paid,'모험가 주급',a.id);if(paid<final)s.debts.push({day:s.day,label:'모험가 주급',actor:a.id,amount:final-paid})}
@@ -2625,7 +2625,7 @@ function schedule(s,a,p,repeat=false){
 function autoAssign(s,p,mode){
  check(p===1||p===2)
  const list=members(s).filter(a=>!a.plan).sort((a,b)=>p===2?(mode==='fatigue'?b.tired-a.tired:rules.injuryLevel(b)-rules.injuryLevel(a)||b.tired-a.tired):a.rank-b.rank||a.xp-b.xp)
- for(const a of list)if(canPlan(s,a,p))schedule(s,a,p,true)
+ for(const a of list)if(canPlan(s,a,p))schedule(s,a,p,p===1)
 }
 function restorePlans(s){
  for(const a of members(s))if(a.repeat){if(canPlan(s,a,a.repeat))a.plan=a.repeat;else {a.repeat=0;a.plan=0}}
@@ -2667,9 +2667,10 @@ function activity(s,a){
 }
 function checkDepartures(s,notes){
  for(const a of members(s)){
+  if(a.discontent>=40&&a.discontent<80&&a.lastNotice!==Math.floor((s.day-1)/5)){a.lastNotice=Math.floor((s.day-1)/5);notes.push(a.name+' · '+(a.discontent>=60?'신규 파견 거부':'주급 및 근무 불만'))}
   if(a.discontent<80){a.warnDay=0;continue}
   if(!a.warnDay){a.warnDay=s.day;notes.push(a.name+' · 계약 해지 경고');continue}
-  if(a.discontent>=100&&E.unpaid(s,a.id)>0&&!a.away&&s.day>a.warnDay){contract(s,a,false,false,true);notes.push(a.name+' · 주급 연체로 길드 탈퇴')}
+  if(a.discontent>=100&&E.unpaid(s,a.id)>0&&!a.away&&s.day>=a.warnDay+5){contract(s,a,false,false,true);notes.push(a.name+' · 주급 연체로 길드 탈퇴')}
  }
 }
 function grow(s, a) {
@@ -3429,7 +3430,7 @@ function act(s, op, x, y) {
       {const [p,repeat]=String(y).split(':');schedule(s,a,+p,repeat==='1');break}
     case 'autoplan': modules['people'].autoAssign(s,+x,y);break
     case 'autorestore': s.autoRest=x==='off'?'':x;if(s.autoRest)modules['people'].autoAssign(s,2,s.autoRest);break
-    case 'clearplan': for(const m of Object.values(s.people))if(modules['people'].category(m.plan)===+x){m.plan=0;m.repeat=0}break
+    case 'clearplan': if(+x===2)s.autoRest='';for(const m of Object.values(s.people))if(modules['people'].category(m.plan)===+x){m.plan=0;m.repeat=0}break
     case 'care':
       care(s, a, y === 'inn')
       break
@@ -4187,7 +4188,7 @@ function management(s, page, id) {
       ]
     case 'contract':{
       const E=modules['economy'],fee=Math.round(E.wage(a)/2)
-      return ['계약 관리',box(row(a.name,'무기한 계약')+row('주급',E.wage(a)+'G')+row('다음 지급일',stamp(Math.ceil(s.day/5)*5))+row('누적 주급',Math.round(a.wageUnits/5)+'G')+row('미지급 주급',E.unpaid(s,a.id)+'G')+row('관계도',a.bond)+row('불만도',a.discontent+'/100')+meter(a.discontent,100)+note(a.discontent>=80?'계약 해지 경고':a.discontent>=60?'신규 파견 거부':a.discontent>=40?'불만 표출':'정상 계약'))+group(b('격려금 '+signed(-fee),'bonus '+a.id,'',!!a.away||s.gold<fee),b('계약 종료','release '+a.id,'danger',!!a.away))+note('해고 후 60일 동안 재영입 제한 · 미지급 주급 완납 필요 · 성장 기록 유지')]
+      return ['계약 관리',box(row(a.name,'무기한 계약')+row('주급',E.wage(a)+'G')+row('다음 지급일',stamp(Math.ceil(s.day/5)*5))+row('누적 주급',Math.round(a.wageUnits/5)+'G')+row('미지급 주급',E.unpaid(s,a.id)+'G')+row('관계도',a.bond)+row('불만도',a.discontent+'/100')+meter(a.discontent,100)+note(a.discontent>=80?'계약 해지 경고 · 최소 5일의 대응 기간':a.discontent>=60?'신규 파견 거부':a.discontent>=40?'불만 표출':'정상 계약'))+group(b('격려금 '+signed(-fee),'bonus '+a.id,'',!!a.away||s.gold<fee),b('계약 종료','release '+a.id,'danger',!!a.away))+note('해고 후 60일 동안 재영입 제한 · 미지급 주급 완납 필요 · 성장 기록 유지')]
     }
     case 'assign':
       return [
