@@ -1558,7 +1558,17 @@ const rules = {
   prices: [12, 24, 65, 155, 380],
   points: [2, 4, 7, 12, 20],
   minRank: [0, 0, 1, 2, 4],
-  count: 2,
+  // Total supply is determined by guild rank, never by reputation or staffing.
+  dailyClients: [3,4,5,6,7,8],
+  otherVisitorMax: [2,2,2,3,3,3],
+  missionRankWeights: [
+    [100,0,0,0,0,0],
+    [30,70,0,0,0,0],
+    [15,25,60,0,0,0],
+    [5,15,25,55,0,0],
+    [3,7,15,25,50,0],
+    [2,3,10,15,25,45],
+  ],
   resale: 0.5,
   maxFatigue: 90,
   recovery: 15,
@@ -2897,7 +2907,12 @@ const { cash } = modules['economy'];
 const { size, capacity, add, sale, items } = modules['items'];
 
 function generate(s, client, type = pick(quests.map((_, i) => i)), first = false) {
-  const rank = first ? 0 : Math.max(0, s.rank - pick([0, 0, 0, 1]))
+  let rank=0
+  if(!first){
+    let roll=Math.random()*100
+    rank=R.missionRankWeights[s.rank].findIndex(weight=>(roll-=weight)<0)
+    if(rank<0)rank=s.rank
+  }
   const area = pick(areas[modules['economy'].regionIndex(s)])
   const term = first ? 0 : pick([0, 0, 1, 2])
   const ranges=[
@@ -3310,7 +3325,7 @@ function dayQueue(s) {
       a.tired < R.maxFatigue,
   )
   const choose = (preferred) => {
-    if (!pool.length) return
+    if (!pool.length) return false
     const best = pool.filter((a) => a.rank >= s.rank - 1 && !violation(a))
     const known = best.filter((a) => a.visits)
     const a =
@@ -3320,17 +3335,22 @@ function dayQueue(s) {
       )
     pool.splice(pool.indexOf(a), 1)
     s.queue.push(visitor(s, a.id))
+    return true
   }
-  for (let i = 0; i < R.count + Math.floor(s.rank / 2); i++) {
+  const otherCount=1+Math.floor(Math.random()*R.otherVisitorMax[s.rank])
+  const scheduledOfficial=s.day%5===1||s.royalRelation<=-40&&Math.random()<.2
+  let otherLeft=otherCount-Number(scheduledOfficial)
+  for (let i = 0; i < R.dailyClients[s.rank]; i++) {
     const first = s.day === 1
     const royal=!first&&s.rank>=2&&s.royalRelation>=20&&Math.random()<(s.royalRelation>=80?.15:s.royalRelation>=40?.1:.05)
-    const client=royal?clients[8]:first?clients[i]:pick(clients.slice(0,4+s.rank-(s.rank===5?1:0)))
+    const client=royal?clients[8]:first?clients[i%8]:pick(clients.slice(0,4+s.rank-(s.rank===5?1:0)))
     if(royal){const q=generate(s,client.id,pick([1,6,7,9]));q.title='왕실 의뢰 · '+q.title;q.royal=true;s.queue.push({id:client.id,q})}else s.queue.push(visitor(s,client.id,first&&i===0))
-    choose(first ? ['velmut', 'edwin'][i] : null)
+    if(otherLeft>0&&choose(first ? ['velmut','edwin'][i] : null))otherLeft--
   }
-  if (s.day % 5 === 1) s.queue.push(visitor(s, s.rank >= R.firstAudit ? 'npc9' : 'npc8'))
-  else if(s.royalRelation<=-40&&Math.random()<.2)s.queue.push(visitor(s,'npc9'))
-  else choose()
+  if(scheduledOfficial)s.queue.push(visitor(s,s.day%5===1?(s.rank>=R.firstAudit?'npc9':'npc8'):'npc9'))
+  // The free-adventurer pool may be exhausted late in the game.
+  // Preserve the minimum of one non-client visitor without inventing a new quest.
+  if(!s.queue.some(v=>!v.q))s.queue.push(visitor(s,s.rank>=R.firstAudit?'npc9':'npc8'))
   // A rare optional contract, not a separate progression system.
   if(s.day>1&&s.day%5===3&&Math.random()<.15){
     const v=s.queue.find(v=>v.q&&!v.q.royal)
