@@ -1165,6 +1165,313 @@ button.hero {
     font-size: 12px;
   }
 }
+
+/* Adventurer sheet between the shared header and navigation */
+#profileSheet {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: linear-gradient(112deg, #fbf1d9, #f1dfbc 88%);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: size;
+  padding: 6px 12px 10px;
+}
+.member-card {
+  height: 100%;
+  min-height: 364px;
+  display: grid;
+  grid-template-rows: clamp(38px, 7cqh, 49px) minmax(0, 1fr) clamp(18px, 3.6cqh, 26px) clamp(
+      30px,
+      6.4cqh,
+      46px
+    ) clamp(18px, 4cqh, 28px) clamp(102px, 22cqh, 158px) clamp(36px, 7cqh, 51px);
+  gap: clamp(3px, 0.85cqh, 7px);
+}
+.member-card button {
+  padding: 0;
+  min-height: 0;
+  touch-action: manipulation;
+  min-width: 0;
+}
+.member-head {
+  display: grid;
+  grid-template-columns: 46px 1fr 46px;
+  text-align: center;
+  align-items: center;
+}
+.member-head h2 {
+  font-size: clamp(19px, 3.8cqh, 26px);
+  letter-spacing: 0.04em;
+  color: #4d311a;
+}
+.member-head button {
+  height: 94%;
+  width: 42px;
+}
+.member-head .seal {
+  height: 100%;
+  width: 100%;
+  max-height: clamp(38px, 7cqh, 49px);
+  filter: drop-shadow(0 2px 1px #623f1366);
+}
+.equipment-stage {
+  display: grid;
+  grid-template-columns: 25% 50% 25%;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 37%, #fffaee, #f9e9c6 50%, #ddba84);
+  container-type: size;
+  min-height: 0;
+  border: 1px solid #916030;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px #f5daa6,
+    inset 0 0 0 4px #af7a3c9e,
+    0 2px 3px #65410726;
+  overflow: hidden;
+}
+.gear-column,
+.gear-center {
+  --cell: min(20cqw, 28cqh, 90px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: 0;
+}
+.gear-center {
+  padding: 1cqh 0 2.5cqh;
+  gap: 1cqh;
+}
+.member-figure {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  isolation: isolate;
+}
+.member-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 1px #56362042);
+}
+.member-figure .bust {
+  mask-image: linear-gradient(black 87%, transparent);
+  -webkit-mask-image: linear-gradient(black 87%, transparent);
+}
+.member-figure:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 48%;
+  width: min(73%, 44cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid #a4783566;
+  outline: 1px solid #c8a45f66;
+  outline-offset: 4px;
+  background: #fff7d9a3;
+}
+.member-figure:after {
+  content: '';
+  position: absolute;
+  bottom: 1%;
+  left: 23%;
+  width: 54%;
+  height: 5%;
+  background: #613b1647;
+  filter: blur(3px);
+  border-radius: 50%;
+  z-index: -1;
+}
+.member-card .equip-slot {
+  flex: none;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+  justify-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 3px;
+  line-height: 1.18;
+  border-radius: 8px;
+  background: linear-gradient(#e2c69b, #f5e3bf);
+  box-shadow:
+    inset 0 1px 4px #74441449,
+    0 1px #fff6dc;
+  color: #694924;
+  border: 1px solid #af8752;
+  font-size: clamp(10px, 4.5cqh, 12px);
+}
+.equip-slot img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  opacity: 0.27;
+  filter: sepia(1) grayscale(0.5);
+}
+.member-card .equip-slot.filled {
+  background: linear-gradient(#fffdf4, #fce1ab);
+  border-color: #8d5c1b;
+  color: #563918;
+  box-shadow:
+    inset 0 0 0 2px #e7bf72,
+    0 2px 2px #59381444;
+}
+.equip-slot.filled img {
+  opacity: 1;
+  filter: drop-shadow(0 1px 1px #4328124f);
+}
+.member-card .equip-slot:disabled {
+  opacity: 0.82;
+  filter: none;
+}
+.member-status,
+.skill-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 9px;
+  font-weight: bold;
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.1;
+}
+.member-status:not(.minus) {
+  color: #265240;
+}
+.member-status:before,
+.member-status:after {
+  content: '◆';
+  color: #966327;
+  font-size: 9px;
+}
+.member-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  align-items: center;
+  text-align: center;
+  border-block: 1px solid #bc9256;
+  background: #fff7de9e;
+  font-weight: bold;
+  font-size: 14px;
+}
+.member-facts > * + * {
+  border-left: 1px solid #caad7c;
+}
+.member-facts strong {
+  color: #815114;
+  line-height: 1.2;
+}
+.member-facts b {
+  font-size: clamp(18px, 3.8cqh, 25px);
+  vertical-align: middle;
+  margin-left: 3px;
+}
+.skill-divider {
+  font-size: 16px;
+}
+.skill-divider:before,
+.skill-divider:after {
+  content: '';
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #af7f46);
+  flex: 1;
+}
+.skill-divider:after {
+  transform: scaleX(-1);
+}
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: clamp(5px, 1cqh, 8px);
+}
+.member-card .skill {
+  background: #e6e0d5;
+  border-color: #b9ad9b;
+  color: #6a6257;
+  box-shadow: 0 1px #a79b86;
+  font-size: clamp(13px, 2.5cqh, 16px);
+  position: relative;
+}
+.member-card .known {
+  background: linear-gradient(#316151, #183f36);
+  color: #fff4d6;
+  border-color: #113329;
+  box-shadow:
+    0 2px #0a251c,
+    inset 0 0 0 2px #efc98547;
+}
+.member-card .locked {
+  background: #ede6d7;
+  color: #938879;
+  border-color: #ccc0aa;
+  box-shadow: 0 1px #cabb9e;
+}
+.skill svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 9%;
+  width: 10px;
+  height: 12px;
+}
+.member-actions {
+  display: flex;
+  gap: 8px;
+}
+.member-actions button {
+  flex: 1;
+  font-size: 15px;
+}
+.body .learned {
+  display: block;
+  color: #1e6a44;
+  font-weight: bold;
+  line-height: 1.55;
+  margin: 4px 0;
+}
+@container (max-height:475px) {
+  .member-card {
+    gap: 3px;
+    grid-template-rows: 34px minmax(0, 1fr) 18px 29px 17px 102px 34px;
+  }
+  .member-head .seal {
+    max-height: 34px;
+  }
+  .member-status,
+  .member-facts {
+    font-size: 13px;
+  }
+  .skill-divider,
+  .member-actions button {
+    font-size: 14px;
+  }
+}
+
+.body > .list + .learned {
+  margin: -2px 0 12px;
+  padding: 9px 11px;
+  border: 1px solid #a4b585;
+  background: #edf2d8;
+  border-radius: 6px;
+}
+@container (max-height:420px) {
+  .gear-column,
+  .gear-center {
+    --cell: min(20cqw, 29cqh);
+  }
+  .member-card .equip-slot {
+    width: min(20cqw, 40cqh);
+    padding: 2px;
+  }
+}
 </style>
   </head>
   <body>
@@ -1292,7 +1599,21 @@ return {herald,equip,generic,mobile}})();
 modules['items']=(()=>{
 const { equip } = modules['catalog'];
 const { rules:R, check } = modules['rules'];
+// Keep original storage keys for existing weapon, body, shield and accessory slots.
 const slots = {
+  머리: '투구',
+  무기: '오른손',
+  발: '신발',
+  몸통: '갑옷',
+  목걸이: '목걸이',
+  보조: '왼손',
+  반지: '반지',
+}
+const categories = {
+  '손 방어구': '보조',
+  '하체 방어구': '발',
+  '기타 방어구': '몸통',
+
   장신구: '장신구',
   목걸이: '목걸이',
   반지: '반지',
@@ -1306,13 +1627,23 @@ const items = Object.fromEntries(
       0,
       ['낡은', '일반', '고급', '희귀', '전설'].indexOf(quality === '미지정' ? '일반' : quality),
     )
-    const slot =
-      slots[cat] ||
+    const previous =
+      categories[cat] ||
       (cat.includes('방어구') ? cat.split(' ')[0] : cat.includes('장신구') ? '장신구' : '무기')
+    const slot =
+      previous === '장신구'
+        ? ['bracelet', 'lucky_charm', 'magic_seal'].includes(id)
+          ? '반지'
+          : '목걸이'
+        : previous
+    const two =
+      slot === '무기' && (/^(two_handed_|greatsword$)|bow$|staff$/.test(id) || cat === '장병기')
     const heal = R.potions[id]
     const shop = heal
       ? 'alchemy_shop'
-      : ['무기', '머리', '몸통', '손', '발', '하체', '기타'].includes(slot) || cat === '방패'
+      : ['무기', '머리', '몸통', '손', '발', '하체', '기타'].includes(slot) ||
+          cat === '방패' ||
+          cat === '손 방어구'
         ? 'blacksmith'
         : 'general_store'
     return [
@@ -1322,6 +1653,7 @@ const items = Object.fromEntries(
         name,
         cat,
         slot,
+        two,
         quality: quality === '미지정' ? '일반' : quality,
         img,
         shop,
@@ -1349,243 +1681,228 @@ const capacity = (s) => R.capacity * s.level[0]
 const sale = (i) => Math.floor(i.price * R.resale)
 function add(s, id, n = 1) {
   check(items[id] && (s.bag[id] || 0) + n >= 0, '물품이 없습니다.')
-  check(size(s) + n <= capacity(s), '창고가 가득 찼습니다.')
+  check(n <= 0 || size(s) + n <= capacity(s), '창고가 가득 찼습니다.')
   s.bag[id] = (s.bag[id] || 0) + n
   if (!s.bag[id]) delete s.bag[id]
   s.seen[id] = true
 }
+
+const equipmentPower = (eq) => Object.values(eq).reduce((n, id) => n + items[id].power, 0)
+const blockedHand = (a, slot) => slot === '보조' && !!items[a.eq.무기]?.two
+function changePlan(a, i, remove = false) {
+  const eq = { ...a.eq },
+    returned = []
+  const takeOff = (slot) => {
+    if (eq[slot]) returned.push(eq[slot])
+    delete eq[slot]
+  }
+  takeOff(i.slot)
+  if (!remove) {
+    if (i.two) takeOff('보조')
+    eq[i.slot] = i.id
+  }
+  return { eq, returned, delta: equipmentPower(eq) - equipmentPower(a.eq) }
+}
 function wear(s, a, id, remove = false) {
   const i = items[id]
-  check(a.member && !a.away && i && a.rank >= i.rank, '대기 중인 소속과 착용 등급을 확인하세요.')
-  const old = a.eq[i.slot]
-  if (remove) {
-    check(old === id)
-    add(s, id)
-    delete a.eq[i.slot]
-  } else {
-    check(i.slot !== '소재' && old !== id)
-    if (i.heal) check(a.hurt || a.tired, '이미 건강합니다.')
-    add(s, id, -1)
-    if (i.heal) {
-      a.hurt = Math.max(0, a.hurt - 1)
-      a.tired = Math.max(0, a.tired - i.heal)
-    } else {
-      if (old) add(s, old)
-      a.eq[i.slot] = id
-    }
-  }
-}
-
-return {items,size,capacity,sale,add,wear}})();
-modules['economy']=(()=>{
-const { check, rules:R } = modules['rules'];
-const { add, items, sale } = modules['items'];
-const { off } = modules['calendar'];
-function cash(s, amt, label, actor = '', quest = 0) {
-  check(Number.isSafeInteger(amt) && s.gold + amt >= 0, '골드가 부족합니다.')
-  if (!amt) return
-  s.gold += amt
-  s.ledger.push({ day: s.day, amt, label, actor, quest })
-}
-function totals(s, start, end) {
-  let plus = 0,
-    minus = 0
-  for (const t of s.ledger)
-    if (t.day >= start && t.day <= end) {
-      if (t.amt > 0) plus += t.amt
-      else minus += t.amt
-    }
-  return { plus, minus, net: plus + minus }
-}
-function trade(s, id, buy) {
-  const i = items[id]
   check(
-    off(s) &&
-      i &&
-      s.place &&
-      (buy
-        ? s.place === i.shop && s.rank >= i.rank
-        : ['blacksmith', 'general_store', 'market_square', 'alchemy_shop'].includes(s.place)),
+    a.member && !a.away && !a.condition && i && a.rank >= i.rank,
+    '대기 중인 소속과 착용 등급을 확인하세요.',
   )
-  check(!buy || s.gold >= i.price, '골드가 부족합니다.')
-  add(s, id, buy ? 1 : -1)
-  cash(s, buy ? -i.price : sale(i), (buy ? '구입 · ' : '판매 · ') + i.name)
+  if (i.heal) {
+    check(!remove && (a.hurt || a.tired), '이미 건강합니다.')
+    add(s, id, -1)
+    a.hurt = Math.max(0, a.hurt - 1)
+    a.tired = Math.max(0, a.tired - i.heal)
+    return
+  }
+  check(slots[i.slot] && !blockedHand(a, i.slot), '양손 장비를 먼저 해제하세요.')
+  check(remove ? a.eq[i.slot] === id : a.eq[i.slot] !== id && s.bag[id] > 0)
+  const { eq, returned } = changePlan(a, i, remove)
+  const need = returned.length - Number(!remove)
+  check(need <= 0 || size(s) + need <= capacity(s), '기존 장비를 돌려받을 창고 공간이 필요합니다.')
+  if (!remove) add(s, id, -1)
+  for (const key of returned) {
+    s.bag[key] = (s.bag[key] || 0) + 1
+    s.seen[key] = true
+  }
+  a.eq = eq
 }
-function maintain(s) {
-  const fee = R.upkeep[s.rank]
-  if (s.gold < fee) cash(s, fee - s.gold + R.aid, '협회 긴급 지원')
-  cash(s, -fee, '길드 유지비')
+function migrateEquipment(s, a) {
+  const eq = {}
+  // Let an item in its original dedicated slot take priority over a merged slot.
+  const entries = Object.entries(a.eq).sort(([a], [b]) => Number(!!slots[b]) - Number(!!slots[a]))
+  for (const [, id] of entries) {
+    const item = items[id]
+    check(item && slots[item.slot])
+    if (!eq[item.slot]) eq[item.slot] = id
+    else s.bag[id] = (s.bag[id] || 0) + 1
+  }
+  if (items[eq.무기]?.two && eq.보조) {
+    const id = eq.보조
+    s.bag[id] = (s.bag[id] || 0) + 1
+    delete eq.보조
+  }
+  a.eq = eq
 }
 
-return {cash,totals,trade,maintain}})();
-modules['people']=(()=>{
-const { generic } = modules['catalog'];
-const { rules:R, spec, stats, plans, check, clamp } = modules['rules'];
-const { cash } = modules['economy'];
-const { size, capacity, add, items } = modules['items'];
-const { off } = modules['calendar'];
-const heroes = [
-  ['lyra', '라이라', '인간', '여성', '검사'],
-  ['edwin', '에드윈', '인간', '남성', '성직자'],
-  ['velmut', '벨무트', '다크엘프', '여성', '궁수'],
-  ['regilion', '레길리온', '엘프', '남성', '도적'],
-  ['leon', '레온', '인간', '남성', '성전사'],
-  ['beshike', '베시케', '하프오크', '여성', '주술사'],
-  ['emily', '에밀리', '인간', '여성', '원소술사'],
-  ['valla', '발라', '다크엘프', '여성', '정찰자'],
-  ['dupin', '두핀', '드워프', '남성', '전사', 'dwarf_taller_'],
-  ['malfin', '말핀', '드워프', '여성', '기사', 'dwarf_large_hammer_taller_'],
-  ['elizabeth', '엘리자베스', '인간', '여성', '마법사', 'floating_skull_aligned_'],
-  ['ian', '이안', '인간', '남성', '궁수'],
-  ['miley', '마일리', '수인', '여성', '음유시인', 'aligned_'],
-]
-const names = {
-  남성: '에드릭 고드윈 토비아스 브란 하콘 펠릭스 오스윈 카일 다릭 군터 바르톨 아벨 루퍼트 콘라드 볼프 하랄드 오토 지그 베른 아르노 디터 루카 올리버 필립 로건 리온'.split(
-    ' ',
-  ),
-  여성: '마렌 세릴 이졸데 니나 로웨나 엘사 미라 실바 테아 일바 에다 리제 셀린 마고 레아 유타 클라라 소피 에린 소냐 팔라 제나 마리 라니 루나 레나'.split(
-    ' ',
-  ),
+return {slots,items,size,capacity,sale,add,equipmentPower,blockedHand,changePlan,wear,migrateEquipment}})();
+modules['art']=(()=>{
+const { mobile, herald } = modules['catalog'];
+const { items } = modules['items'];
+const { ranks } = modules['rules'];
+const variants = new Set(mobile)
+const urls = new Map()
+const src = id=>{
+ if(!images[id]&&!urls.has(id))throw Error('unavailable image '+id)
+ if(!urls.has(id)){
+   const bin=atob(images[id])
+   const bytes=new Uint8Array(bin.length)
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
+   delete images[id]; urls.set(id,URL.createObjectURL(new Blob([bytes],{type:'image/webp'})))
+ }
+ return urls.get(id)
 }
-const count = { 남성: 0, 여성: 0 }
-const profiles = Object.fromEntries(
-  [
-    ...heroes.map(([id, name, race, sex, job, variant = '']) => {
-      const p = 'characters/adventurers/' + id + '/'
-      return {
-        id,
-        name,
-        race,
-        sex,
-        job,
-        img: p + 'neutral_' + variant + '20deg_left',
-        sd: p + (id === 'lyra' ? 'fullbody_approved' : 'fullbody'),
-        happy: p + (id === 'elizabeth' ? 'happy_20deg_left_skull' : 'happy_20deg_left'),
+const icons = {
+  bell: 'objects/reception_bell',
+  desk: 'objects/reception_desk',
+  tray: 'objects/document_tray',
+  hall: 'ui/emblems/guild_emblem',
+  gold: 'ui/currency/gold_stack',
+  book: 'documents/ledgers/ledger_closed',
+  paper: 'documents/quests/quest_open_matched',
+  fold: 'documents/quests/quest_folded_matched',
+  greeting: 'backgrounds/guild_reception',
+  map: 'story/korpen/korpen_village_map',
+  view: 'story/korpen/korpen_village_overview',
+  ...Object.fromEntries(ranks.map((r) => [r, 'ui/seals/seal_' + r.toLowerCase()])),
+}
+const rooms = ['storage', 'training_ground', 'lodging'].map((id) => 'story/guild/guild_' + id)
+const art = (id) => icons[id] || items[id]?.img || id
+const pic = (id, cls = '', alt = '', lazy = false) =>
+  id && id !== 'ore'
+    ? `<img class="${cls}" src="${src(art(id))}" alt="${alt}" draggable="false" ${cls === 'wall' ? 'fetchpriority="high"' : ''} ${lazy ? 'loading="lazy"' : ''}>`
+    : `<span class="ore ${cls}" aria-label="철광석">◆</span>`
+function preload(id) {
+  if (!id) return
+  const i = new Image()
+  i.fetchPriority = 'low'
+  i.src = src(art(id))
+}
+const tier = (s) =>
+  herald.tiers[s.rank ? ranks[s.rank].toLowerCase() : s.dirty ? 'e_dirty' : 'e_clean']
+function mask(asset, color, style = '') {
+  const url = 'url(' + src(asset) + ')'
+  return `<i style="background:${herald.palette[color][1]};-webkit-mask-image:${url};mask-image:${url};${style}"></i>`
+}
+function badge(c) {
+  return `<span class="crest">${mask(herald.shapeAssets[c.shape], c.field)}${mask(herald.symbolAssets[c.symbol], c.ink, 'inset:16%')}</span>`
+}
+// Transform the 560px local square into the supplied four screen corners.
+function project([[x, y], [a, b], [c, d], [e, f]]) {
+  const det = (a - c) * (f - d) - (e - c) * (b - d)
+  const u = x - a + c - e,
+    v = y - b + d - f
+  const g = (u * (f - d) - v * (e - c)) / det,
+    h = (v * (a - c) - u * (b - d)) / det
+  return [
+    a - x + g * a,
+    b - y + g * b,
+    0,
+    g / 560,
+    e - x + h * e,
+    f - y + h * f,
+    0,
+    h / 560,
+    0,
+    0,
+    1,
+    0,
+    x * 560,
+    y * 560,
+    0,
+    1,
+  ].join(',')
+}
+function hall(s) {
+  const t = tier(s)
+  return `<div class="scene">${pic(t.background, 'wall')}${t.quad ? '<div id="mount"></div>' : ''}</div>`
+}
+function install(s) {
+  const el = document.querySelector('#mount')
+  if (!el) return
+  const t = tier(s),
+    [x, y, w, h] = t.field
+  const url = 'url(' + src(t.maskImage) + ')'
+  el.innerHTML =
+    pic(t.castShadow, 'shadow') +
+    pic(t.mount) +
+    `<div class="print" style="-webkit-mask-image:${url};mask-image:${url}"><div style="left:${100 * x}%;top:${100 * y}%;width:${100 * w}%;height:${100 * h}%">${badge(s.crest)}</div></div>` +
+    pic(t.texture, 'grain') +
+    pic(t.overlay)
+  el.firstChild.style.transform =
+    'translate(' + t.shadowOffset.map((v, i) => (100 * v) / t.extent[i] + '%').join(',') + ')'
+  const w0 = el.parentElement.offsetWidth,
+    h0 = el.parentElement.offsetHeight
+  el.style.transform =
+    'matrix3d(' + project(t.quad.map(([u, v]) => [(u * w0) / 560, (v * h0) / 560])) + ')'
+}
+if (typeof document !== 'undefined')
+  document.addEventListener(
+    'error',
+    (e) => {
+      const i = e.target
+      if (i.tagName !== 'IMG') return
+      if (i.src.includes('/mobile_release/')) i.src = i.src.replace('/mobile_release/', '/')
+      else {
+        i.removeAttribute('src')
+        i.alt = i.alt || '이미지 준비 중'
+        i.classList.add('missing')
       }
-    }),
-    ...generic.map(([id, job, race, sex, img]) => ({
-      id,
-      name: names[sex][count[sex]++],
-      job,
-      race,
-      sex,
-      img,
-    })),
-  ].map((a) => [a.id, a]),
-)
-function createPeople() {
-  return Object.fromEntries(
-    Object.values(profiles).map((p, i) => {
-      const rank = i < 3 ? 0 : (i * 7) % 6,
-        main = spec[p.job]
-      return [
-        p.id,
-        {
-          ...p,
-          rank,
-          trait: ['성실', '신중', '대담', '낙천'][i % 4],
-          stats: stats.map((_, j) => 5 + rank * 5 + (j === main ? 5 + rank : 0)),
-          eq: {},
-          member: R.members.includes(p.id),
-          share: R.share,
-          visits: 0,
-          bond: 0,
-          wins: 0,
-          xp: 0,
-          tired: 0,
-          hurt: 0,
-          away: 0,
-          plan: 0,
-          history: [],
-          license: i > 12 && i % 9 === 0 ? '만료' : '유효',
-          wanted: i > 12 && i % 13 === 0,
-          ban: 0,
-        },
-      ]
-    }),
+    },
+    true,
   )
-}
-const members = (s) => Object.values(s.people).filter((a) => a.member)
-const beds = (s) => Math.min(R.cap[s.rank], 2 * s.level[2] + s.rank * 2)
-const power = (a) =>
-  a.stats.reduce((n, v) => n + v, 0) + Object.values(a.eq).reduce((n, id) => n + items[id].power, 0)
-const hireFee = (a) => R.hire + a.rank * R.hireStep
-const violation = (a) => a.wanted || a.license !== '유효'
-function contract(s, a, join, dev = false) {
-  check(!a.away && a.member !== join, '파견 중에는 계약을 바꿀 수 없습니다.')
-  if (join) {
-    if (!dev) {
-      check(!violation(a), '등록 상태를 확인하세요.')
-      check(members(s).length < beds(s), '숙소 정원이 찼습니다.')
-      cash(s, -hireFee(a), '영입 계약금', a.id)
-      a.bond++
-    }
-    a.history.push([s.day, '길드 영입'])
-  } else {
-    check(size(s) + Object.keys(a.eq).length <= capacity(s), '장비를 돌려받을 공간이 필요합니다.')
-    for (const id of Object.values(a.eq)) add(s, id)
-    a.eq = {}
-    a.history.push([s.day, '계약 종료'])
-  }
-  a.plan = 0
-  a.member = join
-}
-function schedule(s, a, plan) {
-  check(a.member && !a.away && plans[plan])
-  if (plan === 1) {
-    check(!a.hurt && a.tired < R.maxFatigue, '먼저 쉬거나 치료하세요.')
-    check(s.gold >= R.train, '훈련비가 부족합니다.')
-  }
-  a.plan = plan
-}
-function activity(s, a) {
-  if (a.away) return
-  const plan = a.plan
-  a.plan = 0
-  if (a.member && plan === 1 && s.gold >= R.train && !a.hurt && a.tired < R.maxFatigue) {
-    cash(s, -R.train, '훈련비', a.id)
-    const j = spec[a.job],
-      gain = s.level[1] + 1
-    a.stats[j] += gain
-    a.tired = Math.min(100, a.tired + R.fatigue)
-    a.history.push([s.day, '훈련 · ' + stats[j] + ' +' + gain])
-    return a.name + ' · ' + stats[j] + ' +' + gain
-  }
-  const rest = plan === 2
-  const before = a.tired
-  a.tired = Math.max(0, a.tired - (rest ? R.recovery * 2 + R.bonusRest * s.level[2] : R.recovery))
-  a.hurt = Math.max(0, a.hurt - (rest ? 2 : 1))
-  if (a.member) {
-    if (!plan) a.xp += R.activity
-    let msg =
-      (plan === 1 ? '훈련 취소 · ' : '') +
-      (rest ? '숙소 휴식' : '자유 활동') +
-      ' · 피로 -' +
-      (before - a.tired) +
-      (!plan ? ' / 경험 +' + R.activity : '')
-    a.history.push([s.day, msg])
-    grow(s, a)
-    return a.name + ' · ' + msg
-  }
-}
-function grow(s, a) {
-  while (a.rank < 5 && a.xp >= 60 + a.rank * 30) {
-    a.xp -= 60 + a.rank * 30
-    a.rank++
-    a.stats = a.stats.map((v) => v + R.growth * 2)
-    a.history.push([s.day, '모험가 승급'])
-  }
-}
-function care(s, a, inn = false) {
-  check(a.member && !a.away)
-  if (inn) check(off(s) && s.place === 'inn' && a.tired, '피로가 없습니다.')
-  else check(a.hurt || a.tired, '이미 건강합니다.')
-  cash(s, -(inn ? R.inn : R.heal), inn ? '여관 식사' : '치료비', a.id)
-  a.tired = clamp(a.tired - (inn ? R.meal : 100), 0, 100)
-  if (!inn) a.hurt = 0
-}
 
-return {profiles,createPeople,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care}})();
+return {src,icons,rooms,art,pic,preload,tier,badge,hall,install}})();
+modules['ui']=(()=>{
+const { pic } = modules['art'];
+const { ranks } = modules['rules'];
+const b = (label, cmd, cls = '', disabled = false) =>
+  `<button type="button" data-do="${cmd}" class="${cls}" ${disabled ? 'disabled' : ''}>${label}</button>`
+const go = (label, page, cls = '', disabled = false) => b(label, 'show ' + page, cls, disabled)
+const row = (...cells) =>
+  '<div class="row">' +
+  cells.map((c) => (String(c).startsWith('<') ? c : '<span>' + c + '</span>')).join('') +
+  '</div>'
+const group = (...cells) => '<div class="group">' + cells.join('') + '</div>'
+const note = (t) => '<p class="muted">' + t + '</p>'
+const heading = (t) => '<h3>' + t + '</h3>'
+const box = (t) => '<article>' + t + '</article>'
+const signed = (v, unit = 'G') =>
+  `<strong class="${v >= 0 ? 'plus' : 'minus'}">${v >= 0 ? '+' : ''}${v}${unit}</strong>`
+const seal = (r) => pic(ranks[r], 'seal', ranks[r] + '등급')
+const opt = (id, entries, value) =>
+  `<select id="${id}">${entries.map(([k, v]) => `<option value="${k}" ${k == value ? 'selected' : ''}>${v}</option>`).join('')}</select>`
+const tag = (t) => '<span class="tag">' + t + '</span>'
+const face = (a) => pic(a.img, 'face', a.name, true)
+const big = (title, text) =>
+  '<div class="grow"><b>' + title + '</b><small>' + text + '</small></div>'
+const meter = (v, m) =>
+  `<span class="meter"><i style="width:${Math.min(100, (v / m) * 100)}%"></i></span>`
+const svg = (id) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
+    {
+      settings:
+        '<path d="M10 2h4l.6 2.7 2 .9L19 4.3l2.6 3.5-1.9 2v3.4l2 2-2.5 3.7-2.7-1.1-2 .9L14 22h-4l-.7-3.1-2-.9-2.5 1-2.5-3.6 2-2.3V10l-2-2L5 4.3l2.5 1.3 2-.9z"/><circle cx="12" cy="12" r="3.4"/>',
+      moon: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 3v6m-3-3h6"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+      next: '<path d="m9 5 7 7-7 7"/>',
+      close: '<path d="M5 5l14 14M19 5 5 19"/>',
+      back: '<path d="m15 5-7 7 7 7"/>',
+    }[id]
+  }</svg>`
+
+return {b,go,row,group,note,heading,box,signed,seal,opt,tag,face,big,meter,svg}})();
 modules['world']=(()=>{
 const places = [
   [
@@ -1679,21 +1996,519 @@ const areas = [
   ['성벽 아래', '왕도 외곽', '남문'],
 ]
 const quests = [
-  ['토벌', '해충 퇴치', '농작물을 망치는 무리를 몰아내 주세요.', '검사 전사 궁수 마법사', 0],
-  ['호위', '상단 호위', '상단이 무사히 도착하도록 지켜 주세요.', '기사 검사 성전사', 0],
-  ['운송', '약재 배달', '습기에 약한 약재를 옮겨야 해요.', '전사 정찰자 연금술사', 1],
-  ['채집', '치료용 약초', '잎이 상하지 않게 뿌리째 캐 주세요.', '연금술사 주술사 정찰자', 2],
-  ['탐색', '옛길 답사', '수레가 다닐 샛길을 찾아주세요.', '도적 정찰자 궁수', 1],
-  ['수색', '분실물 회수', '어제 잃어버린 가방을 찾고 있어요.', '도적 음유시인 정찰자', 1],
-  ['구조', '부상자 구조', '다친 일꾼을 안전하게 데려와 주세요.', '성직자 성전사 전사', 2],
-  ['조사', '이상 징후', '밤마다 들리는 소리의 원인을 밝혀 주세요.', '마법사 원소술사 주술사', 2],
-  ['일손 돕기', '수확 지원', '비가 오기 전까지 수확을 거들어 주세요.', '전사 음유시인 성직자', 0],
-  ['경비 및 보호', '야간 경비', '해가 뜰 때까지 창고를 지켜 주세요.', '기사 궁수 원소술사', 0],
-].map(([type, title, line, jobs, stat]) => ({ type, title, line, jobs: jobs.split(' '), stat }))
+  [
+    '토벌',
+    '해충 퇴치',
+    '농작물을 망치는 무리를 몰아내 주세요.',
+    '검사 전사 궁수 마법사',
+    0,
+    '토벌 추적',
+  ],
+  [
+    '호위',
+    '상단 호위',
+    '상단이 무사히 도착하도록 지켜 주세요.',
+    '기사 검사 성전사',
+    0,
+    '호위 정찰 교섭',
+  ],
+  ['운송', '약재 배달', '습기에 약한 약재를 옮겨야 해요.', '전사 정찰자 연금술사', 1, '운반'],
+  [
+    '채집',
+    '치료용 약초',
+    '잎이 상하지 않게 뿌리째 캐 주세요.',
+    '연금술사 주술사 정찰자',
+    2,
+    '채집 생존',
+  ],
+  ['탐색', '옛길 답사', '수레가 다닐 샛길을 찾아주세요.', '도적 정찰자 궁수', 1, '탐사 정찰 생존'],
+  ['수색', '분실물 회수', '어제 잃어버린 가방을 찾고 있어요.', '도적 음유시인 정찰자', 1, '추적 정찰'],
+  [
+    '구조',
+    '부상자 구조',
+    '다친 일꾼을 안전하게 데려와 주세요.',
+    '성직자 성전사 전사',
+    2,
+    '치유 추적 생존',
+  ],
+  [
+    '조사',
+    '이상 징후',
+    '밤마다 들리는 소리의 원인을 밝혀 주세요.',
+    '마법사 원소술사 주술사',
+    2,
+    '탐사 감정 정화',
+  ],
+  [
+    '일손 돕기',
+    '수확 지원',
+    '비가 오기 전까지 수확을 거들어 주세요.',
+    '전사 음유시인 성직자',
+    0,
+    '운반',
+  ],
+  [
+    '경비 및 보호',
+    '야간 경비',
+    '해가 뜰 때까지 창고를 지켜 주세요.',
+    '기사 궁수 원소술사',
+    0,
+    '호위 정찰',
+  ],
+].map(([type, title, line, jobs, stat, skills]) => ({
+  type,
+  title,
+  line,
+  jobs: jobs.split(' '),
+  stat,
+  skills: skills.split(' '),
+}))
 const terms = ['일반', '긴급', '정밀']
 
 return {places,place,clients,monsters,areas,quests,terms}})();
+modules['specialties']=(()=>{
+const { quests } = modules['world'];
+const { check } = modules['rules'];
+// Each row follows JOBS. Multipliers affect learning only. Effect sizes are provisional.
+const Specialties = (() => {
+  const JOBS = ['검사', '궁수', '성직자', '도적', '용병', '마법사', '기사']
+  const speed = { '◎': 1.5, '○': 1, '△': 0.5, '×': 0 }
+  const difficulty = { '◎': '쉬움', '○': '보통', '△': '어려움', '×': '습득 불가' }
+  const config = {
+    xp: [
+      [5, 2],
+      [8, 4],
+      [12, 6],
+      [16, 8],
+      [20, 10],
+      [25, 12],
+    ],
+    gap: [1, 0.75, 0.5, 0.25, 0],
+    success: 1,
+    survived: 0.5,
+    thresholds: [
+      [2, 100],
+      [4, 150],
+      [6, 200],
+      [8, 300],
+      [11, 500],
+    ],
+    start: [
+      [1, 2],
+      [2, 3],
+      [2, 4],
+      [3, 5],
+      [4, 6],
+      [5, 7],
+    ],
+    primary: 4,
+    secondary: 2,
+    ceiling: 7,
+    maxMitigation: 0.5,
+    extraPartner: 0.35,
+  }
+  const rows = [
+    ['토벌', '◎○△○◎○◎', '마물과 적대 세력의 약점을 공략합니다.', {}],
+    ['호위', '◎○△△◎△◎', '호위 대상을 보호해 실패하더라도 보수 일부를 지킵니다.', { recover: 0.1 }],
+    ['정화', '××◎××○×', '저주와 마법 오염으로 인한 부상을 줄입니다.', { injury: 0.2 }],
+    ['정찰', '△◎△◎○○△', '주변을 살피고 기습에 대비합니다.', { injury: 0.1 }],
+    ['추적', '△◎△◎○△△', '흔적을 읽어 실종자와 가축, 도주 대상을 찾습니다.', {}],
+    ['탐사', '○○○◎○◎○', '던전과 폐허의 구조를 파악하고 함정을 피합니다.', { injury: 0.1 }],
+    ['채집', '○◎○○○◎△', '유용한 자원을 찾아 추가 전리품을 얻을 기회를 높입니다.', { loot: 0.15 }],
+    ['감정', '△△○◎△◎△', '가치 있는 물품을 식별해 추가 전리품을 얻을 기회를 높입니다.', { loot: 0.1 }],
+    ['운반', '◎○△○◎△◎', '짐을 안전하게 다루어 운송 중 화물 손실을 줄입니다.', { cargo: 0.1 }],
+    ['치유', '△△◎△△△△', '응급처치와 치료로 일행을 보호합니다.', { injury: 0.25, death: 0.25 }],
+    ['생존', '○◎○◎◎○○', '야외에서 조난과 부상을 줄입니다.', { injury: 0.1, death: 0.3, missing: 0.3 }],
+    ['교섭', '○○◎○○○◎', '분쟁 당사자를 설득하고 평화적인 해결책을 찾습니다.', {}],
+  ]
+  const data = Object.fromEntries(
+    rows.map(([name, levels, description, effects]) => [
+      name,
+      { name, description, effects, levels: Object.fromEntries(JOBS.map((job, j) => [job, levels[j]])) },
+    ]),
+  )
+
+  // Provisional extensions, in the same order as rows. Purification stays exclusive.
+  const careers = {
+    전사: '◎◎×○○○○△◎△◎○',
+    정찰자: '○○×◎◎◎◎○○△◎○',
+    원소술사: '◎△×○△◎○◎△△○○',
+    주술사: '○△×○○○◎○△◎◎○',
+    성전사: '◎◎×△△○△○◎◎○◎',
+    연금술사: '△△×○△◎◎◎○◎○○',
+    음유시인: '△○×○○○○○△○○◎',
+  }
+  for (const [job, matrix] of Object.entries(careers))
+    rows.forEach(([key], i) => {
+      data[key].levels[job] = matrix[i]
+    })
+  const initial = {
+    lyra: ['토벌', '호위'],
+    edwin: ['치유', '정화'],
+    velmut: ['정찰', '추적'],
+    regilion: ['정찰', '탐사', '감정', '추적'],
+    leon: ['호위', '토벌', '치유', '생존', '교섭'],
+    beshike: ['생존', '치유', '채집', '추적', '탐사', '토벌'],
+    emily: ['토벌', '감정'],
+    valla: ['정찰', '추적', '생존'],
+    dupin: ['토벌', '운반', '생존'],
+    malfin: ['호위', '토벌', '운반', '교섭'],
+    elizabeth: ['정화', '탐사', '감정', '토벌', '생존'],
+    ian: ['정찰', '추적', '생존', '채집', '토벌', '호위'],
+    miley: ['교섭', '생존'],
+  }
+  const level = (a, key) => data[key]?.levels[a.job] || '×'
+  function seed(a, random = Math.random) {
+    if (initial[a.id]) return initial[a.id].filter((k) => level(a, k) !== '×')
+    const [min, max] = config.start[a.rank]
+    const count = min + Math.floor(random() * (max - min + 1))
+    // Weighted sampling without replacement.
+    return Object.keys(data)
+      .filter((k) => speed[level(a, k)])
+      .map((k) => [k, random() ** (1 / speed[level(a, k)])])
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, count)
+      .map(([k]) => k)
+  }
+  function initialize(a, random) {
+    a.skills ??= seed(a, random)
+    a.skillXP ??= {}
+    return a
+  }
+
+  function assign(q, keys) {
+    keys ??= q.type === 0 && q.monster === 1 ? ['토벌', '정찰'] : quests[q.type]?.skills || []
+    const [primary, ...extra] = new Set(keys.filter((k) => data[k]))
+    q.primarySkill = primary || null
+    q.supportSkills = extra
+    return q
+  }
+  const keys = (q) => [...new Set([q.primarySkill, ...(q.supportSkills || [])])].filter((k) => data[k])
+  const valid = (q, a) => keys(q).filter((k) => a.skills.includes(k))
+  function effects(q, team) {
+    const active = new Set(team.flatMap((a) => valid(q, a)))
+    const out = { bonus: 0, injury: 0, death: 0, missing: 0, recover: 0, loot: 0 }
+    for (const k of active) {
+      out.bonus += k === q.primarySkill ? config.primary : config.secondary
+      for (const [prop, value] of Object.entries(data[k].effects)) {
+        if (prop === 'cargo') {
+          if (quests[q.type]?.type === '운송') out.recover += value
+        } else out[prop] += value
+      }
+    }
+    out.bonus = Math.min(config.ceiling, out.bonus)
+    for (const k of ['injury', 'death', 'missing']) out[k] = Math.min(out[k], config.maxMitigation)
+    return out
+  }
+  const required = (a) => config.thresholds.find(([max]) => a.skills.length <= max)?.[1] ?? 500
+  function credit(q, a, result, rank = a.rank, rescued = false) {
+    q.skillAwards ??= {}
+    const prior = q.skillAwards[a.id]
+    if (prior && (prior.status !== 'lost' || !rescued)) return []
+    if (a.condition === 'dead' || a.condition === 'lost') {
+      q.skillAwards[a.id] = { status: a.condition, rank: prior?.rank ?? rank }
+      return []
+    }
+    const outcome = !prior && result === '완료' ? config.success : config.survived
+    const gap = config.gap[Math.min(4, Math.max(0, (prior?.rank ?? rank) - q.rank))]
+    const need = required(a),
+      learned = []
+    // Snapshot the threshold before processing any of the skills in this return.
+    for (const k of keys(q)) {
+      const rate = speed[level(a, k)]
+      if (!rate || !gap || a.skills.includes(k)) continue
+      const base = config.xp[q.rank][k === q.primarySkill ? 0 : 1]
+      a.skillXP[k] = (a.skillXP[k] || 0) + base * rate * outcome * gap
+      if (a.skillXP[k] >= need) learned.push(k)
+    }
+    a.skills.push(...learned)
+    q.skillAwards[a.id] = { status: 'credited', learned }
+    return learned
+  }
+  function describe(k) {
+    const f = data[k].effects,
+      bonus = config
+    const parts = ['성공률 · 주요 +' + bonus.primary + '%p / 보조 +' + bonus.secondary + '%p']
+
+    for (const [prop, text] of Object.entries({
+      injury: '부상',
+      death: '사망 판정',
+      missing: '실종 판정',
+    }))
+      if (f[prop])
+        parts.push(
+          (prop === 'injury' ? '실패 시 ' : '위험이 있는 의뢰에서 ') +
+            text +
+            ' 확률 ' +
+            Math.round(100 * f[prop]) +
+            '% 감소',
+        )
+    if (f.cargo || f.recover)
+      parts.push(
+        (f.cargo ? '운송 ' : '') + '실패 시 보수 보전 ' + Math.round(100 * (f.cargo || f.recover)) + '%',
+      )
+    if (f.loot) parts.push('소속 파견 성공 시 추가 전리품 ' + Math.round(f.loot * 100) + '%')
+    return parts
+  }
+  return {
+    data,
+    config,
+    initial,
+    level,
+    difficulty,
+    speed,
+    initialize,
+    seed,
+    assign,
+    valid,
+    keys,
+    effects,
+    required,
+    credit,
+    describe,
+  }
+})()
+
+// Old saves have no seed. Stable per ID so repeated imports of one archive agree.
+function migrateSkills(a) {
+  let n = 5381
+  for (const char of a.id) n = Math.imul(n, 33) ^ char.charCodeAt(0)
+  return Specialties.initialize(a, () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296)
+}
+function settleSkills(s, q, a, rescued = false) {
+  const gained = Specialties.credit(q, a, q.status, a.rank, rescued)
+  for (const key of gained) {
+    const particle = (a.name.charCodeAt(a.name.length - 1) - 44032) % 28 ? '이' : '가'
+    const line = a.name + particle + ' 새로운 특기 [' + key + ']을 습득했습니다.'
+    ;(q.learning ??= []).push(line)
+    a.history.push([s.day, line, 'skill'])
+  }
+}
+function confirmReturn(s, q, a) {
+  check(
+    q.status === '실패' &&
+      q.skillAwards?.[a.id]?.status === 'lost' &&
+      a.condition === 'lost' &&
+      a.missingFrom === q.id,
+  )
+  delete a.condition
+  delete a.missingFrom
+  a.history.push([s.day, q.title + ' · 생환'])
+  settleSkills(s, q, a, true)
+}
+
+return {Specialties,migrateSkills,settleSkills,confirmReturn}})();
+modules['economy']=(()=>{
+const { check, rules:R } = modules['rules'];
+const { add, items, sale } = modules['items'];
+const { off } = modules['calendar'];
+function cash(s, amt, label, actor = '', quest = 0) {
+  check(Number.isSafeInteger(amt) && s.gold + amt >= 0, '골드가 부족합니다.')
+  if (!amt) return
+  s.gold += amt
+  s.ledger.push({ day: s.day, amt, label, actor, quest })
+}
+function totals(s, start, end) {
+  let plus = 0,
+    minus = 0
+  for (const t of s.ledger)
+    if (t.day >= start && t.day <= end) {
+      if (t.amt > 0) plus += t.amt
+      else minus += t.amt
+    }
+  return { plus, minus, net: plus + minus }
+}
+function trade(s, id, buy) {
+  const i = items[id]
+  check(
+    off(s) &&
+      i &&
+      s.place &&
+      (buy
+        ? s.place === i.shop && s.rank >= i.rank
+        : ['blacksmith', 'general_store', 'market_square', 'alchemy_shop'].includes(s.place)),
+  )
+  check(!buy || s.gold >= i.price, '골드가 부족합니다.')
+  add(s, id, buy ? 1 : -1)
+  cash(s, buy ? -i.price : sale(i), (buy ? '구입 · ' : '판매 · ') + i.name)
+}
+function maintain(s) {
+  const fee = R.upkeep[s.rank]
+  if (s.gold < fee) cash(s, fee - s.gold + R.aid, '협회 긴급 지원')
+  cash(s, -fee, '길드 유지비')
+}
+
+return {cash,totals,trade,maintain}})();
+modules['people']=(()=>{
+const { Specialties } = modules['specialties'];
+const { generic } = modules['catalog'];
+const { rules:R, spec, stats, plans, check, clamp } = modules['rules'];
+const { cash } = modules['economy'];
+const { size, capacity, add, equipmentPower } = modules['items'];
+const { off } = modules['calendar'];
+const heroes = [
+  ['lyra', '라이라', '인간', '여성', '검사'],
+  ['edwin', '에드윈', '인간', '남성', '성직자'],
+  ['velmut', '벨무트', '다크엘프', '여성', '궁수'],
+  ['regilion', '레길리온', '엘프', '남성', '도적'],
+  ['leon', '레온', '인간', '남성', '성전사'],
+  ['beshike', '베시케', '하프오크', '여성', '주술사'],
+  ['emily', '에밀리', '인간', '여성', '원소술사'],
+  ['valla', '발라', '다크엘프', '여성', '정찰자'],
+  ['dupin', '두핀', '드워프', '남성', '전사', 'dwarf_taller_'],
+  ['malfin', '말핀', '드워프', '여성', '기사', 'dwarf_large_hammer_taller_'],
+  ['elizabeth', '엘리자베스', '인간', '여성', '마법사', 'floating_skull_aligned_'],
+  ['ian', '이안', '인간', '남성', '궁수'],
+  ['miley', '마일리', '수인', '여성', '음유시인', 'aligned_'],
+]
+const names = {
+  남성: '에드릭 고드윈 토비아스 브란 하콘 펠릭스 오스윈 카일 다릭 군터 바르톨 아벨 루퍼트 콘라드 볼프 하랄드 오토 지그 베른 아르노 디터 루카 올리버 필립 로건 리온'.split(
+    ' ',
+  ),
+  여성: '마렌 세릴 이졸데 니나 로웨나 엘사 미라 실바 테아 일바 에다 리제 셀린 마고 레아 유타 클라라 소피 에린 소냐 팔라 제나 마리 라니 루나 레나'.split(
+    ' ',
+  ),
+}
+const count = { 남성: 0, 여성: 0 }
+const profiles = Object.fromEntries(
+  [
+    ...heroes.map(([id, name, race, sex, job, variant = '']) => {
+      const p = 'characters/adventurers/' + id + '/'
+      return {
+        id,
+        name,
+        race,
+        sex,
+        job,
+        img: p + 'neutral_' + variant + '20deg_left',
+        sd: p + (id === 'lyra' ? 'fullbody_approved' : 'fullbody'),
+        happy: p + (id === 'elizabeth' ? 'happy_20deg_left_skull' : 'happy_20deg_left'),
+      }
+    }),
+    ...generic.map(([id, job, race, sex, img]) => ({
+      id,
+      name: names[sex][count[sex]++],
+      job,
+      race,
+      sex,
+      img,
+    })),
+  ].map((a) => [a.id, a]),
+)
+function createPeople() {
+  return Object.fromEntries(
+    Object.values(profiles).map((p, i) => {
+      const rank = i < 3 ? 0 : (i * 7) % 6,
+        main = spec[p.job]
+      return [
+        p.id,
+        Specialties.initialize({
+          ...p,
+          rank,
+          trait: ['성실', '신중', '대담', '낙천'][i % 4],
+          stats: stats.map((_, j) => 5 + rank * 5 + (j === main ? 5 + rank : 0)),
+          eq: {},
+          member: R.members.includes(p.id),
+          share: R.share,
+          visits: 0,
+          bond: 0,
+          wins: 0,
+          xp: 0,
+          tired: 0,
+          hurt: 0,
+          away: 0,
+          plan: 0,
+          history: [],
+          license: i > 12 && i % 9 === 0 ? '만료' : '유효',
+          wanted: i > 12 && i % 13 === 0,
+          ban: 0,
+        }),
+      ]
+    }),
+  )
+}
+const members = (s) => Object.values(s.people).filter((a) => a.member)
+const beds = (s) => Math.min(R.cap[s.rank], 2 * s.level[2] + s.rank * 2)
+const power = (a) => a.stats.reduce((n, v) => n + v, 0) + equipmentPower(a.eq)
+const hireFee = (a) => R.hire + a.rank * R.hireStep
+const violation = (a) => a.wanted || a.license !== '유효'
+function contract(s, a, join, dev = false) {
+  check(!a.away && !a.condition && a.member !== join, '파견 중에는 계약을 바꿀 수 없습니다.')
+  if (join) {
+    if (!dev) {
+      check(!violation(a), '등록 상태를 확인하세요.')
+      check(members(s).length < beds(s), '숙소 정원이 찼습니다.')
+      cash(s, -hireFee(a), '영입 계약금', a.id)
+      a.bond++
+    }
+    a.history.push([s.day, '길드 영입'])
+  } else {
+    check(size(s) + Object.keys(a.eq).length <= capacity(s), '장비를 돌려받을 공간이 필요합니다.')
+    for (const id of Object.values(a.eq)) add(s, id)
+    a.eq = {}
+    a.history.push([s.day, '계약 종료'])
+  }
+  a.plan = 0
+  a.member = join
+}
+function schedule(s, a, plan) {
+  check(a.member && !a.away && !a.condition && plans[plan])
+  if (plan === 1) {
+    check(!a.hurt && a.tired < R.maxFatigue, '먼저 쉬거나 치료하세요.')
+    check(s.gold >= R.train, '훈련비가 부족합니다.')
+  }
+  a.plan = plan
+}
+function activity(s, a) {
+  if (a.away || a.condition) return
+  const plan = a.plan
+  a.plan = 0
+  if (a.member && plan === 1 && s.gold >= R.train && !a.hurt && a.tired < R.maxFatigue) {
+    cash(s, -R.train, '훈련비', a.id)
+    const j = spec[a.job],
+      gain = s.level[1] + 1
+    a.stats[j] += gain
+    a.tired = Math.min(100, a.tired + R.fatigue)
+    a.history.push([s.day, '훈련 · ' + stats[j] + ' +' + gain])
+    return a.name + ' · ' + stats[j] + ' +' + gain
+  }
+  const rest = plan === 2
+  const before = a.tired
+  a.tired = Math.max(0, a.tired - (rest ? R.recovery * 2 + R.bonusRest * s.level[2] : R.recovery))
+  a.hurt = Math.max(0, a.hurt - (rest ? 2 : 1))
+  if (a.member) {
+    if (!plan) a.xp += R.activity
+    let msg =
+      (plan === 1 ? '훈련 취소 · ' : '') +
+      (rest ? '숙소 휴식' : '자유 활동') +
+      ' · 피로 -' +
+      (before - a.tired) +
+      (!plan ? ' / 경험 +' + R.activity : '')
+    a.history.push([s.day, msg])
+    grow(s, a)
+    return a.name + ' · ' + msg
+  }
+}
+function grow(s, a) {
+  while (a.rank < 5 && a.xp >= 60 + a.rank * 30) {
+    a.xp -= 60 + a.rank * 30
+    a.rank++
+    a.stats = a.stats.map((v) => v + R.growth * 2)
+    a.history.push([s.day, '모험가 승급'])
+  }
+}
+function care(s, a, inn = false) {
+  check(a.member && !a.away && !a.condition)
+  if (inn) check(off(s) && s.place === 'inn' && a.tired, '피로가 없습니다.')
+  else check(a.hurt || a.tired, '이미 건강합니다.')
+  cash(s, -(inn ? R.inn : R.heal), inn ? '여관 식사' : '치료비', a.id)
+  a.tired = clamp(a.tired - (inn ? R.meal : 100), 0, 100)
+  if (!inn) a.hurt = 0
+}
+
+return {profiles,createPeople,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care}})();
 modules['missions']=(()=>{
+const { Specialties, settleSkills } = modules['specialties'];
 const { rules:R, clamp, check, pick } = modules['rules'];
 const { quests, areas, monsters, terms } = modules['world'];
 const { power, violation, grow } = modules['people'];
@@ -1709,7 +2524,7 @@ function generate(s, client, type = pick(quests.map((_, i) => i)), first = false
   const title = monster === null ? quests[type].title : monsters[monster].name + ' 토벌'
   const need = R.need[rank] + (first ? 0 : pick([-2, 0, 2, 4]) + term * 2)
   const base = Math.round(R.pay[rank] * (1 + term * 0.1 + (duration - 1) * 0.18)) + pick([0, 4, 8])
-  return {
+  return Specialties.assign({
     id: ++s.seq,
     client,
     type,
@@ -1726,7 +2541,7 @@ function generate(s, client, type = pick(quests.map((_, i) => i)), first = false
     deadline: s.day + duration + (term === 1 ? 0 : R.deadline),
     tries: 0,
     status: '접수 대기',
-  }
+  })
 }
 const open = (s) => s.jobs.filter((q) => q.status === '배정 대기')
 const active = (s) => s.jobs.filter((q) => q.status === '수행 중')
@@ -1751,26 +2566,38 @@ function haggle(s, q, percent) {
     ? '그럼 ' + price + 'G로 부탁드릴게요.'
     : '그건 좀 부담스럽군요. ' + q.price + 'G로 하면 어떨까요?'
 }
-function chance(q, a) {
-  const def = quests[q.type]
-  const p = (power(a) + a.stats[def.stat] * 0.25) * (def.jobs.includes(a.job) ? 1.2 : 0.9)
-  return clamp(
-    Math.round(35 + (47 * p) / q.need - 5 * Math.max(0, q.rank - a.rank) - a.tired * 0.45 - a.hurt * 15),
-    8,
-    96,
-  )
+
+// Solo keeps the original power, affinity, fatigue, injury and rank terms.
+function chance(q, actor) {
+  const def = quests[q.type],
+    team = [actor].flat()
+  const score = team
+    .map((a) => {
+      const p = (power(a) + a.stats[def.stat] * 0.25) * (def.jobs.includes(a.job) ? 1.2 : 0.9)
+      return (47 * p) / q.need - 5 * Math.max(0, q.rank - a.rank) - a.tired * 0.45 - a.hurt * 15
+    })
+    .sort((a, b) => b - a)
+  const extra = Specialties.config.extraPartner * Math.max(0, score[1] || 0)
+  return clamp(Math.round(35 + score[0] + extra) + Specialties.effects(q, team).bonus, 8, 96)
 }
+const actors = (q) => q.actors || (q.actor ? [q.actor] : [])
 function canSend(s, q, a) {
   return (
     q.status === '배정 대기' &&
     !a.away &&
+    !a.condition &&
     a.tired < R.maxFatigue &&
     q.deadline >= s.day + q.duration &&
     a.rank >= q.rank - 1
   )
 }
-function dispatch(s, q, a, v) {
-  check(canSend(s, q, a), '기한, 등급, 피로와 파견 상태를 확인하세요.')
+function dispatch(s, q, a, v, partner) {
+  const team = partner ? [a, partner] : [a]
+  if (partner) check(a.id !== partner.id && a.member && partner.member)
+  check(
+    team.every((m) => canSend(s, q, m)),
+    '기한, 등급, 피로와 파견 상태를 확인하세요.',
+  )
   if (!a.member) {
     check(v && s.queue[0] === v && v.id === a.id && v.checked, '등록증을 확인하세요.')
     check(!violation(a) || s.rank < R.firstAudit, '왕국 규정에 따라 중개가 제한됩니다.')
@@ -1778,15 +2605,18 @@ function dispatch(s, q, a, v) {
   }
   Object.assign(q, {
     actor: a.id,
+    actors: team.map((m) => m.id),
     member: a.member,
     share: a.member ? a.share : v.share,
     status: '수행 중',
     start: s.day,
     due: s.day + q.duration,
-    chance: chance(q, a),
+    chance: chance(q, team),
   })
-  a.away = q.id
-  a.plan = 0
+  for (const m of team) {
+    m.away = q.id
+    m.plan = 0
+  }
 }
 function cancel(s, q, expired = false) {
   check(q.status === '배정 대기')
@@ -1794,48 +2624,267 @@ function cancel(s, q, expired = false) {
   q.end = s.day
   s.rep = Math.max(0, s.rep - 1)
 }
+
+function loot(s, q, extra = false) {
+  const id = pick(R.loot)
+  if (extra) q.extraLoot = id
+  else q.loot = id
+  if (size(s) < capacity(s)) add(s, id)
+  else {
+    if (extra) q.extraSold = true
+    else q.sold = true
+    s.seen[id] = true
+    cash(s, sale(items[id]), '전리품 자동 판매', '', q.id)
+  }
+}
+function pay(s, q, team, gross) {
+  const share = Math.round((gross * q.share) / 100)
+  q.net = gross - share
+  if (!q.member) return cash(s, q.net, '중개료 · ' + q.title, q.actor, q.id)
+  cash(s, gross, q.title, '', q.id)
+  // Split the existing single reward pool, including any odd gold.
+  team.forEach((m, i) =>
+    cash(
+      s,
+      -(Math.floor(share / team.length) + Number(i < share % team.length)),
+      '성과 보수',
+      m.id,
+      q.id,
+    ),
+  )
+}
 function resolve(s, q, force) {
   check(q.status === '수행 중' && q.due <= s.day)
-  const a = s.people[q.actor]
-  check(a.away === q.id)
+  const team = actors(q).map((id) => s.people[id])
+  check(team.length && team.every((a) => a.away === q.id))
+  const fx = Specialties.effects(q, team)
   const success = force ?? Math.random() * 100 < q.chance
   q.status = success ? '완료' : '실패'
   q.end = s.day
-  q.fame = success ? R.rewards[q.rank] : -Math.min(2, s.rep)
+  q.fame = success ? R.rewards[q.rank] : Math.max(-2, -s.rep) || 0
   s.rep += q.fame
-  a.away = 0
-  a.tired = Math.min(100, a.tired + R.fatigue * q.duration)
-  a.history.push([s.day, q.title + ' · ' + q.status])
+  pay(s, q, team, Math.round(q.price * (success ? 1 : fx.recover)))
   if (success) {
     s.wins++
-    a.wins++
-    a.bond++
     s.trust[q.client] = (s.trust[q.client] || 0) + 1
-    q.net = q.price - Math.round((q.price * q.share) / 100)
     if (q.member) {
-      cash(s, q.price, q.title, '', q.id)
-      cash(s, q.net - q.price, '성과 보수', a.id, q.id)
-    } else cash(s, q.net, '중개료 · ' + q.title, a.id, q.id)
-    a.xp += R.xp + q.rank * 5
-    a.stats[quests[q.type].stat]++
-    grow(s, a)
-    if (q.member) {
-      q.loot = pick(R.loot)
-      if (size(s) < capacity(s)) add(s, q.loot)
-      else {
-        q.sold = true
-        s.seen[q.loot] = true
-        cash(s, sale(items[q.loot]), '전리품 자동 판매', '', q.id)
+      loot(s, q)
+      if (fx.loot && Math.random() < fx.loot) loot(s, q, true)
+    }
+  }
+  q.injured = []
+  for (const a of team) {
+    a.away = 0
+    a.tired = Math.min(100, a.tired + R.fatigue * q.duration)
+    // Existing quests have no fatality or disappearance roll.
+    if (!success) {
+      if (q.deathRisk > 0 && Math.random() < q.deathRisk * (1 - fx.death)) a.condition = 'dead'
+      else if (q.missingRisk > 0 && Math.random() < q.missingRisk * (1 - fx.missing)) {
+        a.condition = 'lost'
+        a.missingFrom = q.id
+      } else if (!fx.injury || Math.random() >= fx.injury) {
+        a.hurt = R.injury
+        q.injured.push(a.id)
       }
     }
-  } else {
-    a.hurt = R.injury
-    q.net = 0
+    const state =
+      a.condition === 'dead'
+        ? ' · 사망'
+        : a.condition === 'lost'
+          ? ' · 실종'
+          : q.injured.includes(a.id)
+            ? ' · 부상'
+            : ''
+    a.history.push([s.day, q.title + ' · ' + q.status + state])
+    settleSkills(s, q, a)
+    if (success) {
+      a.wins++
+      a.bond++
+      a.xp += R.xp + q.rank * 5
+      a.stats[quests[q.type].stat]++
+      grow(s, a)
+    }
   }
   return q
 }
 
-return {generate,open,active,attempts,haggle,chance,canSend,dispatch,cancel,resolve}})();
+return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve}})();
+modules['member']=(()=>{
+const { ranks, stats, plans } = modules['rules'];
+const { stamp } = modules['calendar'];
+const { items, slots, blockedHand, changePlan, equipmentPower, capacity, size } = modules['items'];
+const { pic } = modules['art'];
+const { b, go, row, heading, big, seal, box, meter, note, signed, svg } = modules['ui'];
+const { power } = modules['people'];
+const { Specialties:T } = modules['specialties'];
+const { actors } = modules['missions'];
+
+const empty = {
+  머리: 'iron_helmet',
+  무기: 'shortsword',
+  발: 'leather_boots',
+  몸통: 'leather_armor',
+  목걸이: 'silver_necklace',
+  보조: 'wooden_shield',
+  반지: 'silver_ring',
+}
+const unavailable = (a) => !!(a.away || a.condition || !a.member)
+const status = (a) =>
+  a.condition === 'dead'
+    ? '사망'
+    : a.condition === 'lost'
+      ? '실종'
+      : a.away
+        ? '의뢰 수행 중'
+        : a.hurt
+          ? '부상 · 회복까지 ' + a.hurt + '일'
+          : !a.member
+            ? '자유 모험가'
+            : a.plan
+              ? plans[a.plan] + ' 예정'
+              : '대기 중'
+function slotButton(a, key) {
+  const id = a.eq[key],
+    lock = blockedHand(a, key)
+  const label = lock ? '양손' : slots[key]
+  return `<button class="equip-slot ${id ? 'filled' : ''}" data-do="show slot ${a.id}:${key}" aria-label="${slots[key]} · ${lock ? '양손 사용 중' : id ? items[id].name : '미장착'}" ${unavailable(a) || lock ? 'disabled' : ''}>${pic(items[id || empty[key]].img)}<span>${label}</span></button>`
+}
+function skillButton(a, k) {
+  const state = a.skills.includes(k) ? 'known' : T.level(a, k) === '×' ? 'locked' : 'learning'
+  const label = { known: '습득 완료', locked: '습득 불가', learning: '미습득' }[state]
+  const icon =
+    '<svg viewBox="0 0 14 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 8V5a4 4 0 0 1 8 0v3"/><rect y="7" width="14" height="9" rx="2" fill="currentColor"/></svg>'
+  return `<button class="skill ${state}" data-do="show skill ${a.id}:${k}" aria-label="${k} · ${label}">${state === 'locked' ? icon : ''}${k}</button>`
+}
+function member(a) {
+  const slot = (key) => slotButton(a, key)
+  return `<div class="member-card">
+ <div class="member-head"><button aria-label="이전 화면" data-do="back">${svg('back')}</button><h2>${a.name}</h2>${seal(a.rank)}</div>
+ <div class="equipment-stage">
+   <div class="gear-column">${slot('머리')}${slot('무기')}${slot('발')}</div>
+   <div class="gear-center"><div class="member-figure">${pic(a.sd || a.img, a.sd ? 'full' : 'bust', a.name)}</div>${slot('몸통')}</div>
+   <div class="gear-column">${slot('목걸이')}${slot('보조')}${slot('반지')}</div>
+ </div>
+ <div class="member-status ${a.hurt ? 'minus' : ''}">${status(a)}</div>
+ <div class="member-facts"><span>${a.job}</span><span>${a.trait}</span><strong>전력 <b>${power(a)}</b></strong></div>
+ <h3 class="skill-divider">특기</h3>
+ <div class="skill-grid">${Object.keys(T.data)
+   .map((k) => skillButton(a, k))
+   .join('')}</div>
+ <div class="member-actions">${a.member ? go('일정 · 파견', 'activity ' + a.id) : ''}${go('상세 정보', 'info ' + a.id, 'primary')}</div>
+ </div>`
+}
+function skillPanel(a, k) {
+  const t = T.data[k],
+    level = T.level(a, k),
+    xp = a.skillXP[k] || 0,
+    target = T.required(a)
+  const state = a.skills.includes(k)
+    ? '<strong class="plus">습득 완료</strong>'
+    : level === '×'
+      ? box('습득 불가 · ' + a.job + ' 직업은 배울 수 없습니다. 정화는 성직자와 마법사만 습득합니다.')
+      : row('습득 난이도', T.difficulty[level]) +
+        row('경험치 획득', T.speed[level] * 100 + '%') +
+        row('미습득', Math.floor(xp) + ' / ' + target) +
+        meter(xp, target)
+  return [k, '<p>' + t.description + '</p>' + box(T.describe(k).join('<br>')) + state]
+}
+function slotPanel(s, a, slot) {
+  const current = a.eq[slot]
+  function option(i, remove = false) {
+    const { delta, returned } = changePlan(a, i, remove)
+    const limit = a.rank < i.rank
+    const full = returned.length - Number(!remove) > 0 && size(s) >= capacity(s)
+    const hint =
+      (i.two ? '양손 사용' + (a.eq.보조 ? ' · 왼손 해제' : '') + '<br>' : '') +
+      (full ? '창고 공간 부족<br>' : '')
+    return row(
+      pic(i.img, 'icon', i.name, true),
+      big(
+        i.name,
+        hint + '전력 ' + power(a) + ' → ' + (power(a) + delta) + ' (' + signed(delta, '') + ')',
+      ),
+      b(
+        remove ? '해제' : limit ? ranks[i.rank] + '급↑' : current ? '교체' : '장착',
+        (remove ? 'remove ' : 'wear ') + a.id + ' ' + i.id,
+        remove ? '' : 'primary',
+        unavailable(a) || (!remove && limit) || full,
+      ),
+    )
+  }
+  const list = Object.keys(s.bag)
+    .map((id) => items[id])
+    .filter((i) => i.slot === slot && i.id !== current)
+    .sort((a, b) => a.rank - b.rank)
+  return [
+    slots[slot],
+    heading('현재 장비') +
+      (current ? box(option(items[current], true)) : note('미장착 · 전력 ' + power(a))) +
+      heading('창고 장비') +
+      (list.map((i) => option(i)).join('') || note('이 칸에 장착할 장비가 없습니다.')),
+  ]
+}
+const learning = (q) =>
+  (q.learning || []).map((line) => '<small class="learned">' + line + '</small>').join('')
+function memberInfo(s, a) {
+  const completed = s.jobs.filter(
+    (q) => q.end && actors(q).includes(a.id) && ['완료', '실패'].includes(q.status),
+  )
+  const total = completed.length,
+    failed = completed.filter((q) => q.status === '실패').length
+  const tracked = completed.filter((q) => q.injured)
+  const injuries = tracked.filter((q) => q.injured.includes(a.id)).length
+  const xp = 60 + 30 * a.rank
+  const history = a.history
+    .slice()
+    .reverse()
+    .map(
+      ([day, line, type]) =>
+        '<p class="' +
+        (type === 'skill' ? 'learned' : 'muted') +
+        '">' +
+        stamp(day) +
+        ' · ' +
+        line +
+        '</p>',
+    )
+    .join('')
+  return [
+    a.name + ' · 상세 정보',
+    heading('기본 능력치') +
+      box(
+        row(...stats.map((k, i) => k + ' ' + a.stats[i])) +
+          row('장비 전력', signed(equipmentPower(a.eq), '')) +
+          row('피로 ' + a.tired + ' / 100', '부상 ' + a.hurt + '일'),
+      ) +
+      heading('성장') +
+      row(ranks[a.rank] + '등급', a.rank === 5 ? '최고 등급 도달' : '일반 경험치 ' + a.xp + ' / ' + xp) +
+      (a.rank === 5 ? '' : meter(a.xp, xp) + note('다음 등급까지 ' + (xp - a.xp) + ' 경험치')) +
+      heading('활동 기록') +
+      row('총 수행 의뢰', total + '건') +
+      row('성공 ' + a.wins + '건', '실패 ' + failed + '건') +
+      row('성공률', total ? (((total - failed) * 100) / total).toFixed(1) + '%' : '—') +
+      row(
+        '부상',
+        tracked.length
+          ? injuries + '회' + (tracked.length < total ? ' (기록된 ' + tracked.length + '건)' : '')
+          : '기록 없음',
+      ) +
+      heading('계약과 관계') +
+      row(a.member ? s.name : '자유 모험가', '관계 ' + a.bond) +
+      (a.member
+        ? row('성공 보수', a.share + '%') + go('계약 관리', 'contract ' + a.id, 'wide')
+        : row('방문', a.visits + '회')) +
+      heading('개인 정보') +
+      row(a.race + ' · ' + a.sex, a.job + ' · ' + a.trait) +
+      (a.goal ? note(a.goal) : '') +
+      (a.story ? note(a.story) : '') +
+      heading('활동 이력') +
+      (history || note('아직 활동 기록이 없습니다.')),
+  ]
+}
+
+return {status,member,skillPanel,slotPanel,learning,memberInfo}})();
 modules['visitors']=(()=>{
 const { rules:R, pick, check } = modules['rules'];
 const { clients } = modules['world'];
@@ -1853,7 +2902,13 @@ function dayQueue(s) {
   s.queue = []
   if (off(s)) return
   const pool = Object.values(s.people).filter(
-    (a) => !a.member && !a.away && a.rank <= s.rank + 1 && a.ban <= s.day && a.tired < R.maxFatigue,
+    (a) =>
+      !a.member &&
+      !a.away &&
+      !a.condition &&
+      a.rank <= s.rank + 1 &&
+      a.ban <= s.day &&
+      a.tired < R.maxFatigue,
   )
   const choose = (preferred) => {
     if (!pool.length) return
@@ -2085,7 +3140,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 1,
+    version: 2,
     name: '변경의 길드',
     crest: { shape: 'shield', symbol: 'wolf', field: 'blue', ink: 'gold' },
     motion: true,
@@ -2161,10 +3216,12 @@ function act(s, op, x, y) {
     case 'respond':
       result = respond(s, x, y)
       break
-    case 'dispatch':
-      check(s.people[y]?.member)
-      dispatch(s, q, s.people[y])
+    case 'dispatch': {
+      const ids = y.split(',')
+      check(ids.length <= 2 && ids.every((id) => s.people[id]?.member))
+      dispatch(s, q, s.people[ids[0]], null, s.people[ids[1]])
       break
+    }
     case 'cancel':
       cancel(s, q)
       break
@@ -2178,12 +3235,12 @@ function act(s, op, x, y) {
       contract(s, a, false)
       break
     case 'bonus':
-      check(a.member && !a.away)
+      check(a.member && !a.away && !a.condition)
       cash(s, -R.bonus, '격려금', a.id)
       a.bond++
       break
     case 'talk':
-      check(off(s) && a.member && !a.away && a.talk !== s.day)
+      check(off(s) && a.member && !a.away && !a.condition && a.talk !== s.day)
       a.talk = s.day
       a.bond++
       break
@@ -2299,7 +3356,9 @@ function debug(s, key, value, arg) {
 
 return {start,expansion,ready,nextDay,act,debug}})();
 modules['save']=(()=>{
-const { items } = modules['items'];
+const { Specialties, migrateSkills } = modules['specialties'];
+const { actors } = modules['missions'];
+const { items, migrateEquipment, slots } = modules['items'];
 const { profiles } = modules['people'];
 const { clients, quests, place } = modules['world'];
 const { herald } = modules['catalog'];
@@ -2309,7 +3368,30 @@ const prefix =
   'frontier-play-v1' +
   (typeof location !== 'undefined' && new URLSearchParams(location.search).has('dev') ? '-dev' : '') +
   '.'
-const migrations = {} // version -> pure function returning next version
+const migrations = {
+  1(s) {
+    for (const a of Object.values(s.people)) {
+      const profile = profiles[a.id]
+      check(profile)
+      a.job = profile.job
+      migrateSkills(a)
+      migrateEquipment(s, a)
+    }
+    for (const q of [...s.jobs, ...s.queue.map((v) => v.q).filter(Boolean)]) Specialties.assign(q)
+    s.version = 2
+    return s
+  },
+}
+const skillKey = (k) => Object.hasOwn(Specialties.data, k)
+function checkQuestSkills(q) {
+  check(skillKey(q.primarySkill) && Array.isArray(q.supportSkills) && q.supportSkills.every(skillKey))
+  check(new Set([q.primarySkill, ...q.supportSkills]).size === 1 + q.supportSkills.length)
+  if (q.learning) check(Array.isArray(q.learning) && q.learning.every((v) => typeof v === 'string'))
+  if (q.skillAwards)
+    for (const [id, award] of Object.entries(q.skillAwards)) {
+      check(actors(q).includes(id) && ['lost', 'dead', 'credited'].includes(award.status))
+    }
+}
 function checksum(text) {
   let hash = 2166136261
   for (let j = 0; j < text.length; j++) hash = Math.imul(hash ^ text.charCodeAt(j), 16777619)
@@ -2331,7 +3413,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 1, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 2, '지원하지 않는 저장 버전입니다.')
   const nat = (n) => Number.isSafeInteger(n) && n >= 0
   const c = s.crest
   check(
@@ -2368,8 +3450,17 @@ function decode(text) {
         nat(q.price) &&
         nat(q.duration),
     )
-    check(!q.actor || profiles[q.actor])
-    if (q.status === '수행 중') check(s.people[q.actor].away === q.id && q.due > s.day)
+    checkQuestSkills(q)
+    const ids = actors(q)
+    check(
+      Array.isArray(ids) &&
+        ids.length <= 2 &&
+        new Set(ids).size === ids.length &&
+        ids.every((id) => profiles[id]),
+    )
+    if (q.actor) check(ids[0] === q.actor)
+    if (q.status === '수행 중')
+      check(q.actor && ids.every((id) => s.people[id].away === q.id) && q.due > s.day)
   }
   if (s.summary) {
     const t = s.summary
@@ -2393,15 +3484,30 @@ function decode(text) {
         ranks[a.rank],
     )
     Object.assign(a, p)
-    if (a.away) check(s.jobs.some((q) => q.actor === id && q.id === a.away && q.status === '수행 중'))
-    for (const [slot, item] of Object.entries(a.eq)) check(items[item]?.slot === slot)
+    check(
+      Array.isArray(a.skills) &&
+        a.skills.length === new Set(a.skills).size &&
+        a.skills.every((k) => skillKey(k) && Specialties.level(a, k) !== '×'),
+    )
+    check(
+      a.skillXP &&
+        Object.getPrototypeOf(a.skillXP) === Object.prototype &&
+        Object.entries(a.skillXP).every(([k, v]) => skillKey(k) && Number.isFinite(v) && v >= 0),
+    )
+    check(!a.condition || ['dead', 'lost'].includes(a.condition))
+    check(!items[a.eq.무기]?.two || !a.eq.보조)
+    if (a.away)
+      check(s.jobs.some((q) => actors(q).includes(id) && q.id === a.away && q.status === '수행 중'))
+    for (const [slot, item] of Object.entries(a.eq)) check(slots[slot] && items[item]?.slot === slot)
   }
-  for (const v of s.queue)
+  for (const v of s.queue) {
+    if (v.q) checkQuestSkills(v.q)
     check(
       s.people[v.id]
         ? !s.people[v.id].away && !s.people[v.id].member
         : clients.some((c) => c.id === v.id && (c.official || quests[v.q.type])),
     )
+  }
   return s
 }
 function save(s, slot = 'auto') {
@@ -2427,162 +3533,6 @@ function reset() {
 }
 
 return {encode,decode,save,load,reset}})();
-modules['art']=(()=>{
-const { mobile, herald } = modules['catalog'];
-const { items } = modules['items'];
-const { ranks } = modules['rules'];
-const variants = new Set(mobile)
-const urls = new Map()
-const src = id=>{
- if(!images[id]&&!urls.has(id))throw Error('unavailable image '+id)
- if(!urls.has(id)){
-   const bin=atob(images[id])
-   const bytes=new Uint8Array(bin.length)
-   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)
-   delete images[id]; urls.set(id,URL.createObjectURL(new Blob([bytes],{type:'image/webp'})))
- }
- return urls.get(id)
-}
-const icons = {
-  bell: 'objects/reception_bell',
-  desk: 'objects/reception_desk',
-  tray: 'objects/document_tray',
-  hall: 'ui/emblems/guild_emblem',
-  gold: 'ui/currency/gold_stack',
-  book: 'documents/ledgers/ledger_closed',
-  paper: 'documents/quests/quest_open_matched',
-  fold: 'documents/quests/quest_folded_matched',
-  greeting: 'backgrounds/guild_reception',
-  map: 'story/korpen/korpen_village_map',
-  view: 'story/korpen/korpen_village_overview',
-  ...Object.fromEntries(ranks.map((r) => [r, 'ui/seals/seal_' + r.toLowerCase()])),
-}
-const rooms = ['storage', 'training_ground', 'lodging'].map((id) => 'story/guild/guild_' + id)
-const art = (id) => icons[id] || items[id]?.img || id
-const pic = (id, cls = '', alt = '', lazy = false) =>
-  id && id !== 'ore'
-    ? `<img class="${cls}" src="${src(art(id))}" alt="${alt}" draggable="false" ${cls === 'wall' ? 'fetchpriority="high"' : ''} ${lazy ? 'loading="lazy"' : ''}>`
-    : `<span class="ore ${cls}" aria-label="철광석">◆</span>`
-function preload(id) {
-  if (!id) return
-  const i = new Image()
-  i.fetchPriority = 'low'
-  i.src = src(art(id))
-}
-const tier = (s) =>
-  herald.tiers[s.rank ? ranks[s.rank].toLowerCase() : s.dirty ? 'e_dirty' : 'e_clean']
-function mask(asset, color, style = '') {
-  const url = 'url(' + src(asset) + ')'
-  return `<i style="background:${herald.palette[color][1]};-webkit-mask-image:${url};mask-image:${url};${style}"></i>`
-}
-function badge(c) {
-  return `<span class="crest">${mask(herald.shapeAssets[c.shape], c.field)}${mask(herald.symbolAssets[c.symbol], c.ink, 'inset:16%')}</span>`
-}
-// Transform the 560px local square into the supplied four screen corners.
-function project([[x, y], [a, b], [c, d], [e, f]]) {
-  const det = (a - c) * (f - d) - (e - c) * (b - d)
-  const u = x - a + c - e,
-    v = y - b + d - f
-  const g = (u * (f - d) - v * (e - c)) / det,
-    h = (v * (a - c) - u * (b - d)) / det
-  return [
-    a - x + g * a,
-    b - y + g * b,
-    0,
-    g / 560,
-    e - x + h * e,
-    f - y + h * f,
-    0,
-    h / 560,
-    0,
-    0,
-    1,
-    0,
-    x * 560,
-    y * 560,
-    0,
-    1,
-  ].join(',')
-}
-function hall(s) {
-  const t = tier(s)
-  return `<div class="scene">${pic(t.background, 'wall')}${t.quad ? '<div id="mount"></div>' : ''}</div>`
-}
-function install(s) {
-  const el = document.querySelector('#mount')
-  if (!el) return
-  const t = tier(s),
-    [x, y, w, h] = t.field
-  const url = 'url(' + src(t.maskImage) + ')'
-  el.innerHTML =
-    pic(t.castShadow, 'shadow') +
-    pic(t.mount) +
-    `<div class="print" style="-webkit-mask-image:${url};mask-image:${url}"><div style="left:${100 * x}%;top:${100 * y}%;width:${100 * w}%;height:${100 * h}%">${badge(s.crest)}</div></div>` +
-    pic(t.texture, 'grain') +
-    pic(t.overlay)
-  el.firstChild.style.transform =
-    'translate(' + t.shadowOffset.map((v, i) => (100 * v) / t.extent[i] + '%').join(',') + ')'
-  const w0 = el.parentElement.offsetWidth,
-    h0 = el.parentElement.offsetHeight
-  el.style.transform =
-    'matrix3d(' + project(t.quad.map(([u, v]) => [(u * w0) / 560, (v * h0) / 560])) + ')'
-}
-if (typeof document !== 'undefined')
-  document.addEventListener(
-    'error',
-    (e) => {
-      const i = e.target
-      if (i.tagName !== 'IMG') return
-      if (i.src.includes('/mobile_release/')) i.src = i.src.replace('/mobile_release/', '/')
-      else {
-        i.removeAttribute('src')
-        i.alt = i.alt || '이미지 준비 중'
-        i.classList.add('missing')
-      }
-    },
-    true,
-  )
-
-return {src,icons,rooms,art,pic,preload,tier,badge,hall,install}})();
-modules['ui']=(()=>{
-const { pic } = modules['art'];
-const { ranks } = modules['rules'];
-const b = (label, cmd, cls = '', disabled = false) =>
-  `<button type="button" data-do="${cmd}" class="${cls}" ${disabled ? 'disabled' : ''}>${label}</button>`
-const go = (label, page, cls = '', disabled = false) => b(label, 'show ' + page, cls, disabled)
-const row = (...cells) =>
-  '<div class="row">' +
-  cells.map((c) => (String(c).startsWith('<') ? c : '<span>' + c + '</span>')).join('') +
-  '</div>'
-const group = (...cells) => '<div class="group">' + cells.join('') + '</div>'
-const note = (t) => '<p class="muted">' + t + '</p>'
-const heading = (t) => '<h3>' + t + '</h3>'
-const box = (t) => '<article>' + t + '</article>'
-const signed = (v, unit = 'G') =>
-  `<strong class="${v >= 0 ? 'plus' : 'minus'}">${v >= 0 ? '+' : ''}${v}${unit}</strong>`
-const seal = (r) => pic(ranks[r], 'seal', ranks[r] + '등급')
-const opt = (id, entries, value) =>
-  `<select id="${id}">${entries.map(([k, v]) => `<option value="${k}" ${k == value ? 'selected' : ''}>${v}</option>`).join('')}</select>`
-const tag = (t) => '<span class="tag">' + t + '</span>'
-const face = (a) => pic(a.img, 'face', a.name, true)
-const big = (title, text) =>
-  '<div class="grow"><b>' + title + '</b><small>' + text + '</small></div>'
-const meter = (v, m) =>
-  `<span class="meter"><i style="width:${Math.min(100, (v / m) * 100)}%"></i></span>`
-const svg = (id) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
-    {
-      settings:
-        '<path d="M10 2h4l.6 2.7 2 .9L19 4.3l2.6 3.5-1.9 2v3.4l2 2-2.5 3.7-2.7-1.1-2 .9L14 22h-4l-.7-3.1-2-.9-2.5 1-2.5-3.6 2-2.3V10l-2-2L5 4.3l2.5 1.3 2-.9z"/><circle cx="12" cy="12" r="3.4"/>',
-      moon: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 3v6m-3-3h6"/>',
-      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
-      next: '<path d="m9 5 7 7-7 7"/>',
-      close: '<path d="M5 5l14 14M19 5 5 19"/>',
-      back: '<path d="m15 5-7 7 7 7"/>',
-    }[id]
-  }</svg>`
-
-return {b,go,row,group,note,heading,box,signed,seal,opt,tag,face,big,meter,svg}})();
 modules['screens']=(()=>{
 const { rules:R, ranks, region } = modules['rules'];
 const { date, off, stamp } = modules['calendar'];
@@ -2704,15 +3654,17 @@ function town(s) {
 
 return {header,nav,home,desk,reception,town}})();
 modules['management']=(()=>{
+const { skillPanel, slotPanel, memberInfo, learning, status } = modules['member'];
+const { Specialties:T } = modules['specialties'];
 const { rules:R, stats, spec, plans, ranks, facilities } = modules['rules'];
 const { stamp, off } = modules['calendar'];
 const { pic, rooms } = modules['art'];
 const { b, go, group, row, note, box, big, heading, signed, tag, face, meter, seal } = modules['ui'];
 const { members, beds, violation, power, hireFee } = modules['people'];
-const { open, active, chance, attempts, canSend } = modules['missions'];
+const { open, active, actors, chance, attempts, canSend } = modules['missions'];
 const { quests, monsters, place } = modules['world'];
 const { person } = modules['visitors'];
-const { items, size, capacity, sale } = modules['items'];
+const { items, slots, blockedHand, size, capacity, sale } = modules['items'];
 const { expansion } = modules['game'];
 
 const brief = (q) =>
@@ -2723,14 +3675,7 @@ const brief = (q) =>
       : q.status
 const jobLink = (q, page = 'job') =>
   go(seal(q.rank) + big(q.title, brief(q)) + '<b>' + q.price + 'G</b>', page + ' ' + q.id, 'list')
-const summary = (a) =>
-  ranks[a.rank] +
-  '등급 ' +
-  a.job +
-  ' · 전력 ' +
-  power(a) +
-  ' · ' +
-  (a.away ? '파견 중' : a.hurt ? '부상 ' + a.hurt + '일' : a.member ? plans[a.plan] : '자유')
+const summary = (a) => ranks[a.rank] + '등급 ' + a.job + ' · 전력 ' + power(a) + ' · ' + status(a)
 const personLink = (a) => go(face(a) + big(a.name, summary(a)), 'profile ' + a.id, 'list')
 function details(s, q) {
   const def = quests[q.type]
@@ -2741,7 +3686,39 @@ function details(s, q) {
   ${row('기간 · 기한', q.duration + '일 · ' + stamp(q.deadline))}
   ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}
   ${row(stats[def.stat] + ' 특화', def.jobs.join(' · '))}
+  ${row('유효 특기', T.keys(q).join(' · '))}
   </div>`
+}
+function relevant(q, a) {
+  const keys = T.valid(q, a)
+  return (
+    '<small class="' +
+    (keys.length ? 'learned' : 'muted') +
+    '">유효 특기 ' +
+    (keys.join(' · ') || '없음') +
+    '</small>'
+  )
+}
+function partnerPanel(s, q, a) {
+  const allies = members(s).filter((m) => m.id !== a.id && canSend(s, q, m))
+  return [
+    '동행자 선택',
+    heading(q.title) +
+      row(face(a), big(a.name, summary(a)), chance(q, a) + '%') +
+      relevant(q, a) +
+      note(
+        '두 명의 성공 보수는 합계 ' + a.share + '%로 나눠 지급합니다. 같은 특기는 한 번만 적용됩니다.',
+      ) +
+      allies
+        .map((m) =>
+          box(
+            row(face(m), big(m.name, summary(m)), '<strong>' + chance(q, [a, m]) + '%</strong>') +
+              relevant(q, m) +
+              b('함께 파견', 'dispatch ' + q.id + ' ' + a.id + ',' + m.id, 'primary wide'),
+          ),
+        )
+        .join(''),
+  ]
 }
 function candidate(s, q, a, free = false) {
   const legal = !free || !violation(a) || s.rank < R.firstAudit
@@ -2753,6 +3730,8 @@ function candidate(s, q, a, free = false) {
       big(free ? q.title : a.name, free ? brief(q) : summary(a)),
       '<strong>' + chance(q, a) + '%</strong>',
     ) +
+      (free ? note('의뢰 특기 · ' + T.keys(q).join(' · ')) : '') +
+      relevant(q, a) +
       note(
         (free ? q.area + ' · ' + quests[q.type].type + '<br>' : '') +
           '성공 시 길드 ' +
@@ -2763,6 +3742,9 @@ function candidate(s, q, a, free = false) {
       ) +
       group(
         go(free ? '의뢰서' : '정보', free ? 'job ' + q.id : 'profile ' + a.id),
+        !free && valid && members(s).some((m) => m.id !== a.id && canSend(s, q, m))
+          ? go('동행 추가', 'partner ' + q.id + ':' + a.id)
+          : '',
         b(
           !legal ? '중개 제한' : !valid ? '배정 불가' : free ? '중개 확정' : '파견 확정',
           free ? 'respond broker ' + q.id : 'dispatch ' + q.id + ' ' + a.id,
@@ -2779,7 +3761,7 @@ function itemLine(i, n, action = '') {
       i.name + (n ? ' ×' + n : ''),
       i.quality +
         ' · ' +
-        i.slot +
+        (slots[i.slot] || i.slot) +
         ' · ' +
         (i.heal
           ? '피로 -' + i.heal + ' / 부상 -1일'
@@ -2822,7 +3804,21 @@ function management(s, page, id) {
     q = id ? s.jobs.find((j) => j.id === +id) : v?.q
   const roster = members(s)
   const valid = v?.checked && a && !violation(a)
+  const [owner, key] = String(id).split(':')
   switch (page) {
+    case 'slot':
+      return slotPanel(s, s.people[owner], key)
+    case 'skill':
+      return skillPanel(s.people[owner], key)
+    case 'info':
+      return memberInfo(s, a)
+    case 'partner':
+      return partnerPanel(
+        s,
+        s.jobs.find((j) => j.id === +owner),
+        s.people[key],
+      )
+
     case 'request':
       return [
         '의뢰서',
@@ -2942,9 +3938,17 @@ function management(s, page, id) {
               b('의뢰 취소 (명성 -1)', 'cancel ' + q.id, 'wide danger')
             : q.actor
               ? box(
-                  personLink(s.people[q.actor]) +
+                  actors(q)
+                    .map((id) => personLink(s.people[id]))
+                    .join('') +
+                    learning(q) +
                     row('파견 당시 성공률', q.chance + '%') +
                     row(brief(q), q.end ? signed(q.net) + ' / 명성 ' + signed(q.fame, '') : '진행 중') +
+                    (q.extraLoot
+                      ? note(
+                          '추가 전리품 · ' + items[q.extraLoot].name + (q.extraSold ? ' 자동 판매' : ''),
+                        )
+                      : '') +
                     (q.loot
                       ? note('전리품 · ' + items[q.loot].name + (q.sold ? ' 자동 판매' : ''))
                       : ''),
@@ -2958,56 +3962,23 @@ function management(s, page, id) {
           (roster.map(personLink).join('') || note('창구에서 모험가의 등록증을 대조하고 영입하세요.')) +
           go('훈련장 · 숙소', 'facilities', 'wide'),
       ]
-    case 'profile':
+    case 'activity':
       return [
-        a.name,
-        row(
-          pic(a.sd || a.img, 'portrait'),
-          '<div class="grow"><b>' +
-            a.race +
-            ' · ' +
-            a.sex +
-            ' · ' +
-            a.trait +
-            '</b>' +
-            note(summary(a)) +
-            '관계 ' +
-            a.bond +
-            ' · ' +
-            a.visits +
-            '회 방문<br>성공 ' +
-            a.wins +
-            '회 · 경험 ' +
-            a.xp +
-            '</div>',
-        ) +
-          box(
-            row(...stats.map((t, i) => t + ' ' + a.stats[i])) +
-              row('부상 ' + a.hurt + '일', '피로 ' + a.tired + '/100') +
-              meter(a.tired, 100),
+        a.name + ' · 활동 관리',
+        row('피로 ' + a.tired + ' / 100', status(a)) +
+          meter(a.tired, 100) +
+          group(
+            go('의뢰 파견', 'assign ' + a.id, 'primary', !!a.away || !!a.condition),
+            go('계약', 'contract ' + a.id),
           ) +
-          (a.member
-            ? group(
-                go('장비 교체', 'gear ' + a.id, 'primary', !!a.away),
-                go('파견', 'assign ' + a.id, '', !!a.away),
-                go('계약', 'contract ' + a.id),
-              ) +
-              training(s, a) +
-              group(
-                b('치료 ' + signed(-R.heal), 'care ' + a.id, '', !!a.away),
-                off(s) ? b('상담 · 관계 +1', 'talk ' + a.id, '', a.talk === s.day || !!a.away) : '',
-              )
-            : '') +
-          heading('착용 장비') +
-          (Object.values(a.eq)
-            .map((k) => itemLine(items[k]))
-            .join('') || note('기본 복장')) +
-          heading('성장 · 수행 기록') +
-          a.history
-            .slice(-30)
-            .reverse()
-            .map(([d, l]) => note(stamp(d) + ' · ' + l))
-            .join(''),
+          heading('오늘의 일정') +
+          training(s, a) +
+          heading('회복과 상담') +
+          group(
+            b('치료 ' + signed(-R.heal), 'care ' + a.id, '', !!a.away || !(a.hurt || a.tired)),
+            go('소모품', 'gear ' + a.id, '', !!a.away),
+            off(s) ? b('상담 · 관계 +1', 'talk ' + a.id, '', a.talk === s.day || !!a.away) : '',
+          ),
       ]
     case 'contract':
       return [
@@ -3030,32 +4001,21 @@ function management(s, page, id) {
       ]
     case 'gear':
       return [
-        a.name + ' · 전력 ' + power(a),
-        heading('착용 중') +
-          (Object.values(a.eq)
-            .map((k) => itemLine(items[k], 0, b('해제', 'remove ' + a.id + ' ' + k)))
-            .join('') || note('장비를 선택하세요.')) +
-          heading('창고 보유') +
-          bag(s)
-            .filter(([i]) => i.power || i.heal)
-            .map(([i, n]) =>
-              itemLine(
-                i,
-                n,
-                b(
-                  i.heal ? '사용' : a.eq[i.slot] ? '교체' : '착용',
-                  'wear ' + a.id + ' ' + i.id,
-                  '',
-                  i.rank > a.rank || a.eq[i.slot] === i.id,
-                ),
-              ),
-            )
-            .join(''),
+        a.name + ' · 소모품',
+        bag(s)
+          .filter(([i]) => i.heal)
+          .map(([i, n]) =>
+            itemLine(i, n, b('사용', 'wear ' + a.id + ' ' + i.id, '', !!a.away || !(a.hurt || a.tired))),
+          )
+          .join('') || note('보유한 소모품이 없습니다.'),
       ]
     case 'bag':
       return [
         '길드 창고',
         stock(s) +
+          (size(s) > capacity(s)
+            ? note('기존 장비를 보관 중입니다. 창고를 비우면 새 물품을 받을 수 있습니다.')
+            : '') +
           (bag(s)
             .map(([i, n]) =>
               itemLine(i, n, i.power || i.heal ? go('대상', 'target ' + i.id) : signed(sale(i))),
@@ -3075,7 +4035,11 @@ function management(s, page, id) {
                 items[id].heal ? '사용' : '착용',
                 'wear ' + m.id + ' ' + id,
                 '',
-                !!m.away || m.rank < items[id].rank || m.eq[items[id].slot] === id,
+                !!m.away ||
+                  !!m.condition ||
+                  blockedHand(m, items[id].slot) ||
+                  m.rank < items[id].rank ||
+                  m.eq[items[id].slot] === id,
               ),
             ),
           )
@@ -3167,13 +4131,14 @@ function management(s, page, id) {
 
 return {personLink,management}})();
 modules['panels']=(()=>{
+const { learning } = modules['member'];
 const { rules:R, ranks, regions, region, plans, facilities } = modules['rules'];
 const { off, date, stamp } = modules['calendar'];
 const { pic, badge } = modules['art'];
 const { herald } = modules['catalog'];
 const { b, go, group, row, note, box, big, heading, signed, tag, face, meter, seal, opt } = modules['ui'];
 const { members } = modules['people'];
-const { open, active } = modules['missions'];
+const { open, active, actors } = modules['missions'];
 const { places, clients, monsters, quests } = modules['world'];
 const { items } = modules['items'];
 const { ready } = modules['game'];
@@ -3186,12 +4151,24 @@ const sum = (name, t) =>
 const link = (s, id) => {
   const q = s.jobs.find((q) => q.id === id)
   const a = s.people[q.actor]
-  return go(
-    (a ? pic((q.status === '완료' && a.happy) || a.img, 'face', a.name, true) : '') +
-      big('#' + id + ' ' + q.title, (a ? a.name + ' · ' : '') + stamp(q.end) + ' · ' + q.status) +
-      (q.actor ? signed(q.net) + ' / 명성 ' + signed(q.fame, '') : ''),
-    'job ' + id,
-    'list',
+  return (
+    go(
+      (a ? pic((q.status === '완료' && a.happy) || a.img, 'face', a.name, true) : '') +
+        big(
+          '#' + id + ' ' + q.title,
+          (a
+            ? actors(q)
+                .map((id) => s.people[id].name)
+                .join(' · ') + ' · '
+            : '') +
+            stamp(q.end) +
+            ' · ' +
+            q.status,
+        ) +
+        (q.actor ? signed(q.net) + ' / 명성 ' + signed(q.fame, '') : ''),
+      'job ' + id,
+      'list',
+    ) + learning(q)
   )
 }
 const pagination = (page, n, len) =>
@@ -3506,6 +4483,7 @@ function panel(s, page, id) {
 
 return {panel}})();
 modules['app']=(()=>{
+const { member } = modules['member'];
 const { start, act, debug } = modules['game'];
 const { save, load, decode, encode, reset } = modules['save'];
 const { badge, preload, install } = modules['art'];
@@ -3571,15 +4549,28 @@ function draw(keep = false) {
   const shade = $('#shade')
   const scroll = keep ? $('.body')?.scrollTop || 0 : 0
   if (s.pending && stack.at(-1)?.[0] !== 'event') stack.push(['event'])
-  shade.hidden = !stack.length
-  if (!stack.length) {
+  const profile = [...stack].reverse().find(([name]) => name === 'profile')
+  const card = $('#profileSheet')
+  if (profile) {
+    const markup = member(s.people[profile[1]])
+    if (!card) $('main').insertAdjacentHTML('beforeend', '<div id="profileSheet">' + markup + '</div>')
+    else if (card._content !== markup) card.innerHTML = markup
+    $('#profileSheet')._content = markup
+    if (!card) for (const node of $('main').children) if (node.id !== 'profileSheet') node.inert = true
+  } else if (card) {
+    card.remove()
+    for (const node of $('main').children) node.inert = false
+  }
+  shade.hidden = !stack.length || stack.at(-1) === profile
+  if (shade.hidden) {
     $('section').innerHTML = ''
     return
   }
   const [page, id] = stack.at(-1)
   const [title, body] = panel(s, page, id)
+  const back = stack.length > 1 && !s.pending && stack.at(-2)?.[0] !== 'profile'
   $('section').innerHTML =
-    `<div class="panelhead">${stack.length > 1 && !s.pending ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body">${body}</div>`
+    `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body">${body}</div>`
   $('.body').scrollTop = scroll
 }
 function show(page, id) {
@@ -3611,8 +4602,17 @@ async function action(op, x, y) {
       return show(x, y)
     case 'back':
       return close(false)
-    case 'close':
+    case 'close': {
+      // Dismiss a sheet without losing the character or previous roster.
+      const index = stack.map(([key]) => key).lastIndexOf('profile')
+      if (index >= 0 && index < stack.length - 1) {
+        stack.length = index + 1
+        chrome()
+        draw()
+        return
+      }
       return close()
+    }
     case 'home':
     case 'desk':
     case 'town':
@@ -3720,6 +4720,7 @@ async function action(op, x, y) {
   )
     return
   act(s, op, x, y)
+  if (['wear', 'remove'].includes(op) && stack.at(-1)?.[0] === 'slot') stack.pop()
   if (['dispatch', 'release', 'cancel'].includes(op)) {
     if (screen === 'home') showScreen('home')
     else close()
@@ -3757,6 +4758,7 @@ document.addEventListener('click', async (e) => {
   busy = true
   const before = JSON.stringify(s)
   try {
+    if (e.target.closest('nav') && cmd.startsWith('show ') && !s.pending) stack = []
     await action(...cmd.split(' '))
     if (before !== JSON.stringify(s)) persist()
   } catch (err) {
@@ -3803,6 +4805,11 @@ if (s.place !== 'guild' && !s.pending) s.place = 'guild'
 if (s.pending) {
   showScreen(s.place === 'guild' ? 'home' : 'town')
 } else showScreen('home')
+if (!s.pending && new URLSearchParams(location.search).get('view') === 'member') {
+  const first = Object.values(s.people).find((a) => a.member)
+  show('team')
+  if (first) show('profile', first.id)
+}
 if (!blocked) persist()
 
 return {}})();
