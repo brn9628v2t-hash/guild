@@ -1495,15 +1495,20 @@ const rules = {
   fame: [0, 24, 65, 125, 215, 340],
   wins: [0, 7, 18, 35, 60, 90],
   fees: [0, 75, 180, 400, 850, 1800],
-  cap: [4, 6, 9, 12, 16, 20],
+  cap: [4, 6, 8, 11, 14, 17],
+  facilityMax: [2,4,6,9,12,15],
+  rent: [60,120,250,500,1000,2000],
+  wages: [50,90,150,260,500,950],
+  hireFees: [100,200,400,800,1600,3500],
+  tax: 0.1,
   upkeep: [3, 6, 13, 28, 60, 120],
   gold: 250,
   members: ['lyra'],
   stock: { shortsword: 1, leather_armor: 1, small_potion: 2, compass: 1 },
   need: [20, 32, 48, 68, 92, 120],
-  pay: [52, 88, 142, 226, 355, 560],
+  pay: [60,120,240,480,960,1920],
   deadline: 4,
-  share: 70,
+  share: 0,
   freeShare: 80,
   hire: 10,
   hireStep: 18,
@@ -1514,7 +1519,7 @@ const rules = {
   fatigue: 22,
   heal: 15,
   inn: 6,
-  expand: [45, 90, 60],
+  expand: [45,90,60,500,180],
   capacity: 20,
   fine: 20,
   bounty: 12,
@@ -1541,7 +1546,10 @@ const rules = {
   potions: { small_potion: 25, medium_potion: 50, large_potion: 100 },
   loot: ['ore', 'small_potion', 'leather_pouch', 'worn_shoes'],
 }
-const facilities = ['창고', '훈련장', '숙소']
+const facilities = ['창고','훈련장','숙소','의무실','기록실']
+const trainingBonus = s=>Math.min(45,Math.round(5*s.level[1]**.8))
+const medicalBonus = s=>Math.min(50,Math.round(5*s.level[3]**.85))
+const recordBonus = s=>Math.min(25,Math.round(3*s.level[4]**.8))
 const plans = ['자유 활동', '훈련', '휴식']
 const stats = ['근력', '민첩', '지력']
 const spec = {
@@ -1565,7 +1573,7 @@ function check(test, msg = '지금은 할 수 없습니다.') {
   if (!test) throw Error(msg)
 }
 
-return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check}})();
+return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus}})();
 modules['calendar']=(()=>{
 // guild_demo.gameDate, day 1 = 1년 1월 1일
 function date(day) {
@@ -1669,8 +1677,19 @@ items.ore = {
   rank: 0,
   shop: 'market_square',
 }
+const qualityTiers=[['조잡',.8,.7],['일반',1,1],['우수',1.15,1.5],['명품',1.3,2.2]]
+const baseItems=Object.values(items).filter(i=>slots[i.slot]&&i.quality==='일반')
+const chosen=[]
+for(const slot of Object.keys(slots)) {
+  const limit=slot==='무기'?11:slot==='보조'?5:slot==='장신구'?6:slot==='몸통'?2:3
+  chosen.push(...baseItems.filter(i=>i.slot===slot).slice(0,limit))
+}
+for(const i of chosen)for(let rank=0;rank<6;rank++)for(let q=0;q<4;q++){
+  const [quality,power,price]=qualityTiers[q],id=i.id+'_r'+rank+'_q'+q
+  items[id]={...i,id,quality,rank,variant:true,q,name:quality+' '+i.name,price:Math.max(1,Math.round([45,110,260,620,1500,4000][rank]*price)),power:Math.max(1,Math.round([3,6,10,16,25,40][rank]*power))}
+}
 const size = (s) => Object.values(s.bag).reduce((n, v) => n + v, 0)
-const capacity = (s) => R.capacity * s.level[0]
+const capacity = (s) => R.capacity + 10*s.level[0]
 const sale = (i) => Math.floor(i.price * R.resale)
 function add(s, id, n = 1) {
   check(items[id] && (s.bag[id] || 0) + n >= 0, '물품이 없습니다.')
@@ -2242,6 +2261,7 @@ const Specialties = (() => {
         (f.cargo ? '운송 ' : '') + '실패 시 보수 보전 ' + Math.round(100 * (f.cargo || f.recover)) + '%',
       )
     if (f.loot) parts.push('소속 파견 성공 시 추가 전리품 ' + Math.round(f.loot * 100) + '%')
+    if(['정찰','추적','탐사','채집','운반'].includes(k))parts.push('해당 의뢰 기간 20% 단축 · 복수 유효 특기 최대 30% · 올림')
     return parts
   }
   return {
@@ -2312,27 +2332,90 @@ function totals(s, start, end) {
     }
   return { plus, minus, net: plus + minus }
 }
-function trade(s, id, buy) {
-  const i = items[id]
-  check(
-    off(s) &&
-      i &&
-      s.place &&
-      (buy
-        ? s.place === i.shop && s.rank >= i.rank
-        : ['blacksmith', 'general_store', 'market_square', 'alchemy_shop'].includes(s.place)),
-  )
-  check(!buy || s.gold >= i.price, '골드가 부족합니다.')
-  add(s, id, buy ? 1 : -1)
-  cash(s, buy ? -i.price : sale(i), (buy ? '구입 · ' : '판매 · ') + i.name)
+const shopNames=[
+ {blacksmith:'대장간',general_store:'잡화점',alchemy_shop:'약초상'},
+ {blacksmith:'전문 대장간',general_store:'잡화점',alchemy_shop:'연금술 상점',magic:'마법용품점',jewelry:'보석 세공소'},
+ {blacksmith:'장인 대장간',market_square:'대형 상회',alchemy_shop:'연금술 공방',magic:'마법 공방',jewelry:'보석 세공소'}
+]
+const regionIndex=s=>Math.floor(s.rank/2)
+const shopLevel=(s,r,k)=>s.shops[r+'_'+k]||0
+const shopCost=(s,r,k)=>Math.round(180*(r+1)**2*1.6**shopLevel(s,r,k))
+const shopPrice=(s,i,r,k)=>Math.max(1,Math.round(i.price*(1-.03*shopLevel(s,r,k))))
+function shopCategory(i,r){
+ if(i.heal)return 'alchemy_shop'
+ if(r>0&&i.cat.includes('마법'))return 'magic'
+ if(r>0&&i.slot==='장신구')return 'jewelry'
+ if(i.shop==='blacksmith')return 'blacksmith'
+ return r===2?'market_square':'general_store'
 }
-function maintain(s) {
-  const fee = R.upkeep[s.rank]
-  if (s.gold < fee) cash(s, fee - s.gold + R.aid, '협회 긴급 지원')
-  cash(s, -fee, '길드 유지비')
+function assortment(s,r,k,custom=false){
+ const lv=shopLevel(s,r,k),max=Math.min(s.rank,r*2+1)
+ const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&i.rank<=max&&(!i.variant||(i.rank>=r*2&&i.q<=(lv>=5?3:lv>=2?2:1))))
+ if(custom)return stock.filter(i=>i.variant&&i.q<=2).slice(0,48)
+ const week=Math.floor((s.day-1)/5)
+ function hash(id){let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
+ return stock.sort((a,b)=>hash(a.id)-hash(b.id)||a.id.localeCompare(b.id)).slice(0,Math.min(16,6+lv*2))
 }
-
-return {cash,totals,trade,maintain}})();
+function invest(s,r,k){
+ check(off(s)&&r===regionIndex(s)&&shopNames[r]?.[k]&&shopLevel(s,r,k)<5,'현재 지역의 휴무일에 투자하세요.')
+ cash(s,-shopCost(s,r,k),'상점 투자 · '+shopNames[r][k])
+ s.shops[r+'_'+k]=shopLevel(s,r,k)+1
+}
+function order(s,id,r,k,custom=false){
+ const i=items[id]
+ check(off(s)&&r>=0&&r<=regionIndex(s)&&shopNames[r]?.[k]&&i,'주문 조건을 확인하세요.')
+ check(!custom||shopLevel(s,r,k)>=4,'주문 제작은 투자 Lv.4부터 가능합니다.')
+ check(assortment(s,r,k,custom).some(x=>x.id===id),'현재 판매 목록에 없습니다.')
+ const remote=r<regionIndex(s),price=shopPrice(s,i,r,k)
+ if(!remote&&!custom){check(s.gold>=price,'골드가 부족합니다.');add(s,id);cash(s,-price,'구입 · '+i.name);return}
+ const shipping=remote?Math.max(5,Math.ceil(price*.05)):0
+ cash(s,-price-shipping,'주문 · '+i.name)
+ s.orders.push({id,due:s.day+(custom?3:2)+(remote?regionIndex(s)-r:0)})
+}
+function deliver(s,notes){
+ const waiting=[]
+ for(const o of s.orders){
+  if(o.due<=s.day&&modules['items'].size(s)<modules['items'].capacity(s)){add(s,o.id);notes.push('주문 도착 · '+items[o.id].name)}
+  else waiting.push(o)
+ }
+ s.orders=waiting
+}
+function trade(s,id,buy){
+ const i=items[id];check(off(s)&&i,'휴무일에 거래하세요.')
+ if(buy){const r=regionIndex(s);return order(s,id,r,shopCategory(i,r))}
+ check(['blacksmith','general_store','market_square','alchemy_shop'].includes(s.place),'상점에서 판매하세요.')
+ add(s,id,-1);cash(s,sale(i),'판매 · '+i.name)
+}
+const wage=a=>R.wages[a.rank]
+const upkeep=s=>s.level.reduce((n,lv,i)=>n+Math.round(R.expand[i]*(1.25**lv-1)/.25*.03),0)
+const taxDue=s=>Math.round(s.taxable*R.tax)
+function bills(s,day=s.day){
+ const out=[]
+ if(day%5===0)for(const a of Object.values(s.people))if(a.member&&a.condition!=='dead')out.push({label:'모험가 주급',actor:a.id,amount:wage(a)})
+ if(day%20===10)out.push({label:'임대료',actor:'',amount:R.rent[s.rank]})
+ if(day%20===0)out.push({label:'시설 유지비',actor:'',amount:upkeep(s)})
+ if(day%60===0)out.push({label:'왕국 세금',actor:'',amount:taxDue(s)})
+ return out.filter(x=>x.amount>0)
+}
+function maintain(s){
+ if(!off(s))return []
+ const current=bills(s),notes=[],debts=[]
+ if(s.day%60===0)s.taxable=0
+ for(const bill of [...s.debts,...current.map(x=>({...x,day:s.day}))]){
+  const paid=Math.min(s.gold,bill.amount)
+  if(paid)cash(s,-paid,bill.label,bill.actor)
+  notes.push(bill.label+(bill.actor?' · '+s.people[bill.actor].name:'')+' '+paid+'G'+(paid<bill.amount?' / 연체 '+(bill.amount-paid)+'G':''))
+  if(paid<bill.amount)debts.push({...bill,amount:bill.amount-paid})
+ }
+ s.debts=debts;return notes
+}
+function forecast(s){
+ const end=s.day+20-(s.day-1)%20-1,next=Math.ceil(s.day/5)*5
+ let total=taxDue(s)+s.debts.reduce((n,x)=>n+x.amount,0)
+ for(let d=s.day;d<=end;d++)total+=bills(s,d).filter(x=>x.label!=='왕국 세금').reduce((n,x)=>n+x.amount,0)
+ return {next,nextTotal:bills(s,next).reduce((n,x)=>n+x.amount,0),taxDay:Math.ceil(s.day/60)*60,total}
+}
+return {cash,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver}})();
 modules['people']=(()=>{
 const { Specialties } = modules['specialties'];
 const { generic } = modules['catalog'];
@@ -2422,9 +2505,9 @@ function createPeople() {
   )
 }
 const members = (s) => Object.values(s.people).filter((a) => a.member)
-const beds = (s) => Math.min(R.cap[s.rank], 2 * s.level[2] + s.rank * 2)
+const beds = (s) => Math.min(R.cap[s.rank],2+s.level[2])
 const power = (a) => a.stats.reduce((n, v) => n + v, 0) + equipmentPower(a.eq)
-const hireFee = (a) => R.hire + a.rank * R.hireStep
+const hireFee = (a) => R.hireFees[a.rank]
 const violation = (a) => a.wanted || a.license !== '유효'
 function contract(s, a, join, dev = false) {
   check(!a.away && !a.condition && a.member !== join, '파견 중에는 계약을 바꿀 수 없습니다.')
@@ -2460,8 +2543,10 @@ function activity(s, a) {
   if (a.member && plan === 1 && s.gold >= R.train && !a.hurt && a.tired < R.maxFatigue) {
     cash(s, -R.train, '훈련비', a.id)
     const j = spec[a.job],
-      gain = s.level[1] + 1
+      gain = 2
+    a.xp += Math.round(R.activity*(1+modules['rules'].trainingBonus(s)/100))
     a.stats[j] += gain
+    grow(s,a)
     a.tired = Math.min(100, a.tired + R.fatigue)
     a.history.push([s.day, '훈련 · ' + stats[j] + ' +' + gain])
     return a.name + ' · ' + stats[j] + ' +' + gain
@@ -2513,11 +2598,27 @@ function generate(s, client, type = pick(quests.map((_, i) => i)), first = false
   const rank = first ? 0 : Math.max(0, s.rank - pick([0, 0, 0, 1]))
   const area = pick(areas[Math.floor(s.rank / 2)])
   const term = first ? 0 : pick([0, 0, 1, 2])
-  const duration = first || term === 1 ? 1 : pick([1, 2, 2, 3])
+  const ranges=[
+ [[1,1],[1,2],[1,3],[2,4],[2,5],[3,7]],
+ [[1,2],[2,3],[2,5],[3,7],[5,10],[7,15]],
+ [[1,2],[1,3],[2,4],[3,6],[4,8],[5,10]],
+ [[1,1],[1,2],[2,3],[3,5],[4,7],[5,10]],
+ [[1,2],[2,3],[3,5],[4,7],[5,10],[7,15]],
+ [[1,2],[1,3],[2,4],[3,5],[4,7],[5,10]],
+ [[1,2],[1,3],[2,4],[3,5],[4,7],[5,10]],
+ [[1,2],[2,3],[3,5],[4,7],[5,10],[7,15]],
+ [[1,1],[1,2],[1,3],[2,3],[2,4],[3,5]],
+ [[1,2],[1,3],[2,4],[3,6],[4,8],[5,10]]
+ ]
+ const [lo,hi]=ranges[type][rank]
+ const duration=first?1:lo+Math.floor(Math.random()*(hi-lo+1))
+ const recommended=first||rank<3?1:2
   const monster = type === 0 ? pick([0, 1]) : null
   const title = monster === null ? quests[type].title : monsters[monster].name + ' 토벌'
   const need = R.need[rank] + (first ? 0 : pick([-2, 0, 2, 4]) + term * 2)
-  const base = Math.round(R.pay[rank] * (1 + term * 0.1 + (duration - 1) * 0.18)) + pick([0, 4, 8])
+  const period=[0,1,2.1,3.3,4.5,5.7,6.95,8.2,9.45,10.7,12,13.3,14.6,15.9,17.2,18.5][duration]
+  const rate=[1.2,1.3,1,.8,1.5,.9,1.3,1.5,.7,1.2][type]
+  const base=Math.round(R.pay[rank]*rate*period*recommended*(term===1?1.25:term===2?1.1:1))
   return Specialties.assign({
     id: ++s.seq,
     client,
@@ -2532,6 +2633,7 @@ function generate(s, client, type = pick(quests.map((_, i) => i)), first = false
     price: base,
     day: s.day,
     duration,
+    recommended,
     deadline: s.day + duration + (term === 1 ? 0 : R.deadline),
     tries: 0,
     status: '접수 대기',
@@ -2572,16 +2674,22 @@ function chance(q, actor) {
     })
     .sort((a, b) => b - a)
   const extra = Specialties.config.extraPartner * Math.max(0, score[1] || 0)
-  return clamp(Math.round(35 + score[0] + extra) + Specialties.effects(q, team).bonus, 8, 96)
+  return clamp(Math.round(35 + score[0] + extra) + Specialties.effects(q, team).bonus, 8, 95)
 }
 const actors = (q) => q.actors || (q.actor ? [q.actor] : [])
+function missionDuration(q,team){
+ const allowed=({2:['운반'],3:['채집'],4:['탐사','정찰'],5:['추적','정찰'],6:['추적'],7:['탐사'],8:['운반']})[q.type]||[]
+ const keys=new Set(team.flatMap(a=>Specialties.valid(q,a)).filter(k=>allowed.includes(k)))
+ const pct=keys.size>1?30:keys.size?20:0
+ return Math.max(1,Math.ceil(q.duration*(100-pct)/100))
+}
 function canSend(s, q, a) {
   return (
     q.status === '배정 대기' &&
     !a.away &&
     !a.condition &&
     a.tired < R.maxFatigue &&
-    q.deadline >= s.day + q.duration &&
+    q.deadline >= s.day + missionDuration(q,[a]) &&
     a.rank >= q.rank - 1
   )
 }
@@ -2601,10 +2709,11 @@ function dispatch(s, q, a, v, partner) {
     actor: a.id,
     actors: team.map((m) => m.id),
     member: a.member,
-    share: a.member ? a.share : v.share,
+    share: a.member ? 0 : v.share,
     status: '수행 중',
     start: s.day,
-    due: s.day + q.duration,
+    actualDuration: missionDuration(q,team),
+    due: s.day + missionDuration(q,team),
     chance: chance(q, team),
   })
   for (const m of team) {
@@ -2634,6 +2743,7 @@ function loot(s, q, extra = false) {
 function pay(s, q, team, gross) {
   const share = Math.round((gross * q.share) / 100)
   q.net = gross - share
+  s.taxable += q.net
   if (!q.member) return cash(s, q.net, '중개료 · ' + q.title, q.actor, q.id)
   cash(s, gross, q.title, '', q.id)
   // Split the existing single reward pool, including any odd gold.
@@ -2669,7 +2779,7 @@ function resolve(s, q, force) {
   q.injured = []
   for (const a of team) {
     a.away = 0
-    a.tired = Math.min(100, a.tired + R.fatigue * q.duration)
+    a.tired = Math.min(100, a.tired + R.fatigue * (q.actualDuration||q.duration))
     // Existing quests have no fatality or disappearance roll.
     if (!success) {
       if (q.deathRisk > 0 && Math.random() < q.deathRisk * (1 - fx.death)) a.condition = 'dead'
@@ -2677,7 +2787,7 @@ function resolve(s, q, force) {
         a.condition = 'lost'
         a.missingFrom = q.id
       } else if (!fx.injury || Math.random() >= fx.injury) {
-        a.hurt = R.injury
+        a.hurt = Math.max(1,Math.round(R.injury*(1-modules['rules'].medicalBonus(s)/100)))
         q.injured.push(a.id)
       }
     }
@@ -2702,7 +2812,7 @@ function resolve(s, q, force) {
   return q
 }
 
-return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve}})();
+return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration}})();
 modules['member']=(()=>{
 const { ranks, stats, plans } = modules['rules'];
 const { stamp } = modules['calendar'];
@@ -2866,7 +2976,7 @@ function memberInfo(s, a) {
       heading('계약과 관계') +
       row(a.member ? s.name : '자유 모험가', '관계 ' + a.bond) +
       (a.member
-        ? row('성공 보수', a.share + '%') + go('계약 관리', 'contract ' + a.id, 'wide')
+        ? row('주급', modules['economy'].wage(a)+'G') + go('계약 관리', 'contract ' + a.id, 'wide')
         : row('방문', a.visits + '회')) +
       heading('개인 정보') +
       row(a.race + ' · ' + a.sex, a.job + ' · ' + a.trait) +
@@ -3124,7 +3234,7 @@ modules['game']=(()=>{
 const { rules:R, facilities, ranks, check } = modules['rules'];
 const { off, date } = modules['calendar'];
 const { createPeople, activity, schedule, care, contract } = modules['people'];
-const { cash, totals, maintain, trade } = modules['economy'];
+const { cash, totals, maintain, trade, invest, order, deliver } = modules['economy'];
 const { dayQueue, arrive, respond, visitor } = modules['visitors'];
 const { resolve, active, open, cancel, dispatch, generate } = modules['missions'];
 const { wear, add } = modules['items'];
@@ -3133,7 +3243,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 3,
+    version: 4,
     name: '변경의 길드',
     crest: { shape: 'shield', symbol: 'wolf', field: 'blue', ink: 'gold' },
     motion: true,
@@ -3142,7 +3252,8 @@ function start() {
     gold: 0,
     rep: 0,
     wins: 0,
-    level: [1, 1, 1],
+    level: [1,1,0,0,0],
+    shops:{}, orders:[], debts:[], taxable:0,
     people: createPeople(),
     bag: {},
     jobs: [],
@@ -3168,7 +3279,7 @@ function start() {
   dayQueue(s)
   return s
 }
-const expansion = (s, i) => R.expand[i] * s.level[i]
+const expansion = (s,i)=>Math.round(R.expand[i]*1.25**s.level[i])
 const ready = (s) =>
   s.rank < 5 &&
   s.rep >= R.fame[s.rank + 1] &&
@@ -3180,21 +3291,23 @@ function nextDay(s, day) {
   const notes = Object.values(s.people)
     .map((a) => activity(s, a))
     .filter(Boolean)
-  maintain(s)
+  const settlement=maintain(s)
+  const annual=s.day%240===0?totals(s,s.day-239,s.day):null
   const week = off(s) ? totals(s, s.day - 4, s.day) : null
   const month = s.day % 20 === 0 ? totals(s, s.day - 19, s.day) : null
   const daily = totals(s, s.day, s.day)
   s.day++
   s.place = 'guild'
+  deliver(s,notes)
   const returns = active(s)
     .filter((q) => q.due <= s.day)
     .map((q) => resolve(s, q).id)
   for (const q of open(s))
-    if (q.deadline < s.day + q.duration) {
+    if (q.deadline < s.day + Math.max(1,Math.ceil(q.duration*.7))) {
       cancel(s, q, true)
       notes.push(q.title + ' · 기한 초과 (명성 -1)')
     }
-  s.summary = { day, notes, returns, daily, week, month }
+  s.summary = { day, notes, returns, daily, week, month, annual, settlement }
   dayQueue(s)
 }
 function act(s, op, x, y) {
@@ -3245,8 +3358,10 @@ function act(s, op, x, y) {
     case 'sell':
       trade(s, x, op === 'buy')
       break
+    case 'invest': {const [r,k]=x.split(':');invest(s,+r,k);break}
+    case 'order': {const [r,k,custom]=y.split(':');order(s,x,+r,k,custom==='1');break}
     case 'expand':
-      check(s.level[x] < s.rank + 2, '길드 승급이 필요합니다.')
+      check(facilities[x]&&s.level[x]<R.facilityMax[s.rank], '길드 승급이 필요합니다.')
       cash(s, -expansion(s, +x), facilities[x] + ' 확장')
       s.level[x]++
       break
@@ -3335,7 +3450,7 @@ function debug(s, key, value, arg) {
       add(s, value)
       break
     case 'facility':
-      check(n >= 1 && n <= 7)
+      check(Number.isInteger(n)&&n>=0&&n<=15&&facilities[arg]&&(+arg!==0||n>=1))
       s.level[arg] = n
       break
     case 'event':
@@ -3379,6 +3494,7 @@ const migrations = {
     s.version = 3
     return s
   },
+  3(s){s.level=[Math.min(15,Math.max(s.level[0],2*s.level[0]-2)),s.level[1],Math.max(0,s.level[2]),0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
 }
 const skillKey = (k) => Object.hasOwn(Specialties.data, k)
 function checkQuestSkills(q) {
@@ -3411,7 +3527,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 3, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 4, '지원하지 않는 저장 버전입니다.')
   const nat = (n) => Number.isSafeInteger(n) && n >= 0
   const c = s.crest
   check(
@@ -3423,7 +3539,10 @@ function decode(text) {
       herald.inkColors.includes(c.ink),
   )
   check([s.day, s.gold, s.rank, s.rep, s.wins, s.seq, s.block].every(nat) && s.day > 0 && ranks[s.rank])
-  check(s.level.length === 3 && s.level.every((v) => nat(v) && v > 0 && v <= 7))
+  check(s.level.length===5&&s.level.every(v=>nat(v)&&v<=15)&&s.level[0]>0)
+  check(nat(s.taxable)&&s.shops&&Object.entries(s.shops).every(([k,v])=>/^[0-2]_[a-z_]+$/.test(k)&&nat(v)&&v<=5))
+  check(Array.isArray(s.orders)&&s.orders.every(o=>items[o.id]&&nat(o.due)))
+  check(Array.isArray(s.debts)&&s.debts.every(o=>nat(o.amount)&&nat(o.day)&&(!o.actor||profiles[o.actor])&&['모험가 주급','임대료','시설 유지비','왕국 세금'].includes(o.label)))
   check(s.place === 'guild' || place(s.place))
   check(!s.pending || events.some((e) => e.id === s.pending))
   for (const map of [s.trust, s.done, s.flags, s.actions, s.visits, s.beasts, s.seen, s.people, s.bag])
@@ -3681,8 +3800,8 @@ function details(s, q) {
   <p>“${def.line}”</p>
   ${row('의뢰인', person(s, q.client).name + ' · 신뢰 ' + (s.trust[q.client] || 0))}${row('장소', q.area)}
   ${row('기본 / 협의 보수', q.base + 'G / ' + q.price + 'G')}
-  ${row('기간 · 기한', q.duration + '일 · ' + stamp(q.deadline))}
-  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}
+  ${row('기간 · 기한', q.duration + '일 · ' + stamp(q.deadline))}${row('권장 인원',(q.recommended||1)+'명')}${q.actualDuration?row('실제 기간',q.actualDuration+'일'):''}
+  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${s.level[4]?row('기록실 분석','정보 보정 +'+modules['rules'].recordBonus(s)+'%p'):''}
   ${row(stats[def.stat] + ' 특화', def.jobs.join(' · '))}
   ${row('유효 특기', T.keys(q).join(' · '))}
   </div>`
@@ -3705,13 +3824,13 @@ function partnerPanel(s, q, a) {
       row(face(a), big(a.name, summary(a)), chance(q, a) + '%') +
       relevant(q, a) +
       note(
-        '두 명의 성공 보수는 합계 ' + a.share + '%로 나눠 지급합니다. 같은 특기는 한 번만 적용됩니다.',
+        '소속 모험가는 주급을 받습니다. 같은 특기는 한 번만 적용됩니다.',
       ) +
       allies
         .map((m) =>
           box(
             row(face(m), big(m.name, summary(m)), '<strong>' + chance(q, [a, m]) + '%</strong>') +
-              relevant(q, m) +
+              relevant(q,m)+note('예상 기간 '+modules['missions'].missionDuration(q,[a,m])+'일')+
               b('함께 파견', 'dispatch ' + q.id + ' ' + a.id + ',' + m.id, 'primary wide'),
           ),
         )
@@ -3721,7 +3840,7 @@ function partnerPanel(s, q, a) {
 function candidate(s, q, a, free = false) {
   const legal = !free || !violation(a) || s.rank < R.firstAudit
   const valid = canSend(s, q, a) && legal
-  const share = free ? s.queue[0].share : a.share
+  const share = free ? s.queue[0].share : 0
   return box(
     row(
       free ? seal(q.rank) : face(a),
@@ -3729,14 +3848,12 @@ function candidate(s, q, a, free = false) {
       '<strong>' + chance(q, a) + '%</strong>',
     ) +
       (free ? note('의뢰 특기 · ' + T.keys(q).join(' · ')) : '') +
-      relevant(q, a) +
+      relevant(q,a)+note('예상 기간 '+modules['missions'].missionDuration(q,[a])+'일')+
       note(
         (free ? q.area + ' · ' + quests[q.type].type + '<br>' : '') +
           '성공 시 길드 ' +
           signed(q.price - Math.round((q.price * share) / 100)) +
-          ' · 모험가 ' +
-          share +
-          '%',
+          (free?' · 모험가 '+share+'%':' · 주급 별도'),
       ) +
       group(
         go(free ? '의뢰서' : '정보', free ? 'job ' + q.id : 'profile ' + a.id),
@@ -3784,7 +3901,7 @@ function training(s, a) {
         ' · ' +
         stats[spec[a.job]] +
         ' +' +
-        (s.level[1] + 1) +
+        2 +
         ' · 피로 +' +
         R.fatigue +
         '<br>숙소 피로 -' +
@@ -3886,7 +4003,7 @@ function management(s, page, id) {
         personLink(a) +
           box(
             row('계약금', signed(-hireFee(a))) +
-              row('성공 보수', R.share + '% 지급') +
+              row('주급', modules['economy'].wage(a)+'G') +
               row('숙소', roster.length + ' / ' + beds(s)),
           ) +
           b(valid ? '영입 확정' : '등록 상태 확인 필요', 'respond hire', 'primary wide', !valid),
@@ -3982,8 +4099,8 @@ function management(s, page, id) {
       return [
         '계약 관리',
         box(
-          row(a.name, '성공 보수 ' + a.share + '%') +
-            note('귀환 시 성공 보수를 자동 지급합니다. 계약 종료 시 장비는 창고로 돌아옵니다.'),
+          row(a.name,'주급 '+modules['economy'].wage(a)+'G') +
+            note('5일마다 주급을 지급합니다. 계약 종료 시 장비는 창고로 돌아옵니다.'),
         ) +
           group(
             b('격려금 ' + signed(-R.bonus), 'bonus ' + a.id, '', !!a.away),
@@ -4050,24 +4167,26 @@ function management(s, page, id) {
           .map((name, i) =>
             box(
               row(
-                pic(rooms[i], 'room'),
+                rooms[i]?pic(rooms[i],'room'):'',
                 big(
                   name + ' Lv.' + s.level[i],
                   [
                     '보관 ' + size(s) + ' / ' + capacity(s),
-                    '전문 능력 +' + (s.level[i] + 1),
+                    '성장 보너스 +'+modules['rules'].trainingBonus(s)+'%',
                     '정원 ' + roster.length + ' / ' + beds(s),
+                    '부상 회복 기간 -'+modules['rules'].medicalBonus(s)+'%',
+                    '의뢰 정보 보정 +'+modules['rules'].recordBonus(s)+'%p',
                   ][i],
                 ),
               ) +
                 group(
-                  go(['창고 열기', '훈련 지정', '휴식 지정'][i], i ? 'plan ' + i : 'bag'),
-                  b('확장 ' + signed(-expansion(s, i)), 'expand ' + i, '', s.level[i] >= s.rank + 2),
+                  i<3?go(['창고 열기','훈련 지정','휴식 지정'][i],i?'plan '+i:'bag'):'',
+                  b('확장 ' + signed(-expansion(s, i)), 'expand ' + i, '', s.level[i] >= R.facilityMax[s.rank]),
                 ),
             ),
           )
           .join('') +
-          note('현재 최대 ' + (s.rank + 2) + '단계 · 등급별 정원 상한 ' + R.cap[s.rank] + '명'),
+          note('현재 최대 ' + R.facilityMax[s.rank] + '단계 · 등급별 정원 상한 ' + R.cap[s.rank] + '명'),
       ]
     case 'plan':
       return [
@@ -4083,9 +4202,21 @@ function management(s, page, id) {
             )
             .join('') || note('소속 모험가가 없습니다.')),
       ]
+    case 'regionalshops':{
+      const E=modules['economy']
+      return ['지역 상점',note('휴무일 이용 · 지역별 투자 내역 유지')+E.shopNames.slice(0,E.regionIndex(s)+1).map((shops,r)=>heading(['코르펜 마을','지방 도시','왕국 수도'][r])+Object.entries(shops).map(([k,name])=>go(name+' · Lv.'+E.shopLevel(s,r,k),'regionalshop '+r+':'+k,'wide')).join('')).join('')+(s.orders.length?heading('배송 대기')+s.orders.map(o=>row(items[o.id].name,stamp(o.due))).join(''):'')]
+    }
+    case 'regionalshop':
+    case 'customshop':{
+      const E=modules['economy'],[r,k]=String(id).split(':'),region=+r,custom=page==='customshop'
+      if(!E.shopNames[region]?.[k]||region>E.regionIndex(s))return ['상점',note('아직 이용할 수 없습니다.')]
+      const lv=E.shopLevel(s,region,k),remote=region<E.regionIndex(s)
+      return [E.shopNames[region][k],box(row('투자 단계','Lv.'+lv+' / 5')+row('구매 할인',lv*3+'%')+note(['기본 판매','판매 목록 확대','우수 품질 등장','전문 품목 확대','주문 제작 가능','명품 등장'][lv])+(!remote&&lv<5?b('투자 '+signed(-E.shopCost(s,region,k)),'invest '+id,'wide',!off(s)):'')+(lv>=4&&!custom?go('주문 제작','customshop '+id,'wide'):'')+(remote?note('원거리 배송비 5% (최소 5G) · 배송 기간 발생'):'')+(custom?note('주문 제작 3일 이상'):'') )+E.assortment(s,region,k,custom).map(i=>itemLine(i,0,b(signed(-E.shopPrice(s,i,region,k)),'order '+i.id+' '+id+':'+Number(custom),'',!off(s)))).join('')]
+    }
     case 'venue': {
       const p = place(s.place)
-      const shop = Object.values(items).filter((i) => i.shop === p.id && i.rank <= s.rank)
+      const E=modules['economy'],region=E.regionIndex(s),key=region===2&&p.id==='general_store'?'market_square':p.id
+      const shop=E.shopNames[region][key]?E.assortment(s,region,key):[]
       const services = {
         carpenter: go('시설 확장', 'facilities', 'primary wide'),
         guard_post: go('수배지 열람', 'news', 'wide'),
@@ -4097,8 +4228,8 @@ function management(s, page, id) {
         `<div class="venue">${pic(p.bg, 'backdrop')}${pic(p.img, 'host')}<span>${p.npc}</span></div>` +
           note('“' + p.line + '”') +
           (shop.length
-            ? row(tag(s.gold + 'G'), go('물품 판매', 'sell')) +
-              shop.map((i) => itemLine(i, 0, b(signed(-i.price), 'buy ' + i.id))).join('')
+            ? row(tag(s.gold + 'G'), go('물품 판매', 'sell'))+go('상점 투자 · 상품 목록','regionalshop '+region+':'+key,'wide')+go('지역 상점','regionalshops','wide')+
+              shop.map(i=>itemLine(i,0,b(signed(-E.shopPrice(s,i,region,key)),'order '+i.id+' '+region+':'+key+':0'))).join('')
             : services[p.id] ||
               roster
                 .map((m) =>
@@ -4218,7 +4349,7 @@ function devMenu(s) {
       opt('which', entries(facilities)),
       opt(
         'facility',
-        Array.from({ length: 7 }, (_, i) => [i + 1, i + 1]),
+        Array.from({length:16},(_,i)=>[i,i]),
       ),
     ) +
     group(b('이벤트', 'debug event'), b('초기화', 'reset', 'danger'))
@@ -4234,7 +4365,7 @@ function panel(s, page, id) {
       return [
         '길드 관리',
         row(badge(s.crest), big(s.name, region(s)), seal(s.rank)) +
-          group(go('시설', 'facilities'), go('창고', 'bag'), go('도감', 'records')) +
+          group(go('시설','facilities'),go('창고','bag'),go('도감','records'),go('지역 상점','regionalshops')) +
           (r < 6
             ? heading(ranks[r] + '등급 승급 · ' + regions[Math.floor(r / 2)]) +
               box(
@@ -4247,7 +4378,7 @@ function panel(s, page, id) {
                   b('승급 심사', 'promote', 'primary wide', !ready(s)),
               )
             : heading('S등급 · 최고 등급')) +
-          note('일일 유지비 ' + R.upkeep[s.rank] + 'G · 심사 유예 중 경고 ' + s.warnings + '회') +
+          note('월 임대료 '+R.rent[s.rank]+'G · 월 시설 유지비 '+modules['economy'].upkeep(s)+'G · 심사 유예 중 경고 '+s.warnings+'회') +
           go('이름 · 문장 변경', 'settings', 'wide'),
       ]
     case 'calendar':
@@ -4261,7 +4392,7 @@ function panel(s, page, id) {
               `<span class="${d.date === i + 1 ? 'today' : ''}">${i + 1}<small>${i % 5 === 4 ? '휴무' : '근무'}</small></span>`,
           ).join('') +
           '</div>' +
-          note('매주 5일째는 휴무입니다. 마을에서 물품을 거래할 수 있습니다.') +
+          note('휴무일마다 주급 · 10일 임대료 · 20일 시설 유지비 · 3·6·9·12월 20일 세금 정산') +
           active(s)
             .map((q) => row(stamp(q.due), q.title + ' 귀환'))
             .join('') +
@@ -4274,7 +4405,7 @@ function panel(s, page, id) {
           box(
             row('남은 방문객', s.queue.length + '명') +
               row('파견 중', active(s).length + '건') +
-              row('유지비', signed(-R.upkeep[s.rank])) +
+              modules['economy'].bills(s).map(x=>row(x.label+(x.actor?' · '+s.people[x.actor].name:''),signed(-x.amount))).join('') +
               row('예정 훈련비', signed(-R.train * roster.filter((a) => a.plan === 1).length)),
           ) +
           roster
@@ -4296,10 +4427,10 @@ function panel(s, page, id) {
           (t.returns.length
             ? heading('오늘 아침 귀환') + t.returns.map((j) => link(s, j)).join('')
             : '') +
-          t.notes.map(note).join('') +
+          (t.settlement?.length?heading('정기 정산서')+t.settlement.map(note).join(''):'') + t.notes.map(note).join('') +
           sum(stamp(t.day), t.daily) +
           (t.week ? sum('주간 결산', t.week) : '') +
-          (t.month ? sum('월간 결산', t.month) : '') +
+          (t.month ? sum('월간 결산', t.month) : '') + (t.annual?sum('연간 결산',t.annual):'') +
           b('확인', 'close', 'primary wide'),
       ]
     }
@@ -4307,7 +4438,7 @@ function panel(s, page, id) {
       const ts = s.ledger.slice().reverse()
       return [
         '길드 장부',
-        row('잔액', tag(s.gold + ' G')) +
+        row('잔액', tag(s.gold + ' G'))+box(row('다음 정산일',stamp(modules['economy'].forecast(s).next))+row('다음 정산 예정',modules['economy'].forecast(s).nextTotal+'G')+row('누적 왕국 세금',modules['economy'].taxDue(s)+'G · '+stamp(modules['economy'].forecast(s).taxDay))+row('연체금',s.debts.reduce((n,x)=>n+x.amount,0)+'G')+row('실질 여유 자금',signed(s.gold-modules['economy'].forecast(s).total))) +
           sum('오늘', totals(s, s.day, s.day)) +
           sum('이번 주', totals(s, s.day - d.weekday, s.day)) +
           sum('이번 달', totals(s, s.day - d.date + 1, s.day)) +
