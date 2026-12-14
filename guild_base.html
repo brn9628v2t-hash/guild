@@ -3733,10 +3733,10 @@ modules['competition']=(function competition(){
  }
  function init(s){
    if(!Array.isArray(s.rivals)||s.rivals.length!==14)s.rivals=roster.map(([name,rank],id)=>({id,name,rank,rep:R.fame[rank]+(rank?14-id:0)*3,wins:R.wins[rank]}));
-   s.rivalDay??=s.day-1;s.rivalMonth??=Math.floor((s.day-1)/20);s.rankingRep??=s.rep;s.rankingRank??=s.rank;
+   s.rivalSeed??=1+Math.floor(Math.random()*1000000);s.rivalDay??=s.day-1;s.rivalMonth??=Math.floor((s.day-1)/20);s.rankingRep??=s.rep;s.rankingRank??=s.rank;
    for(const a of s.rivals){
      const old=!Array.isArray(a.gradeWins);
-     a.style??=roster[a.id][2];a.gradeWins??=historical(a);
+     a.seed??=s.rivalSeed;a.style??=roster[a.id][2];a.gradeWins??=historical(a);
      a.gold??=reserve[a.rank];a.members??=head[a.rank];a.power??=Math.round(R.need[a.rank]*(a.style==='elite'?1.18:1));
      a.facility??=1;a.debt??=0;a.block??=0;a.royalRelation??=0;a.residenceRank??=a.rank;
      a.tax??=0;a.losses??=0;a.strategy??=100;a.planMonth??=-1;a.pending??=[];
@@ -3750,29 +3750,30 @@ modules['competition']=(function competition(){
    a.planMonth=month;
    const [pace,base]=styles[a.style],r=a.rank,need=R.need[r];
    // Seasonal/market shocks are shared across all rival guilds for the month.
-   const worldRoll=roll(100,month,11),world=worldRoll<.10?.80:worldRoll>.90?1.15:1;
+   const worldRoll=roll(100+a.seed*17,month,11),world=worldRoll<.10?.80:worldRoll>.90?1.15:1;
    const money=a.debt?clamp(a.gold/(reserve[r]*.4),.25,.75):clamp(.7+a.gold/reserve[r]*.3,.7,1.10);
    const manpower=clamp(a.members/head[r],.45,1.30),strength=clamp(a.power/need,.55,1.20);
    const rate=pace*world*money*manpower*strength*a.strategy/100;
-   const total=pick(a.id,month,1,rates[r][0]),current=pick(a.id,month,2,rates[r][1]);
+   const total=pick(a.id+a.seed*17,month,1,rates[r][0]),current=pick(a.id+a.seed*17,month,2,rates[r][1]);
    const chance=clamp(base+(strength-1)*.28,.42,.95);
+   // E is the lowest rank: every successful graded mission is necessarily E.
    const groups=r===0?[[0,total]]:[[r,current],[r-1,total-current]];
    let seq=0;
    for(const [grade,target] of groups){
      const expected=target*rate*remaining,prob=clamp(chance+(grade<r?.08:0),.42,.95);
-     const count=expected/prob,attempts=Math.floor(count)+Number(roll(a.id,day,30+seq)<count%1);
+     const count=expected/prob,attempts=Math.floor(count)+Number(roll(a.id+a.seed*17,day,30+seq)<count%1);
      for(let j=0;j<attempts;j++){
-       const k=++seq,illegal=a.style==='profit'&&roll(a.id,day,100+k)<R.illegalChance[grade];
-       a.pending.push({day:day+Math.floor(roll(a.id,day,200+k)*(end-day+1)),rank:grade,success:roll(a.id,day,300+k)<prob,illegal});
+       const k=++seq,illegal=a.style==='profit'&&roll(a.id+a.seed*17,day,100+k)<R.illegalChance[grade];
+       a.pending.push({day:day+Math.floor(roll(a.id+a.seed*17,day,200+k)*(end-day+1)),rank:grade,success:roll(a.id+a.seed*17,day,300+k)<prob,illegal});
      }
    }
  }
  function complete(a,day){
    for(const q of a.pending.filter(q=>q.day===day)){
      if(q.success){a.week.wins++;a.wins++;a.gradeWins[q.rank]++;a.week.fame+=R.rewards[q.rank];
-       const gross=Math.round(R.pay[q.rank]*(q.illegal?R.illegalPay:1)*(1.12+roll(a.id,day,500+a.wins)*.22));
+       const gross=Math.round(R.pay[q.rank]*(q.illegal?R.illegalPay:1)*(1.12+roll(a.id+a.seed*17,day,500+a.wins)*.22));
        a.week.income+=gross;
-       if(q.illegal&&roll(a.id,day,800+a.wins)<.18){a.week.cost+=Math.round(gross*R.illegalFine);a.week.fame-=R.rewards[q.rank]*R.illegalFameLoss;}
+       if(q.illegal&&roll(a.id+a.seed*17,day,800+a.wins)<.18){a.week.cost+=Math.round(gross*R.illegalFine);a.week.fame-=R.rewards[q.rank]*R.illegalFameLoss;}
      }else{a.week.losses++;a.losses++;a.week.fame-=R.fameFailure[q.rank]}
    }
    a.pending=a.pending.filter(q=>q.day>day);
@@ -3792,21 +3793,24 @@ modules['competition']=(function competition(){
  }
  function month(a,day){
    const r=a.rank,style=styles[a.style],month=Math.floor((day-1)/20);
-   if(day%60===0){const prior=a.debt;expense(a,a.tax);a.tax=0;a.royalRelation=clamp(a.royalRelation+(a.debt>prior?-8:3),-100,100);
-     a.strategy=90+Math.floor(roll(a.id,day,71)*21);
+   if(day%60===0){const prior=a.debt;expense(a,a.tax);a.year.cost+=a.tax;a.tax=0;a.royalRelation=clamp(a.royalRelation+(a.debt>prior?-8:3),-100,100);
+     a.strategy=90+Math.floor(roll(a.id+a.seed*17,day,71)*21);
    }
    // Investment/roster choices have actual costs and may be skipped during financial trouble.
-   if(a.debt){if(a.members>1&&roll(a.id,day,72)<.6)a.members--;a.power=Math.max(1,Math.round(a.power*.97))}
-   else if(a.gold>reserve[r]*.65){
-     if(a.members<head[r]&&a.gold>=R.hireFees[Math.max(0,r-1)]&&roll(a.id,day,73)<.65){a.gold-=R.hireFees[Math.max(0,r-1)];a.members++}
-     const target=R.need[r]*(a.style==='elite'?1.18:1.05);
-     const investment=Math.round(R.pay[r]*.45);
-     if(a.power<target&&a.gold>investment&&roll(a.id,day,74)<.75){a.gold-=investment;a.power=Math.min(Math.ceil(target),a.power+Math.max(1,Math.ceil(R.need[r]*.055)))}
-     if(a.facility<R.facilityMax[r]&&a.gold>reserve[r]*1.5&&roll(a.id,day,75)<style[2]){
-       const fee=R.expand[0]*a.facility;if(a.gold>=fee){a.gold-=fee;a.facility++}
+   if(a.debt){if(a.members>1&&roll(a.id+a.seed*17,day,72)<.6)a.members--;a.power=Math.max(1,Math.round(a.power*.97))}
+   else if(a.gold>Math.max(R.pay[r]*2,reserve[r]*.18)){
+     if(a.members<head[r]&&a.gold>=R.hireFees[Math.max(0,r-1)]&&roll(a.id+a.seed*17,day,73)<.65){a.gold-=R.hireFees[Math.max(0,r-1)];a.year.cost+=R.hireFees[Math.max(0,r-1)];a.members++}
+     const preparing=r<5&&a.wins>=R.wins[r+1]*.65&&P.rankWins(a)>=R.rankWins[r+1]*.6;
+     const target=Math.max(R.need[r]*(a.style==='elite'?1.18:1.05),preparing?R.need[r+1]*.9:0);
+     const investment=R.pay[r];
+     if(a.power<target&&a.gold>investment&&roll(a.id+a.seed*17,day,74)<.75){a.gold-=investment;a.year.cost+=investment;a.power=Math.min(Math.ceil(target),a.power+Math.max(1,Math.ceil(R.need[r]*.055)))}
+     if(a.facility<R.facilityMax[r]&&a.gold>reserve[r]*1.5&&roll(a.id+a.seed*17,day,75)<style[2]){
+       const fee=R.expand[0]*a.facility;if(a.gold>=fee){a.gold-=fee;a.year.cost+=fee;a.facility++}
      }
    }
-   if(P.ready(a,day+1)){a.gold-=R.fees[r+1];a.rank++;a.residenceRank=Math.max(a.residenceRank,a.rank)}
+   // Eligibility is shared with the player; rival managers may defer applying to prepare for the next rank.
+   const reserveFactor=(a.style==='aggressive'?.65:a.style==='steady'?1.5:a.style==='elite'?1.15:1)*1.6;
+   if(P.ready(a,day+1)&&!a.debt&&a.gold>=R.fees[r+1]+reserve[r+1]*reserveFactor&&a.power>=R.need[r+1]*.75){a.gold-=R.fees[r+1];a.year.cost+=R.fees[r+1];a.rank++;a.residenceRank=Math.max(a.residenceRank,a.rank)}
    a.rankingRep=a.rep;a.rankingRank=a.rank;
    if(day%240===0){a.lastYear={...a.year};a.year=tally()}
  }
@@ -3824,7 +3828,7 @@ modules['competition']=(function competition(){
  function standings(s){init(s);return [...s.rivals.map(a=>({...a,rank:a.rankingRank,rep:a.rankingRep})),{id:14,name:s.name,rank:s.rankingRank,rep:s.rankingRep,player:true}].sort((a,b)=>b.rep-a.rep||b.rank-a.rank||a.id-b.id)}
  function valid(s){
    const validT=t=>t&&['wins','losses','income','cost'].every(k=>nat(t[k]))&&Number.isSafeInteger(t.fame);
-   return nat(s.rivalDay)&&s.rivalDay<=s.day-1&&s.rivals.every(a=>Object.hasOwn(styles,a.style)&&Array.isArray(a.gradeWins)&&a.gradeWins.length===6&&a.gradeWins.every(nat)&&a.gradeWins.reduce((n,v)=>n+v,0)===a.wins&&['gold','members','power','facility','debt','block','residenceRank','tax','losses','strategy','rankingRep','rankingRank'].every(k=>nat(a[k]))&&a.members>=1&&a.power>=1&&a.facility>=1&&a.residenceRank>=a.rank&&a.residenceRank<=5&&a.rankingRank<=5&&Number.isInteger(a.royalRelation)&&Math.abs(a.royalRelation)<=100&&Number.isInteger(a.planMonth)&&a.planMonth>=-1&&Array.isArray(a.pending)&&a.pending.every(q=>nat(q.day)&&q.day>s.rivalDay&&nat(q.rank)&&q.rank<=5&&typeof q.success==='boolean'&&typeof q.illegal==='boolean')&&validT(a.week)&&validT(a.year)&&(!a.lastYear||validT(a.lastYear)));
+   return nat(s.rivalSeed)&&s.rivalSeed>=1&&s.rivalSeed<=1000000&&nat(s.rivalDay)&&s.rivalDay<=s.day-1&&s.rivals.every(a=>a.seed===s.rivalSeed&&Object.hasOwn(styles,a.style)&&Array.isArray(a.gradeWins)&&a.gradeWins.length===6&&a.gradeWins.every(nat)&&a.gradeWins.reduce((n,v)=>n+v,0)===a.wins&&['gold','members','power','facility','debt','block','residenceRank','tax','losses','strategy','rankingRep','rankingRank'].every(k=>nat(a[k]))&&a.members>=1&&a.power>=1&&a.facility>=1&&a.residenceRank>=a.rank&&a.residenceRank<=5&&a.rankingRank<=5&&Number.isInteger(a.royalRelation)&&Math.abs(a.royalRelation)<=100&&Number.isInteger(a.planMonth)&&a.planMonth>=-1&&Array.isArray(a.pending)&&a.pending.every(q=>nat(q.day)&&q.day>s.rivalDay&&nat(q.rank)&&q.rank<=5&&typeof q.success==='boolean'&&typeof q.illegal==='boolean')&&validT(a.week)&&validT(a.year)&&(!a.lastYear||validT(a.lastYear)));
  }
  function demote(a,day,reason){a.day=day;const changed=modules['discipline'].demote(a,reason);delete a.day;return changed}
  return {init,update,standings,valid,demote,rates,roster};
@@ -4063,6 +4067,7 @@ function debug(s, key, value, arg) {
           q.start += n - s.day
         }
       }
+      if(n<s.day){s.rivalDay=n-1;s.rivalMonth=Math.floor((n-1)/20);for(const rival of s.rivals){rival.pending=[];rival.planMonth=-1;rival.week={wins:0,losses:0,income:0,cost:0,fame:0}}}
       s.day = n
       s.place = 'guild'
       s.summary = null
