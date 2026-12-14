@@ -2779,6 +2779,7 @@ function createPeople() {
           stats: stats.map((_, j) => 5 + rank * 5 + (j === main ? 5 + rank : 0)),
           eq: {},
           member: R.members.includes(p.id),
+          manualOnly: false,
           share: R.share,
           visits: 0,
           bond: 0,
@@ -2818,7 +2819,7 @@ function contract(s,a,join,dev=false,quit=false){
   if(!dev){a.bond=clamp(a.bond-(quit?30:50),-100,100);a.rehireDay=s.day+60}
   a.history.push([s.day,quit?'불만 누적으로 길드 탈퇴':'계약 종료'])
  }
- a.plan=0;a.repeat=0;a.member=join
+ a.plan=0;a.repeat=0;a.member=join;a.manualOnly=false
 }
 const category=p=>p===1||p===3?1:p===2||p===4?2:0
 const limit=(s,p)=>category(p)===1?rules.effectiveLevel(s,1):category(p)===2?rules.restSlots(s):Infinity
@@ -3285,7 +3286,7 @@ function memberInfo(s, a) {
       heading('계약과 관계') +
       row(a.member ? s.name : '자유 모험가', '관계 ' + a.bond)+row('불만도',a.discontent+'/100') +
       (a.member
-        ? row('주급', modules['economy'].wage(a)+'G') + go('계약 관리', 'contract ' + a.id, 'wide')
+        ? row('주급', modules['economy'].wage(a)+'G') + box(row('파견 설정',a.manualOnly?'직접 파견 전용':'자동 배정 가능')+b(a.manualOnly?'자동 배정 제외 해제':'자동 배정 제외','reserve '+a.id,a.manualOnly?'primary wide':'wide')+note('직원 자동 배정만 제한됩니다. 직접 파견과 훈련·휴양은 그대로 이용할 수 있습니다.')) + go('계약 관리', 'contract ' + a.id, 'wide')
         : row('방문', a.visits + '회')) +
       heading('개인 정보') +
       row(a.race + ' · ' + a.sex, a.job + ' · ' + a.trait) +
@@ -3377,7 +3378,7 @@ function assignStaff(s){
  const pending=s.jobs.filter(q=>q.auto&&q.status==='접수 보류'&&q.rank<s.rank).sort((a,b)=>a.deadline-b.deadline||b.rank-a.rank||a.id-b.id)
  for(const q of pending){
    const need=Math.max(1,Math.min(3,q.recommended||1))
-   const pool=P.members(s).filter(a=>!a.away&&!a.condition&&!a.plan&&!a.hurt&&!a.injury&&a.rank>=q.rank-1&&a.tired<R.maxFatigue&&(a.discontent||0)<60)
+   const pool=P.members(s).filter(a=>!a.manualOnly&&!a.away&&!a.condition&&!a.plan&&!a.hurt&&!a.injury&&a.rank>=q.rank-1&&a.tired<R.maxFatigue&&(a.discontent||0)<60)
    let best=null, bestRank=Infinity,bestFit=-1,bestFatigue=Infinity
    const rankCost=a=>a.rank===q.rank?0:1+Math.abs(a.rank-q.rank)
    q.status='배정 대기' // Only becomes a signed contract if a qualified team exists.
@@ -3746,6 +3747,14 @@ function act(s, op, x, y) {
       cash(s,-R.staffHire,'접수 직원 고용비');s.staff=true;s.staffUnits=0;break
     case 'releasestaff':
       modules['economy'].releaseStaff(s);break
+    case 'reserve':
+      check(a?.member,'소속 모험가만 설정할 수 있습니다.');a.manualOnly=!a.manualOnly;break
+    case 'reservebulk':{
+      const ids=x&&x!=='none'?x.split(','):[]
+      check(new Set(ids).size===ids.length&&ids.every(id=>Object.hasOwn(s.people,id)&&s.people[id].member),'소속 모험가 목록을 확인하세요.')
+      const selected=new Set(ids);for(const m of Object.values(s.people))if(m.member)m.manualOnly=selected.has(m.id)
+      break
+    }
     case 'stafffit':
       check(s.staff&&Number.isInteger(+x)&&+x>=50&&+x<=95&&+x%5===0,'적합도는 50~95% 범위에서 5% 단위로 설정하세요.')
       s.staffFit=+x;break
@@ -4076,6 +4085,7 @@ function decode(text) {
   check(Object.keys(profiles).length === Object.keys(s.people).length)
   for (const [id, p] of Object.entries(profiles)) {
     const a = s.people[id]
+    a.manualOnly??=false;check(typeof a.manualOnly==='boolean');if(!a.member)a.manualOnly=false
     check(nat(a.trainingCredit)&&a.trainingCredit<100)
     check([a.rank, a.tired, a.hurt, a.wins, a.xp, a.visits, a.away].every(nat) && a.tired <= 100)
     check(
@@ -4810,7 +4820,7 @@ function panel(s, page, id) {
         '길드 관리',
         row(badge(s.crest), big(s.name, region(s)), seal(s.rank)) +
           group(go('시설','facilities'),go('창고','bag'),go('도감','records'),go('지역 상점','regionalshops')) +
-          box(row('접수 담당 직원',s.staff?(E.staffActive(s)?'업무 중':E.staffDebt(s)?'급여 연체 · 업무 중단':'E등급 · 업무 중단'):'미고용')+(!s.staff?b('직원 고용 · '+R.staffHire+'G','hirestaff','wide',s.rank<1||s.gold<R.staffHire||!!E.staffDebt(s)):row('주급',E.staffWage(s)+'G')+row('최소 적합도',s.staffFit+'%')+group(opt('stafffit',Array.from({length:10},(_,i)=>[50+i*5,(50+i*5)+'%']),s.staffFit),b('적용','stafffit'))+b('직원 계약 해지','releasestaff','danger wide'))+(E.staffDebt(s)?row('미납 직원 급여',E.staffDebt(s)+'G')+b('미납 급여 납부','paydebt staff all','wide',!s.gold):'')+note('D등급부터 고용 · 낮은 등급의 일반 의뢰만 자동 처리')) + go('왕국 길드 순위 · 전체 15개','rankings','wide') +
+          box(row('접수 담당 직원',s.staff?(E.staffActive(s)?'업무 중':E.staffDebt(s)?'급여 연체 · 업무 중단':'E등급 · 업무 중단'):'미고용')+(!s.staff?b('직원 고용 · '+R.staffHire+'G','hirestaff','wide',s.rank<1||s.gold<R.staffHire||!!E.staffDebt(s)):row('주급',E.staffWage(s)+'G')+row('최소 적합도',s.staffFit+'%')+group(opt('stafffit',Array.from({length:10},(_,i)=>[50+i*5,(50+i*5)+'%']),s.staffFit),b('적용','stafffit'))+b('직원 계약 해지','releasestaff','danger wide'))+(E.staffDebt(s)?row('미납 직원 급여',E.staffDebt(s)+'G')+b('미납 급여 납부','paydebt staff all','wide',!s.gold):'')+note('D등급부터 고용 · 낮은 등급의 일반 의뢰만 자동 처리')) + box(row('자동 배정 가능',roster.filter(a=>!a.manualOnly).length+'명')+row('직접 파견 전용',roster.filter(a=>a.manualOnly).length+'명')+go('자동 배정 관리','reserves','wide')) + go('왕국 길드 순위 · 전체 15개','rankings','wide') +
           box(row('경영 상태',E.financialStatus(s))+go('채무 현황 · 납부','debts','wide')+row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',(roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+(s.staff?E.staffWage(s):0))+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
           (r < 6
             ? heading(ranks[r] + '등급 승급 · ' + regions[Math.floor(r / 2)]) +
@@ -4827,6 +4837,12 @@ function panel(s, page, id) {
           (s.lastDemotion?box(row('최근 강등',stamp(s.lastDemotion.day)+' · '+s.lastDemotion.reason)+row('기존 지역 및 시설','유지')+row('재승급 가능일',stamp(s.lastDemotion.day+R.demotionDays))):'')+note('예상 월 운영비 '+E.operatingCost(s)+'G · 매월 20일 납부 · 심사 유예 중 경고 '+s.warnings+'회')+(s.closure.deadline?note('길드 폐쇄 최종 납부 기한 '+stamp(s.closure.deadline)):'') +
           go('이름 · 문장 변경', 'settings', 'wide'),
       ]
+    case 'reserves':{
+      const count=roster.filter(a=>a.manualOnly).length
+      return ['자동 배정 관리',box(row('자동 배정 가능',(roster.length-count)+'명')+row('직접 파견 전용',count+'명'))+
+        note('체크한 모험가는 직원의 자동 배정에서 제외됩니다. 직접 파견·훈련·휴양은 제한하지 않으며, 지정 인원 제한이나 비용은 없습니다.')+
+        (roster.length?'<div id="reserveList">'+roster.map(a=>row(seal(a.rank),big(a.name,a.job+' · '+(a.manualOnly?'직접 파견 전용':'자동 배정 가능')),'<label style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" value="'+a.id+'" '+(a.manualOnly?'checked':'')+' aria-label="'+a.name+' 자동 배정 제외"> 제외</label>')).join('')+'</div>'+b('설정 저장','reservebulk','primary wide'):note('소속 모험가가 없습니다.'))]
+    }
     case 'rankings':{
       const list=modules['competition'].standings(s)
       return ['왕국 길드 순위',note('플레이어 포함 15개 길드 · 매월 말 명성 기준 갱신')+list.map((a,i)=>box(row((i+1)+'위 · '+a.name+(a.player?' (우리 길드)':''),seal(a.rank),a.rep+' 명성'))).join('')]
@@ -5313,6 +5329,7 @@ async function action(op, x, y) {
       }
       return
   }
+  if(op==='reservebulk')x=[...document.querySelectorAll('#reserveList input:checked')].map(el=>el.value).join(',')||'none'
   if(op==='stafffit')x=val('stafffit')
   if(op==='releasestaff'&&!confirm('접수 담당 직원과의 계약을 종료할까요?'))return
   if(op==='paydebt'&&y==='custom'){y=val('debt_'+x);check(y&&Number.isSafeInteger(Number(y))&&Number(y)>0,'부분 납부액을 입력하세요.')}
@@ -5335,6 +5352,8 @@ async function action(op, x, y) {
   toast(
     {
       dispatch: '파견 완료',
+      reserve: '자동 배정 설정 저장',
+      reservebulk: '자동 배정 설정 저장',
       release: '계약 종료',
       cancel: '의뢰 취소',
       plan: '일정 지정 완료',
