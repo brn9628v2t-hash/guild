@@ -2353,17 +2353,21 @@ function shopCategory(i,r){
  return 'general_store'
 }
 const activeItem=i=>i.variant&&!i.legacyVariant
-const basic=(i,r)=>r===0&&activeItem(i)&&i.rank===0&&i.q===1
+const starterExtras=new Set(['staff','magic_wand','shaman_staff','cleric_staff','shaman_totem','crystal_ball','shortbow'])
+const specialistTypes=new Set(['greatsword','crossbow','grimoire','holy_relic','mana_stone_ring','talisman','quiver'])
+const specialist=i=>activeItem(i)&&specialistTypes.has(i.id.replace(/_r\d_q\d$/,''))
+const basic=(i,r)=>r===0&&((activeItem(i)&&i.rank===0&&i.q===1)||starterExtras.has(i.id))
 function assortment(s,r,k,custom=false){
  if(k==='tavern')return []
  const lv=shopLevel(s,r,k),max=Math.min(5,s.rank+1,r*2+1+Number(lv>=3))
- const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&((activeItem(i)&&i.rank>=r*2&&i.rank<=max&&i.q<=(lv>=5?3:lv>=2?2:1))||(!i.variant&&i.heal&&i.rank<=max)))
+ const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&((basic(i,r))||(activeItem(i)&&i.rank>=r*2&&i.rank<=max&&i.q<=(lv>=5?3:lv>=2?2:1)&&(!specialist(i)||lv>=3))||(!i.variant&&i.heal&&i.rank<=max)))
  if(custom)return lv<4?[]:stock.filter(activeItem).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name))
  const basics=stock.filter(i=>basic(i,r)),limited=stock.filter(i=>!basic(i,r)),week=weekOf(s)
  function hash(id){let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
  limited.sort((a,b)=>hash(a.id)-hash(b.id)||a.id.localeCompare(b.id))
  const selected=[]
- if(lv>=3){const i=limited.findIndex(x=>activeItem(x)&&x.q===(lv>=5?3:2));if(i>=0)selected.push(...limited.splice(i,1))}
+ if(lv>=3){const i=limited.findIndex(x=>specialist(x));if(i>=0)selected.push(...limited.splice(i,1))}
+ if(lv>=5){const i=limited.findIndex(x=>activeItem(x)&&x.q===3);if(i>=0)selected.push(...limited.splice(i,1))}
  return [...basics,...selected,...limited.slice(0,6+lv*2-selected.length)]
 }
 function sold(s,i,r,k){return !basic(i,r)&&s.shopStock?.week===weekOf(s)&&!!s.shopStock.used[r+'_'+k+'_'+i.id]}
