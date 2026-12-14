@@ -1495,10 +1495,10 @@ const rules = {
   fame: [0, 24, 65, 125, 215, 340],
   wins: [0, 7, 18, 35, 60, 90],
   fees: [0, 75, 180, 400, 850, 1800],
-  cap: [4, 6, 8, 11, 14, 17],
+  cap: [6,10,14,22,30,40],
   facilityMax: [2,4,6,9,12,15],
   rent: [60,120,250,500,1000,2000],
-  wages: [50,90,150,260,500,950],
+  wages: [50,80,120,180,270,400],
   hireFees: [100,200,400,800,1600,3500],
   tax: 0.1,
   upkeep: [3, 6, 13, 28, 60, 120],
@@ -1519,7 +1519,7 @@ const rules = {
   fatigue: 22,
   heal: 15,
   inn: 6,
-  expand: [45,90,60,500,180],
+  expand: [100,180,300,140],
   capacity: 20,
   fine: 20,
   bounty: 12,
@@ -1532,7 +1532,7 @@ const rules = {
   count: 2,
   resale: 0.5,
   maxFatigue: 90,
-  recovery: 18,
+  recovery: 15,
   activity: 4,
   rewards: [3, 4, 5, 6, 7, 8],
   bonus: 8,
@@ -1546,11 +1546,18 @@ const rules = {
   potions: { small_potion: 25, medium_potion: 50, large_potion: 100 },
   loot: ['ore', 'small_potion', 'leather_pouch', 'worn_shoes'],
 }
-const facilities = ['창고','훈련장','숙소','의무실','기록실']
-const trainingBonus = s=>Math.min(45,Math.round(5*s.level[1]**.8))
-const medicalBonus = s=>Math.min(50,Math.round(5*s.level[3]**.85))
-const recordBonus = s=>Math.min(25,Math.round(3*s.level[4]**.8))
-const plans = ['자유 활동', '훈련', '휴식']
+const facilities = ['창고','훈련장','휴양실','기록실']
+const buildMultipliers=[0,1,1.5,2.5,4,6,9,14,21,31,46,68,100,145,210,300]
+const trainingBonus=s=>[0,5,10,14,18,22,25,28,32,35,38,41,43,46,48,50][s.level[1]]
+const medicalBonus=s=>[0,5,10,15,20,25,30,34,37,40,42,44,46,48,49,50][s.level[2]]
+const restRecovery=s=>[0,38,41,44,47,50,53,55,57,59,61,63,65,67,69,70][s.level[2]]
+const restSlots=s=>[0,2,3,4,5,6,8,9,10,12,13,14,16,17,18,20][s.level[2]]
+const recordBonus=s=>Math.round(25*s.level[3]/15)
+const plans = ['자유 활동','일반 훈련','휴양','집중 훈련','집중 치료']
+const injuryNames=['건강','경상','중상','위독']
+const injuryLevel=a=>a.hurt?(a.injury||1):0
+const injuryName=a=>injuryNames[injuryLevel(a)]
+const planCost=(a,p)=>p===3?Math.round(rules.wages[a.rank]*.2):p===4?Math.round(rules.wages[a.rank]*[0,.1,.3,.5][injuryLevel(a)]):0
 const stats = ['근력', '민첩', '지력']
 const spec = {
   검사: 0,
@@ -1573,7 +1580,7 @@ function check(test, msg = '지금은 할 수 없습니다.') {
   if (!test) throw Error(msg)
 }
 
-return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus}})();
+return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus,buildMultipliers,restRecovery,restSlots,injuryLevel,injuryName,planCost}})();
 modules['calendar']=(()=>{
 // guild_demo.gameDate, day 1 = 1년 1월 1일
 function date(day) {
@@ -1726,7 +1733,7 @@ function wear(s, a, id, remove = false) {
   if (i.heal) {
     check(!remove && (a.hurt || a.tired), '이미 건강합니다.')
     add(s, id, -1)
-    a.hurt = Math.max(0, a.hurt - 1)
+    modules['people'].heal(a,100)
     a.tired = Math.max(0, a.tired - i.heal)
     return
   }
@@ -2393,7 +2400,7 @@ function order(s,id,r,k,custom=false){
  if(!custom&&!basic(i,r)){if(s.shopStock?.week!==weekOf(s))s.shopStock={week:weekOf(s),used:{}};s.shopStock.used[r+'_'+k+'_'+id]=true}
 }
 const preferredJobs={blacksmith:['검사','전사','기사','성전사'],general_store:['궁수','정찰자','도적'],alchemy_shop:['성직자','주술사','연금술사'],magic:['마법사','원소술사']}
-const recruitable=(s,a)=>a&&!a.member&&!a.away&&!a.condition&&a.rank<=s.rank+1&&a.ban<=s.day&&a.tired<R.maxFatigue
+const recruitable=(s,a)=>a&&!a.member&&!a.away&&!a.condition&&a.rank<=s.rank+1&&a.ban<=s.day&&(a.rehireDay||0)<=s.day&&a.tired<R.maxFatigue
 function encounters(s){
  const region=regionIndex(s),week=weekOf(s)
  if(!s.shopMeet||s.shopMeet.week!==week||s.shopMeet.region!==region)s.shopMeet={week,region,day:0,tavern:[],daily:{},met:{},tavernReady:false}
@@ -2436,11 +2443,17 @@ function trade(s,id,buy){
  add(s,id,-1);cash(s,sale(i),'판매 · '+i.name)
 }
 const wage=a=>R.wages[a.rank]
-const upkeep=s=>s.level.reduce((n,lv,i)=>n+Math.round(R.expand[i]*(1.25**lv-1)/.25*.03),0)
+const upkeep=s=>s.level.reduce((n,lv,i)=>n+Math.round(R.expand[i]*modules['rules'].buildMultipliers.slice(1,lv+1).reduce((a,b)=>a+b,0)*.02),0)
 const taxDue=s=>Math.round(s.taxable*R.tax)
-function bills(s,day=s.day){
+const unpaid=(s,id)=>s.debts.filter(x=>x.actor===id&&x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)
+const discontent=(a,n)=>a.discontent=Math.max(0,Math.min(100,(a.discontent||0)+n))
+function accrue(s){for(const a of Object.values(s.people))if(a.member)a.wageUnits=(a.wageUnits||0)+wage(a)}
+function bills(s,day=s.day,accrued=false){
  const out=[]
- if(day%5===0)for(const a of Object.values(s.people))if(a.member&&a.condition!=='dead')out.push({label:'모험가 주급',actor:a.id,amount:wage(a)})
+ if(day%5===0)for(const a of Object.values(s.people))if(a.member){
+   const units=day<=Math.ceil(s.day/5)*5?(a.wageUnits||0)+wage(a)*Math.max(0,day-s.day+Number(!accrued)):wage(a)*5
+   out.push({label:'모험가 주급',actor:a.id,amount:Math.round(units/5)})
+ }
  if(day%20===10)out.push({label:'임대료',actor:'',amount:R.rent[s.rank]})
  if(day%20===0)out.push({label:'시설 유지비',actor:'',amount:upkeep(s)})
  if(day%60===0)out.push({label:'왕국 세금',actor:'',amount:taxDue(s)})
@@ -2448,13 +2461,29 @@ function bills(s,day=s.day){
 }
 function maintain(s){
  if(!off(s))return []
- const current=bills(s),notes=[],debts=[]
+ const current=bills(s,s.day,true),notes=[],debts=[],old=s.debts
  if(s.day%60===0)s.taxable=0
- for(const bill of [...s.debts,...current.map(x=>({...x,day:s.day}))]){
-  const paid=Math.min(s.gold,bill.amount)
-  if(paid)cash(s,-paid,bill.label,bill.actor)
-  notes.push(bill.label+(bill.actor?' · '+s.people[bill.actor].name:'')+' '+paid+'G'+(paid<bill.amount?' / 연체 '+(bill.amount-paid)+'G':''))
-  if(paid<bill.amount)debts.push({...bill,amount:bill.amount-paid})
+ const wageBills=new Map()
+ for(const bill of [...old,...current.map(x=>({...x,day:s.day}))])if(bill.label==='모험가 주급'){
+  const w=wageBills.get(bill.actor)||{...bill,amount:0};w.amount+=bill.amount;wageBills.set(bill.actor,w)
+ }
+ const all=[...wageBills.values()],total=all.reduce((n,x)=>n+x.amount,0),budget=Math.min(s.gold,total)
+ const portions=all.map(b=>({b,paid:total?Math.floor(b.amount*budget/total):0,rem:total?(b.amount*budget)%total:0}))
+ let spare=budget-portions.reduce((n,x)=>n+x.paid,0)
+ for(const x of [...portions].sort((a,b)=>b.rem-a.rem||a.b.actor.localeCompare(b.b.actor)))if(spare>0&&x.paid<x.b.amount){x.paid++;spare--}
+ for(const {b,paid} of portions){
+  const a=s.people[b.actor],now=current.find(x=>x.actor===b.actor&&x.label==='모험가 주급')?.amount||0,prior=unpaid(s,b.actor)
+  if(paid)cash(s,-paid,b.label,b.actor)
+  const remaining=b.amount-paid
+  if(a.member){const paidCurrent=Math.min(now,Math.max(0,paid-prior));if(now)discontent(a,paidCurrent===now?-5:paidCurrent?10:25);if(prior&&!remaining)discontent(a,-15)}
+  if(remaining)debts.push({...b,amount:remaining})
+  notes.push(b.label+' · '+a.name+' '+paid+'G'+(remaining?' / 연체 '+remaining+'G':''))
+ }
+ for(const a of Object.values(s.people))if(a.member)a.wageUnits=0
+ for(const b of [...old,...current.map(x=>({...x,day:s.day}))].filter(x=>x.label!=='모험가 주급')){
+  const paid=Math.min(s.gold,b.amount);if(paid)cash(s,-paid,b.label,b.actor)
+  if(paid<b.amount)debts.push({...b,amount:b.amount-paid})
+  notes.push(b.label+' '+paid+'G'+(paid<b.amount?' / 연체 '+(b.amount-paid)+'G':''))
  }
  s.debts=debts;return notes
 }
@@ -2464,7 +2493,7 @@ function forecast(s){
  for(let d=s.day;d<=end;d++)total+=bills(s,d).filter(x=>x.label!=='왕국 세금').reduce((n,x)=>n+x.amount,0)
  return {next,nextTotal:bills(s,next).reduce((n,x)=>n+x.amount,0),taxDay:Math.ceil(s.day/60)*60,total}
 }
-return {cash,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
+return {cash,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
 modules['people']=(()=>{
 const { Specialties } = modules['specialties'];
 const { generic } = modules['catalog'];
@@ -2541,7 +2570,7 @@ function createPeople() {
           wins: 0,
           xp: 0,
           tired: 0,
-          hurt: 0,
+          hurt: 0, injury:0,discontent:0,wageUnits:0,rehireDay:0,warnDay:0,repeat:0,healCredit:0,
           away: 0,
           plan: 0,
           history: [],
@@ -2554,68 +2583,94 @@ function createPeople() {
   )
 }
 const members = (s) => Object.values(s.people).filter((a) => a.member)
-const beds = (s) => Math.min(R.cap[s.rank],2+s.level[2])
-const power = (a) => a.stats.reduce((n, v) => n + v, 0) + equipmentPower(a.eq)
+const beds = s=>R.cap[s.rank]
+const power = a=>Math.round((a.stats.reduce((n,v)=>n+v,0)+equipmentPower(a.eq))*[1,.9,.7,.5][modules['rules'].injuryLevel(a)])
 const hireFee = (a) => R.hireFees[a.rank]
 const violation = (a) => a.wanted || a.license !== '유효'
-function contract(s, a, join, dev = false) {
-  check(!a.away && !a.condition && a.member !== join, '파견 중에는 계약을 바꿀 수 없습니다.')
-  if (join) {
-    if (!dev) {
-      check(!violation(a), '등록 상태를 확인하세요.')
-      check(members(s).length < beds(s), '숙소 정원이 찼습니다.')
-      cash(s, -hireFee(a), '영입 계약금', a.id)
-      a.bond++
-    }
-    a.history.push([s.day, '길드 영입'])
-  } else {
-    check(size(s) + Object.keys(a.eq).length <= capacity(s), '장비를 돌려받을 공간이 필요합니다.')
-    for (const id of Object.values(a.eq)) add(s, id)
-    a.eq = {}
-    a.history.push([s.day, '계약 종료'])
-  }
-  a.plan = 0
-  a.member = join
+const rules=modules['rules'],E=modules['economy']
+const eligibleHire=(s,a)=>!!a&&!a.member&&!a.away&&!a.condition&&!violation(a)&&a.rank<=s.rank+1&&(a.rehireDay||0)<=s.day&&E.unpaid(s,a.id)===0&&members(s).length<beds(s)&&s.gold>=hireFee(a)
+function contract(s,a,join,dev=false,quit=false){
+ check(a&&!a.away&&!a.condition&&a.member!==join,'파견 중에는 계약을 바꿀 수 없습니다.')
+ if(join){
+  if(!dev){check(eligibleHire(s,a),'등록 상태·등급·고용 정원·재영입 기한·미지급 주급·자금을 확인하세요.');cash(s,-hireFee(a),'영입 계약금',a.id);a.bond=clamp(a.bond+1,-100,100)}
+  a.wageUnits=0;a.discontent=0;a.warnDay=0;a.history.push([s.day,'길드 영입'])
+  s.queue=s.queue.filter(v=>v.id!==a.id||v===s.queue[0])
+ }else{
+  const final=Math.round((a.wageUnits||0)/5)
+  if(final&&!dev){const paid=Math.min(s.gold,final);if(paid)cash(s,-paid,'모험가 주급',a.id);if(paid<final)s.debts.push({day:s.day,label:'모험가 주급',actor:a.id,amount:final-paid})}
+  a.wageUnits=0
+  for(const id of Object.values(a.eq)){s.bag[id]=(s.bag[id]||0)+1;s.seen[id]=true}a.eq={}
+  if(!dev){a.bond=clamp(a.bond-(quit?30:50),-100,100);a.rehireDay=s.day+60}
+  a.history.push([s.day,quit?'불만 누적으로 길드 탈퇴':'계약 종료'])
+ }
+ a.plan=0;a.repeat=0;a.member=join
 }
-function schedule(s, a, plan) {
-  check(a.member && !a.away && !a.condition && plans[plan])
-  if (plan === 1) {
-    check(!a.hurt && a.tired < R.maxFatigue, '먼저 쉬거나 치료하세요.')
-    check(s.gold >= R.train, '훈련비가 부족합니다.')
-  }
-  a.plan = plan
+const category=p=>p===1||p===3?1:p===2||p===4?2:0
+const limit=(s,p)=>category(p)===1?s.level[1]:category(p)===2?rules.restSlots(s):Infinity
+const assigned=(s,p)=>members(s).filter(a=>category(a.plan)===category(p)).length
+function canPlan(s,a,p){
+ if(!a?.member||a.away||a.condition||!Number.isInteger(p)||!plans[p])return false
+ if(!p)return true
+ if(category(p)===1&&(a.hurt||a.tired>=70))return false
+ if(category(p)===2&&!(a.hurt||a.tired))return false
+ if(p===4&&!a.hurt)return false
+ if(assigned(s,p)-Number(category(a.plan)===category(p))>=limit(s,p))return false
+ const reserved=members(s).filter(m=>m!==a).reduce((n,m)=>n+rules.planCost(m,m.plan),0)
+ return s.gold>=reserved+rules.planCost(a,p)
 }
-function activity(s, a) {
-  if (a.away || a.condition) return
-  const plan = a.plan
-  a.plan = 0
-  if (a.member && plan === 1 && s.gold >= R.train && !a.hurt && a.tired < R.maxFatigue) {
-    cash(s, -R.train, '훈련비', a.id)
-    const j = spec[a.job],
-      gain = 2
-    a.xp += Math.round(R.xp*(1+modules['rules'].trainingBonus(s)/100))
-    a.stats[j] += gain
-    grow(s,a)
-    a.tired = Math.min(100, a.tired + R.fatigue)
-    a.history.push([s.day, '훈련 · ' + stats[j] + ' +' + gain])
-    return a.name + ' · ' + stats[j] + ' +' + gain
-  }
-  const rest = plan === 2
-  const before = a.tired
-  a.tired = Math.max(0, a.tired - (rest ? R.recovery * 2 + R.bonusRest * s.level[2] : R.recovery))
-  a.hurt = Math.max(0, a.hurt - (rest ? 2 : 1))
-  if (a.member) {
-    if (!plan) a.xp += R.activity
-    let msg =
-      (plan === 1 ? '훈련 취소 · ' : '') +
-      (rest ? '숙소 휴식' : '자유 활동') +
-      ' · 피로 -' +
-      (before - a.tired) +
-      (!plan ? ' / 경험 +' + R.activity : '')
-    a.history.push([s.day, msg])
-    grow(s, a)
-    return a.name + ' · ' + msg
-  }
+function schedule(s,a,p,repeat=false){
+ check(canPlan(s,a,p),'시설 정원·피로·부상·이용 비용을 확인하세요.')
+ a.plan=p;a.repeat=repeat&&(p===1||p===2)?p:0
+}
+function autoAssign(s,p,mode){
+ check(p===1||p===2)
+ const list=members(s).filter(a=>!a.plan).sort((a,b)=>p===2?(mode==='fatigue'?b.tired-a.tired:rules.injuryLevel(b)-rules.injuryLevel(a)||b.tired-a.tired):a.rank-b.rank||a.xp-b.xp)
+ for(const a of list)if(canPlan(s,a,p))schedule(s,a,p,true)
+}
+function restorePlans(s){
+ for(const a of members(s))if(a.repeat){if(canPlan(s,a,a.repeat))a.plan=a.repeat;else {a.repeat=0;a.plan=0}}
+ if(s.autoRest)autoAssign(s,2,s.autoRest)
+}
+function heal(a,points){
+ if(!a.hurt)return
+ a.healCredit=(a.healCredit||0)+points
+ while(a.hurt&&a.healCredit>=100){a.hurt--;a.healCredit-=100}
+ if(!a.hurt){a.injury=0;a.healCredit=0}
+}
+function activity(s,a){
+ if(a.away||a.condition)return
+ const p=a.plan;a.plan=0
+ const train=category(p)===1,rest=category(p)===2
+ if(a.member&&train&&!a.hurt&&a.tired<70&&s.gold>=rules.planCost(a,p)){
+  const fee=rules.planCost(a,p);if(fee)cash(s,-fee,'집중 훈련비',a.id)
+  const gain=p===3?4:2,j=spec[a.job]
+  a.xp+=Math.round(R.xp*(p===3?2:1)*(1+rules.trainingBonus(s)/100));a.stats[j]+=gain;grow(s,a)
+  a.tired=Math.min(100,a.tired+(p===3?35:20));a.history.push([s.day,plans[p]+' · '+stats[j]+' +'+gain])
+  if(a.tired>=70)a.repeat=0
+  return a.name+' · '+plans[p]+' · '+stats[j]+' +'+gain
+ }
+ const before=a.tired,inj=a.hurt
+ let use=!!(a.member&&rest)
+ let fee=use?rules.planCost(a,p):0
+ if(fee>s.gold){use=false;fee=0}
+ if(fee)cash(s,-fee,'집중 치료비',a.id)
+ a.tired=Math.max(0,a.tired-(use?rules.restRecovery(s):R.recovery))
+ const points=use?Math.round(10000/(100-rules.medicalBonus(s)))+(p===4?100:0):100
+ heal(a,points)
+ if(a.member){
+  if(use)E.discontent(a,-2)
+  else if(!a.hurt&&!inj)a.xp+=R.activity
+  if(use&&a.tired===0&&!a.hurt)a.repeat=0
+  const msg=(use?plans[p]:'자유 활동')+' · 피로 -'+(before-a.tired)+(inj?' / 부상 '+a.hurt+'일 남음':'')
+  a.history.push([s.day,msg]);grow(s,a);return a.name+' · '+msg
+ }
+}
+function checkDepartures(s,notes){
+ for(const a of members(s)){
+  if(a.discontent<80){a.warnDay=0;continue}
+  if(!a.warnDay){a.warnDay=s.day;notes.push(a.name+' · 계약 해지 경고');continue}
+  if(a.discontent>=100&&E.unpaid(s,a.id)>0&&!a.away&&s.day>a.warnDay){contract(s,a,false,false,true);notes.push(a.name+' · 주급 연체로 길드 탈퇴')}
+ }
 }
 function grow(s, a) {
   while (a.rank < 5 && a.xp >= 60 + a.rank * 30) {
@@ -2625,16 +2680,8 @@ function grow(s, a) {
     a.history.push([s.day, '모험가 승급'])
   }
 }
-function care(s, a, inn = false) {
-  check(a.member && !a.away && !a.condition)
-  if (inn) check(off(s) && s.place === 'inn' && a.tired, '피로가 없습니다.')
-  else check(a.hurt || a.tired, '이미 건강합니다.')
-  cash(s, -(inn ? R.inn : R.heal), inn ? '여관 식사' : '치료비', a.id)
-  a.tired = clamp(a.tired - (inn ? R.meal : 100), 0, 100)
-  if (!inn) a.hurt = 0
-}
-
-return {profiles,createPeople,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care}})();
+function care(s,a,inn=false){schedule(s,a,inn?2:4)}
+return {profiles,createPeople,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care,eligibleHire,canPlan,category,limit,assigned,autoAssign,restorePlans,heal,checkDepartures}})();
 modules['missions']=(()=>{
 const { Specialties, settleSkills } = modules['specialties'];
 const { rules:R, clamp, check, pick } = modules['rules'];
@@ -2719,7 +2766,7 @@ function chance(q, actor) {
   const score = team
     .map((a) => {
       const p = (power(a) + a.stats[def.stat] * 0.25) * (def.jobs.includes(a.job) ? 1.2 : 0.9)
-      return (47 * p) / q.need - 5 * Math.max(0, q.rank - a.rank) - a.tired * 0.45 - a.hurt * 15
+      return (47 * p) / q.need - 5 * Math.max(0, q.rank - a.rank) - a.tired * 0.45
     })
     .sort((a, b) => b - a)
   const extra = Specialties.config.extraPartner * Math.max(0, score[1] || 0)
@@ -2737,6 +2784,7 @@ function canSend(s, q, a, team=[a]) {
     q.status === '배정 대기' &&
     !a.away &&
     !a.condition &&
+    modules['rules'].injuryLevel(a)<2 && (!a.member||(a.discontent||0)<60) &&
     a.tired < R.maxFatigue &&
     q.deadline >= s.day + missionDuration(q,team) &&
     a.rank >= q.rank - 1
@@ -2766,8 +2814,9 @@ function dispatch(s, q, a, v, partner) {
     chance: chance(q, team),
   })
   for (const m of team) {
+    if(m.member){if(m.tired>=70)modules['economy'].discontent(m,5);if(m.hurt)modules['economy'].discontent(m,5)}
     m.away = q.id
-    m.plan = 0
+    m.plan = 0;m.repeat=0
   }
 }
 function cancel(s, q, expired = false) {
@@ -2829,30 +2878,19 @@ function resolve(s, q, force) {
   for (const a of team) {
     a.away = 0
     a.tired = Math.min(100, a.tired + R.fatigue * (q.actualDuration||q.duration))
-    // Existing quests have no fatality or disappearance roll.
-    if (!success) {
-      if (q.deathRisk > 0 && Math.random() < q.deathRisk * (1 - fx.death)) a.condition = 'dead'
-      else if (q.missingRisk > 0 && Math.random() < q.missingRisk * (1 - fx.missing)) {
-        a.condition = 'lost'
-        a.missingFrom = q.id
-      } else if (!fx.injury || Math.random() >= fx.injury) {
-        a.hurt = Math.max(1,Math.round(R.injury*(1-modules['rules'].medicalBonus(s)/100)))
-        q.injured.push(a.id)
-      }
+    const risk=Math.min(.85,(success?.06:.45)+q.rank*.035+a.tired*.0015)*(1-(fx.injury||0))
+    if(Math.random()<risk){
+      const roll=Math.random(),severity=roll<.06+q.rank*.025?3:roll<.34+q.rank*.05?2:1
+      const [lo,hi]=[[0,0],[1,3],[4,7],[8,15]][severity]
+      const days=lo+Math.floor(Math.random()*(hi-lo+1))
+      a.injury=Math.max(modules['rules'].injuryLevel(a),severity);a.hurt=Math.max(a.hurt,days);a.healCredit=0;q.injured.push(a.id)
     }
-    const state =
-      a.condition === 'dead'
-        ? ' · 사망'
-        : a.condition === 'lost'
-          ? ' · 실종'
-          : q.injured.includes(a.id)
-            ? ' · 부상'
-            : ''
+    const state=q.injured.includes(a.id)?' · '+modules['rules'].injuryName(a):''
     a.history.push([s.day, q.title + ' · ' + q.status + state])
     settleSkills(s, q, a)
     if (success) {
       a.wins++
-      a.bond++
+      a.bond=Math.min(100,a.bond+1)
       a.xp += R.xp + q.rank * 5
       a.stats[quests[q.type].stat]++
       grow(s, a)
@@ -2889,10 +2927,10 @@ const status = (a) =>
       : a.away
         ? '의뢰 수행 중'
         : a.hurt
-          ? '부상 · 회복까지 ' + a.hurt + '일'
+          ? modules['rules'].injuryName(a)+' · 회복량 '+a.hurt+'일'
           : !a.member
             ? '자유 모험가'
-            : a.plan
+            : a.discontent>=60?'파견 거부':a.plan
               ? plans[a.plan] + ' 예정'
               : '대기 중'
 function slotButton(a, key) {
@@ -3007,7 +3045,7 @@ function memberInfo(s, a) {
       box(
         row(...stats.map((k, i) => k + ' ' + a.stats[i])) +
           row('장비 전력', signed(equipmentPower(a.eq), '')) +
-          row('피로 ' + a.tired + ' / 100', '부상 ' + a.hurt + '일'),
+          row('피로 ' + a.tired + ' / 100', modules['rules'].injuryName(a)+' · '+a.hurt+'일'),
       ) +
       heading('성장') +
       row(ranks[a.rank] + '등급', a.rank === 5 ? '최고 등급 도달' : '일반 경험치 ' + a.xp + ' / ' + xp) +
@@ -3023,7 +3061,7 @@ function memberInfo(s, a) {
           : '기록 없음',
       ) +
       heading('계약과 관계') +
-      row(a.member ? s.name : '자유 모험가', '관계 ' + a.bond) +
+      row(a.member ? s.name : '자유 모험가', '관계 ' + a.bond)+row('불만도',a.discontent+'/100') +
       (a.member
         ? row('주급', modules['economy'].wage(a)+'G') + go('계약 관리', 'contract ' + a.id, 'wide')
         : row('방문', a.visits + '회')) +
@@ -3060,7 +3098,7 @@ function dayQueue(s) {
       !a.away &&
       !a.condition &&
       a.rank <= s.rank + 1 &&
-      a.ban <= s.day &&
+      a.ban <= s.day && (a.rehireDay||0)<=s.day &&
       a.tired < R.maxFatigue,
   )
   const choose = (preferred) => {
@@ -3294,7 +3332,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 4,
+    version: 5,
     name: '변경의 길드',
     crest: { shape: 'shield', symbol: 'wolf', field: 'blue', ink: 'gold' },
     motion: true,
@@ -3303,7 +3341,7 @@ function start() {
     gold: 0,
     rep: 0,
     wins: 0,
-    level: [1,1,0,0,0],
+    level: [1,1,0,0],autoRest:'',
     shops:{}, orders:[], debts:[], taxable:0, shopStock:{week:0,used:{}},shopMeet:null,
     people: createPeople(),
     bag: {},
@@ -3330,7 +3368,7 @@ function start() {
   dayQueue(s)
   return s
 }
-const expansion = (s,i)=>Math.round(R.expand[i]*1.25**s.level[i])
+const expansion=(s,i)=>Math.round(R.expand[i]*modules['rules'].buildMultipliers[s.level[i]+1])
 const ready = (s) =>
   s.rank < 5 &&
   s.rep >= R.fame[s.rank + 1] &&
@@ -3339,10 +3377,13 @@ const ready = (s) =>
   s.day >= s.block
 function nextDay(s, day) {
   check(day === s.day, '이미 마감했습니다.')
+  modules['economy'].accrue(s)
   const notes = Object.values(s.people)
     .map((a) => activity(s, a))
     .filter(Boolean)
   const settlement=maintain(s)
+  if(s.day%20===0)for(const a of Object.values(s.people))if(a.bond<0)a.bond=Math.min(0,a.bond+10)
+  modules['people'].checkDepartures(s,notes)
   const annual=s.day%240===0?totals(s,s.day-239,s.day):null
   const week = off(s) ? totals(s, s.day - 4, s.day) : null
   const month = s.day % 20 === 0 ? totals(s, s.day - 19, s.day) : null
@@ -3353,6 +3394,8 @@ function nextDay(s, day) {
   const returns = active(s)
     .filter((q) => q.due <= s.day)
     .map((q) => resolve(s, q).id)
+  modules['people'].checkDepartures(s,notes)
+  modules['people'].restorePlans(s)
   for (const q of open(s))
     if (q.deadline < s.day + Math.max(1,Math.ceil(q.duration*.7))) {
       cancel(s, q, true)
@@ -3383,8 +3426,10 @@ function act(s, op, x, y) {
       cancel(s, q)
       break
     case 'plan':
-      schedule(s, a, +y)
-      break
+      {const [p,repeat]=String(y).split(':');schedule(s,a,+p,repeat==='1');break}
+    case 'autoplan': modules['people'].autoAssign(s,+x,y);break
+    case 'autorestore': s.autoRest=x==='off'?'':x;if(s.autoRest)modules['people'].autoAssign(s,2,s.autoRest);break
+    case 'clearplan': for(const m of Object.values(s.people))if(modules['people'].category(m.plan)===+x){m.plan=0;m.repeat=0}break
     case 'care':
       care(s, a, y === 'inn')
       break
@@ -3393,13 +3438,13 @@ function act(s, op, x, y) {
       break
     case 'bonus':
       check(a.member && !a.away && !a.condition)
-      cash(s, -R.bonus, '격려금', a.id)
-      a.bond++
+      cash(s,-Math.round(modules['economy'].wage(a)/2),'격려금',a.id)
+      modules['economy'].discontent(a,-5);a.bond=Math.min(100,a.bond+1)
       break
     case 'talk':
       check(off(s) && a.member && !a.away && !a.condition && a.talk !== s.day)
       a.talk = s.day
-      a.bond++
+      a.bond=Math.min(100,a.bond+1)
       break
     case 'wear':
     case 'remove':
@@ -3548,6 +3593,7 @@ const migrations = {
     return s
   },
   3(s){s.level=[...s.level,0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
+  4(s){s.level=[s.level[0],s.level[1],Math.max(s.level[2],s.level[3]),s.level[4]];s.autoRest='';for(const a of Object.values(s.people)){a.wageUnits=a.member?modules['economy'].wage(a)*((s.day-1)%5):0;a.discontent=0;a.warnDay=0;a.rehireDay=0;a.repeat=0;a.healCredit=0;a.injury=a.hurt?(a.hurt<=3?1:a.hurt<=7?2:3):0;if(a.condition){delete a.condition;delete a.missingFrom;a.hurt=Math.max(8,a.hurt);a.injury=3}a.plan=0;a.bond=Math.max(-100,Math.min(100,a.bond))}for(const q of s.jobs)if(q.member&&q.status==='수행 중')q.share=0;s.version=5;return s},
 }
 const skillKey = (k) => Object.hasOwn(Specialties.data, k)
 function checkQuestSkills(q) {
@@ -3580,7 +3626,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 4, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 5, '지원하지 않는 저장 버전입니다.')
   s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
   s.shopMeet ||= null
@@ -3595,7 +3641,7 @@ function decode(text) {
       herald.inkColors.includes(c.ink),
   )
   check([s.day, s.gold, s.rank, s.rep, s.wins, s.seq, s.block].every(nat) && s.day > 0 && ranks[s.rank])
-  check(s.level.length===5&&s.level.every(v=>nat(v)&&v<=15)&&s.level[0]>0)
+  check(s.level.length===4&&s.level.every(v=>nat(v)&&v<=15)&&s.level[0]>0)
   check(nat(s.taxable)&&s.shops&&Object.entries(s.shops).every(([k,v])=>/^[0-2]_[a-z_]+$/.test(k)&&nat(v)&&v<=5))
   check(Array.isArray(s.orders)&&s.orders.every(o=>items[o.id]&&nat(o.due)))
   check(Array.isArray(s.debts)&&s.debts.every(o=>nat(o.amount)&&nat(o.day)&&(!o.actor||profiles[o.actor])&&['모험가 주급','임대료','시설 유지비','왕국 세금'].includes(o.label)))
@@ -3667,7 +3713,7 @@ function decode(text) {
         Object.getPrototypeOf(a.skillXP) === Object.prototype &&
         Object.entries(a.skillXP).every(([k, v]) => skillKey(k) && Number.isFinite(v) && v >= 0),
     )
-    check(!a.condition || ['dead', 'lost'].includes(a.condition))
+    check(!a.condition&&[a.wageUnits,a.discontent,a.rehireDay,a.warnDay,a.injury,a.healCredit,a.repeat,a.plan].every(nat)&&a.discontent<=100&&a.injury<=3&&a.healCredit<100&&a.plan<=4&&[0,1,2].includes(a.repeat))
     check(!items[a.eq.무기]?.two || !a.eq.보조)
     if (a.away)
       check(s.jobs.some((q) => actors(q).includes(id) && q.id === a.away && q.status === '수행 중'))
@@ -3855,7 +3901,7 @@ const summary = (a) => ranks[a.rank] + '등급 ' + a.job + ' · 전력 ' + power
 const personLink = (a) => go(face(a) + big(a.name, summary(a)), 'profile ' + a.id, 'list')
 function details(s, q) {
   const def = quests[q.type]
-  const available=members(s).filter(a=>!a.away&&!a.condition&&a.rank>=q.rank-1&&a.tired<R.maxFatigue)
+  const available=members(s).filter(a=>!a.away&&!a.condition&&a.rank>=q.rank-1&&a.tired<R.maxFatigue&&modules['rules'].injuryLevel(a)<2&&a.discontent<60)
   const best=available.length?Math.max(...available.map(a=>chance(q,a))):null
   const error=Math.max(1,13-Math.floor(modules['rules'].recordBonus(s)/2))
   const analysis=best===null?'대기 중인 적합 모험가 없음':Math.max(8,best-error)+'~'+Math.min(95,best+error)+'% (소속 1인 기준)'
@@ -3864,9 +3910,9 @@ function details(s, q) {
   ${row('의뢰인', person(s, q.client).name + ' · 신뢰 ' + (s.trust[q.client] || 0))}${row('장소', q.area)}
   ${row('기본 / 협의 보수', q.base + 'G / ' + q.price + 'G')}
   ${row('기간 · 기한', q.duration + '일 · ' + stamp(q.deadline))}${row('권장 인원',(q.recommended||1)+'명')}${q.actualDuration?row('실제 기간',q.actualDuration+'일'):''}
-  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${s.level[4]?row('기록실 예상 적합도',analysis):''}
+  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${s.level[3]?row('기록실 예상 적합도',analysis):''}
   ${row(stats[def.stat] + ' 특화', def.jobs.join(' · '))}
-  ${row('유효 특기', T.keys(q).join(' · '))}
+  ${row('유효 특기', T.keys(q).join(' · '))}${s.level[3]>=3?row('예상 부상 위험',['낮음','보통','주의','높음','매우 높음','극한'][q.rank]):''}${s.level[3]>=5?row('위험 요인',q.term+' · '+q.need+' 전력 요구 · '+q.duration+'일'):''}${s.level[3]>=7?row('전리품','소속 모험가 성공 시 기본 1개 · 특기 추가 가능'):''}${s.level[3]>=10?row('팀 분석','배정 화면에서 동행자 적합도 확인'):''}
   </div>`
 }
 function relevant(q, a) {
@@ -3952,29 +3998,10 @@ function itemLine(i, n, action = '') {
 }
 const bag = (s) => Object.entries(s.bag).map(([id, n]) => [items[id], n])
 const stock = (s) => row('창고 ' + size(s) + ' / ' + capacity(s), go('확장', 'facilities'))
-function training(s, a) {
-  return (
-    note('하루 일정 · 마감 시 실행 / 파견 우선') +
-    group(
-      ...plans.map((l, i) => b(l, 'plan ' + a.id + ' ' + i, i === a.plan ? 'primary' : '', !!a.away)),
-    ) +
-    note(
-      '훈련 ' +
-        signed(-R.train) +
-        ' · ' +
-        stats[spec[a.job]] +
-        ' +' +
-        2 +
-        ' · 피로 +' +
-        R.fatigue +
-        '<br>숙소 피로 -' +
-        (R.recovery * 2 + R.bonusRest * s.level[2]) +
-        ' · 부상 -2일<br>자유 활동 경험 +' +
-        R.activity +
-        ' · 피로 -' +
-        R.recovery,
-    )
-  )
+function training(s,a){
+ const P=modules['people'],Rr=modules['rules']
+ return note('하루 하나의 활동 · 마감 시 실행 · 파견 우선')+group(...plans.map((l,i)=>b(l+(Rr.planCost(a,i)?' '+Rr.planCost(a,i)+'G':''),'plan '+a.id+' '+i,i===a.plan?'primary':'',!P.canPlan(s,a,i))))+
+ group(b('지속 훈련','plan '+a.id+' 1:1','',!P.canPlan(s,a,1)),b('회복까지 휴양','plan '+a.id+' 2:1','',!P.canPlan(s,a,2)))+note('일반 훈련 무료 · 피로 +20 / 집중 훈련 경험 2배 · 피로 +35 / 휴양 피로 -'+Rr.restRecovery(s)+' · 치료 가속 '+Rr.medicalBonus(s)+'% / 자유 활동 피로 -15')
 }
 function management(s, page, id) {
   const v = s.queue[0],
@@ -4067,9 +4094,9 @@ function management(s, page, id) {
           box(
             row('계약금', signed(-hireFee(a))) +
               row('주급', modules['economy'].wage(a)+'G') +
-              row('숙소', roster.length + ' / ' + beds(s)),
+              row('고용 정원', roster.length + ' / ' + beds(s))+row('영입 후 예상 주급',roster.reduce((n,m)=>n+modules['economy'].wage(m),0)+modules['economy'].wage(a)+'G'),
           ) +
-          b(valid ? '영입 확정' : '등록 상태 확인 필요', 'respond hire', 'primary wide', !valid),
+          b('영입 확정','respond hire','primary wide',!valid||!modules['people'].eligibleHire(s,a)),
       ]
     case 'broker':
       return [
@@ -4136,9 +4163,9 @@ function management(s, page, id) {
     case 'team':
       return [
         '소속 모험가',
-        row('숙소 ' + roster.length + ' / ' + beds(s), go('명부', 'records')) +
+        row('고용 정원 ' + roster.length + ' / ' + beds(s), go('명부', 'records'))+note('주급 합계 '+roster.reduce((n,m)=>n+modules['economy'].wage(m),0)+'G · 불만 경고 '+roster.filter(m=>m.discontent>=40).length+'명') +
           (roster.map(personLink).join('') || note('창구에서 모험가의 등록증을 대조하고 영입하세요.')) +
-          go('훈련장 · 숙소', 'facilities', 'wide'),
+          go('훈련장 · 휴양실', 'facilities', 'wide'),
       ]
     case 'activity':
       return [
@@ -4153,23 +4180,15 @@ function management(s, page, id) {
           training(s, a) +
           heading('회복과 상담') +
           group(
-            b('치료 ' + signed(-R.heal), 'care ' + a.id, '', !!a.away || !(a.hurt || a.tired)),
+            go('휴양실','plan 2'),
             go('소모품', 'gear ' + a.id, '', !!a.away),
             off(s) ? b('상담 · 관계 +1', 'talk ' + a.id, '', a.talk === s.day || !!a.away) : '',
           ),
       ]
-    case 'contract':
-      return [
-        '계약 관리',
-        box(
-          row(a.name,'주급 '+modules['economy'].wage(a)+'G') +
-            note('5일마다 주급을 지급합니다. 계약 종료 시 장비는 창고로 돌아옵니다.'),
-        ) +
-          group(
-            b('격려금 ' + signed(-R.bonus), 'bonus ' + a.id, '', !!a.away),
-            b('계약 종료', 'release ' + a.id, 'danger', !!a.away),
-          ),
-      ]
+    case 'contract':{
+      const E=modules['economy'],fee=Math.round(E.wage(a)/2)
+      return ['계약 관리',box(row(a.name,'무기한 계약')+row('주급',E.wage(a)+'G')+row('다음 지급일',stamp(Math.ceil(s.day/5)*5))+row('누적 주급',Math.round(a.wageUnits/5)+'G')+row('미지급 주급',E.unpaid(s,a.id)+'G')+row('관계도',a.bond)+row('불만도',a.discontent+'/100')+meter(a.discontent,100)+note(a.discontent>=80?'계약 해지 경고':a.discontent>=60?'신규 파견 거부':a.discontent>=40?'불만 표출':'정상 계약'))+group(b('격려금 '+signed(-fee),'bonus '+a.id,'',!!a.away||s.gold<fee),b('계약 종료','release '+a.id,'danger',!!a.away))+note('해고 후 60일 동안 재영입 제한 · 미지급 주급 완납 필요 · 성장 기록 유지')]
+    }
     case 'assign':
       return [
         '의뢰 선택',
@@ -4223,48 +4242,14 @@ function management(s, page, id) {
           )
           .join('') || note('소속 모험가가 없습니다.'),
       ]
-    case 'facilities':
-      return [
-        '길드 시설',
-        facilities
-          .map((name, i) =>
-            box(
-              row(
-                rooms[i]?pic(rooms[i],'room'):'',
-                big(
-                  name + ' Lv.' + s.level[i],
-                  [
-                    '보관 ' + size(s) + ' / ' + capacity(s),
-                    '성장 보너스 +'+modules['rules'].trainingBonus(s)+'%',
-                    '정원 ' + roster.length + ' / ' + beds(s),
-                    '부상 회복 기간 -'+modules['rules'].medicalBonus(s)+'%',
-                    '의뢰 분석 오차 ±'+Math.max(1,13-Math.floor(modules['rules'].recordBonus(s)/2))+'%p',
-                  ][i],
-                ),
-              ) +
-                group(
-                  i<3?go(['창고 열기','훈련 지정','휴식 지정'][i],i?'plan '+i:'bag'):'',
-                  b('확장 ' + signed(-expansion(s, i)), 'expand ' + i, '', s.level[i] >= R.facilityMax[s.rank]),
-                ),
-            ),
-          )
-          .join('') +
-          note('현재 최대 ' + R.facilityMax[s.rank] + '단계 · 등급별 정원 상한 ' + R.cap[s.rank] + '명'),
-      ]
-    case 'plan':
-      return [
-        facilities[id],
-        note('하루 일정 · 마감 시 적용' + (+id === 1 ? ' / 훈련비 ' + R.train + 'G' : '')) +
-          (roster
-            .map((m) =>
-              row(
-                face(m),
-                big(m.name, summary(m)),
-                b(plans[id], 'plan ' + m.id + ' ' + id, '', !!m.away || m.plan === +id),
-              ),
-            )
-            .join('') || note('소속 모험가가 없습니다.')),
-      ]
+    case 'facilities':{
+      const F=modules['rules'],P=modules['people']
+      return ['길드 시설',facilities.map((name,i)=>box(row(rooms[i]?pic(rooms[i],'room'):'',big(name+' Lv.'+s.level[i],['보관 '+size(s)+' / '+capacity(s),'훈련 '+P.assigned(s,1)+' / '+s.level[1]+'명 · 경험 +'+F.trainingBonus(s)+'%','휴양 '+P.assigned(s,2)+' / '+F.restSlots(s)+'명 · 피로 -'+F.restRecovery(s)+' · 치료 -'+F.medicalBonus(s)+'%','의뢰 정보 정확도 향상'][i]))+group(i<3?go(['창고 열기','훈련 배정','휴양 배정'][i],i?'plan '+i:'bag'):'',b(s.level[i]>=R.facilityMax[s.rank]?'최대 단계':'확장 '+signed(-expansion(s,i)),'expand '+i,'',s.level[i]>=R.facilityMax[s.rank]||s.gold<expansion(s,i))))).join('')+note('최대 Lv.'+R.facilityMax[s.rank]+' · 월 유지비 '+modules['economy'].upkeep(s)+'G · 고용 정원 '+beds(s)+'명')]
+    }
+    case 'plan':{
+      const p=+id,P=modules['people'],F=modules['rules'],train=p===1
+      return [facilities[p],box(row('일일 배정',P.assigned(s,p)+' / '+P.limit(s,p)+'명')+note(train?'일반 훈련 무료 · 집중 훈련 주급 20%':'피로 -'+F.restRecovery(s)+' · 부상 회복 가속 '+F.medicalBonus(s)+'% · 기본 무료')+group(b(train?'일괄 훈련':'부상자 우선','autoplan '+p+' injury'),train?'':b('피로도 우선','autoplan 2 fatigue'),b('배정 해제','clearplan '+p))+(!train?group(b('자동 부상 우선','autorestore injury',s.autoRest==='injury'?'primary':''),b('자동 피로 우선','autorestore fatigue',s.autoRest==='fatigue'?'primary':''),b('자동 끄기','autorestore off')):''))+roster.map(m=>box(row(face(m),big(m.name,summary(m)+' · 피로 '+m.tired),plans[m.plan])+group(b(train?'일반 훈련':'휴양','plan '+m.id+' '+p,'',!P.canPlan(s,m,p)),b(train?'집중 훈련':'집중 치료','plan '+m.id+' '+(train?3:4),'',!P.canPlan(s,m,train?3:4)),b('지속 배정','plan '+m.id+' '+p+':1','',!P.canPlan(s,m,p)),b('해제','plan '+m.id+' 0','',!!m.away||!m.plan)))).join('')]
+    }
     case 'regionalshops':{
       const E=modules['economy']
       return ['지역 상점',note('휴무일 이용 · 지역별 투자 내역 유지')+E.shopNames.slice(0,E.regionIndex(s)+1).map((shops,r)=>heading(['코르펜 마을','지방 도시','왕국 수도'][r])+Object.entries(shops).map(([k,name])=>go(name+' · Lv.'+E.shopLevel(s,r,k),'regionalshop '+r+':'+k,'wide')).join('')).join('')+(s.orders.length?heading('배송 대기')+s.orders.map(o=>row(items[o.id].name,stamp(o.due))).join(''):'')]
@@ -4285,7 +4270,7 @@ function management(s, page, id) {
       const E=modules['economy'],[r,k,pid]=String(id).split(':'),a=E.guests(s,+r,k).find(a=>a.id===pid)
       if(!a)return ['모험가',note('현재 만날 수 없는 모험가입니다.')]
       const met=s.shopMeet.met[a.id]===s.day
-      const eligible=!violation(a)&&members(s).length<beds(s)&&s.gold>=hireFee(a)
+      const eligible=modules['people'].eligibleHire(s,a)
       return [a.name,box(row(face(a),big(a.name,summary(a)))+row('종족 · 성격',a.race+' · '+a.trait)+row('등록 상태',violation(a)?'확인 필요':'유효')+row('고용금',hireFee(a)+'G')+row('주급',E.wage(a)+'G')+row('특기',a.skills.join(' · ')||'없음')+(!met?b('말을 건다','shopmeet '+a.id+' '+r+':'+k,'wide'):note('“새로운 길드를 찾고 있습니다.”')+b('영입 계약','shophire '+a.id+' '+r+':'+k,'primary wide',!eligible)+(!eligible?note('등록 상태·고용 정원·자금을 확인하세요.') :'')))]
     }
     case 'venue': {
@@ -4297,6 +4282,7 @@ function management(s, page, id) {
         guard_post: go('수배지 열람', 'news', 'wide'),
         alley: go('소문 듣기', 'news', 'wide'),
         village_gate: pic('view', 'wide'),
+        inn:go('길드 휴양실','plan 2','wide'),temple:go('길드 휴양실','plan 2','wide'),
       }
       return [
         p.name,
@@ -4480,7 +4466,7 @@ function panel(s, page, id) {
             row('남은 방문객', s.queue.length + '명') +
               row('파견 중', active(s).length + '건') +
               modules['economy'].bills(s).map(x=>row(x.label+(x.actor?' · '+s.people[x.actor].name:''),signed(-x.amount))).join('') +
-              row('예정 훈련비', signed(-R.train * roster.filter((a) => a.plan === 1).length)),
+              row('예정 집중 이용료',signed(-roster.reduce((n,a)=>n+modules['rules'].planCost(a,a.plan),0))),
           ) +
           roster
             .filter((a) => !a.away)
