@@ -1472,6 +1472,30 @@ button.hero {
     padding: 2px;
   }
 }
+/* Five-column warehouse, fixed controls, scrolling item area */
+section.inventory-section{height:100%;min-height:0}
+.body.inventory-body{display:flex;flex:1;min-height:0;overflow:hidden;padding:8px}
+.inventory-shell{display:flex;flex-direction:column;flex:1;min-height:0;gap:7px;width:100%}
+.inventory-top,.inventory-bottom{flex-shrink:0}
+.inventory-top .group{flex-wrap:nowrap;gap:4px;margin:4px 0}
+.inventory-top .group button{min-width:0;padding:5px;font-size:12px}
+.inventory-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.inventory-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start}
+.inventory-cell{position:relative;aspect-ratio:1;min-width:0;min-height:0!important;width:100%;height:auto;padding:0!important;border:1px solid #b5a484;border-radius:5px;background:#e8dcc0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.inventory-cell.selected{outline:2px solid #a67b33;outline-offset:-2px;background:#f8edce}
+.inventory-cell.blank{opacity:.5;background:#e4d8bc}
+.inv-art{width:72%;height:72%;object-fit:contain;pointer-events:none}
+.inv-rank,.inv-lock,.inv-count{position:absolute;z-index:1;font-size:11px;line-height:1.1;font-weight:bold;color:#543b23}
+.inv-rank{top:4px;left:4px}.inv-lock{top:3px;right:3px}.inv-count{bottom:3px;right:4px;padding:1px 2px;background:#fff5d9c9;border-radius:2px}
+.item-glyph{display:inline-flex;align-items:center;justify-content:center;color:#946d38;font-size:2rem;line-height:1;background:#e1d0aa66}
+.inventory-detail{border-top:1px solid #b5a484;padding-top:4px}
+.inventory-detail .row{min-height:0;margin:0}.inventory-detail .icon{width:38px;height:38px}
+.inventory-detail .group{margin:3px 0;gap:4px}.inventory-detail .group button{padding:4px;min-height:30px;font-size:12px}
+.inventory-sales{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.inventory-sale{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:4px;font-size:13px}
+.inventory-sale small{font-size:11px;display:block}
+.inventory-bottom>small{font-size:10px;display:block;text-align:center;margin-top:3px}
+@media(max-height:600px){.inventory-shell{gap:3px}.inventory-top .row{min-height:28px}.inventory-detail .icon{height:28px;width:28px}.inventory-grid{gap:3px}.inventory-top .group{margin:2px 0}.inventory-sale{min-height:36px}}
 </style>
   </head>
   <body>
@@ -3556,7 +3580,7 @@ function act(s, op, x, y) {
     case 'lockitem': if(s.itemLocks[x])delete s.itemLocks[x];else {check(modules['items'].items[x]);s.itemLocks[x]=true;delete s.salePick[x]}break
     case 'bulksell': modules['economy'].bulkSell(s,x);break
     case 'craft': {const [r,k,mat]=y.split(':');modules['economy'].craft(s,x,mat,+r,k);break}
-    case 'pickitem': check(s.bag[x]>0&&!s.itemLocks[x]);if(s.salePick[x])delete s.salePick[x];else s.salePick[x]=true;break
+    case 'pickitem': throw Error('창고 일괄 판매를 이용하세요.')
     case 'sellpicked': {const I=modules['items'];check(off(s)&&['blacksmith','general_store','market_square','alchemy_shop','magic','jewelry'].includes(s.place),'상점에서 판매하세요.');const ids=Object.keys(s.salePick).filter(id=>s.bag[id]>0&&!s.itemLocks[id]);check(ids.length,'판매할 물품을 선택하세요.');for(const id of ids){const n=s.bag[id];I.add(s,id,-n);cash(s,I.sale(I.items[id])*n,'일괄 판매 · '+I.items[id].name)}s.salePick={};break}
     case 'sellall': {const I=modules['items'];check(off(s)&&['blacksmith','general_store','market_square','alchemy_shop','magic','jewelry'].includes(s.place),'상점에서 판매하세요.');check(!s.itemLocks[x]&&s.bag[x]>0,'잠금 또는 재고를 확인하세요.');const count=s.bag[x];I.add(s,x,-count);cash(s,I.sale(I.items[x])*count,'일괄 판매 · '+I.items[x].name);break}
     case 'wear':
@@ -4119,6 +4143,18 @@ function filterPanel(id){
 }
 
 const stock = (s) => row('창고 ' + size(s) + ' / ' + capacity(s), go('확장', 'facilities'))
+function inventory(s,page,id){
+ const I=modules['items'],raw=String(id||''),[tab='all',filter='all,all,all,all,rank',selected='']=raw.includes('~')?raw.split('~'):['all',raw||'all,all,all,all,rank','']
+ const list=filteredBag(s,filter).filter(([i])=>tab==='all'||I.itemGroup(i)===tab)
+ const chosen=list.find(([i])=>i.id===selected)||list[0],i=chosen?.[0],n=chosen?.[1]||0
+ const dest=(t,f,sel='')=>page+' '+t+'~'+f+'~'+sel
+ const tabs=[['all','전체'],['equipment','장비'],['consumable','소모품'],['junk','잡동사니']]
+ const filled=list.map(([x,count])=>'<button type="button" class="inventory-cell '+(x.id===i?.id?'selected':'')+'" data-do="show '+dest(tab,filter,x.id)+'" aria-label="'+x.name+' '+x.quality+' '+count+'개'+(s.itemLocks[x.id]?' 잠김':'')+'"><span class="inv-rank">'+(I.itemGroup(x)==='consumable'?'':ranks[x.rank]||'')+'</span>'+(s.itemLocks[x.id]?'<span class="inv-lock" aria-label="잠김">🔒</span>':'')+pic(x.glyph?x.id:x.img,'inv-art',x.name,true)+'<span class="inv-count">'+count+'</span></button>').join('')
+ const blanks='<div class="inventory-cell blank" aria-hidden="true"></div>'.repeat(Math.max(0,Math.max(20,Math.ceil(list.length/5)*5)-list.length))
+ const detail=i?'<div class="inventory-detail">'+row(pic(i.glyph?i.id:i.img,'icon',i.name,true),big(i.name,i.quality+' · '+n+'개'+(i.power?' · 전력 +'+i.power:'')+(i.heal?' · 피로 -'+i.heal:'')+(i.treatment?' · 부상 회복 '+i.treatment+'일':'')),'<strong>'+sale(i)+'G/개</strong>')+group(b(s.itemLocks[i.id]?'잠금 해제':'잠금','lockitem '+i.id,s.itemLocks[i.id]?'primary':''),I.itemGroup(i)!=='junk'?go(I.consumable(i)?'사용 대상':'착용 대상','target '+i.id):'')+'</div>':'<div class="inventory-detail">'+note('표시할 물품이 없습니다.')+'</div>'
+ const sales=['equipment','junk'].map(g=>{const v=I.bulkValue(s,g);return b((g==='equipment'?'장비 일괄 판매':'잡동사니 일괄 판매')+'<small>'+v.count+'개 · '+v.gold.toLocaleString()+'G</small>','bulksell '+g,'inventory-sale',!v.count)}).join('')
+ return ['길드 창고','<div class="inventory-shell"><div class="inventory-top">'+stock(s)+meter(size(s),capacity(s))+group(...tabs.map(([k,l])=>go(l,dest(k,filter),tab===k?'primary':'')))+group(go('필터 · 정렬','bagfilter '+filter),go('초기화',dest(tab,'all,all,all,all,rank')))+(size(s)>capacity(s)?note('용량 초과 임시 보관 · 신규 구입 및 배송 제한'):'')+'</div><div class="inventory-scroll"><div class="inventory-grid">'+filled+blanks+'</div></div><div class="inventory-bottom">'+detail+'<div class="inventory-sales">'+sales+'</div><small class="muted">잠긴 물품 및 소모품은 일괄 판매 제외</small></div></div>']
+}
 function training(s,a){
  const P=modules['people'],Rr=modules['rules']
  return note('하루 하나의 활동 · 마감 시 실행 · 파견 우선')+group(...plans.map((l,i)=>b(l+(Rr.planCost(a,i)?' '+Rr.planCost(a,i)+'G':''),'plan '+a.id+' '+i,i===a.plan?'primary':'',!P.canPlan(s,a,i))))+
@@ -4330,19 +4366,7 @@ function management(s, page, id) {
           .join('') || note('보유한 소모품이 없습니다.'),
       ]
     case 'bagfilter': return filterPanel(id)
-    case 'bag':
-      return [
-        '길드 창고',
-        stock(s)+go('장비 필터 · 정렬','bagfilter '+(id||'all,all,all,all,power'),'wide') +
-          (size(s) > capacity(s)
-            ? note('기존 장비를 보관 중입니다. 창고를 비우면 새 물품을 받을 수 있습니다.')
-            : '') +
-          (filteredBag(s,id)
-            .map(([i,n])=>itemLine(i,n,group(i.power||modules['items'].consumable(i)?go('대상','target '+i.id):signed(sale(i)),b(s.itemLocks[i.id]?'잠금 해제':'잠금','lockitem '+i.id))),
-            )
-            .join('') || note('비어 있습니다.')) +
-          note('휴무일에 상점에서 판매할 수 있습니다.'),
-      ]
+    case 'bag': return inventory(s,page,id)
     case 'target':
       return [
         items[id].name,
@@ -4431,11 +4455,7 @@ function management(s, page, id) {
               note('이용할 모험가가 없습니다.')),
       ]
     }
-    case 'sell':
-      return [
-        '판매 · ' + s.gold + 'G',
-        b('선택 물품 일괄 판매 · '+Object.keys(s.salePick).filter(id=>s.bag[id]&&!s.itemLocks[id]).reduce((n,id)=>n+sale(items[id])*s.bag[id],0)+'G','sellpicked','primary wide',!Object.keys(s.salePick).some(id=>s.bag[id]&&!s.itemLocks[id]))+(bag(s).map(([i,n])=>itemLine(i,n,group(b(s.salePick[i.id]?'선택 해제':'선택','pickitem '+i.id,s.salePick[i.id]?'primary':'',!!s.itemLocks[i.id]),b(s.itemLocks[i.id]?'잠금 해제':'잠금','lockitem '+i.id),b(signed(sale(i)),'sell '+i.id,'',!!s.itemLocks[i.id]),n>1?b('전량 '+signed(sale(i)*n),'sellall '+i.id,'',!!s.itemLocks[i.id]):''))).join('')||note('판매할 물품이 없습니다.')),
-      ]
+    case 'sell': return inventory(s,page,id)
   }
 }
 
@@ -4857,7 +4877,7 @@ function showScreen(next) {
 }
 function draw(keep = false) {
   const shade = $('#shade')
-  const scroll = keep ? $('.body')?.scrollTop || 0 : 0
+  const scroll = keep ? ($('.inventory-scroll')||$('.body'))?.scrollTop || 0 : 0
   if (s.pending && stack.at(-1)?.[0] !== 'event') stack.push(['event'])
   const profile = [...stack].reverse().find(([name]) => name === 'profile')
   const card = $('#profileSheet')
@@ -4879,9 +4899,11 @@ function draw(keep = false) {
   const [page, id] = stack.at(-1)
   const [title, body] = panel(s, page, id)
   const back = stack.length > 1 && !s.pending && stack.at(-2)?.[0] !== 'profile'
+  const inv=['bag','sell'].includes(page)
+  $('section').classList.toggle('inventory-section',inv)
   $('section').innerHTML =
-    `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body">${body}</div>`
-  $('.body').scrollTop = scroll
+    `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body ${inv?'inventory-body':''}">${body}</div>`
+  ($('.inventory-scroll')||$('.body')).scrollTop = scroll
 }
 function show(page, id) {
   if (page === 'dev' && !dev) return
@@ -4889,10 +4911,10 @@ function show(page, id) {
     act(s, 'news')
     document.querySelector('[data-do="show news"] i')?.remove()
   }
-  if (['history', 'ledger'].includes(page) && stack.at(-1)?.[0] === page) stack.pop()
-  stack.push([page, id])
-  chrome()
-  draw()
+  const same=stack.at(-1)?.[0]===page
+  if (['history','ledger','bag','sell','bagfilter'].includes(page)&&same)stack.pop()
+  if(page==='bag'&&stack.at(-1)?.[0]==='bagfilter'){stack.pop();if(['bag','sell'].includes(stack.at(-1)?.[0]))stack.pop()}
+  stack.push([page,id]);chrome();draw(same&&['bag','sell'].includes(page))
 }
 function close(all = true) {
   if (s.pending) return
@@ -4960,7 +4982,7 @@ async function action(op, x, y) {
     case 'next':
       act(s, op, x)
       showScreen('home')
-      show('summary')
+      if(s.pending){stack=[['summary']];draw()}else show('summary')
       return
     case 'promote':
       act(s, op)
@@ -5024,6 +5046,7 @@ async function action(op, x, y) {
       }
       return
   }
+  if(op==='bulksell'){const v=modules['items'].bulkValue(s,x);if(!v.count||!confirm((x==='equipment'?'장비':'잡동사니')+' '+v.count+'개를 '+v.gold.toLocaleString()+'G에 판매할까요? 잠긴 물품은 제외됩니다.'))return}
   if(['sellall','sellpicked','unequipall'].includes(op)&&!confirm(op==='unequipall'?'장비를 모두 해제할까요?':'선택한 물품을 판매할까요?'))return
   if (
     ['cancel', 'release'].includes(op) &&
