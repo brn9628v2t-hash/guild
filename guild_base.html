@@ -1516,8 +1516,9 @@ const ranks = [...'EDCBAS']
 const regions = ['코르펜 마을', '지방 도시', '왕국 수도']
 const region = (s) => regions[Math.floor((s.residenceRank??s.rank) / 2)]
 const rules = {
-  fame: [0, 45, 150, 400, 900, 1850],
-  wins: [0, 15, 45, 110, 220, 380],
+  fame: [0, 60, 220, 650, 1650, 3800],
+  wins: [0, 20, 60, 140, 300, 550],
+  rankWins: [0,15,25,40,60,80],
   fees: [0,200,600,1800,5400,16200],
   cap: [6,10,14,22,30,40],
   facilityMax: [2,4,6,9,12,15],
@@ -3691,6 +3692,13 @@ modules['illegal']=(()=>{
  }
  return {init,mark,record,pending,targets,fee,advance,decide,migrate}
 })();
+modules['promotion']=(()=>{
+ const R=modules['rules'].rules
+ // Settled successes only; existing player saves retain their actual quest history.
+ const rankWins=s=>Array.isArray(s.gradeWins)?s.gradeWins.slice(s.rank).reduce((n,v)=>n+v,0):s.jobs.filter(q=>q.status==='완료'&&q.settled!==false&&q.rank>=s.rank).length
+ const ready=(s,day=s.day)=>!s.bankrupt&&s.rank<5&&s.rep>=R.fame[s.rank+1]&&s.wins>=R.wins[s.rank+1]&&rankWins(s)>=R.rankWins[s.rank+1]&&s.gold>=R.fees[s.rank+1]&&day>=s.block&&s.royalRelation>-80
+ return {rankWins,ready}
+})();
 modules['discipline']=(()=>{
  const R=modules['rules'].rules
  function demote(s,reason){
@@ -3700,27 +3708,126 @@ modules['discipline']=(()=>{
    s.block=s.day+R.demotionDays
    s.lastDemotion={day:s.day,rank:s.rank,reason}
    // Preserve assets, staff and signed contracts. Uncontracted high-grade visitors cannot be accepted.
-   s.queue=s.queue.filter(v=>!v.q||v.q.rank<=s.rank)
+   if(Array.isArray(s.queue))s.queue=s.queue.filter(v=>!v.q||v.q.rank<=s.rank)
    return true
  }
  return {demote}
 })();
-modules['competition']=(()=>{
- const R=modules['rules'].rules
- const roster=[['왕관의 기사단',5],['황금사자단',5],['백은의 방패',4],['별빛 원정단',4],['철의 맹세',3],['붉은매 길드',3],['청월단',3],['회색망토단',2],['푸른창 길드',2],['새벽의 검',2],['검은까마귀단',1],['숲의 수호자',1],['바람의 길잡이',1],['은빛늑대단',0]]
+modules['competition']=(function competition(){
+ const R=modules['rules'].rules,P=modules['promotion'];
+ const roster=[['왕관의 기사단',5,'elite'],['황금사자단',4,'profit'],['백은의 방패',4,'steady'],['별빛 원정단',3,'aggressive'],['철의 맹세',3,'balanced'],['붉은매 길드',3,'aggressive'],['청월단',2,'elite'],['회색망토단',2,'steady'],['푸른창 길드',2,'balanced'],['새벽의 검',1,'balanced'],['검은까마귀단',1,'profit'],['숲의 수호자',1,'steady'],['바람의 길잡이',0,'balanced'],['은빛늑대단',0,'aggressive']];
+ const rates=[[[5,9],[2,4]],[[7,11],[3,5]],[[9,14],[3,6]],[[11,16],[4,7]],[[13,19],[4,8]],[[15,22],[4,8]]];
+ const styles={aggressive:[1.18,.73,.70],balanced:[1,.83,.45],steady:[.72,.91,.20],elite:[.90,.91,.55],profit:[1.04,.80,.35]};
+ const head=[1,2,2,3,3,4], reserve=[300,850,2200,5500,12500,24000];
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+ // Independent deterministic rolls keep rival simulation unrelated to player RNG or rank.
+ const roll=(id,day,salt)=>{let n=Math.imul(id+17,0x9e3779b1)^Math.imul(day+31,0x85ebca6b)^Math.imul(salt+1,0xc2b2ae35);n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return ((n^(n>>>16))>>>0)/4294967296};
+ const pick=(id,day,salt,range)=>range[0]+Math.floor(roll(id,day,salt)*(range[1]-range[0]+1));
+ const tally=()=>({wins:0,losses:0,income:0,cost:0,fame:0});
+ const nat=n=>Number.isSafeInteger(n)&&n>=0;
+ function historical(a){
+   const counts=Array(6).fill(0);let left=a.wins;
+   for(let k=0;k<a.rank;k++){counts[k]=Math.min(left,R.rankWins[k+1]);left-=counts[k]}
+   counts[Math.max(0,a.rank-1)]+=left;
+   return counts;
+ }
  function init(s){
-   if(!Array.isArray(s.rivals)||s.rivals.length!==14)s.rivals=roster.map(([name,rank],i)=>({id:i,name,rank,rep:R.fame[rank]+(14-i)*3,wins:R.wins[rank]}))
-   s.rivalMonth??=Math.floor((s.day-1)/20);s.rankingRep??=s.rep;s.rankingRank??=s.rank
+   if(!Array.isArray(s.rivals)||s.rivals.length!==14)s.rivals=roster.map(([name,rank],id)=>({id,name,rank,rep:R.fame[rank]+(rank?14-id:0)*3,wins:R.wins[rank]}));
+   s.rivalDay??=s.day-1;s.rivalMonth??=Math.floor((s.day-1)/20);s.rankingRep??=s.rep;s.rankingRank??=s.rank;
+   for(const a of s.rivals){
+     const old=!Array.isArray(a.gradeWins);
+     a.style??=roster[a.id][2];a.gradeWins??=historical(a);
+     a.gold??=reserve[a.rank];a.members??=head[a.rank];a.power??=Math.round(R.need[a.rank]*(a.style==='elite'?1.18:1));
+     a.facility??=1;a.debt??=0;a.block??=0;a.royalRelation??=0;a.residenceRank??=a.rank;
+     a.tax??=0;a.losses??=0;a.strategy??=100;a.planMonth??=-1;a.pending??=[];
+     a.week??=tally();a.year??=tally();a.lastYear??=null;
+     a.rankingRep??=a.rep;a.rankingRank??=a.rank;
+     if(old)a.planMonth=-1;
+   }
+ }
+ function plan(a,day){
+   const month=Math.floor((day-1)/20),start=month*20+1,end=start+19,remaining=(end-day+1)/20;
+   a.planMonth=month;
+   const [pace,base]=styles[a.style],r=a.rank,need=R.need[r];
+   // Seasonal/market shocks are shared across all rival guilds for the month.
+   const worldRoll=roll(100,month,11),world=worldRoll<.10?.80:worldRoll>.90?1.15:1;
+   const money=a.debt?clamp(a.gold/(reserve[r]*.4),.25,.75):clamp(.7+a.gold/reserve[r]*.3,.7,1.10);
+   const manpower=clamp(a.members/head[r],.45,1.30),strength=clamp(a.power/need,.55,1.20);
+   const rate=pace*world*money*manpower*strength*a.strategy/100;
+   const total=pick(a.id,month,1,rates[r][0]),current=pick(a.id,month,2,rates[r][1]);
+   const chance=clamp(base+(strength-1)*.28,.42,.95);
+   const groups=r===0?[[0,total]]:[[r,current],[r-1,total-current]];
+   let seq=0;
+   for(const [grade,target] of groups){
+     const expected=target*rate*remaining,prob=clamp(chance+(grade<r?.08:0),.42,.95);
+     const count=expected/prob,attempts=Math.floor(count)+Number(roll(a.id,day,30+seq)<count%1);
+     for(let j=0;j<attempts;j++){
+       const k=++seq,illegal=a.style==='profit'&&roll(a.id,day,100+k)<R.illegalChance[grade];
+       a.pending.push({day:day+Math.floor(roll(a.id,day,200+k)*(end-day+1)),rank:grade,success:roll(a.id,day,300+k)<prob,illegal});
+     }
+   }
+ }
+ function complete(a,day){
+   for(const q of a.pending.filter(q=>q.day===day)){
+     if(q.success){a.week.wins++;a.wins++;a.gradeWins[q.rank]++;a.week.fame+=R.rewards[q.rank];
+       const gross=Math.round(R.pay[q.rank]*(q.illegal?R.illegalPay:1)*(1.12+roll(a.id,day,500+a.wins)*.22));
+       a.week.income+=gross;
+       if(q.illegal&&roll(a.id,day,800+a.wins)<.18){a.week.cost+=Math.round(gross*R.illegalFine);a.week.fame-=R.rewards[q.rank]*R.illegalFameLoss;}
+     }else{a.week.losses++;a.losses++;a.week.fame-=R.fameFailure[q.rank]}
+   }
+   a.pending=a.pending.filter(q=>q.day>day);
+ }
+ function expense(a,n){
+   const paid=Math.min(a.gold,n);a.gold-=paid;a.debt+=n-paid;
+ }
+ function week(a){
+   const w=a.week,r=a.rank;
+   w.cost+=a.members*R.wages[Math.max(0,r-1)]+Math.round((R.rent[a.residenceRank]+R.upkeep[r]*a.facility)/4);
+   a.gold+=w.income;expense(a,w.cost);
+   const paid=Math.min(a.debt,a.gold);a.debt-=paid;a.gold-=paid;
+   a.tax+=Math.round(w.income*R.taxRates[r]/100);
+   const before=a.rep;a.rep=Math.max(0,a.rep+w.fame);w.fame=a.rep-before;
+   for(const k of Object.keys(w))a.year[k]+=w[k];
+   a.week=tally();
+ }
+ function month(a,day){
+   const r=a.rank,style=styles[a.style],month=Math.floor((day-1)/20);
+   if(day%60===0){const prior=a.debt;expense(a,a.tax);a.tax=0;a.royalRelation=clamp(a.royalRelation+(a.debt>prior?-8:3),-100,100);
+     a.strategy=90+Math.floor(roll(a.id,day,71)*21);
+   }
+   // Investment/roster choices have actual costs and may be skipped during financial trouble.
+   if(a.debt){if(a.members>1&&roll(a.id,day,72)<.6)a.members--;a.power=Math.max(1,Math.round(a.power*.97))}
+   else if(a.gold>reserve[r]*.65){
+     if(a.members<head[r]&&a.gold>=R.hireFees[Math.max(0,r-1)]&&roll(a.id,day,73)<.65){a.gold-=R.hireFees[Math.max(0,r-1)];a.members++}
+     const target=R.need[r]*(a.style==='elite'?1.18:1.05);
+     const investment=Math.round(R.pay[r]*.45);
+     if(a.power<target&&a.gold>investment&&roll(a.id,day,74)<.75){a.gold-=investment;a.power=Math.min(Math.ceil(target),a.power+Math.max(1,Math.ceil(R.need[r]*.055)))}
+     if(a.facility<R.facilityMax[r]&&a.gold>reserve[r]*1.5&&roll(a.id,day,75)<style[2]){
+       const fee=R.expand[0]*a.facility;if(a.gold>=fee){a.gold-=fee;a.facility++}
+     }
+   }
+   if(P.ready(a,day+1)){a.gold-=R.fees[r+1];a.rank++;a.residenceRank=Math.max(a.residenceRank,a.rank)}
+   a.rankingRep=a.rep;a.rankingRank=a.rank;
+   if(day%240===0){a.lastYear={...a.year};a.year=tally()}
  }
  function update(s){
-   init(s);const month=Math.floor((s.day-1)/20)
-   while(s.rivalMonth<month){s.rivalMonth++;for(const a of s.rivals){
-     const n=4+a.rank*2+(a.id+s.rivalMonth)%5;a.wins+=n;a.rep+=n*R.rewards[a.rank]
-     if(a.rank<5&&a.rep>=R.fame[a.rank+1]&&a.wins>=R.wins[a.rank+1])a.rank++
-   }s.rankingRep=s.rep;s.rankingRank=s.rank}
+   init(s);const through=s.day-1;
+   for(let day=s.rivalDay+1;day<=through;day++){
+     for(const a of s.rivals){
+       if(a.planMonth!==Math.floor((day-1)/20))plan(a,day);
+       complete(a,day);if(day%5===0)week(a);if(day%20===0)month(a,day);
+     }
+     if(day%20===0){s.rivalMonth=day/20;s.rankingRep=s.rep;s.rankingRank=s.rank}
+     s.rivalDay=day;
+   }
  }
- function standings(s){init(s);return [...s.rivals,{id:14,name:s.name,rank:s.rankingRank,rep:s.rankingRep,player:true}].sort((a,b)=>b.rep-a.rep||b.rank-a.rank||a.id-b.id)}
- return {init,update,standings}
+ function standings(s){init(s);return [...s.rivals.map(a=>({...a,rank:a.rankingRank,rep:a.rankingRep})),{id:14,name:s.name,rank:s.rankingRank,rep:s.rankingRep,player:true}].sort((a,b)=>b.rep-a.rep||b.rank-a.rank||a.id-b.id)}
+ function valid(s){
+   const validT=t=>t&&['wins','losses','income','cost'].every(k=>nat(t[k]))&&Number.isSafeInteger(t.fame);
+   return nat(s.rivalDay)&&s.rivalDay<=s.day-1&&s.rivals.every(a=>Object.hasOwn(styles,a.style)&&Array.isArray(a.gradeWins)&&a.gradeWins.length===6&&a.gradeWins.every(nat)&&a.gradeWins.reduce((n,v)=>n+v,0)===a.wins&&['gold','members','power','facility','debt','block','residenceRank','tax','losses','strategy','rankingRep','rankingRank'].every(k=>nat(a[k]))&&a.members>=1&&a.power>=1&&a.facility>=1&&a.residenceRank>=a.rank&&a.residenceRank<=5&&a.rankingRank<=5&&Number.isInteger(a.royalRelation)&&Math.abs(a.royalRelation)<=100&&Number.isInteger(a.planMonth)&&a.planMonth>=-1&&Array.isArray(a.pending)&&a.pending.every(q=>nat(q.day)&&q.day>s.rivalDay&&nat(q.rank)&&q.rank<=5&&typeof q.success==='boolean'&&typeof q.illegal==='boolean')&&validT(a.week)&&validT(a.year)&&(!a.lastYear||validT(a.lastYear)));
+ }
+ function demote(a,day,reason){a.day=day;const changed=modules['discipline'].demote(a,reason);delete a.day;return changed}
+ return {init,update,standings,valid,demote,rates,roster};
 })();
 modules['game']=(()=>{
 const { rules:R, facilities, ranks, check } = modules['rules'];
@@ -3780,12 +3887,7 @@ function start() {
   return s
 }
 const expansion=(s,i)=>Math.round(R.expand[i]*modules['rules'].buildMultipliers[s.level[i]+1])
-const ready = (s) =>
-  !s.bankrupt && s.rank < 5 &&
-  s.rep >= R.fame[s.rank + 1] &&
-  s.wins >= R.wins[s.rank + 1] &&
-  s.gold >= R.fees[s.rank + 1] &&
-  s.day >= s.block && s.royalRelation>-80
+const ready = modules['promotion'].ready
 function nextDay(s, day) {
   check(!s.bankrupt,'폐쇄된 길드입니다.')
   check(day === s.day, '이미 마감했습니다.')
@@ -4100,7 +4202,7 @@ function decode(text) {
   check(typeof s.staff==='boolean'&&Array.isArray(s.autoReport)&&s.autoReport.every(id=>s.jobs.some(q=>q.id===id&&q.auto)))
   modules['competition'].init(s)
   check(s.rivals.every((a,i)=>a.id===i&&typeof a.name==='string'&&Number.isSafeInteger(a.rank)&&a.rank>=0&&a.rank<=5&&Number.isSafeInteger(a.rep)&&a.rep>=0&&Number.isSafeInteger(a.wins)&&a.wins>=0))
-  check([s.rivalMonth,s.rankingRep,s.rankingRank].every(n=>Number.isSafeInteger(n)&&n>=0)&&s.rankingRank<=5)
+  check([s.rivalMonth,s.rankingRep,s.rankingRank].every(n=>Number.isSafeInteger(n)&&n>=0)&&s.rankingRank<=5&&modules['competition'].valid(s))
   s.salePick ||= {}
   s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
@@ -4924,6 +5026,8 @@ function panel(s, page, id) {
                   meter(s.rep, R.fame[r]) +
                   row('성공', s.wins + ' / ' + R.wins[r]) +
                   meter(s.wins, R.wins[r]) +
+                  row(ranks[s.rank]+'등급 이상 성공',modules['promotion'].rankWins(s)+' / '+R.rankWins[r]) +
+                  meter(modules['promotion'].rankWins(s),R.rankWins[r]) +
                   row('심사비', signed(-R.fees[r])) +
                   (s.day < s.block ? note(stamp(s.block) + '부터 재승급 심사 가능 · 강등 징계') : '')+(s.royalRelation<=-80?note('왕국 관계 악화로 승급 제한'): '') +
                   b('승급 심사', 'promote', 'primary wide', !ready(s)),
@@ -5087,7 +5191,7 @@ function panel(s, page, id) {
           note(
             '매월 5·10·15·20일은 휴무입니다. ' +
               (r < 6
-                ? '다음 승급 기준은 명성 ' + R.fame[r] + ', 성공 ' + R.wins[r] + '건입니다.'
+                ? '다음 승급 기준은 명성 ' + R.fame[r] + ', 누적 성공 ' + R.wins[r] + '건, ' + ranks[s.rank] + '등급 이상 성공 ' + R.rankWins[r] + '건, 심사비 ' + R.fees[r] + 'G입니다.'
                 : '최고 등급입니다.'),
           ),
       ]
