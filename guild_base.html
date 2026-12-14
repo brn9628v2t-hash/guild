@@ -1559,7 +1559,8 @@ const rules = {
   maxFatigue: 90,
   recovery: 15,
   activity: 0,
-  rewards: [3, 4, 5, 6, 7, 8],
+  rewards: [2, 5, 12, 25, 50, 75],
+  fameFailure: [1, 2, 6, 12, 25, 37],
   bonus: 8,
   bonusRest: 5,
   meal: 35,
@@ -3036,6 +3037,18 @@ function pay(s, q, team, gross) {
     ),
   )
 }
+// Automatic and manual missions share the same reputation and completion rules.
+function settle(s,q){
+  check(['완료','실패'].includes(q.status)&&q.settled!==true)
+  const team=actors(q).map(id=>s.people[id]),success=q.status==='완료'
+  q.fame=success?R.rewards[q.rank]:-Math.min(R.fameFailure[q.rank],s.rep)
+  s.rep+=q.fame
+  pay(s,q,team,q.gross)
+  if(success){s.wins++;s.trust[q.client]=(s.trust[q.client]||0)+1;loot(s,q,Specialties.effects(q,team))}
+  q.settled=true
+}
+const unsettled=s=>s.jobs.filter(q=>q.auto&&q.settled===false&&['완료','실패'].includes(q.status))
+function settleAuto(s){for(const q of unsettled(s))settle(s,q)}
 function resolve(s, q, force) {
   check(q.status === '수행 중' && q.due <= s.day)
   const team = actors(q).map((id) => s.people[id])
@@ -3044,14 +3057,10 @@ function resolve(s, q, force) {
   const success = force ?? Math.random() * 100 < q.chance
   q.status = success ? '완료' : '실패'
   q.end = s.day
-  q.fame = success ? R.rewards[q.rank] : Math.max(-2, -s.rep) || 0
-  s.rep += q.fame
-  pay(s, q, team, Math.round(q.price * (success ? 1 : fx.recover)))
-  if (success) {
-    s.wins++
-    s.trust[q.client] = (s.trust[q.client] || 0) + 1
-    loot(s,q,fx)
-  }
+  q.fame = success ? R.rewards[q.rank] : -Math.min(R.fameFailure[q.rank],s.rep)
+  q.gross = Math.round(q.price * (success ? 1 : fx.recover))
+  if(q.auto){q.settled=false;q.net=q.gross-Math.round(q.gross*q.share/100)}
+  else settle(s,q)
   q.injured = []
   for (const a of team) {
     a.away = 0
@@ -3078,7 +3087,7 @@ function resolve(s, q, force) {
   return q
 }
 
-return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration,loot}})();
+return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration,loot,unsettled,settleAuto}})();
 modules['member']=(()=>{
 const { ranks, stats, plans } = modules['rules'];
 const { stamp } = modules['calendar'];
@@ -3269,6 +3278,7 @@ function visitor(s, id, first = false) {
 }
 function dayQueue(s) {
   s.queue = []
+  s.autoReport=[]
   if (off(s)) {modules['economy'].encounters(s);return}
   const pool = Object.values(s.people).filter(
     (a) =>
@@ -3302,7 +3312,38 @@ function dayQueue(s) {
   if (s.day % 5 === 1) s.queue.push(visitor(s, s.rank >= R.firstAudit ? 'npc9' : 'npc8'))
   else if(s.royalRelation<=-40&&Math.random()<.2)s.queue.push(visitor(s,'npc9'))
   else choose()
+  // A rare optional contract, not a separate progression system.
+  if(s.day>1&&s.day%5===3&&Math.random()<.15){
+    const v=s.queue.find(v=>v.q&&!v.q.royal)
+    if(v){v.q.illegal=true;v.q.title='불법 의뢰 · '+v.q.title;v.q.reply='공식 장부에 공개하기 곤란한 의뢰입니다. 맡으시겠습니까?'}
+  }
+  if(s.staff&&s.rank>=1){
+    const incoming=s.queue.filter(v=>v.q&&v.q.rank<s.rank&&!v.q.illegal&&!v.q.royal)
+    const ids=new Set(incoming.map(v=>v.q.id))
+    s.queue=s.queue.filter(v=>!v.q||!ids.has(v.q.id))
+    for(const v of incoming){
+      const q=v.q;q.auto=true;q.status='배정 대기';s.jobs.push(q)
+      s.visits[v.id]=(s.visits[v.id]||0)+1
+      if(q.monster!=null)s.beasts[q.monster]=true
+      s.autoReport.push(q.id)
+    }
+    assignStaff(s)
+  }
   modules['economy'].encounters(s)
+}
+function assignStaff(s){
+  const M=modules['missions'],P=modules['people']
+  for(const q of M.open(s).filter(q=>q.auto&&q.rank<s.rank).sort((a,b)=>a.deadline-b.deadline||b.rank-a.rank||a.id-b.id)){
+    const team=[],need=Math.max(1,Math.min(3,q.recommended||1))
+    for(let i=0;i<need;i++){
+      const pool=P.members(s).filter(a=>!team.includes(a)&&!a.plan&&[...team,a].every(m=>M.canSend(s,q,m,[...team,a])))
+      const rankCost=a=>a.rank===q.rank?0:a.rank<q.rank?1:2+(a.rank-q.rank)
+      pool.sort((a,b)=>rankCost(a)-rankCost(b)||M.chance(q,[...team,b])-M.chance(q,[...team,a])||a.tired-b.tired||a.id.localeCompare(b.id))
+      if(!pool.length)break
+      team.push(pool[0])
+    }
+    if(team.length===need)M.dispatch(s,q,team[0],null,team[1],team[2])
+  }
 }
 function arrive(s) {
   const v = s.queue[0]
@@ -3502,6 +3543,23 @@ function decide(s, index) {
 }
 
 return {matches,trigger,decide,events}})();
+modules['competition']=(()=>{
+ const R=modules['rules'].rules
+ const roster=[['왕관의 기사단',5],['황금사자단',5],['백은의 방패',4],['별빛 원정단',4],['철의 맹세',3],['붉은매 길드',3],['청월단',3],['회색망토단',2],['푸른창 길드',2],['새벽의 검',2],['검은까마귀단',1],['숲의 수호자',1],['바람의 길잡이',1],['은빛늑대단',0]]
+ function init(s){
+   if(!Array.isArray(s.rivals)||s.rivals.length!==14)s.rivals=roster.map(([name,rank],i)=>({id:i,name,rank,rep:R.fame[rank]+(14-i)*3,wins:R.wins[rank]}))
+   s.rivalMonth??=Math.floor((s.day-1)/20);s.rankingRep??=s.rep;s.rankingRank??=s.rank
+ }
+ function update(s){
+   init(s);const month=Math.floor((s.day-1)/20)
+   while(s.rivalMonth<month){s.rivalMonth++;for(const a of s.rivals){
+     const n=4+a.rank*2+(a.id+s.rivalMonth)%5;a.wins+=n;a.rep+=n*R.rewards[a.rank]
+     if(a.rank<5&&a.rep>=R.fame[a.rank+1]&&a.wins>=R.wins[a.rank+1])a.rank++
+   }s.rankingRep=s.rep;s.rankingRank=s.rank}
+ }
+ function standings(s){init(s);return [...s.rivals,{id:14,name:s.name,rank:s.rankingRank,rep:s.rankingRep,player:true}].sort((a,b)=>b.rep-a.rep||b.rank-a.rank||a.id-b.id)}
+ return {init,update,standings}
+})();
 modules['game']=(()=>{
 const { rules:R, facilities, ranks, check } = modules['rules'];
 const { off, date } = modules['calendar'];
@@ -3528,6 +3586,7 @@ function start() {
     gold: 0,
     rep: 0,
     wins: 0,
+    staff:false,autoReport:[],
     level: [1,1,0,0],autoRest:'',
     shops:{}, orders:[], debts:[], taxable:0, shopStock:{week:0,used:{}},shopMeet:null,
     people: createPeople(),
@@ -3552,6 +3611,7 @@ function start() {
   }
   cash(s, R.gold, '설립 자금')
   for (const [id, n] of Object.entries(R.stock)) add(s, id, n)
+  modules['competition'].init(s)
   dayQueue(s)
   return s
 }
@@ -3565,6 +3625,7 @@ const ready = (s) =>
 function nextDay(s, day) {
   check(!s.bankrupt,'폐쇄된 길드입니다.')
   check(day === s.day, '이미 마감했습니다.')
+  check(!modules['missions'].unsettled(s).length,'직원 의뢰를 먼저 일괄 정산하세요.')
   modules['economy'].operatingAccrue(s)
   modules['economy'].accrue(s)
   const notes = Object.values(s.people)
@@ -3593,6 +3654,7 @@ function nextDay(s, day) {
       notes.push(q.title + ' · 기한 초과 (명성 -1)')
     }
   s.summary = { day, notes, returns, daily, week, month, annual, settlement }
+  modules['competition'].update(s)
   dayQueue(s)
   modules['economy'].closureNotice(s)
 }
@@ -3603,6 +3665,10 @@ function act(s, op, x, y) {
     q = s.jobs.find((j) => j.id === +x)
   let result
   switch (op) {
+    case 'hirestaff':
+      check(s.rank>=1&&!s.staff,'D등급부터 고용할 수 있습니다.');s.staff=true;break
+    case 'settleauto':
+      check(modules['missions'].unsettled(s).length,'정산할 의뢰가 없습니다.');modules['missions'].settleAuto(s);break
     case 'arrive':
       arrive(s)
       break
@@ -3837,6 +3903,11 @@ function decode(text) {
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
   check(s.version === 10, '지원하지 않는 저장 버전입니다.')
+  s.staff??=false;s.autoReport??=[]
+  check(typeof s.staff==='boolean'&&Array.isArray(s.autoReport)&&s.autoReport.every(id=>s.jobs.some(q=>q.id===id&&q.auto)))
+  modules['competition'].init(s)
+  check(s.rivals.every((a,i)=>a.id===i&&typeof a.name==='string'&&Number.isSafeInteger(a.rank)&&a.rank>=0&&a.rank<=5&&Number.isSafeInteger(a.rep)&&a.rep>=0&&Number.isSafeInteger(a.wins)&&a.wins>=0))
+  check([s.rivalMonth,s.rankingRep,s.rankingRank].every(n=>Number.isSafeInteger(n)&&n>=0)&&s.rankingRank<=5)
   s.salePick ||= {}
   s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
@@ -4049,7 +4120,7 @@ function home(s) {
     .join('')}</div>
   ${hero ? go(pic(hero.sd, 'sprite', hero.name), 'profile ' + hero.id, 'hero') : ''}
   <div class="launch">
-    ${s.summary?.returns.length ? go('귀환 보고 ' + s.summary.returns.length + '건 ' + svg('next'), 'summary', 'notice') : ''}
+    ${s.summary&&(s.summary.returns.length||s.autoReport?.length||modules['missions'].unsettled(s).length) ? go('아침 업무 보고 ' + svg('next'), 'summary', 'notice') : ''}
     ${b(pic(holiday ? 'map' : n ? 'bell' : 'book') + '<strong>' + action + '</strong><span>' + hint + '</span>' + svg('next'), holiday ? 'town' : n ? 'desk' : 'show end', 'cta')}
   </div>`
   )
@@ -4647,6 +4718,7 @@ function panel(s, page, id) {
         '길드 관리',
         row(badge(s.crest), big(s.name, region(s)), seal(s.rank)) +
           group(go('시설','facilities'),go('창고','bag'),go('도감','records'),go('지역 상점','regionalshops')) +
+          box(row('접수 담당 직원',s.staff?(s.rank>=1?'고용 중':'자동 접수 중지'):'미고용')+(!s.staff?b('접수 담당 직원 고용','hirestaff','wide',s.rank<1):note('길드보다 낮은 일반 의뢰를 아침에 자동 접수·배정합니다.'))+(!s.staff&&s.rank<1?note('D등급부터 고용할 수 있습니다.'):'')) + go('왕국 길드 순위 · 전체 15개','rankings','wide') +
           box(row('경영 상태',E.financialStatus(s))+go('채무 현황 · 납부','debts','wide')+row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
           (r < 6
             ? heading(ranks[r] + '등급 승급 · ' + regions[Math.floor(r / 2)]) +
@@ -4663,6 +4735,10 @@ function panel(s, page, id) {
           note('예상 월 운영비 '+E.operatingCost(s)+'G · 매월 20일 납부 · 심사 유예 중 경고 '+s.warnings+'회')+(s.closure.deadline?note('길드 폐쇄 최종 납부 기한 '+stamp(s.closure.deadline)):'') +
           go('이름 · 문장 변경', 'settings', 'wide'),
       ]
+    case 'rankings':{
+      const list=modules['competition'].standings(s)
+      return ['왕국 길드 순위',note('플레이어 포함 15개 길드 · 매월 말 명성 기준 갱신')+list.map((a,i)=>box(row((i+1)+'위 · '+a.name+(a.player?' (우리 길드)':''),seal(a.rank),a.rep+' 명성'))).join('')]
+    }
     case 'calendar':
       return [
         '운영 달력',
@@ -4701,13 +4777,24 @@ function panel(s, page, id) {
             .join('') +
           b(stamp(s.day + 1) + '로 진행', 'next ' + s.day, 'primary wide'),
       ]
+    case 'summarydetails':{
+      const qs=modules['missions'].unsettled(s)
+      const ids=new Set([...(s.summary?.returns||[]),...qs.map(q=>q.id)])
+      return ['자동 의뢰 상세 내역',[...ids].map(id=>s.jobs.find(q=>q.id===id)).filter(q=>q?.auto).map(q=>link(s,q.id)).join('')||note('완료된 자동 의뢰 없음')]
+    }
     case 'summary': {
       const t = s.summary
+      const pending=modules['missions'].unsettled(s),autoReturns=t.returns.map(id=>s.jobs.find(q=>q.id===id)).filter(q=>q?.auto)
+      const manual=t.returns.filter(id=>!s.jobs.find(q=>q.id===id)?.auto)
+      const projected=pending.reduce((rep,q)=>Math.max(0,rep+(q.status==='완료'?R.rewards[q.rank]:-R.fameFailure[q.rank])),s.rep)-s.rep
+      const report=(s.autoReport||[]).map(id=>s.jobs.find(q=>q.id===id)).filter(Boolean)
       return [
         '마감 보고',
         heading(stamp(s.day) + ' · ' + (off(s) ? '휴무일' : '근무일')) +
-          (t.returns.length
-            ? heading('오늘 아침 귀환') + t.returns.map((j) => {const q=s.jobs.find(q=>q.id===j);return link(s,j)+(q.lootItems?.length?note('전리품 · '+q.lootItems.map(id=>items[id].name).join(' · ')):'')}).join('')
+          (autoReturns.length||pending.length?heading('직원 의뢰 일괄 정산')+box(row('성공 · 실패',autoReturns.filter(q=>q.status==='완료').length+'건 · '+autoReturns.filter(q=>q.status==='실패').length+'건')+row('미정산 보수',signed(pending.reduce((n,q)=>n+q.net,0)))+row('명성 변동',signed(projected,''))+go('상세 내역','summarydetails','wide')+(pending.length?b('일괄 정산','settleauto','primary wide'):note('정산 완료'))):'')+
+          (report.length?heading('오늘 접수한 의뢰')+box(report.map(q=>row(seal(q.rank),big(q.title,q.status==='배정 대기'?'배정 대기 · 인원 부족 또는 일정 충돌':q.status))).join('')):'')+
+          (manual.length
+            ? heading('오늘 아침 귀환') + manual.map((j) => {const q=s.jobs.find(q=>q.id===j);return link(s,j)+(q.lootItems?.length?note('전리품 · '+q.lootItems.map(id=>items[id].name).join(' · ')):'')}).join('')
             : '') +
           (t.settlement?.length?heading('정기 정산서')+t.settlement.map(note).join(''):'') + t.notes.map(note).join('') +
           sum(stamp(t.day), t.daily) +
@@ -4794,7 +4881,7 @@ function panel(s, page, id) {
           ) +
           heading('수배자 · 신고 포상 ' + R.bounty + 'G') +
           (wanted.map((a) => row(face(a), a.name, a.race)).join('') || note('현재 수배자 없음')) +
-          heading('길드 협회') +
+          heading('길드 협회') + go('왕국 길드 순위 · 15개 길드','rankings','wide') +
           note(
             '매월 5·10·15·20일은 휴무입니다. ' +
               (r < 6
@@ -5072,6 +5159,8 @@ async function action(op, x, y) {
       if(s.bankrupt)return
       if(s.pending){stack=[['summary']];draw()}else show('summary')
       return
+    case 'settleauto':
+      act(s,op);showScreen('home');toast('자동 의뢰 일괄 정산 완료');return
     case 'promote':
       act(s, op)
       showScreen('home')
