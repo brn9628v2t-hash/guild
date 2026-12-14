@@ -1538,6 +1538,7 @@ const rules = {
   hireStep: 18,
   aid: 40,
   xp: 18,
+  rankXP:[180,360,600,960,1440],
   growth: 2,
   train: 8,
   fatigue: 22,
@@ -1557,7 +1558,7 @@ const rules = {
   resale: 0.5,
   maxFatigue: 90,
   recovery: 15,
-  activity: 4,
+  activity: 0,
   rewards: [3, 4, 5, 6, 7, 8],
   bonus: 8,
   bonusRest: 5,
@@ -1573,6 +1574,8 @@ const rules = {
 const facilities = ['창고','훈련장','휴양실','기록실']
 const buildMultipliers=[0,1,1.5,2.5,4,6,9,14,21,31,46,68,100,145,210,300]
 const effectiveLevel=(s,i)=>s.facilityOff?.[i]?0:s.level[i]
+const rankXP=rank=>rules.rankXP[rank]||0
+const missionXP=(rank,questRank)=>rank>=5?0:Math.floor((rules.xp+questRank*5)*[1,.5,.25,.1,.05,0][Math.max(0,rank-questRank)])
 const trainingBonus=s=>[0,5,10,14,18,22,25,28,32,35,38,41,43,46,48,50][effectiveLevel(s,1)]
 const medicalBonus=s=>[0,5,10,15,20,25,30,34,37,40,42,44,46,48,49,50][effectiveLevel(s,2)]
 const restRecovery=s=>[0,38,41,44,47,50,53,55,57,59,61,63,65,67,69,70][effectiveLevel(s,2)]
@@ -1604,7 +1607,7 @@ function check(test, msg = '지금은 할 수 없습니다.') {
   if (!test) throw Error(msg)
 }
 
-return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus,buildMultipliers,restRecovery,restSlots,injuryLevel,injuryName,planCost,effectiveLevel}})();
+return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus,buildMultipliers,restRecovery,restSlots,injuryLevel,injuryName,planCost,effectiveLevel,rankXP,missionXP}})();
 modules['calendar']=(()=>{
 // guild_demo.gameDate, day 1 = 1년 1월 1일
 function date(day) {
@@ -2748,7 +2751,7 @@ function createPeople() {
           visits: 0,
           bond: 0,
           wins: 0,
-          xp: 0,
+          xp: 0,trainingCredit:0,
           tired: 0,
           hurt: 0, injury:0,discontent:0,wageUnits:0,rehireDay:0,warnDay:0,repeat:0,healCredit:0,
           away: 0,
@@ -2823,8 +2826,8 @@ function activity(s,a){
  const train=category(p)===1,rest=category(p)===2
  if(a.member&&train&&rules.effectiveLevel(s,1)>0&&!a.hurt&&a.tired<70&&s.gold>=rules.planCost(a,p)){
   const fee=rules.planCost(a,p);if(fee)cash(s,-fee,'집중 훈련비',a.id)
-  const gain=p===3?4:2,j=spec[a.job]
-  a.xp+=Math.round(R.xp*(p===3?2:1)*(1+rules.trainingBonus(s)/100));a.stats[j]+=gain;grow(s,a)
+  const base=p===3?4:2,j=spec[a.job],units=(a.trainingCredit||0)+base*(100+rules.trainingBonus(s)),gain=Math.floor(units/100)
+  a.trainingCredit=units%100;a.stats[j]+=gain
   a.tired=Math.min(100,a.tired+(p===3?35:20));a.history.push([s.day,plans[p]+' · '+stats[j]+' +'+gain])
   if(a.tired>=70)a.repeat=0
   return a.name+' · '+plans[p]+' · '+stats[j]+' +'+gain
@@ -2839,10 +2842,9 @@ function activity(s,a){
  heal(a,points)
  if(a.member){
   if(use)E.discontent(a,-2)
-  else if(!a.hurt&&!inj)a.xp+=R.activity
   if(use&&a.tired===0&&!a.hurt)a.repeat=0
   const msg=(use?plans[p]:'자유 활동')+' · 피로 -'+(before-a.tired)+(inj?' / 부상 '+a.hurt+'일 남음':'')
-  a.history.push([s.day,msg]);grow(s,a);return a.name+' · '+msg
+  a.history.push([s.day,msg]);return a.name+' · '+msg
  }
 }
 function checkDepartures(s,notes){
@@ -2854,8 +2856,8 @@ function checkDepartures(s,notes){
  }
 }
 function grow(s, a) {
-  while (a.rank < 5 && a.xp >= 60 + a.rank * 30) {
-    a.xp -= 60 + a.rank * 30
+  while (a.rank < 5 && a.xp >= rules.rankXP(a.rank)) {
+    a.xp -= rules.rankXP(a.rank)
     a.rank++
     a.stats = a.stats.map((v) => v + R.growth * 2)
     a.history.push([s.day, '모험가 승급'])
@@ -3064,9 +3066,10 @@ function resolve(s, q, force) {
     if (success) {
       a.wins++
       a.bond=Math.min(100,a.bond+1)
-      a.xp += R.xp + q.rank * 5
+      const xp=modules['rules'].missionXP(a.rank,q.rank)
+      a.xp+=xp
       a.stats[quests[q.type].stat]++
-      grow(s, a)
+      if(xp){a.history.push([s.day,'의뢰 경험치 +'+xp]);grow(s,a)}
     }
   }
   return q
@@ -3196,7 +3199,7 @@ function memberInfo(s, a) {
     failed = completed.filter((q) => q.status === '실패').length
   const tracked = completed.filter((q) => q.injured)
   const injuries = tracked.filter((q) => q.injured.includes(a.id)).length
-  const xp = 60 + 30 * a.rank
+  const xp = modules['rules'].rankXP(a.rank)
   const history = a.history
     .slice()
     .reverse()
@@ -3221,7 +3224,7 @@ function memberInfo(s, a) {
       ) +
       heading('성장') +
       row(ranks[a.rank] + '등급', a.rank === 5 ? '최고 등급 도달' : '일반 경험치 ' + a.xp + ' / ' + xp) +
-      (a.rank === 5 ? '' : meter(a.xp, xp) + note('다음 등급까지 ' + (xp - a.xp) + ' 경험치')) +
+      (a.rank === 5 ? '' : meter(a.xp, xp) + note('다음 등급까지 ' + Math.max(0,xp - a.xp) + ' 경험치 · 의뢰 성공으로 획득')) +
       heading('활동 기록') +
       row('총 수행 의뢰', total + '건') +
       row('성공 ' + a.wins + '건', '실패 ' + failed + '건') +
@@ -3508,7 +3511,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 9,
+    version: 10,
     facilityOff:[false,false,false,false],upkeepUnits:0,legacyRentBilled:false,closure:{stage:0,deadline:0,notice:0},bankrupt:null,
     collection:{},
     royalRelation:0,taxUnits:0,taxNotice:null,
@@ -3792,6 +3795,7 @@ const migrations = {
   },
   3(s){s.level=[...s.level,0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
   4(s){s.level=[s.level[0],s.level[1],Math.max(s.level[2],s.level[3]),s.level[4]];s.autoRest='';for(const a of Object.values(s.people)){a.wageUnits=a.member?modules['economy'].wage(a)*((s.day-1)%5):0;a.discontent=0;a.warnDay=0;a.rehireDay=0;a.repeat=0;a.healCredit=0;a.injury=a.hurt?(a.hurt<=3?1:a.hurt<=7?2:3):0;if(a.condition){delete a.condition;delete a.missingFrom;a.hurt=Math.max(8,a.hurt);a.injury=3}a.plan=0;a.bond=Math.max(-100,Math.min(100,a.bond))}for(const q of s.jobs)if(q.member&&q.status==='수행 중')q.share=0;s.version=5;return s},
+  9(s){for(const a of Object.values(s.people))a.trainingCredit=0;s.version=10;return s},
   8(s){const monthStart=s.day-(s.day-1)%20;s.legacyRentBilled=s.day>=monthStart+10&&(s.ledger.some(t=>t.label==='임대료'&&t.day>=monthStart+9&&t.day<s.day)||s.debts.some(t=>t.label==='임대료'&&t.day===monthStart+9));s.facilityOff=[false,false,false,false];s.upkeepUnits=modules['economy'].dailyUpkeepUnits(s)*((s.day-1)%20);s.closure={stage:0,deadline:0,notice:0};s.bankrupt=null;for(const b of s.debts)if(['임대료','시설 유지비'].includes(b.label))b.label='길드 운영비';s.version=9;modules['economy'].closureNotice(s);return s},
   7(s){s.collection={};s.salePick={};s.version=8;return s},
   6(s){s.royalRelation=0;s.taxUnits=(s.taxable||0)*modules['rules'].rules.taxRates[s.rank];s.taxNotice=null;s.version=7;return s},
@@ -3828,7 +3832,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 9, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 10, '지원하지 않는 저장 버전입니다.')
   s.salePick ||= {}
   s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
@@ -3905,6 +3909,7 @@ function decode(text) {
   check(Object.keys(profiles).length === Object.keys(s.people).length)
   for (const [id, p] of Object.entries(profiles)) {
     const a = s.people[id]
+    check(nat(a.trainingCredit)&&a.trainingCredit<100)
     check([a.rank, a.tired, a.hurt, a.wins, a.xp, a.visits, a.away].every(nat) && a.tired <= 100)
     check(
       a.id === id &&
@@ -4225,7 +4230,7 @@ function inventory(s,page,id){
 function training(s,a){
  const P=modules['people'],Rr=modules['rules']
  return note('하루 하나의 활동 · 마감 시 실행 · 파견 우선')+group(...plans.map((l,i)=>b(l+(Rr.planCost(a,i)?' '+Rr.planCost(a,i)+'G':''),'plan '+a.id+' '+i,i===a.plan?'primary':'',!P.canPlan(s,a,i))))+
- group(b('지속 훈련','plan '+a.id+' 1:1','',!P.canPlan(s,a,1)),b('회복까지 휴양','plan '+a.id+' 2:1','',!P.canPlan(s,a,2)))+note('일반 훈련 무료 · 피로 +20 / 집중 훈련 경험 2배 · 피로 +35 / 휴양 피로 -'+Rr.restRecovery(s)+' · 치료 가속 '+Rr.medicalBonus(s)+'% / 자유 활동 피로 -15')
+ group(b('지속 훈련','plan '+a.id+' 1:1','',!P.canPlan(s,a,1)),b('회복까지 휴양','plan '+a.id+' 2:1','',!P.canPlan(s,a,2)))+note('일반 훈련 능력치 +2 · 피로 +20 / 집중 훈련 능력치 +4 · 피로 +35 · 훈련 경험치 없음 / 휴양 피로 -'+Rr.restRecovery(s)+' · 치료 가속 '+Rr.medicalBonus(s)+'% / 자유 활동 피로 -15 · 경험치 없음')
 }
 function management(s, page, id) {
   const v = s.queue[0],
@@ -4457,12 +4462,12 @@ function management(s, page, id) {
       ]
     case 'facilities':{
       const F=modules['rules'],P=modules['people'],E=modules['economy']
-      return ['길드 시설',facilities.map((name,i)=>box(row(rooms[i]?pic(rooms[i],'room'):'',big(name+' Lv.'+s.level[i]+(s.facilityOff[i]?' · 중단':''),['보관 '+size(s)+' / '+capacity(s),'훈련 '+P.assigned(s,1)+' / '+P.limit(s,1)+'명 · 경험 +'+F.trainingBonus(s)+'%','휴양 '+P.assigned(s,2)+' / '+F.restSlots(s)+'명 · 피로 -'+F.restRecovery(s)+' · 치료 -'+F.medicalBonus(s)+'%',(s.facilityOff[3]?'정보 제공 중단':'의뢰 정보 정확도 향상')][i]))+row('월 유지비 환산',Math.round(E.facilityCost(s,i)*(s.facilityOff[i]?0.25:1))+'G')+group(i<3?go(['창고 열기','훈련 배정','휴양 배정'][i],i?'plan '+i:'bag','',s.facilityOff[i]):'',b(s.level[i]>=R.facilityMax[s.rank]?'최대 단계':'확장 '+signed(-expansion(s,i)),'expand '+i,'',s.level[i]>=R.facilityMax[s.rank]||s.gold<expansion(s,i)),i&&s.level[i]?b(s.facilityOff[i]?'무료 재가동':'운영 중단','facilitytoggle '+i,s.facilityOff[i]?'primary':''):''))).join('')+note('최대 Lv.'+R.facilityMax[s.rank]+' · 예상 월 운영비 '+E.operatingCost(s)+'G · 중단 시 유지비 25% · 일수 비례 정산 · 고용 정원 '+beds(s)+'명')]
+      return ['길드 시설',facilities.map((name,i)=>box(row(rooms[i]?pic(rooms[i],'room'):'',big(name+' Lv.'+s.level[i]+(s.facilityOff[i]?' · 중단':''),['보관 '+size(s)+' / '+capacity(s),'훈련 '+P.assigned(s,1)+' / '+P.limit(s,1)+'명 · 훈련 능력치 성장 +'+F.trainingBonus(s)+'%','휴양 '+P.assigned(s,2)+' / '+F.restSlots(s)+'명 · 피로 -'+F.restRecovery(s)+' · 치료 -'+F.medicalBonus(s)+'%',(s.facilityOff[3]?'정보 제공 중단':'의뢰 정보 정확도 향상')][i]))+row('월 유지비 환산',Math.round(E.facilityCost(s,i)*(s.facilityOff[i]?0.25:1))+'G')+group(i<3?go(['창고 열기','훈련 배정','휴양 배정'][i],i?'plan '+i:'bag','',s.facilityOff[i]):'',b(s.level[i]>=R.facilityMax[s.rank]?'최대 단계':'확장 '+signed(-expansion(s,i)),'expand '+i,'',s.level[i]>=R.facilityMax[s.rank]||s.gold<expansion(s,i)),i&&s.level[i]?b(s.facilityOff[i]?'무료 재가동':'운영 중단','facilitytoggle '+i,s.facilityOff[i]?'primary':''):''))).join('')+note('최대 Lv.'+R.facilityMax[s.rank]+' · 예상 월 운영비 '+E.operatingCost(s)+'G · 중단 시 유지비 25% · 일수 비례 정산 · 고용 정원 '+beds(s)+'명')]
     }
     case 'plan':{
       const p=+id,P=modules['people'],F=modules['rules'],train=p===1
       if(s.facilityOff[p])return [facilities[p],note('운영이 중단된 시설입니다.')+b('무료 재가동','facilitytoggle '+p,'primary wide')+go('시설 관리','facilities','wide')]
-      return [facilities[p],box(row('일일 배정',P.assigned(s,p)+' / '+P.limit(s,p)+'명')+note(train?'일반 훈련 무료 · 집중 훈련 주급 20%':'피로 -'+F.restRecovery(s)+' · 부상 회복 가속 '+F.medicalBonus(s)+'% · 기본 무료')+group(b(train?'일괄 훈련':'부상자 우선','autoplan '+p+' injury'),train?'':b('피로도 우선','autoplan 2 fatigue'),b('배정 해제','clearplan '+p))+(!train?group(b('자동 부상 우선','autorestore injury',s.autoRest==='injury'?'primary':''),b('자동 피로 우선','autorestore fatigue',s.autoRest==='fatigue'?'primary':''),b('자동 끄기','autorestore off')):''))+roster.map(m=>box(row(face(m),big(m.name,summary(m)+' · 피로 '+m.tired),plans[m.plan])+group(b(train?'일반 훈련':'휴양','plan '+m.id+' '+p,'',!P.canPlan(s,m,p)),b(train?'집중 훈련':'집중 치료','plan '+m.id+' '+(train?3:4),'',!P.canPlan(s,m,train?3:4)),b('지속 배정','plan '+m.id+' '+p+':1','',!P.canPlan(s,m,p)),b('해제','plan '+m.id+' 0','',!!m.away||!m.plan)))).join('')]
+      return [facilities[p],box(row('일일 배정',P.assigned(s,p)+' / '+P.limit(s,p)+'명')+note(train?'일반 훈련 능력치 +2 (무료) · 집중 훈련 능력치 +4 (주급 20%) · 경험치 없음 · 시설 성장 보너스 적용':'피로 -'+F.restRecovery(s)+' · 부상 회복 가속 '+F.medicalBonus(s)+'% · 기본 무료')+group(b(train?'일괄 훈련':'부상자 우선','autoplan '+p+' injury'),train?'':b('피로도 우선','autoplan 2 fatigue'),b('배정 해제','clearplan '+p))+(!train?group(b('자동 부상 우선','autorestore injury',s.autoRest==='injury'?'primary':''),b('자동 피로 우선','autorestore fatigue',s.autoRest==='fatigue'?'primary':''),b('자동 끄기','autorestore off')):''))+roster.map(m=>box(row(face(m),big(m.name,summary(m)+' · 피로 '+m.tired),plans[m.plan])+group(b(train?'일반 훈련':'휴양','plan '+m.id+' '+p,'',!P.canPlan(s,m,p)),b(train?'집중 훈련':'집중 치료','plan '+m.id+' '+(train?3:4),'',!P.canPlan(s,m,train?3:4)),b('지속 배정','plan '+m.id+' '+p+':1','',!P.canPlan(s,m,p)),b('해제','plan '+m.id+' 0','',!!m.away||!m.plan)))).join('')]
     }
     case 'regionalshops':{
       const E=modules['economy']
