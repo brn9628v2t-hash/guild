@@ -5125,7 +5125,7 @@ async function action(op, x, y) {
       }
       return
   }
-  if(op==='paydebt'&&y==='custom')y=val('debt_'+x)
+  if(op==='paydebt'&&y==='custom'){y=val('debt_'+x);check(y&&Number.isSafeInteger(Number(y))&&Number(y)>0,'부분 납부액을 입력하세요.')}
   if(op==='bulksell'){const v=modules['items'].bulkValue(s,x);if(!v.count||!confirm((x==='equipment'?'장비':'잡동사니')+' '+v.count+'개를 '+v.gold.toLocaleString()+'G에 판매할까요? 잠긴 물품은 제외됩니다.'))return}
   if(['sellall','sellpicked','unequipall'].includes(op)&&!confirm(op==='unequipall'?'장비를 모두 해제할까요?':'선택한 물품을 판매할까요?'))return
   if (
