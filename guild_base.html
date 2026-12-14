@@ -1516,8 +1516,8 @@ const ranks = [...'EDCBAS']
 const regions = ['코르펜 마을', '지방 도시', '왕국 수도']
 const region = (s) => regions[Math.floor(s.rank / 2)]
 const rules = {
-  fame: [0, 24, 65, 125, 215, 340],
-  wins: [0, 7, 18, 35, 60, 90],
+  fame: [0, 45, 150, 400, 900, 1850],
+  wins: [0, 15, 45, 110, 220, 380],
   fees: [0,200,600,1800,5400,16200],
   cap: [6,10,14,22,30,40],
   facilityMax: [2,4,6,9,12,15],
@@ -1575,6 +1575,8 @@ const facilities = ['창고','훈련장','휴양실','기록실']
 const buildMultipliers=[0,1,1.5,2.5,4,6,9,14,21,31,46,68,100,145,210,300]
 const effectiveLevel=(s,i)=>s.facilityOff?.[i]?0:s.level[i]
 const rankXP=rank=>rules.rankXP[rank]||0
+const growthCap=s=>Math.min(5,s.rank+1)
+const canGainXP=(s,a)=>a.rank<growthCap(s)
 const missionXP=(rank,questRank)=>rank>=5?0:Math.floor((rules.xp+questRank*5)*[1,.5,.25,.1,.05,0][Math.max(0,rank-questRank)])
 const trainingBonus=s=>[0,5,10,14,18,22,25,28,32,35,38,41,43,46,48,50][effectiveLevel(s,1)]
 const medicalBonus=s=>[0,5,10,15,20,25,30,34,37,40,42,44,46,48,49,50][effectiveLevel(s,2)]
@@ -1607,7 +1609,7 @@ function check(test, msg = '지금은 할 수 없습니다.') {
   if (!test) throw Error(msg)
 }
 
-return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus,buildMultipliers,restRecovery,restSlots,injuryLevel,injuryName,planCost,effectiveLevel,rankXP,missionXP}})();
+return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus,buildMultipliers,restRecovery,restSlots,injuryLevel,injuryName,planCost,effectiveLevel,rankXP,missionXP,growthCap,canGainXP}})();
 modules['calendar']=(()=>{
 // guild_demo.gameDate, day 1 = 1년 1월 1일
 function date(day) {
@@ -2856,11 +2858,12 @@ function checkDepartures(s,notes){
  }
 }
 function grow(s, a) {
-  while (a.rank < 5 && a.xp >= rules.rankXP(a.rank)) {
+  while (rules.canGainXP(s,a) && a.xp >= rules.rankXP(a.rank)) {
     a.xp -= rules.rankXP(a.rank)
     a.rank++
     a.stats = a.stats.map((v) => v + R.growth * 2)
     a.history.push([s.day, '모험가 승급'])
+    if(!rules.canGainXP(s,a))a.xp=0
   }
 }
 function care(s,a,inn=false){schedule(s,a,inn?2:4)}
@@ -3066,7 +3069,7 @@ function resolve(s, q, force) {
     if (success) {
       a.wins++
       a.bond=Math.min(100,a.bond+1)
-      const xp=modules['rules'].missionXP(a.rank,q.rank)
+      const xp=modules['rules'].canGainXP(s,a)?modules['rules'].missionXP(a.rank,q.rank):0
       a.xp+=xp
       a.stats[quests[q.type].stat]++
       if(xp){a.history.push([s.day,'의뢰 경험치 +'+xp]);grow(s,a)}
@@ -3200,6 +3203,7 @@ function memberInfo(s, a) {
   const tracked = completed.filter((q) => q.injured)
   const injuries = tracked.filter((q) => q.injured.includes(a.id)).length
   const xp = modules['rules'].rankXP(a.rank)
+  const capped=!modules['rules'].canGainXP(s,a)
   const history = a.history
     .slice()
     .reverse()
@@ -3223,8 +3227,8 @@ function memberInfo(s, a) {
           row('피로 ' + a.tired + ' / 100', modules['rules'].injuryName(a)+' · '+a.hurt+'일'),
       ) +
       heading('성장') +
-      row(ranks[a.rank] + '등급', a.rank === 5 ? '최고 등급 도달' : '일반 경험치 ' + a.xp + ' / ' + xp) +
-      (a.rank === 5 ? '' : meter(a.xp, xp) + note('다음 등급까지 ' + Math.max(0,xp - a.xp) + ' 경험치 · 의뢰 성공으로 획득')) +
+      row(ranks[a.rank] + '등급', a.rank === 5 ? '최고 등급 도달' : capped?'등급 성장 제한':'일반 경험치 ' + a.xp + ' / ' + xp) +
+      (a.rank === 5 ? '' : capped?note('길드 등급에 따른 성장 상한 '+ranks[modules['rules'].growthCap(s)]+' · 승급용 경험치 획득 중단 · 길드 승급 후 재개'+(a.xp?' · 기존 경험치 '+a.xp+' 보존':'')):meter(a.xp, xp) + note('다음 등급까지 ' + Math.max(0,xp - a.xp) + ' 경험치 · 의뢰 성공으로 획득')) +
       heading('활동 기록') +
       row('총 수행 의뢰', total + '건') +
       row('성공 ' + a.wins + '건', '실패 ' + failed + '건') +
