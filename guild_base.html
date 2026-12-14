@@ -1712,7 +1712,7 @@ for(const id of ['lute','wooden_flute','frame_drum','hand_harp','hand_horn'])if(
 const activeTypes=new Set([...Object.values(weapons).flat(),'cloth_cap','leather_hood','iron_helmet','leather_shoes','leather_boots','iron_boots','wizard_shoes','cloth_armor','leather_armor','chainmail','silver_ring','ruby_ring','mana_stone_ring','silver_necklace','holy_necklace','talisman'])
 for(const id of [...oldTypes,...activeTypes])if(items[id]&&!chosen.some(i=>i.id===id))chosen.push(items[id])
 function family(i){
- const id=i.id.replace(/_r\d_q\d$/,'')
+ const id=i.id.replace(/_r\d_(?:q\d|craft)$/,'')
  if(Object.values(weapons).some(a=>a.includes(id)))return id
  if(/grimoire|totem|crystal_ball|holy_relic/.test(id))return ''
  if(/dagger|throwing_knife/.test(id))return 'dagger'
@@ -1729,7 +1729,7 @@ function family(i){
  return ''
 }
 function armorClass(i){
- const id=i.id.replace(/_r\d_q\d$/,'')
+ const id=i.id.replace(/_r\d_(?:q\d|craft)$/,'')
  if(/iron|steel|plate|chain|scale|knight|meteor|sentinel/.test(id))return 2
  if(/leather|hide|scout|warden|drake|worn_shoes/.test(id))return 1
  return 0
@@ -1756,9 +1756,43 @@ for(const i of Object.values(items)){
 items.treatment_potion={...items.small_potion,id:'treatment_potion',name:'치료 물약',heal:0,treatment:3,price:45,power:0,rank:0}
 for(const [id,name] of [['small_potion','하급 회복 물약'],['medium_potion','중급 회복 물약'],['large_potion','상급 회복 물약']])items[id].name=name
 const consumable=i=>!!(i?.heal||i?.treatment)
+const materialKinds={hide:['마물의 가죽','◈'],bone:['마물의 뼈','♢'],fang:['마물의 이빨','◢'],horn:['마물의 뿔','◭'],scale:['마물의 비늘','▧'],mana:['마물의 마석','◆'],core:['마물의 핵','✦'],scrap:['마물의 부산물','✳'],herb:['약초','❧'],ore:['광석','◆'],wood:['목재','▥'],gem:['보석','◇']}
+const gathered=[
+ ['푸른잎 약초','철광석','참나무','석영'],['달빛풀','은광석','철목','마노'],['은빛꽃','금광석','은목','자수정'],['정령초','미스릴 광석','정령목','사파이어'],['황금꽃','아다만타이트','고대목','루비'],['생명의 꽃','오리하르콘','세계수 가지','마력 결정']
+]
+const rarityNames=['일반','고급','희귀','매우 희귀']
+const rankNames=modules['rules'].ranks
+for(let rank=0;rank<6;rank++)for(const [kind,[name,glyph]] of Object.entries(materialKinds))for(let rarity=0;rarity<4;rarity++){
+ const id='mat_'+kind+'_'+rank+'_'+rarity,idx=['herb','ore','wood','gem'].indexOf(kind)
+ items[id]={id,name:rankNames[rank]+'등급 '+(idx<0?name:gathered[rank][idx]),slot:'소재',cat:'소재',kind,rank,rarity,quality:rarityNames[rarity],price:[5,15,40,100][rarity]*2**rank,power:0,directSale:true,glyph}
+}
+const collectibleRows=[
+ ['오래된 은화 주머니',.5,500,[2,4,5,8]],['잊혀진 기사의 인장',.2,1200,[0,1,4,7,9]],['황금빛 네잎클로버',.1,2500,[3,4,8]],
+ ['달빛 호박석',.4,1000,[3,4,7]],['고대 은잔',.15,3000,[2,4,5,7]],['요정의 눈물',.08,5000,[3,4,6]],
+ ['고대의 황금 우상',.05,20000,[4,7]],['잊혀진 문명의 석판',.2,4000,[4,7]],['왕실의 잃어버린 브로치',.1,8000,[1,5,6]],
+ ['고대 천문 관측기',.03,30000,[4,7]],['불멸의 장미',.15,10000,[3,4]],['정령왕의 결정',.08,20000,[0,7]],
+ ['잊혀진 왕의 왕관',.02,50000,[4,5,7]],['불사조의 깃털',.1,20000,[0,3,6]],['고대 제국의 황금 가면',.05,40000,[4,7]],
+ ['고룡의 심장',.01,100000,[0]],['창세의 보석',.03,80000,[3,4,7]],['초대 왕의 홀',.05,60000,[4,7]]
+]
+const collectibles=collectibleRows.map(([name,prob,price,types],i)=>{
+ const id='relic_'+i;return items[id]={id,name,prob,price,types,rank:Math.floor(i/3),slot:'수집품',cat:'특별 수집품',quality:'특별',power:0,directSale:true,glyph:'✦',collectible:true}
+})
+for(const i of Object.values(items).filter(i=>i.variant&&!i.legacyVariant&&i.q===1&&i.rank<5)){
+ const next=items[i.id.replace(/_r\d_q1$/,'_r'+(i.rank+1)+'_q1')],id=i.id.replace(/_q1$/,'_craft')
+ if(!next)continue
+ const power=(i.power+next.power)/2
+ const kind=i.slot==='무기'?(i.cat.includes('마법')?['mana','core','wood']:i.cat==='원거리 무기'||['lute','wooden_flute','frame_drum','hand_harp','hand_horn'].includes(family(i))?['wood','bone','horn']:['bone','fang','horn','ore']):i.slot==='장신구'?['mana','core','gem','horn']:armorClass(i)===2?['ore','scale']:['hide','scale']
+ items[id]={...i,id,name:i.name.replace(/^일반 /,'제작 '),quality:'제작',q:4,variant:false,crafted:true,base:i.id,kind,required:['무기','몸통'].includes(i.slot)?3:2,fee:Math.round(i.price*.9),days:i.rank+1,power,price:Math.round(i.price*1.2)}
+}
+for(const [id,rank,heal,fee] of [['crafted_small_potion',0,35,8],['crafted_medium_potion',1,75,15]]){
+ items[id]={...items.small_potion,id,name:rank?'제작 중급 회복 물약':'제작 하급 회복 물약',rank,heal,fee,price:fee,quality:'제작',crafted:true,kind:['herb'],required:2,days:1}
+}
+const itemGroup=i=>slots[i.slot]?'equipment':consumable(i)?'consumable':'junk'
+const bulkList=(s,group)=>Object.entries(s.bag).filter(([id,n])=>n>0&&!s.itemLocks[id]&&itemGroup(items[id])===group)
+const bulkValue=(s,group)=>bulkList(s,group).reduce((o,[id,n])=>({count:o.count+n,gold:o.gold+sale(items[id])*n}),{count:0,gold:0})
 const size = (s) => Object.values(s.bag).reduce((n, v) => n + v, 0)
 const capacity = (s) => R.capacity * s.level[0]
-const sale = (i) => Math.floor(i.price * R.resale)
+const sale = i=>i.directSale?i.price:Math.floor(i.price*R.resale)
 function add(s, id, n = 1) {
   check(items[id] && (s.bag[id] || 0) + n >= 0, '물품이 없습니다.')
   check(n <= 0 || size(s) + n <= capacity(s), '창고가 가득 찼습니다.')
@@ -1795,7 +1829,7 @@ function autoEquip(s,a){
  }
 }
 function removeAll(s,a){check(a?.member&&!a.away&&!a.condition);for(const id of Object.values(a.eq))putBack(s,id);a.eq={}}
-return {slots,items,size,capacity,sale,add,equipmentPower,blockedHand,changePlan,wear,migrateEquipment,canWear,consumable,autoEquip,removeAll,weapons}})();
+return {slots,items,size,capacity,sale,add,equipmentPower,blockedHand,changePlan,wear,migrateEquipment,canWear,consumable,autoEquip,removeAll,weapons,materialKinds,collectibles,itemGroup,bulkList,bulkValue}})();
 modules['art']=(()=>{
 const { mobile, herald } = modules['catalog'];
 const { items } = modules['items'];
@@ -1829,11 +1863,11 @@ const icons = {
 const rooms = ['storage', 'training_ground', 'lodging'].map((id) => 'story/guild/guild_' + id)
 const art = (id) => icons[id] || items[id]?.img || id
 const pic = (id, cls = '', alt = '', lazy = false) =>
-  id && id !== 'ore'
+  id==='monsters/placeholder'?'<span class="item-glyph '+cls+'" aria-label="'+alt+'">✦</span>':items[id]?.glyph?'<span class="item-glyph '+cls+'" aria-label="'+items[id].name+'">'+items[id].glyph+'</span>':id && id !== 'ore'
     ? `<img class="${cls}" src="${src(art(id))}" alt="${alt}" draggable="false" ${cls === 'wall' ? 'fetchpriority="high"' : ''} ${lazy ? 'loading="lazy"' : ''}>`
     : `<span class="ore ${cls}" aria-label="철광석">◆</span>`
 function preload(id) {
-  if (!id) return
+  if (!id||id==='monsters/placeholder'||items[id]?.glyph||id==='ore') return
   const i = new Image()
   i.fetchPriority = 'low'
   i.src = src(art(id))
@@ -2036,10 +2070,15 @@ const clients = [
   ['왕국 전령', 'officials/wolf_royal_messenger'],
   ['왕실 감찰관', 'officials/female_inspector'],
 ].map(([name, path], i) => ({ id: 'npc' + i, name, img: 'characters/npc/' + path, official: i >= 8 }))
-const monsters = [
-  ['볼퍼팅어', 'wolpertinger'],
-  ['거대 쥐', 'giant_rat'],
-].map(([name, id]) => ({ name, img: 'monsters/' + id }))
+const monsterRows=[
+ ['볼퍼팅어','wolpertinger',['horn','hide']],['거대 쥐','giant_rat',['hide','fang']],['슬라임',null,['scrap','core']],['야생 멧돼지',null,['hide','fang']],
+ ['고블린',null,['scrap']],['마랑',null,['hide','fang']],['거대거미',null,['hide','scrap']],['코볼트',null,['scale','bone']],
+ ['오크',null,['scrap']],['트롤',null,['bone','hide']],['리자드맨',null,['scale','bone']],['스톤 골렘',null,['ore','core']],
+ ['오우거',null,['bone','hide']],['미노타우로스',null,['horn','hide']],['와이번',null,['scale','bone']],['정령',null,['mana','core']],
+ ['히드라',null,['scale','fang']],['그리폰',null,['scrap','bone']],['상급 악마',null,['horn','mana']],['아룡',null,['scale','fang']],
+ ['고룡',null,['scale','mana']],['베히모스',null,['horn','bone']],['고대 골렘',null,['ore','core']],['심연의 마물',null,['mana','scrap']]
+]
+const monsters=monsterRows.map(([name,id,kinds],i)=>({name,img:id?'monsters/'+id:'monsters/placeholder',kinds,rank:Math.floor(i/4)}))
 const areas = [
   ['밀밭', '북쪽 숲', '마을 외곽'],
   ['외성', '상단 거리', '동부 교외'],
@@ -2386,15 +2425,15 @@ function shopCategory(i,r){
  if(i.slot==='무기'||i.cat==='방패'||/철|사슬|금속/.test(i.name))return 'blacksmith'
  return 'general_store'
 }
-const activeItem=i=>i.variant&&!i.legacyVariant
+const activeItem=i=>i.variant&&!i.legacyVariant&&!i.crafted
 const starterExtras=new Set()
 const specialistTypes=new Set(['greatsword','crossbow','sword_shield','hammer_shield','mana_stone_ring','talisman'])
-const specialist=i=>activeItem(i)&&specialistTypes.has(i.id.replace(/_r\d_q\d$/,''))
-const basic=(i,r)=>!i.retired&&((r===0&&activeItem(i)&&i.rank===0&&i.q===1)||!!(i.heal||i.treatment))
+const specialist=i=>activeItem(i)&&specialistTypes.has(i.id.replace(/_r\d_(?:q\d|craft)$/,''))
+const basic=(i,r)=>!i.retired&&!i.crafted&&((r===0&&activeItem(i)&&i.rank===0&&i.q===1)||!!(i.heal||i.treatment))
 function assortment(s,r,k,custom=false){
  if(k==='tavern')return []
  const lv=shopLevel(s,r,k),max=Math.min(5,s.rank+1,r*2+1+Number(lv>=3))
- const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&(!i.retired&&((basic(i,r))||(activeItem(i)&&i.rank>=r*2&&i.rank<=max&&i.q<=(lv>=5?3:lv>=2?2:1)&&(!specialist(i)||lv>=3))||(!i.variant&&(i.heal||i.treatment)&&i.rank<=max))))
+ const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&(!i.retired&&((basic(i,r))||(activeItem(i)&&i.rank>=r*2&&i.rank<=max&&i.q<=(lv>=5?3:lv>=2?2:1)&&(!specialist(i)||lv>=3))||(!i.variant&&!i.crafted&&(i.heal||i.treatment)&&i.rank<=max))))
  if(custom)return lv<4?[]:stock.filter(activeItem).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name))
  const basics=stock.filter(i=>basic(i,r)),limited=stock.filter(i=>!basic(i,r)),week=weekOf(s)
  function hash(id){let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
@@ -2462,6 +2501,28 @@ function deliver(s,notes){
   else waiting.push(o)
  }
  s.orders=waiting
+}
+function craftShop(i,r){
+ if(i.heal)return 'alchemy_shop'
+ if(i.slot==='장신구')return r===0?'general_store':'jewelry'
+ if(i.cat.includes('마법'))return r===0?'blacksmith':'magic'
+ return 'blacksmith'
+}
+function craftOptions(s,r,k){
+ return Object.values(items).filter(i=>i.crafted&&i.rank<=s.rank&&Math.floor(i.rank/2)===r&&r<=regionIndex(s)&&craftShop(i,r)===k&&shopLevel(s,r,k)>=[0,1,1,2,2][i.rank])
+}
+function craftMaterials(s,i){return Object.keys(s.bag).filter(id=>items[id].slot==='소재'&&items[id].rank===i.rank&&items[id].rarity<=1&&i.kind.includes(items[id].kind))}
+function craft(s,id,mat,r,k){
+ const i=items[id];check(off(s)&&craftOptions(s,r,k).some(x=>x.id===id),'휴무일 및 상점 투자 조건을 확인하세요.')
+ check(craftMaterials(s,i).includes(mat)&&s.bag[mat]>=i.required,'같은 등급의 일반·고급 소재가 부족합니다.')
+ check(s.gold>=i.fee,'골드가 부족합니다.')
+ add(s,mat,-i.required);cash(s,-i.fee,'소재 제작 · '+i.name);s.orders.push({id,due:s.day+i.days})
+}
+function bulkSell(s,group){
+ const I=modules['items'];check(['equipment','junk'].includes(group),'판매 분류를 확인하세요.')
+ const list=I.bulkList(s,group),v=I.bulkValue(s,group);check(v.count,'판매할 물품이 없습니다.')
+ for(const [id,n] of list)I.add(s,id,-n)
+ cash(s,v.gold,'창고 판매 · '+(group==='equipment'?'장비':'잡동사니'));return v
 }
 function trade(s,id,buy){
  const i=items[id];check(off(s)&&i,'휴무일에 거래하세요.')
@@ -2538,7 +2599,7 @@ function forecast(s){
  for(let d=s.day;d<=end;d++)total+=bills(s,d).filter(x=>x.label!=='왕국 세금').reduce((n,x)=>n+x.amount,0)
  return {next,nextTotal:bills(s,next).reduce((n,x)=>n+x.amount,0),taxDay:s.taxNotice?.status==='open'?s.taxNotice.due:Math.floor((s.day+9)/60)*60+50,total}
 }
-return {cash,taxIncome,issueTax,payTax,taxDebt,relationName,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
+return {cash,craftShop,craftOptions,craftMaterials,craft,bulkSell,taxIncome,issueTax,payTax,taxDebt,relationName,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
 modules['people']=(()=>{
 const { Specialties } = modules['specialties'];
 const { generic } = modules['catalog'];
@@ -2755,7 +2816,7 @@ function generate(s, client, type = pick(quests.map((_, i) => i)), first = false
  const [lo,hi]=ranges[type][rank]
  const duration=first?1:lo+Math.floor(Math.random()*(hi-lo+1))
  const recommended=first||rank<2?1:rank===2?([0,1,6,7,9].includes(type)?2:1):rank===3?2:rank===4?([0,1,6,7,9].includes(type)?3:2):3
-  const monster = type === 0 ? pick([0, 1]) : null
+  const monster=type===0?(first?pick([0,1]):rank*4+Math.floor(Math.random()*4)):null
   const title = monster === null ? quests[type].title : monsters[monster].name + ' 토벌'
   const need = R.need[rank] + (first ? 0 : pick([-2, 0, 2, 4]) + term * 2)
   const period=[0,1,2.1,3.3,4.5,5.7,6.95,8.2,9.45,10.7,12,13.3,14.6,15.9,17.2,18.5][duration]
@@ -2866,17 +2927,18 @@ function cancel(s, q, expired = false) {
   s.rep = Math.max(0, s.rep - 1)
 }
 
-function loot(s, q, extra = false) {
-  const id = pick(R.loot)
-  if (extra) q.extraLoot = id
-  else q.loot = id
-  if (size(s) < capacity(s)) add(s, id)
-  else {
-    if (extra) q.extraSold = true
-    else q.sold = true
-    s.seen[id] = true
-    cash(s, sale(items[id]), '전리품 자동 판매', '', q.id)
-  }
+const lootRates=[[30,10],[45,5],[50,5],[25,15],[35,10],[40,5],[50,5],[35,10],[50,5],[45,5]]
+const rarityRates=[[85,12,2.8,.2],[83,13,3.7,.3],[81,15,3.7,.3],[79,16,4.6,.4],[77,18,4.6,.4],[75,19,5.5,.5]]
+const pools=[['hide','bone','fang','horn','scale','mana','core','scrap'],['hide','fang','scrap'],['wood','ore','herb','scrap'],['herb','ore','wood','gem'],['ore','gem','wood','core'],['herb','hide','wood'],['herb','wood','scrap'],['ore','gem','mana','core'],['wood','herb','scrap'],['hide','fang','scrap']]
+function loot(s,q,fx={},random=Math.random){
+ const I=modules['items'],[zero,two]=lootRates[q.type],p0=zero-q.rank,p2=Math.min(100-p0,two+q.rank+(fx.loot||0)*100),r=random()*100,count=r<p0?0:r<p0+p2?2:1
+ const kinds=q.type===0&&monsters[q.monster]?.kinds?monsters[q.monster].kinds:pools[q.type]
+ q.lootItems=[]
+ function store(id){s.bag[id]=(s.bag[id]||0)+1;s.seen[id]=true;q.lootItems.push(id);if(I.items[id].collectible){s.collection[id]??={day:s.day,count:0};s.collection[id].count++}}
+ for(let n=0;n<count;n++){let roll=random()*100;const rarity=rarityRates[q.rank].findIndex(p=>(roll-=p)<0);const kind=kinds[Math.floor(random()*kinds.length)];store('mat_'+kind+'_'+q.rank+'_'+Math.max(0,rarity))}
+ let rare=random()*100
+ for(const i of I.collectibles.filter(i=>i.rank===q.rank&&i.types.includes(q.type))){rare-=i.prob;if(rare<0){store(i.id);break}}
+ return q.lootItems
 }
 function pay(s, q, team, gross) {
   const share = Math.round((gross * q.share) / 100)
@@ -2909,10 +2971,7 @@ function resolve(s, q, force) {
   if (success) {
     s.wins++
     s.trust[q.client] = (s.trust[q.client] || 0) + 1
-    if (q.member) {
-      loot(s, q)
-      if (fx.loot && Math.random() < fx.loot) loot(s, q, true)
-    }
+    loot(s,q,fx)
   }
   q.injured = []
   for (const a of team) {
@@ -2939,7 +2998,7 @@ function resolve(s, q, force) {
   return q
 }
 
-return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration}})();
+return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration,loot}})();
 modules['member']=(()=>{
 const { ranks, stats, plans } = modules['rules'];
 const { stamp } = modules['calendar'];
@@ -3028,7 +3087,7 @@ function slotPanel(s, a, slot) {
       (!remove&&limit?'착용 제한<br>':'') +
       (full ? '반환 장비 임시 초과 보관<br>' : '')
     return row(
-      pic(i.img, 'icon', i.name, true),
+      pic(i.glyph?i.id:i.img, 'icon', i.name, true),
       big(
         i.name,
         hint+'전력 '+power(a)+' → '+modules['people'].power({...a,eq:changePlan(a,i,remove).eq})+' ('+signed(modules['people'].power({...a,eq:changePlan(a,i,remove).eq})-power(a),'')+')',
@@ -3154,8 +3213,9 @@ function dayQueue(s) {
   }
   for (let i = 0; i < R.count + Math.floor(s.rank / 2); i++) {
     const first = s.day === 1
-    const client = first ? clients[i] : pick(clients.slice(0, 4 + s.rank - (s.rank === 5 ? 1 : 0)))
-    s.queue.push(visitor(s, client.id, first && i === 0))
+    const royal=!first&&s.rank>=2&&s.royalRelation>=20&&Math.random()<(s.royalRelation>=80?.15:s.royalRelation>=40?.1:.05)
+    const client=royal?clients[8]:first?clients[i]:pick(clients.slice(0,4+s.rank-(s.rank===5?1:0)))
+    if(royal){const q=generate(s,client.id,pick([1,6,7,9]));q.title='왕실 의뢰 · '+q.title;q.royal=true;s.queue.push({id:client.id,q})}else s.queue.push(visitor(s,client.id,first&&i===0))
     choose(first ? ['velmut', 'edwin'][i] : null)
   }
   if (s.day % 5 === 1) s.queue.push(visitor(s, s.rank >= R.firstAudit ? 'npc9' : 'npc8'))
@@ -3372,7 +3432,8 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 7,
+    version: 8,
+    collection:{},
     royalRelation:0,taxUnits:0,taxNotice:null,
     itemLocks:{},salePick:{},
     name: '변경의 길드',
@@ -3493,6 +3554,8 @@ function act(s, op, x, y) {
     case 'unequipall': modules['items'].removeAll(s,a);break
     case 'paytax': modules['economy'].payTax(s,x==='late');break
     case 'lockitem': if(s.itemLocks[x])delete s.itemLocks[x];else {check(modules['items'].items[x]);s.itemLocks[x]=true;delete s.salePick[x]}break
+    case 'bulksell': modules['economy'].bulkSell(s,x);break
+    case 'craft': {const [r,k,mat]=y.split(':');modules['economy'].craft(s,x,mat,+r,k);break}
     case 'pickitem': check(s.bag[x]>0&&!s.itemLocks[x]);if(s.salePick[x])delete s.salePick[x];else s.salePick[x]=true;break
     case 'sellpicked': {const I=modules['items'];check(off(s)&&['blacksmith','general_store','market_square','alchemy_shop','magic','jewelry'].includes(s.place),'상점에서 판매하세요.');const ids=Object.keys(s.salePick).filter(id=>s.bag[id]>0&&!s.itemLocks[id]);check(ids.length,'판매할 물품을 선택하세요.');for(const id of ids){const n=s.bag[id];I.add(s,id,-n);cash(s,I.sale(I.items[id])*n,'일괄 판매 · '+I.items[id].name)}s.salePick={};break}
     case 'sellall': {const I=modules['items'];check(off(s)&&['blacksmith','general_store','market_square','alchemy_shop','magic','jewelry'].includes(s.place),'상점에서 판매하세요.');check(!s.itemLocks[x]&&s.bag[x]>0,'잠금 또는 재고를 확인하세요.');const count=s.bag[x];I.add(s,x,-count);cash(s,I.sale(I.items[x])*count,'일괄 판매 · '+I.items[x].name);break}
@@ -3644,6 +3707,7 @@ const migrations = {
   },
   3(s){s.level=[...s.level,0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
   4(s){s.level=[s.level[0],s.level[1],Math.max(s.level[2],s.level[3]),s.level[4]];s.autoRest='';for(const a of Object.values(s.people)){a.wageUnits=a.member?modules['economy'].wage(a)*((s.day-1)%5):0;a.discontent=0;a.warnDay=0;a.rehireDay=0;a.repeat=0;a.healCredit=0;a.injury=a.hurt?(a.hurt<=3?1:a.hurt<=7?2:3):0;if(a.condition){delete a.condition;delete a.missingFrom;a.hurt=Math.max(8,a.hurt);a.injury=3}a.plan=0;a.bond=Math.max(-100,Math.min(100,a.bond))}for(const q of s.jobs)if(q.member&&q.status==='수행 중')q.share=0;s.version=5;return s},
+  7(s){s.collection={};s.salePick={};s.version=8;return s},
   6(s){s.royalRelation=0;s.taxUnits=(s.taxable||0)*modules['rules'].rules.taxRates[s.rank];s.taxNotice=null;s.version=7;return s},
   5(s){s.itemLocks={};s.salePick={};for(const a of Object.values(s.people)){a.job=profiles[a.id].job;migrateEquipment(s,a)}for(const q of [...s.jobs,...s.queue.map(v=>v.q).filter(Boolean)])if(['배정 대기','접수 대기'].includes(q.status)){q.need=modules['rules'].rules.need[q.rank];q.recommended=q.rank===5?3:q.rank>=3?2:q.rank===2?2:1}s.version=6;return s},
 }
@@ -3678,7 +3742,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 7, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 8, '지원하지 않는 저장 버전입니다.')
   s.salePick ||= {}
   s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
@@ -3709,6 +3773,7 @@ function decode(text) {
     )
   for (const [id, n] of Object.entries(s.bag)) check(items[id]?.id === id && nat(n))
   for (const id of Object.keys(s.seen)) check(items[id]?.id === id)
+  check(s.collection&&Object.entries(s.collection).every(([id,v])=>items[id]?.collectible&&nat(v.day)&&v.day>0&&nat(v.count)&&v.count>0))
   check(s.itemLocks&&Object.entries(s.itemLocks).every(([id,v])=>items[id]&&v===true)&&Object.entries(s.salePick).every(([id,v])=>items[id]&&v===true))
   check(Array.isArray(s.queue) && Array.isArray(s.jobs) && Array.isArray(s.ledger))
   check(
@@ -3725,6 +3790,7 @@ function decode(text) {
         nat(q.duration),
     )
     checkQuestSkills(q)
+    if(q.lootItems)check(Array.isArray(q.lootItems)&&q.lootItems.every(id=>items[id]?.directSale)&&q.lootItems.filter(id=>!items[id].collectible).length<=2&&q.lootItems.filter(id=>items[id].collectible).length<=1)
     const ids = actors(q)
     check(
       Array.isArray(ids) &&
@@ -3921,7 +3987,7 @@ function reception(s, enter = true) {
   $('choices').innerHTML = !v
     ? '<strong>오늘의 응대를 마쳤습니다.</strong>' + go('하루 마감', 'end', 'primary')
     : `<div class="deskline"><span>${q ? quests[q.type].type : a.job ? ranks[a.rank] + '등급 ' + a.job : '왕국 공문'}</span><b>${q ? q.title + ' · ' + q.price + 'G' : a.job ? a.name + ' · ' + (v.checked ? '대조 완료' : '미확인') : a.name}</b><small>대기 ${s.queue.length - 1}명</small></div>
-    <div class="deskbuttons">${q ? go('의뢰서', 'request') + go('협상', 'haggle') + b('수락', 'respond accept', 'primary') : a.job ? go('등록증', 'license') + go('중개', 'broker', 'primary', !v.checked) + go('영입', 'hire', '', !v.checked) : go('포고령 확인', 'news') + b('확인 완료', 'respond pass', 'primary')}${a.official ? '' : b('거절', 'respond pass', 'decline')}</div>`
+    <div class="deskbuttons">${q ? go('의뢰서', 'request') + go('협상', 'haggle') + b('수락', 'respond accept', 'primary') : a.job ? go('등록증', 'license') + go('중개', 'broker', 'primary', !v.checked) + go('영입', 'hire', '', !v.checked) : go('포고령 확인', 'news') + b('확인 완료', 'respond pass', 'primary')}${a.official&&!q ? '' : b('거절', 'respond pass', 'decline')}</div>`
 }
 function town(s) {
   return `<div class="townscroll">${pic('view', 'panorama')}<h2>✦ ${region(s)} ✦</h2>
@@ -4047,7 +4113,7 @@ function filteredBag(s,id){
 function filterPanel(id){
  const [rank='all',quality='all',slot='all',job='all',sort='power']=parseFilter(id)
  const values=[rank,quality,slot,job,sort]
- const groups=[['등급',[['all','전체'],...ranks.map((r,i)=>[String(i),r])]],['품질',[['all','전체'],...['조잡','일반','우수','명품','낡은','고급','희귀','전설'].map(x=>[x,x])]],['부위',[['all','전체'],...Object.entries(slots),['소모품','소모품'],['기타 물품','기타']]],['직업',[['all','전체'],...Object.keys(modules['items'].weapons).map(x=>[x,x])]],['정렬',[['power','전력'],['rank','등급'],['price','가격'],['name','이름']]]]
+ const groups=[['등급',[['all','전체'],...ranks.map((r,i)=>[String(i),r])]],['품질',[['all','전체'],...['조잡','일반','우수','명품','제작','낡은','고급','희귀','매우 희귀','특별','전설'].map(x=>[x,x])]],['부위',[['all','전체'],...Object.entries(slots),['소모품','소모품'],['소재','소재'],['수집품','수집품'],['기타 물품','기타']]],['직업',[['all','전체'],...Object.keys(modules['items'].weapons).map(x=>[x,x])]],['정렬',[['power','전력'],['rank','등급'],['price','가격'],['name','이름']]]]
  const encoded=v=>v.map(x=>x.replaceAll(' ','_')).join(',')
  return ['장비 필터',groups.map(([name,opts],i)=>heading(name)+group(...opts.map(([v,label])=>{const next=[...values];next[i]=v;return go(label,'bagfilter '+encoded(next),values[i]===v?'primary':'')}))).join('')+go('적용','bag '+encoded(values),'primary wide')+go('초기화','bag','wide')]
 }
@@ -4202,6 +4268,7 @@ function management(s, page, id) {
                     .map((id) => personLink(s.people[id]))
                     .join('') +
                     learning(q) +
+                    (q.lootItems?.length?note('전리품 · '+Object.entries(q.lootItems.reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>items[id].name+' ('+items[id].quality+') ×'+n).join(' · ')):'') +
                     row('파견 당시 성공률', q.chance + '%') +
                     row(brief(q), q.end ? signed(q.net) + ' / 명성 ' + signed(q.fame, '') : '진행 중') +
                     (q.extraLoot
@@ -4309,6 +4376,7 @@ function management(s, page, id) {
       const E=modules['economy']
       return ['지역 상점',note('휴무일 이용 · 지역별 투자 내역 유지')+E.shopNames.slice(0,E.regionIndex(s)+1).map((shops,r)=>heading(['코르펜 마을','지방 도시','왕국 수도'][r])+Object.entries(shops).map(([k,name])=>go(name+' · Lv.'+E.shopLevel(s,r,k),'regionalshop '+r+':'+k,'wide')).join('')).join('')+(s.orders.length?heading('배송 대기')+s.orders.map(o=>row(items[o.id].name,stamp(o.due))).join(''):'')]
     }
+    case 'craftshop':{const E=modules['economy'],[r,k]=id.split(':'),list=E.craftOptions(s,+r,k);return ['소재 주문 제작',note('일반·고급 소재 1종 사용 · 제작 실패 없음 · 휴무일 주문')+(list.map(i=>{const mats=E.craftMaterials(s,i);return box(itemLine(i,0)+row('제작비 · 기간',i.fee+'G · '+i.days+'일')+note('필요 소재 '+i.required+'개 · '+i.kind.map(k=>modules['items'].materialKinds[k][0]).join(' / '))+(mats.map(mat=>row(items[mat].name+' · '+items[mat].quality,s.bag[mat]+'개',b('제작 의뢰','craft '+i.id+' '+r+':'+k+':'+mat,'primary',!off(s)||s.gold<i.fee||s.bag[mat]<i.required))).join('')||note('보유 소재 없음')))}).join('')||note('등급 및 투자 조건을 충족한 제작품이 없습니다.'))]}
     case 'regionalshop':
     case 'customshop':{
       const E=modules['economy'],[r,k]=String(id).split(':'),region=+r,custom=page==='customshop'
@@ -4319,7 +4387,7 @@ function management(s, page, id) {
       const rosterUI=remote?'':!off(s)?note('휴무일에 모험가를 만날 수 있습니다.'):tavern?heading('금주의 모험가')+(candidates.length?candidates.map(a=>row(face(a),big(a.name,ranks[a.rank]+'등급 · '+a.job),go('말을 건다','shopguest '+id+':'+a.id))).join(''):note('이번 주 만날 수 있는 모험가가 없습니다.')):candidates.length?box(note('상점에 모험가가 있는 것 같다.')+go('말을 걸어본다','shopguest '+id+':'+candidates[0].id,'wide')):''
       const goods=E.assortment(s,region,k,custom)
       const goodsUI=list=>list.map(i=>itemLine(i,0,b(!custom&&E.sold(s,i,region,k)?'재고 소진':signed(-E.orderCost(s,i,region,k,custom)),'order '+i.id+' '+id+':'+Number(custom),'',!off(s)||(!custom&&E.sold(s,i,region,k))||s.gold<E.orderCost(s,i,region,k,custom)))).join('')
-      return [E.shopNames[region][k],box(row('투자 단계','Lv.'+lv+' / 5')+(tavern?row('주간 등장 정원',(2+s.rank+Math.floor((lv+1)/2))+'명')+note(['기본 영입','등장 인원 +1','고등급 등장 확률 증가','등장 인원 +2','미발견 모험가 등장 확률 증가','등장 인원 +3'][lv]+' · 다음 주부터 적용'):row('구매 할인',lv*3+'%')+note(['기본 판매','판매 목록 확대','우수 품질 등장','전문 품목 확대','주문 제작 가능','명품 등장'][lv]))+investButton+(!tavern&&lv>=4&&!custom?go('주문 제작','customshop '+id,'wide'):'')+(remote?note('원거리 배송비 5% · 배송 기간 발생'):'')+(custom?note('주문 제작 3~7일 · 기본 가격의 20% 추가'):'') )+(!custom?rosterUI:'')+(tavern?'':custom?goodsUI(goods):((goods.some(i=>E.basic(i,region))?heading('기본 장비 · 상시 판매')+goodsUI(goods.filter(i=>E.basic(i,region))):'')+heading('주간 한정 재고')+(goodsUI(goods.filter(i=>!E.basic(i,region)))||note('현재 한정 상품이 없습니다.'))))]
+      return [E.shopNames[region][k],box(row('투자 단계','Lv.'+lv+' / 5')+(tavern?row('주간 등장 정원',(2+s.rank+Math.floor((lv+1)/2))+'명')+note(['기본 영입','등장 인원 +1','고등급 등장 확률 증가','등장 인원 +2','미발견 모험가 등장 확률 증가','등장 인원 +3'][lv]+' · 다음 주부터 적용'):row('구매 할인',lv*3+'%')+note(['기본 판매','판매 목록 확대','우수 품질 등장','전문 품목 확대','주문 제작 가능','명품 등장'][lv]))+investButton+(!tavern&&lv>=4&&!custom?go('주문 제작','customshop '+id,'wide'):'')+(!tavern&&!custom?go('소재 주문 제작','craftshop '+id,'wide'):'')+(remote?note('원거리 배송비 5% · 배송 기간 발생'):'')+(custom?note('주문 제작 3~7일 · 기본 가격의 20% 추가'):'') )+(!custom?rosterUI:'')+(tavern?'':custom?goodsUI(goods):((goods.some(i=>E.basic(i,region))?heading('기본 장비 · 상시 판매')+goodsUI(goods.filter(i=>E.basic(i,region))):'')+heading('주간 한정 재고')+(goodsUI(goods.filter(i=>!E.basic(i,region)))||note('현재 한정 상품이 없습니다.'))))]
     }
     case 'shopguest':{
       const E=modules['economy'],[r,k,pid]=String(id).split(':'),a=E.guests(s,+r,k).find(a=>a.id===pid)
@@ -4539,7 +4607,7 @@ function panel(s, page, id) {
         '마감 보고',
         heading(stamp(s.day) + ' · ' + (off(s) ? '휴무일' : '근무일')) +
           (t.returns.length
-            ? heading('오늘 아침 귀환') + t.returns.map((j) => link(s, j)).join('')
+            ? heading('오늘 아침 귀환') + t.returns.map((j) => {const q=s.jobs.find(q=>q.id===j);return link(s,j)+(q.lootItems?.length?note('전리품 · '+q.lootItems.map(id=>items[id].name).join(' · ')):'')}).join('')
             : '') +
           (t.settlement?.length?heading('정기 정산서')+t.settlement.map(note).join(''):'') + t.notes.map(note).join('') +
           sum(stamp(t.day), t.daily) +
@@ -4651,10 +4719,7 @@ function panel(s, page, id) {
             .join('') +
           heading('몬스터 도감') +
           monsters.map((m, i) => (s.beasts[i] ? row(face(m), m.name) : note('미발견'))).join('') +
-          heading('물품 기록') +
-          Object.keys(s.seen)
-            .map((k) => row(pic(items[k].img, 'icon', '', true), items[k].name, items[k].quality))
-            .join(''),
+          heading('특별 수집품 도감 '+Object.keys(s.collection).length+' / 18')+modules['items'].collectibles.map(i=>s.collection[i.id]?row(pic(i.id,'icon',i.name),big(i.name,'최초 '+stamp(s.collection[i.id].day)+' · 획득 '+s.collection[i.id].count+'회'),i.price+'G'):row('미발견 수집품',ranks[i.rank]+'등급','?')).join(''),
       ]
     case 'event': {
       if(s.pending==='tax_notice'){const t=s.taxNotice;return ['왕국 전령',row(face(clients[8]),big('왕국 전령','세금 납부 고지'))+note('왕국 길드령에 따라 귀 길드의 이번 분기 세금이 책정되었습니다. 기한 내에 납부해 주시기 바랍니다.')+box(heading('왕국 세금 납부 고지서')+row('길드명',s.name)+row('길드 등급',ranks[s.rank]+'등급')+row('고지일',stamp(t.issued))+row('납부 기한',stamp(t.due))+row('납부할 세금',tag(t.amount+'G')))+group(b('나중에 납부','decide 0'),b('즉시 납부','decide 1','primary',s.gold<t.amount))]}
