@@ -1505,7 +1505,7 @@ const rules = {
   gold: 250,
   members: ['lyra'],
   stock: { shortsword: 1, leather_armor: 1, small_potion: 2, compass: 1 },
-  need: [43,65,110,190,330,550],
+  need: [48,78,130,220,360,610],
   pay: [60,120,240,480,960,1920],
   deadline: 4,
   share: 0,
@@ -2789,7 +2789,7 @@ function haggle(s, q, percent) {
 // Solo keeps the original power, affinity, fatigue, injury and rank terms.
 function chance(q,actor){
  const def=quests[q.type],team=[actor].flat()
- const scores=team.map(a=>Math.max(0,(power(a)+a.stats[def.stat]*.15)*(def.jobs.includes(a.job)?1.1:.95)-a.tired*.35-5*Math.max(0,q.rank-a.rank))).sort((a,b)=>b-a)
+ const scores=team.map(a=>{const benchmark=20+16*a.rank+[15,24,32,45,63,90][a.rank],raw=power(a),extra=Math.max(0,raw-benchmark),effectivePower=Math.min(raw,benchmark)+extra/(1+extra/(benchmark*.45));const stat=Math.min(a.stats[def.stat],10+6*a.rank+benchmark*.25);return Math.max(0,(effectivePower+stat*.15)*(def.jobs.includes(a.job)?1.1:.95)-a.tired*.35-5*Math.max(0,q.rank-a.rank))}).sort((a,b)=>b-a)
  const effective=scores.reduce((n,p,i)=>n+p*[1,.9,.8][i],0)
  return clamp(Math.round([20,18,15,10,5,0][q.rank]+75*effective/Math.max(1,q.need))+Specialties.effects(q,team).bonus,8,95)
 }
@@ -3012,7 +3012,7 @@ function slotPanel(s, a, slot) {
       pic(i.img, 'icon', i.name, true),
       big(
         i.name,
-        hint + '전력 ' + power(a) + ' → ' + (power(a) + delta) + ' (' + signed(delta, '') + ')',
+        hint+'전력 '+power(a)+' → '+modules['people'].power({...a,eq:changePlan(a,i,remove).eq})+' ('+signed(modules['people'].power({...a,eq:changePlan(a,i,remove).eq})-power(a),'')+')',
       ),
       b(
         remove ? '해제' : limit ? '착용 불가' : current ? '교체' : '장착',
@@ -3353,7 +3353,7 @@ const { trigger, decide } = modules['events'];
 function start() {
   const s = {
     version: 6,
-    itemLocks:{},
+    itemLocks:{},salePick:{},
     name: '변경의 길드',
     crest: { shape: 'shield', symbol: 'wolf', field: 'blue', ink: 'gold' },
     motion: true,
@@ -3469,7 +3469,9 @@ function act(s, op, x, y) {
       break
     case 'autoequip': modules['items'].autoEquip(s,a);break
     case 'unequipall': modules['items'].removeAll(s,a);break
-    case 'lockitem': if(s.itemLocks[x])delete s.itemLocks[x];else {check(modules['items'].items[x]);s.itemLocks[x]=true}break
+    case 'lockitem': if(s.itemLocks[x])delete s.itemLocks[x];else {check(modules['items'].items[x]);s.itemLocks[x]=true;delete s.salePick[x]}break
+    case 'pickitem': check(s.bag[x]>0&&!s.itemLocks[x]);if(s.salePick[x])delete s.salePick[x];else s.salePick[x]=true;break
+    case 'sellpicked': {const I=modules['items'];check(off(s)&&['blacksmith','general_store','market_square','alchemy_shop','magic','jewelry'].includes(s.place),'상점에서 판매하세요.');const ids=Object.keys(s.salePick).filter(id=>s.bag[id]>0&&!s.itemLocks[id]);check(ids.length,'판매할 물품을 선택하세요.');for(const id of ids){const n=s.bag[id];I.add(s,id,-n);cash(s,I.sale(I.items[id])*n,'일괄 판매 · '+I.items[id].name)}s.salePick={};break}
     case 'sellall': {const I=modules['items'];check(off(s)&&['blacksmith','general_store','market_square','alchemy_shop','magic','jewelry'].includes(s.place),'상점에서 판매하세요.');check(!s.itemLocks[x]&&s.bag[x]>0,'잠금 또는 재고를 확인하세요.');const count=s.bag[x];I.add(s,x,-count);cash(s,I.sale(I.items[x])*count,'일괄 판매 · '+I.items[x].name);break}
     case 'wear':
     case 'remove':
@@ -3619,7 +3621,7 @@ const migrations = {
   },
   3(s){s.level=[...s.level,0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
   4(s){s.level=[s.level[0],s.level[1],Math.max(s.level[2],s.level[3]),s.level[4]];s.autoRest='';for(const a of Object.values(s.people)){a.wageUnits=a.member?modules['economy'].wage(a)*((s.day-1)%5):0;a.discontent=0;a.warnDay=0;a.rehireDay=0;a.repeat=0;a.healCredit=0;a.injury=a.hurt?(a.hurt<=3?1:a.hurt<=7?2:3):0;if(a.condition){delete a.condition;delete a.missingFrom;a.hurt=Math.max(8,a.hurt);a.injury=3}a.plan=0;a.bond=Math.max(-100,Math.min(100,a.bond))}for(const q of s.jobs)if(q.member&&q.status==='수행 중')q.share=0;s.version=5;return s},
-  5(s){s.itemLocks={};for(const a of Object.values(s.people)){a.job=profiles[a.id].job;migrateEquipment(s,a)}for(const q of [...s.jobs,...s.queue.map(v=>v.q).filter(Boolean)])if(['배정 대기','접수 대기'].includes(q.status)){q.need=modules['rules'].rules.need[q.rank];q.recommended=q.rank===5?3:q.rank>=3?2:q.rank===2?2:1}s.version=6;return s},
+  5(s){s.itemLocks={};s.salePick={};for(const a of Object.values(s.people)){a.job=profiles[a.id].job;migrateEquipment(s,a)}for(const q of [...s.jobs,...s.queue.map(v=>v.q).filter(Boolean)])if(['배정 대기','접수 대기'].includes(q.status)){q.need=modules['rules'].rules.need[q.rank];q.recommended=q.rank===5?3:q.rank>=3?2:q.rank===2?2:1}s.version=6;return s},
 }
 const skillKey = (k) => Object.hasOwn(Specialties.data, k)
 function checkQuestSkills(q) {
@@ -3653,6 +3655,7 @@ function decode(text) {
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
   check(s.version === 6, '지원하지 않는 저장 버전입니다.')
+  s.salePick ||= {}
   s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
   s.shopMeet ||= null
@@ -3681,7 +3684,7 @@ function decode(text) {
     )
   for (const [id, n] of Object.entries(s.bag)) check(items[id]?.id === id && nat(n))
   for (const id of Object.keys(s.seen)) check(items[id]?.id === id)
-  check(s.itemLocks&&Object.entries(s.itemLocks).every(([id,v])=>items[id]&&v===true))
+  check(s.itemLocks&&Object.entries(s.itemLocks).every(([id,v])=>items[id]&&v===true)&&Object.entries(s.salePick).every(([id,v])=>items[id]&&v===true))
   check(Array.isArray(s.queue) && Array.isArray(s.jobs) && Array.isArray(s.ledger))
   check(
     s.ledger.every((t) => nat(t.day) && Number.isSafeInteger(t.amt) && (!t.actor || profiles[t.actor])),
@@ -4007,7 +4010,23 @@ function itemLine(i, n, action = '') {
     action,
   )
 }
-const bag = (s) => Object.entries(s.bag).map(([id, n]) => [items[id], n])
+const bag = (s) => Object.entries(s.bag).map(([id,n])=>[items[id],n])
+const filterKeys=['rank','quality','slot','job','sort']
+const parseFilter=id=>String(id||'').split(',').map(x=>x.replaceAll('_',' ')||'all')
+function filteredBag(s,id){
+ const [rank='all',quality='all',slot='all',job='all',sort='power']=parseFilter(id)
+ const I=modules['items']
+ const list=bag(s).filter(([i])=>(rank==='all'||i.rank===+rank)&&(quality==='all'||i.quality===quality)&&(slot==='all'||i.slot===slot)&&(job==='all'||I.canWear({rank:5,job},i)))
+ return list.sort((a,b)=>sort==='price'?b[0].price-a[0].price:sort==='name'?a[0].name.localeCompare(b[0].name):sort==='rank'?b[0].rank-a[0].rank||b[0].power-a[0].power:b[0].power-a[0].power||b[0].rank-a[0].rank)
+}
+function filterPanel(id){
+ const [rank='all',quality='all',slot='all',job='all',sort='power']=parseFilter(id)
+ const values=[rank,quality,slot,job,sort]
+ const groups=[['등급',[['all','전체'],...ranks.map((r,i)=>[String(i),r])]],['품질',[['all','전체'],...['조잡','일반','우수','명품','낡은','고급','희귀','전설'].map(x=>[x,x])]],['부위',[['all','전체'],...Object.entries(slots),['소모품','소모품'],['기타 물품','기타']]],['직업',[['all','전체'],...Object.keys(modules['items'].weapons).map(x=>[x,x])]],['정렬',[['power','전력'],['rank','등급'],['price','가격'],['name','이름']]]]
+ const encoded=v=>v.map(x=>x.replaceAll(' ','_')).join(',')
+ return ['장비 필터',groups.map(([name,opts],i)=>heading(name)+group(...opts.map(([v,label])=>{const next=[...values];next[i]=v;return go(label,'bagfilter '+encoded(next),values[i]===v?'primary':'')}))).join('')+go('적용','bag '+encoded(values),'primary wide')+go('초기화','bag','wide')]
+}
+
 const stock = (s) => row('창고 ' + size(s) + ' / ' + capacity(s), go('확장', 'facilities'))
 function training(s,a){
  const P=modules['people'],Rr=modules['rules']
@@ -4218,16 +4237,16 @@ function management(s, page, id) {
           )
           .join('') || note('보유한 소모품이 없습니다.'),
       ]
+    case 'bagfilter': return filterPanel(id)
     case 'bag':
       return [
         '길드 창고',
-        stock(s) +
+        stock(s)+go('장비 필터 · 정렬','bagfilter '+(id||'all,all,all,all,power'),'wide') +
           (size(s) > capacity(s)
             ? note('기존 장비를 보관 중입니다. 창고를 비우면 새 물품을 받을 수 있습니다.')
             : '') +
-          (bag(s)
-            .map(([i, n]) =>
-              itemLine(i, n, i.power || modules['items'].consumable(i) ? go('대상', 'target ' + i.id) : signed(sale(i))),
+          (filteredBag(s,id)
+            .map(([i,n])=>itemLine(i,n,group(i.power||modules['items'].consumable(i)?go('대상','target '+i.id):signed(sale(i)),b(s.itemLocks[i.id]?'잠금 해제':'잠금','lockitem '+i.id))),
             )
             .join('') || note('비어 있습니다.')) +
           note('휴무일에 상점에서 판매할 수 있습니다.'),
@@ -4322,9 +4341,7 @@ function management(s, page, id) {
     case 'sell':
       return [
         '판매 · ' + s.gold + 'G',
-        bag(s)
-          .map(([i,n])=>itemLine(i,n,group(b(s.itemLocks[i.id]?'잠금 해제':'잠금','lockitem '+i.id),b(signed(sale(i)),'sell '+i.id,'',!!s.itemLocks[i.id]),n>1?b('전량 '+signed(sale(i)*n),'sellall '+i.id,'',!!s.itemLocks[i.id]):'')))
-          .join('') || note('판매할 물품이 없습니다.'),
+        b('선택 물품 일괄 판매 · '+Object.keys(s.salePick).filter(id=>s.bag[id]&&!s.itemLocks[id]).reduce((n,id)=>n+sale(items[id])*s.bag[id],0)+'G','sellpicked','primary wide',!Object.keys(s.salePick).some(id=>s.bag[id]&&!s.itemLocks[id]))+(bag(s).map(([i,n])=>itemLine(i,n,group(b(s.salePick[i.id]?'선택 해제':'선택','pickitem '+i.id,s.salePick[i.id]?'primary':'',!!s.itemLocks[i.id]),b(s.itemLocks[i.id]?'잠금 해제':'잠금','lockitem '+i.id),b(signed(sale(i)),'sell '+i.id,'',!!s.itemLocks[i.id]),n>1?b('전량 '+signed(sale(i)*n),'sellall '+i.id,'',!!s.itemLocks[i.id]):''))).join('')||note('판매할 물품이 없습니다.')),
       ]
   }
 }
@@ -4915,6 +4932,7 @@ async function action(op, x, y) {
       }
       return
   }
+  if(['sellall','sellpicked','unequipall'].includes(op)&&!confirm(op==='unequipall'?'장비를 모두 해제할까요?':'선택한 물품을 판매할까요?'))return
   if (
     ['cancel', 'release'].includes(op) &&
     !confirm(op === 'cancel' ? '의뢰를 취소할까요?' : '소속 계약을 종료할까요?')
