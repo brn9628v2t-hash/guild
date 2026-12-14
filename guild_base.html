@@ -1572,11 +1572,12 @@ const rules = {
 }
 const facilities = ['창고','훈련장','휴양실','기록실']
 const buildMultipliers=[0,1,1.5,2.5,4,6,9,14,21,31,46,68,100,145,210,300]
-const trainingBonus=s=>[0,5,10,14,18,22,25,28,32,35,38,41,43,46,48,50][s.level[1]]
-const medicalBonus=s=>[0,5,10,15,20,25,30,34,37,40,42,44,46,48,49,50][s.level[2]]
-const restRecovery=s=>[0,38,41,44,47,50,53,55,57,59,61,63,65,67,69,70][s.level[2]]
-const restSlots=s=>[0,2,3,4,5,6,8,9,10,12,13,14,16,17,18,20][s.level[2]]
-const recordBonus=s=>Math.round(25*s.level[3]/15)
+const effectiveLevel=(s,i)=>s.facilityOff?.[i]?0:s.level[i]
+const trainingBonus=s=>[0,5,10,14,18,22,25,28,32,35,38,41,43,46,48,50][effectiveLevel(s,1)]
+const medicalBonus=s=>[0,5,10,15,20,25,30,34,37,40,42,44,46,48,49,50][effectiveLevel(s,2)]
+const restRecovery=s=>[0,38,41,44,47,50,53,55,57,59,61,63,65,67,69,70][effectiveLevel(s,2)]
+const restSlots=s=>[0,2,3,4,5,6,8,9,10,12,13,14,16,17,18,20][effectiveLevel(s,2)]
+const recordBonus=s=>Math.round(25*effectiveLevel(s,3)/15)
 const plans = ['자유 활동','일반 훈련','휴양','집중 훈련','집중 치료']
 const injuryNames=['건강','경상','중상','위독']
 const injuryLevel=a=>a.hurt?(a.injury||1):0
@@ -1603,7 +1604,7 @@ function check(test, msg = '지금은 할 수 없습니다.') {
   if (!test) throw Error(msg)
 }
 
-return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus,buildMultipliers,restRecovery,restSlots,injuryLevel,injuryName,planCost}})();
+return {ranks,regions,region,rules,facilities,plans,stats,spec,pick,clamp,check,trainingBonus,medicalBonus,recordBonus,buildMultipliers,restRecovery,restSlots,injuryLevel,injuryName,planCost,effectiveLevel}})();
 modules['calendar']=(()=>{
 // guild_demo.gameDate, day 1 = 1년 1월 1일
 function date(day) {
@@ -2536,11 +2537,13 @@ function craftOptions(s,r,k){
  return Object.values(items).filter(i=>i.crafted&&i.rank<=s.rank&&Math.floor(i.rank/2)===r&&r<=regionIndex(s)&&craftShop(i,r)===k&&shopLevel(s,r,k)>=[0,1,1,2,2][i.rank])
 }
 function craftMaterials(s,i){return Object.keys(s.bag).filter(id=>items[id].slot==='소재'&&items[id].rank===i.rank&&items[id].rarity<=1&&i.kind.includes(items[id].kind))}
+const craftFee=(s,i,r)=>i.fee+(r<regionIndex(s)?Math.max(1,Math.ceil(i.fee*.05)):0)
+const craftDays=(s,i,r)=>i.days+Math.max(0,regionIndex(s)-r)
 function craft(s,id,mat,r,k){
  const i=items[id];check(off(s)&&craftOptions(s,r,k).some(x=>x.id===id),'휴무일 및 상점 투자 조건을 확인하세요.')
  check(craftMaterials(s,i).includes(mat)&&s.bag[mat]>=i.required,'같은 등급의 일반·고급 소재가 부족합니다.')
- check(s.gold>=i.fee,'골드가 부족합니다.')
- add(s,mat,-i.required);cash(s,-i.fee,'소재 제작 · '+i.name);s.orders.push({id,due:s.day+i.days})
+ const fee=craftFee(s,i,r);check(s.gold>=fee,'골드가 부족합니다.')
+ add(s,mat,-i.required);cash(s,-fee,'소재 제작 · '+i.name);s.orders.push({id,due:s.day+craftDays(s,i,r)})
 }
 function bulkSell(s,group){
  const I=modules['items'];check(['equipment','junk'].includes(group),'판매 분류를 확인하세요.')
@@ -2555,7 +2558,54 @@ function trade(s,id,buy){
  check(!s.itemLocks?.[id],'잠긴 물품입니다.');add(s,id,-1);cash(s,sale(i),'판매 · '+i.name)
 }
 const wage=a=>R.wages[a.rank]
-const upkeep=s=>s.level.reduce((n,lv,i)=>n+Math.round(R.expand[i]*modules['rules'].buildMultipliers.slice(1,lv+1).reduce((a,b)=>a+b,0)*.02),0)
+const facilityCost=(s,i)=>Math.round(R.expand[i]*modules['rules'].buildMultipliers.slice(1,s.level[i]+1).reduce((a,b)=>a+b,0)*.02)
+const dailyUpkeepUnits=s=>s.level.reduce((n,lv,i)=>n+facilityCost(s,i)*(s.facilityOff[i]?1:4),0)
+const upkeep=s=>Math.round(dailyUpkeepUnits(s)/4)
+const operatingCost=s=>R.rent[s.rank]+upkeep(s)
+const operatingAccrue=s=>{s.upkeepUnits+=dailyUpkeepUnits(s)}
+const operatingBill=(s,day=s.day,accrued=false)=>R.rent[s.rank]+Math.round((s.upkeepUnits+dailyUpkeepUnits(s)*Math.max(0,day-s.day+Number(!accrued)))/80)
+const debtLabels=['모험가 주급','길드 운영비','왕국 세금'],debtKeys=['wage','operation','tax']
+const debtTotal=(s,label)=>s.debts.filter(b=>!label||b.label===label).reduce((n,b)=>n+b.amount,0)
+const operatingAge=s=>Math.max(0,...s.debts.filter(b=>b.label==='길드 운영비'&&b.amount>0).map(b=>s.day-b.day))
+const resetClosure=s=>{if(!debtTotal(s,'길드 운영비')){s.closure={stage:0,deadline:0,notice:0};if(s.pending==='union_notice')s.pending=null}}
+function closureNotice(s){
+ resetClosure(s);if(s.bankrupt||!debtTotal(s,'길드 운영비'))return
+ const age=operatingAge(s),stage=age>=40?3:age>=20?2:age>=10?1:0
+ if(stage>s.closure.stage){s.closure.stage=stage;s.closure.notice=stage;if(stage===3)s.closure.deadline=s.day+20}
+ if(s.closure.notice&&!s.pending)s.pending='union_notice'
+}
+function financialStatus(s){
+ if(s.bankrupt)return '강제 폐쇄'
+ if(s.closure.stage===3)return '파산 위기'
+ if(s.debts.some(b=>s.day-b.day>=20))return '경영 위기'
+ if(debtTotal(s))return '재정 악화'
+ if(s.gold<forecast(s).nextTotal)return '자금 부족'
+ return '정상 운영'
+}
+function payDebt(s,key,amount){
+ const label=debtLabels[debtKeys.indexOf(key)],total=label?debtTotal(s,label):0
+ check(total>0&&s.gold>0,'납부할 미납금 또는 골드가 없습니다.')
+ const n=amount==='all'?Math.min(total,s.gold):Number(amount)
+ check(Number.isSafeInteger(n)&&n>0&&n<=Math.min(total,s.gold),'납부 금액을 확인하세요.')
+ const prior=new Set(s.debts.filter(b=>b.label===label&&b.actor).map(b=>b.actor))
+ let left=n
+ for(const b of s.debts.filter(b=>b.label===label).sort((a,b)=>a.day-b.day)){const paid=Math.min(left,b.amount);if(paid){cash(s,-paid,label,b.actor);b.amount-=paid;left-=paid}if(!left)break}
+ s.debts=s.debts.filter(b=>b.amount>0)
+ if(label==='모험가 주급')for(const id of prior)if(!unpaid(s,id)&&s.people[id]?.member)discontent(s.people[id],-15)
+ if(label==='왕국 세금'&&!taxDebt(s))relation(s,2)
+ resetClosure(s)
+}
+function toggleFacility(s,i){
+ check(Number.isInteger(i)&&i>=1&&i<=3&&s.level[i]>0,'운영 중단 가능한 시설이 아닙니다.')
+ s.facilityOff[i]=!s.facilityOff[i]
+ if(s.facilityOff[i]){const P=modules['people'];for(const a of Object.values(s.people))if(P.category(a.plan)===i||P.category(a.repeat)===i){a.plan=0;a.repeat=0}if(i===2)s.autoRest=''}
+}
+function closeGuild(s){
+ if(!s.closure.deadline||s.day<s.closure.deadline||!debtTotal(s,'길드 운영비'))return false
+ const I=modules['items'],assets=Object.entries(s.bag).reduce((n,[id,q])=>n+I.sale(items[id])*q,0)+Object.values(s.people).reduce((n,a)=>n+Object.values(a.eq).reduce((v,id)=>v+I.sale(items[id]),0),0)
+ s.bankrupt={day:s.day,rank:s.rank,wins:s.jobs.filter(q=>q.status==='완료').length,losses:s.jobs.filter(q=>q.status==='실패').length,hired:Object.values(s.people).filter(a=>a.member||a.history.some(h=>['길드 영입','계약 종료','불만 누적으로 길드 탈퇴'].includes(h[1]))||R.members.includes(a.id)).length,gold:s.gold,assets:s.gold+assets,debt:debtTotal(s),operatingDebt:debtTotal(s,'길드 운영비')}
+ s.pending=null;s.queue=[];s.place='guild';return true
+}
 function taxIncome(s,n){if(n>0){s.taxable+=n;s.taxUnits=(s.taxUnits||0)+n*R.taxRates[s.rank]}}
 const taxDue=s=>s.taxNotice?.status==='open'?s.taxNotice.amount:0
 const taxDebt=s=>s.debts.filter(b=>b.label==='왕국 세금').reduce((n,b)=>n+b.amount,0)
@@ -2583,14 +2633,14 @@ function bills(s,day=s.day,accrued=false){
    const units=day<=Math.ceil(s.day/5)*5?(a.wageUnits||0)+wage(a)*Math.max(0,day-s.day+Number(!accrued)):wage(a)*5
    out.push({label:'모험가 주급',actor:a.id,amount:Math.round(units/5)})
  }
- if(day%20===10)out.push({label:'임대료',actor:'',amount:R.rent[s.rank]})
- if(day%20===0)out.push({label:'시설 유지비',actor:'',amount:upkeep(s)})
+ if(day%20===0)out.push({label:'길드 운영비',actor:'',amount:operatingBill(s,day,accrued)})
  if(s.taxNotice?.status==='open'&&day===s.taxNotice.due)out.push({label:'왕국 세금',actor:'',amount:taxDue(s)})
  return out.filter(x=>x.amount>0)
 }
 function maintain(s){
  if(!off(s))return []
  const current=bills(s,s.day,true),notes=[],debts=[],old=s.debts
+ if(s.day%20===0)s.upkeepUnits=0
  const priorTax=taxDebt(s);taxPenalty(s)
  const wageBills=new Map()
  for(const bill of [...old,...current.map(x=>({...x,day:s.day}))])if(bill.label==='모험가 주급'){
@@ -2605,17 +2655,17 @@ function maintain(s){
   if(paid)cash(s,-paid,b.label,b.actor)
   const remaining=b.amount-paid
   if(a.member){const paidCurrent=Math.min(now,Math.max(0,paid-prior));if(now)discontent(a,paidCurrent===now?-5:paidCurrent?10:25);if(prior&&!remaining)discontent(a,-15)}
-  if(remaining)debts.push({...b,amount:remaining})
+  let left=paid;for(const bill of [...old,...current.map(x=>({...x,day:s.day}))].filter(x=>x.label==='모험가 주급'&&x.actor===b.actor).sort((a,b)=>a.day-b.day)){const applied=Math.min(left,bill.amount);left-=applied;if(bill.amount>applied)debts.push({...bill,amount:bill.amount-applied})}
   notes.push(b.label+' · '+a.name+' '+paid+'G'+(remaining?' / 연체 '+remaining+'G':''))
  }
  for(const a of Object.values(s.people))if(a.member)a.wageUnits=0
- for(const b of [...old,...current.map(x=>({...x,day:s.day}))].filter(x=>x.label!=='모험가 주급')){
+ for(const b of [...old,...current.map(x=>({...x,day:s.day}))].filter(x=>x.label!=='모험가 주급').sort((a,b)=>debtLabels.indexOf(a.label)-debtLabels.indexOf(b.label)||a.day-b.day)){
   const paid=Math.min(s.gold,b.amount);if(paid)cash(s,-paid,b.label,b.actor)
   if(paid<b.amount)debts.push({...b,amount:b.amount-paid})
   if(b.label==='왕국 세금'&&s.taxNotice?.status==='open'&&s.day===s.taxNotice.due&&b.day===s.day){s.taxNotice.status=paid===b.amount?'paid':'overdue';if(paid===b.amount)s.taxNotice.paidDay=s.day;else relation(s,-5)}
   notes.push(b.label+' '+paid+'G'+(paid<b.amount?' / 연체 '+(b.amount-paid)+'G':''))
  }
- s.debts=debts;if(priorTax&&!taxDebt(s))relation(s,2);return notes
+ s.debts=debts;if(priorTax&&!taxDebt(s))relation(s,2);resetClosure(s);return notes
 }
 function forecast(s){
  const end=s.day+20-(s.day-1)%20-1,next=Math.ceil(s.day/5)*5
@@ -2623,7 +2673,7 @@ function forecast(s){
  for(let d=s.day;d<=end;d++)total+=bills(s,d).filter(x=>x.label!=='왕국 세금').reduce((n,x)=>n+x.amount,0)
  return {next,nextTotal:bills(s,next).reduce((n,x)=>n+x.amount,0),taxDay:s.taxNotice?.status==='open'?s.taxNotice.due:Math.floor((s.day+9)/60)*60+50,total}
 }
-return {cash,craftShop,craftOptions,craftMaterials,craft,bulkSell,taxIncome,issueTax,payTax,taxDebt,relationName,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
+return {cash,facilityCost,dailyUpkeepUnits,operatingCost,operatingBill,operatingAccrue,debtLabels,debtKeys,debtTotal,operatingAge,resetClosure,closureNotice,financialStatus,payDebt,toggleFacility,closeGuild,craftFee,craftDays,craftShop,craftOptions,craftMaterials,craft,bulkSell,taxIncome,issueTax,payTax,taxDebt,relationName,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
 modules['people']=(()=>{
 const { Specialties } = modules['specialties'];
 const { generic } = modules['catalog'];
@@ -2736,7 +2786,7 @@ function contract(s,a,join,dev=false,quit=false){
  a.plan=0;a.repeat=0;a.member=join
 }
 const category=p=>p===1||p===3?1:p===2||p===4?2:0
-const limit=(s,p)=>category(p)===1?s.level[1]:category(p)===2?rules.restSlots(s):Infinity
+const limit=(s,p)=>category(p)===1?rules.effectiveLevel(s,1):category(p)===2?rules.restSlots(s):Infinity
 const assigned=(s,p)=>members(s).filter(a=>category(a.plan)===category(p)).length
 function canPlan(s,a,p){
  if(!a?.member||a.away||a.condition||!Number.isInteger(p)||!plans[p])return false
@@ -2771,7 +2821,7 @@ function activity(s,a){
  if(a.away||a.condition)return
  const p=a.plan;a.plan=0
  const train=category(p)===1,rest=category(p)===2
- if(a.member&&train&&!a.hurt&&a.tired<70&&s.gold>=rules.planCost(a,p)){
+ if(a.member&&train&&rules.effectiveLevel(s,1)>0&&!a.hurt&&a.tired<70&&s.gold>=rules.planCost(a,p)){
   const fee=rules.planCost(a,p);if(fee)cash(s,-fee,'집중 훈련비',a.id)
   const gain=p===3?4:2,j=spec[a.job]
   a.xp+=Math.round(R.xp*(p===3?2:1)*(1+rules.trainingBonus(s)/100));a.stats[j]+=gain;grow(s,a)
@@ -2780,7 +2830,7 @@ function activity(s,a){
   return a.name+' · '+plans[p]+' · '+stats[j]+' +'+gain
  }
  const before=a.tired,inj=a.hurt
- let use=!!(a.member&&rest)
+ let use=!!(a.member&&rest&&rules.effectiveLevel(s,2)>0)
  let fee=use?rules.planCost(a,p):0
  if(fee>s.gold){use=false;fee=0}
  if(fee)cash(s,-fee,'집중 치료비',a.id)
@@ -3415,7 +3465,9 @@ function matches(s, c = {}, roll = Math.random) {
   )
 }
 function trigger(s) {
-  if (s.pending) return
+  if(s.bankrupt||s.pending)return
+  modules['economy'].closureNotice(s)
+  if(s.pending)return
   const e = [...events]
     .sort((a, b) => b.priority - a.priority)
     .find(
@@ -3456,7 +3508,8 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 8,
+    version: 9,
+    facilityOff:[false,false,false,false],upkeepUnits:0,closure:{stage:0,deadline:0,notice:0},bankrupt:null,
     collection:{},
     royalRelation:0,taxUnits:0,taxNotice:null,
     itemLocks:{},salePick:{},
@@ -3497,13 +3550,15 @@ function start() {
 }
 const expansion=(s,i)=>Math.round(R.expand[i]*modules['rules'].buildMultipliers[s.level[i]+1])
 const ready = (s) =>
-  s.rank < 5 &&
+  !s.bankrupt && s.rank < 5 &&
   s.rep >= R.fame[s.rank + 1] &&
   s.wins >= R.wins[s.rank + 1] &&
   s.gold >= R.fees[s.rank + 1] &&
   s.day >= s.block && s.royalRelation>-80
 function nextDay(s, day) {
+  check(!s.bankrupt,'폐쇄된 길드입니다.')
   check(day === s.day, '이미 마감했습니다.')
+  modules['economy'].operatingAccrue(s)
   modules['economy'].accrue(s)
   const notes = Object.values(s.people)
     .map((a) => activity(s, a))
@@ -3515,6 +3570,7 @@ function nextDay(s, day) {
   const week = off(s) ? totals(s, s.day - 4, s.day) : null
   const month = s.day % 20 === 0 ? totals(s, s.day - 19, s.day) : null
   const daily = totals(s, s.day, s.day)
+  if(modules['economy'].closeGuild(s)){s.summary={day,notes,returns:[],daily,week,month,annual,settlement};return}
   s.day++
   s.place = 'guild'
   modules['economy'].issueTax(s)
@@ -3531,8 +3587,10 @@ function nextDay(s, day) {
     }
   s.summary = { day, notes, returns, daily, week, month, annual, settlement }
   dayQueue(s)
+  modules['economy'].closureNotice(s)
 }
 function act(s, op, x, y) {
+  check(!s.bankrupt,'폐쇄된 길드입니다.')
   check(!s.pending || op === 'decide', '이벤트를 먼저 마쳐 주세요.')
   const a = s.people[x],
     q = s.jobs.find((j) => j.id === +x)
@@ -3576,6 +3634,8 @@ function act(s, op, x, y) {
       break
     case 'autoequip': modules['items'].autoEquip(s,a);break
     case 'unequipall': modules['items'].removeAll(s,a);break
+    case 'paydebt': modules['economy'].payDebt(s,x,y||'all');break
+    case 'facilitytoggle': modules['economy'].toggleFacility(s,+x);break
     case 'paytax': modules['economy'].payTax(s,x==='late');break
     case 'lockitem': if(s.itemLocks[x])delete s.itemLocks[x];else {check(modules['items'].items[x]);s.itemLocks[x]=true;delete s.salePick[x]}break
     case 'bulksell': modules['economy'].bulkSell(s,x);break
@@ -3622,7 +3682,7 @@ function act(s, op, x, y) {
       nextDay(s, +x)
       break
     case 'decide':
-      if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else decide(s,+x)
+      if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else if(s.pending==='union_notice'){if(+x===1)modules['economy'].payDebt(s,'operation','all');s.closure.notice=0;s.pending=null;trigger(s)}else decide(s,+x)
       return
     default:
       throw Error('알 수 없는 조작')
@@ -3632,6 +3692,7 @@ function act(s, op, x, y) {
   return result
 }
 function debug(s, key, value, arg) {
+  check(!s.bankrupt,'폐쇄된 길드입니다.')
   const n = Number(value)
   const a = s.people[value]
   switch (key) {
@@ -3731,6 +3792,7 @@ const migrations = {
   },
   3(s){s.level=[...s.level,0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
   4(s){s.level=[s.level[0],s.level[1],Math.max(s.level[2],s.level[3]),s.level[4]];s.autoRest='';for(const a of Object.values(s.people)){a.wageUnits=a.member?modules['economy'].wage(a)*((s.day-1)%5):0;a.discontent=0;a.warnDay=0;a.rehireDay=0;a.repeat=0;a.healCredit=0;a.injury=a.hurt?(a.hurt<=3?1:a.hurt<=7?2:3):0;if(a.condition){delete a.condition;delete a.missingFrom;a.hurt=Math.max(8,a.hurt);a.injury=3}a.plan=0;a.bond=Math.max(-100,Math.min(100,a.bond))}for(const q of s.jobs)if(q.member&&q.status==='수행 중')q.share=0;s.version=5;return s},
+  8(s){s.facilityOff=[false,false,false,false];s.upkeepUnits=modules['economy'].dailyUpkeepUnits(s)*((s.day-1)%20);s.closure={stage:0,deadline:0,notice:0};s.bankrupt=null;for(const b of s.debts)if(['임대료','시설 유지비'].includes(b.label))b.label='길드 운영비';s.version=9;modules['economy'].closureNotice(s);return s},
   7(s){s.collection={};s.salePick={};s.version=8;return s},
   6(s){s.royalRelation=0;s.taxUnits=(s.taxable||0)*modules['rules'].rules.taxRates[s.rank];s.taxNotice=null;s.version=7;return s},
   5(s){s.itemLocks={};s.salePick={};for(const a of Object.values(s.people)){a.job=profiles[a.id].job;migrateEquipment(s,a)}for(const q of [...s.jobs,...s.queue.map(v=>v.q).filter(Boolean)])if(['배정 대기','접수 대기'].includes(q.status)){q.need=modules['rules'].rules.need[q.rank];q.recommended=q.rank===5?3:q.rank>=3?2:q.rank===2?2:1}s.version=6;return s},
@@ -3766,7 +3828,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 8, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 9, '지원하지 않는 저장 버전입니다.')
   s.salePick ||= {}
   s.shopStock ||= {week:Math.floor((s.day-1)/5),used:{}}
   if(s.shops['2_market_square']!=null){s.shops['2_general_store']=Math.max(s.shops['2_general_store']||0,s.shops['2_market_square']);delete s.shops['2_market_square']}
@@ -3786,9 +3848,12 @@ function decode(text) {
   check(Number.isInteger(s.royalRelation)&&s.royalRelation>=-100&&s.royalRelation<=100&&nat(s.taxUnits)&&(!s.taxNotice||(nat(s.taxNotice.issued)&&nat(s.taxNotice.amount)&&s.taxNotice.due===s.taxNotice.issued+10&&['open','paid','overdue','exempt'].includes(s.taxNotice.status))))
   check(nat(s.taxable)&&s.shops&&Object.entries(s.shops).every(([k,v])=>/^[0-2]_[a-z_]+$/.test(k)&&nat(v)&&v<=5))
   check(Array.isArray(s.orders)&&s.orders.every(o=>items[o.id]&&nat(o.due)))
-  check(Array.isArray(s.debts)&&s.debts.every(o=>nat(o.amount)&&nat(o.day)&&(!o.actor||profiles[o.actor])&&['모험가 주급','임대료','시설 유지비','왕국 세금'].includes(o.label)))
+  check(Array.isArray(s.debts)&&s.debts.every(o=>nat(o.amount)&&nat(o.day)&&(!o.actor||profiles[o.actor])&&['모험가 주급','길드 운영비','왕국 세금'].includes(o.label)))
+  check(Array.isArray(s.facilityOff)&&s.facilityOff.length===4&&s.facilityOff.every(v=>typeof v==='boolean')&&!s.facilityOff[0]&&nat(s.upkeepUnits))
+  check(s.closure&&nat(s.closure.stage)&&s.closure.stage<=3&&nat(s.closure.notice)&&s.closure.notice<=s.closure.stage&&nat(s.closure.deadline)&&(s.closure.stage===3?!!s.closure.deadline:!s.closure.deadline))
+  check(!s.bankrupt||(['day','rank','wins','losses','hired','gold','assets','debt','operatingDebt'].every(k=>nat(s.bankrupt[k]))&&s.bankrupt.day===s.day&&s.bankrupt.operatingDebt>0&&!s.pending))
   check(s.place === 'guild' || place(s.place))
-  check(!s.pending || (s.pending==='tax_notice'&&s.taxNotice?.status==='open')||events.some((e)=>e.id===s.pending))
+  check(!s.pending || (s.pending==='tax_notice'&&s.taxNotice?.status==='open')||(s.pending==='union_notice'&&s.closure.notice>0)||events.some((e)=>e.id===s.pending))
   for (const map of [s.trust, s.done, s.flags, s.actions, s.visits, s.beasts, s.seen, s.people, s.bag])
     check(
       map &&
@@ -3874,7 +3939,7 @@ function decode(text) {
   }
   check(nat(s.shopStock.week)&&s.shopStock.used&&Object.entries(s.shopStock.used).every(([k,v])=>/^[0-2]_[a-z0-9_]+$/.test(k)&&v===true))
   if(s.shopMeet){const e=s.shopMeet;check(nat(e.week)&&nat(e.region)&&e.region<=2&&nat(e.day)&&Array.isArray(e.tavern)&&e.daily&&e.met&&typeof e.tavernReady==='boolean');const ids=[...e.tavern,...Object.values(e.daily).flat()];check(ids.every(id=>profiles[id])&&new Set(ids).size===ids.length&&Object.entries(e.met).every(([id,d])=>profiles[id]&&nat(d)))}
-  modules['economy'].encounters(s)
+  if(!s.bankrupt){modules['economy'].encounters(s);modules['economy'].closureNotice(s)}
   return s
 }
 function save(s, slot = 'auto') {
@@ -4046,6 +4111,7 @@ const summary = (a) => ranks[a.rank] + '등급 ' + a.job + ' · 전력 ' + power
 const personLink = (a) => go(face(a) + big(a.name, summary(a)), 'profile ' + a.id, 'list')
 function details(s, q) {
   const def = quests[q.type]
+  const record=modules['rules'].effectiveLevel(s,3)
   const available=members(s).filter(a=>!a.away&&!a.condition&&a.rank>=q.rank-1&&a.tired<R.maxFatigue&&modules['rules'].injuryLevel(a)<2&&a.discontent<60)
   const best=available.length?Math.max(...available.map(a=>chance(q,a))):null
   const error=Math.max(1,13-Math.floor(modules['rules'].recordBonus(s)/2))
@@ -4055,9 +4121,9 @@ function details(s, q) {
   ${row('의뢰인', person(s, q.client).name + ' · 신뢰 ' + (s.trust[q.client] || 0))}${row('장소', q.area)}
   ${row('기본 / 협의 보수', q.base + 'G / ' + q.price + 'G')}
   ${row('기간 · 기한', q.duration + '일 · ' + stamp(q.deadline))}${row('권장 인원',(q.recommended||1)+'명')}${q.actualDuration?row('실제 기간',q.actualDuration+'일'):''}
-  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${s.level[3]?row('기록실 예상 적합도',analysis):''}
+  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${record?row('기록실 예상 적합도',analysis):''}
   ${row(stats[def.stat] + ' 특화', def.jobs.join(' · '))}
-  ${row('유효 특기', T.keys(q).join(' · '))}${s.level[3]>=3?row('예상 부상 위험',['낮음','보통','주의','높음','매우 높음','극한'][q.rank]):''}${s.level[3]>=5?row('위험 요인',q.term+' · '+q.need+' 전력 요구 · '+q.duration+'일'):''}${s.level[3]>=7?row('전리품','소속 모험가 성공 시 기본 1개 · 특기 추가 가능'):''}${s.level[3]>=10?row('팀 분석','배정 화면에서 동행자 적합도 확인'):''}
+  ${row('유효 특기', T.keys(q).join(' · '))}${record>=3?row('예상 부상 위험',['낮음','보통','주의','높음','매우 높음','극한'][q.rank]):''}${record>=5?row('위험 요인',q.term+' · '+q.need+' 전력 요구 · '+q.duration+'일'):''}${record>=7?row('전리품','성공 시 소재 0~2개 · 특별 수집품 별도 판정'):''}${record>=10?row('팀 분석','배정 화면에서 동행자 적합도 확인'):''}
   </div>`
 }
 function relevant(q, a) {
@@ -4389,18 +4455,19 @@ function management(s, page, id) {
           .join('') || note('소속 모험가가 없습니다.'),
       ]
     case 'facilities':{
-      const F=modules['rules'],P=modules['people']
-      return ['길드 시설',facilities.map((name,i)=>box(row(rooms[i]?pic(rooms[i],'room'):'',big(name+' Lv.'+s.level[i],['보관 '+size(s)+' / '+capacity(s),'훈련 '+P.assigned(s,1)+' / '+s.level[1]+'명 · 경험 +'+F.trainingBonus(s)+'%','휴양 '+P.assigned(s,2)+' / '+F.restSlots(s)+'명 · 피로 -'+F.restRecovery(s)+' · 치료 -'+F.medicalBonus(s)+'%','의뢰 정보 정확도 향상'][i]))+group(i<3?go(['창고 열기','훈련 배정','휴양 배정'][i],i?'plan '+i:'bag'):'',b(s.level[i]>=R.facilityMax[s.rank]?'최대 단계':'확장 '+signed(-expansion(s,i)),'expand '+i,'',s.level[i]>=R.facilityMax[s.rank]||s.gold<expansion(s,i))))).join('')+note('최대 Lv.'+R.facilityMax[s.rank]+' · 월 유지비 '+modules['economy'].upkeep(s)+'G · 고용 정원 '+beds(s)+'명')]
+      const F=modules['rules'],P=modules['people'],E=modules['economy']
+      return ['길드 시설',facilities.map((name,i)=>box(row(rooms[i]?pic(rooms[i],'room'):'',big(name+' Lv.'+s.level[i]+(s.facilityOff[i]?' · 중단':''),['보관 '+size(s)+' / '+capacity(s),'훈련 '+P.assigned(s,1)+' / '+P.limit(s,1)+'명 · 경험 +'+F.trainingBonus(s)+'%','휴양 '+P.assigned(s,2)+' / '+F.restSlots(s)+'명 · 피로 -'+F.restRecovery(s)+' · 치료 -'+F.medicalBonus(s)+'%',(s.facilityOff[3]?'정보 제공 중단':'의뢰 정보 정확도 향상')][i]))+row('월 유지비 환산',Math.round(E.facilityCost(s,i)*(s.facilityOff[i]?0.25:1))+'G')+group(i<3?go(['창고 열기','훈련 배정','휴양 배정'][i],i?'plan '+i:'bag','',s.facilityOff[i]):'',b(s.level[i]>=R.facilityMax[s.rank]?'최대 단계':'확장 '+signed(-expansion(s,i)),'expand '+i,'',s.level[i]>=R.facilityMax[s.rank]||s.gold<expansion(s,i)),i&&s.level[i]?b(s.facilityOff[i]?'무료 재가동':'운영 중단','facilitytoggle '+i,s.facilityOff[i]?'primary':''):''))).join('')+note('최대 Lv.'+R.facilityMax[s.rank]+' · 예상 월 운영비 '+E.operatingCost(s)+'G · 중단 시 유지비 25% · 일수 비례 정산 · 고용 정원 '+beds(s)+'명')]
     }
     case 'plan':{
       const p=+id,P=modules['people'],F=modules['rules'],train=p===1
+      if(s.facilityOff[p])return [facilities[p],note('운영이 중단된 시설입니다.')+b('무료 재가동','facilitytoggle '+p,'primary wide')+go('시설 관리','facilities','wide')]
       return [facilities[p],box(row('일일 배정',P.assigned(s,p)+' / '+P.limit(s,p)+'명')+note(train?'일반 훈련 무료 · 집중 훈련 주급 20%':'피로 -'+F.restRecovery(s)+' · 부상 회복 가속 '+F.medicalBonus(s)+'% · 기본 무료')+group(b(train?'일괄 훈련':'부상자 우선','autoplan '+p+' injury'),train?'':b('피로도 우선','autoplan 2 fatigue'),b('배정 해제','clearplan '+p))+(!train?group(b('자동 부상 우선','autorestore injury',s.autoRest==='injury'?'primary':''),b('자동 피로 우선','autorestore fatigue',s.autoRest==='fatigue'?'primary':''),b('자동 끄기','autorestore off')):''))+roster.map(m=>box(row(face(m),big(m.name,summary(m)+' · 피로 '+m.tired),plans[m.plan])+group(b(train?'일반 훈련':'휴양','plan '+m.id+' '+p,'',!P.canPlan(s,m,p)),b(train?'집중 훈련':'집중 치료','plan '+m.id+' '+(train?3:4),'',!P.canPlan(s,m,train?3:4)),b('지속 배정','plan '+m.id+' '+p+':1','',!P.canPlan(s,m,p)),b('해제','plan '+m.id+' 0','',!!m.away||!m.plan)))).join('')]
     }
     case 'regionalshops':{
       const E=modules['economy']
       return ['지역 상점',note('휴무일 이용 · 지역별 투자 내역 유지')+E.shopNames.slice(0,E.regionIndex(s)+1).map((shops,r)=>heading(['코르펜 마을','지방 도시','왕국 수도'][r])+Object.entries(shops).map(([k,name])=>go(name+' · Lv.'+E.shopLevel(s,r,k),'regionalshop '+r+':'+k,'wide')).join('')).join('')+(s.orders.length?heading('배송 대기')+s.orders.map(o=>row(items[o.id].name,stamp(o.due))).join(''):'')]
     }
-    case 'craftshop':{const E=modules['economy'],[r,k]=id.split(':'),list=E.craftOptions(s,+r,k);return ['소재 주문 제작',note('일반·고급 소재 1종 사용 · 제작 실패 없음 · 휴무일 주문')+(list.map(i=>{const mats=E.craftMaterials(s,i);return box(itemLine(i,0)+row('제작비 · 기간',i.fee+'G · '+i.days+'일')+note('필요 소재 '+i.required+'개 · '+i.kind.map(k=>modules['items'].materialKinds[k][0]).join(' / '))+(mats.map(mat=>row(items[mat].name+' · '+items[mat].quality,s.bag[mat]+'개',b('제작 의뢰','craft '+i.id+' '+r+':'+k+':'+mat,'primary',!off(s)||s.gold<i.fee||s.bag[mat]<i.required))).join('')||note('보유 소재 없음')))}).join('')||note('등급 및 투자 조건을 충족한 제작품이 없습니다.'))]}
+    case 'craftshop':{const E=modules['economy'],[r,k]=id.split(':'),list=E.craftOptions(s,+r,k);return ['소재 주문 제작',note('일반·고급 소재 1종 사용 · 제작 실패 없음 · 휴무일 주문')+(list.map(i=>{const mats=E.craftMaterials(s,i);return box(itemLine(i,0)+row('제작비 · 기간',E.craftFee(s,i,+r)+'G · '+E.craftDays(s,i,+r)+'일')+note('필요 소재 '+i.required+'개 · '+i.kind.map(k=>modules['items'].materialKinds[k][0]).join(' / '))+(mats.map(mat=>row(items[mat].name+' · '+items[mat].quality,s.bag[mat]+'개',b('제작 의뢰','craft '+i.id+' '+r+':'+k+':'+mat,'primary',!off(s)||s.gold<E.craftFee(s,i,+r)||s.bag[mat]<i.required))).join('')||note('보유 소재 없음')))}).join('')||note('등급 및 투자 조건을 충족한 제작품이 없습니다.'))]}
     case 'regionalshop':
     case 'customshop':{
       const E=modules['economy'],[r,k]=String(id).split(':'),region=+r,custom=page==='customshop'
@@ -4557,17 +4624,20 @@ function devMenu(s) {
   )
 }
 function panel(s, page, id) {
+  const E=modules['economy']
   const r = s.rank + 1,
     d = date(s.day),
     n = +id || 0,
     roster = members(s)
   switch (page) {
+    case 'bankruptcy':{const z=s.bankrupt;if(!z)return ['길드',note('운영 중입니다.')];return ['파산 엔딩',heading('닫힌 길드의 문')+note('쌓여가는 채무와 계속되는 경영난 끝에 길드 연합은 귀 길드의 운영 허가를 취소했습니다. 당신은 길드의 간판을 내리고 마지막으로 문을 닫았습니다.')+box(row('운영 종료일',stamp(z.day))+row('운영 기간',z.day+'일')+row('최종 등급',ranks[z.rank]+'등급')+row('성공 · 실패 의뢰',z.wins+'건 · '+z.losses+'건')+row('영입한 모험가',z.hired+'명')+row('최종 보유 골드',z.gold+'G')+row('현금 및 물품 처분가',z.assets+'G')+row('최종 부채',z.debt+'G')+row('미납 운영비',z.operatingDebt+'G'))+group(go('운영 기록','history'),go('길드 장부','ledger'))+group(b('기록 내보내기','export'),go('저장 관리','settings'))+b('새로운 시작','reset','primary wide')]}
+    case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 주급 → 운영비 → 세금.')]}
     case 'guild':
       return [
         '길드 관리',
         row(badge(s.crest), big(s.name, region(s)), seal(s.rank)) +
           group(go('시설','facilities'),go('창고','bag'),go('도감','records'),go('지역 상점','regionalshops')) +
-          box(row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
+          box(row('경영 상태',E.financialStatus(s))+go('채무 현황 · 납부','debts','wide')+row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
           (r < 6
             ? heading(ranks[r] + '등급 승급 · ' + regions[Math.floor(r / 2)]) +
               box(
@@ -4580,7 +4650,7 @@ function panel(s, page, id) {
                   b('승급 심사', 'promote', 'primary wide', !ready(s)),
               )
             : heading('S등급 · 최고 등급')) +
-          note('월 임대료 '+R.rent[s.rank]+'G · 월 시설 유지비 '+modules['economy'].upkeep(s)+'G · 심사 유예 중 경고 '+s.warnings+'회') +
+          note('예상 월 운영비 '+E.operatingCost(s)+'G · 매월 20일 납부 · 심사 유예 중 경고 '+s.warnings+'회')+(s.closure.deadline?note('길드 폐쇄 최종 납부 기한 '+stamp(s.closure.deadline)):'') +
           go('이름 · 문장 변경', 'settings', 'wide'),
       ]
     case 'calendar':
@@ -4594,7 +4664,7 @@ function panel(s, page, id) {
               `<span class="${d.date === i + 1 ? 'today' : ''}">${i + 1}<small>${i % 5 === 4 ? '휴무' : '근무'}</small></span>`,
           ).join('') +
           '</div>' +
-          note('휴무일마다 주급 · 10일 임대료 · 20일 시설 유지비 · 3·6·9·12월 10일 세금 고지 · 20일 납부 기한') +
+          note('휴무일마다 주급 · 매월 20일 길드 운영비 · 3·6·9·12월 10일 세금 고지 · 20일 납부 기한') +
           active(s)
             .map((q) => row(stamp(q.due), q.title + ' 귀환'))
             .join('') +
@@ -4640,7 +4710,7 @@ function panel(s, page, id) {
       const ts = s.ledger.slice().reverse()
       return [
         '길드 장부',
-        row('잔액', tag(s.gold + ' G'))+box(row('다음 정산일',stamp(modules['economy'].forecast(s).next))+row('다음 정산 예정',modules['economy'].forecast(s).nextTotal+'G')+row('왕국 세금',s.taxNotice?.status==='open'?s.taxNotice.amount+'G · '+stamp(s.taxNotice.due):'고지된 세금 없음')+go('세금 납부 · 왕국 관계','tax','wide')+row('연체금',s.debts.reduce((n,x)=>n+x.amount,0)+'G')+row('실질 여유 자금',signed(s.gold-modules['economy'].forecast(s).total))) +
+        row('잔액', tag(s.gold + ' G'))+box(row('다음 정산일',stamp(modules['economy'].forecast(s).next))+row('다음 정산 예정',modules['economy'].forecast(s).nextTotal+'G')+row('왕국 세금',s.taxNotice?.status==='open'?s.taxNotice.amount+'G · '+stamp(s.taxNotice.due):'고지된 세금 없음')+go('세금 납부 · 왕국 관계','tax','wide')+row('경영 상태',E.financialStatus(s))+row('연체금',E.debtTotal(s)+'G')+go('채무 현황 · 납부','debts','wide')+row('이번 달 운영비',E.operatingBill(s,s.day+20-(s.day-1)%20-1)+'G')+row('실질 여유 자금',signed(s.gold-modules['economy'].forecast(s).total))) +
           sum('오늘', totals(s, s.day, s.day)) +
           sum('이번 주', totals(s, s.day - d.weekday, s.day)) +
           sum('이번 달', totals(s, s.day - d.date + 1, s.day)) +
@@ -4742,6 +4812,7 @@ function panel(s, page, id) {
           heading('특별 수집품 도감 '+Object.keys(s.collection).length+' / 18')+modules['items'].collectibles.map(i=>s.collection[i.id]?row(pic(i.id,'icon',i.name),big(i.name,'최초 '+stamp(s.collection[i.id].day)+' · 획득 '+s.collection[i.id].count+'회'),i.price+'G'):row('미발견 수집품',ranks[i.rank]+'등급','?')).join(''),
       ]
     case 'event': {
+      if(s.pending==='union_notice'){const stage=s.closure.notice,n=E.debtTotal(s,'길드 운영비');return ['길드 연합',box(heading(['','운영비 납부 독촉','길드 폐쇄 경고','길드 폐쇄 예고 통보서'][stage])+note(['','귀 길드의 운영비가 연체되었습니다. 미납 운영비를 납부해 주시기 바랍니다.','운영비 미납이 지속될 경우 길드 운영 허가가 취소될 수 있습니다.','최종 납부 기한까지 미납 운영비를 전액 납부하지 않으면 길드 연합은 귀 길드의 운영 허가를 취소합니다.'][stage])+row('길드명',s.name)+row('미납 운영비',n+'G')+row('최장 연체',E.operatingAge(s)+'일')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+group(b('확인','decide 0'),b('납부 '+Math.min(n,s.gold)+'G','decide 1','primary',!s.gold||!n))]}
       if(s.pending==='tax_notice'){const t=s.taxNotice;return ['왕국 전령',row(face(clients[8]),big('왕국 전령','세금 납부 고지'))+note('왕국 길드령에 따라 귀 길드의 이번 분기 세금이 책정되었습니다. 기한 내에 납부해 주시기 바랍니다.')+box(heading('왕국 세금 납부 고지서')+row('길드명',s.name)+row('길드 등급',ranks[s.rank]+'등급')+row('고지일',stamp(t.issued))+row('납부 기한',stamp(t.due))+row('납부할 세금',tag(t.amount+'G')))+group(b('나중에 납부','decide 0'),b('즉시 납부','decide 1','primary',s.gold<t.amount))]}
       const e = events.find((e) => e.id === s.pending)
       return [
@@ -4860,10 +4931,12 @@ function preloadNext() {
   const next = s.queue[screen === 'desk' ? 1 : 0]
   if (next) preload(person(s, next.id).img)
 }
+const endingPages=['bankruptcy','history','job','ledger','expenses','debts','settings','records','summary','tax']
 function showScreen(next) {
+  if(s.bankrupt)next='home'
   stack = []
   screen = next
-  if (screen !== 'town' && s.place !== 'guild') act(s, 'leave')
+  if (!s.bankrupt&&screen !== 'town' && s.place !== 'guild') act(s, 'leave')
   if (screen === 'desk' && s.queue.length) act(s, 'arrive')
   chrome()
   const main = $('main')
@@ -4878,6 +4951,7 @@ function showScreen(next) {
 function draw(keep = false) {
   const shade = $('#shade')
   const scroll = keep ? ($('.inventory-scroll')||$('.body'))?.scrollTop || 0 : 0
+  if(s.bankrupt&&(!stack.length||!endingPages.includes(stack.at(-1)?.[0])))stack=[['bankruptcy']]
   if (s.pending && stack.at(-1)?.[0] !== 'event') stack.push(['event'])
   const profile = [...stack].reverse().find(([name]) => name === 'profile')
   const card = $('#profileSheet')
@@ -4902,10 +4976,11 @@ function draw(keep = false) {
   const inv=['bag','sell'].includes(page)
   $('section').classList.toggle('inventory-section',inv)
   $('section').innerHTML =
-    `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body ${inv?'inventory-body':''}">${body}</div>`
+    `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending||page==='bankruptcy' ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body ${inv?'inventory-body':''}">${body}</div>`
   ($('.inventory-scroll')||$('.body')).scrollTop = scroll
 }
 function show(page, id) {
+  if(s.bankrupt&&!endingPages.includes(page))return
   if (page === 'dev' && !dev) return
   if (page === 'news') {
     act(s, 'news')
@@ -4918,6 +4993,7 @@ function show(page, id) {
 }
 function close(all = true) {
   if (s.pending) return
+  if(s.bankrupt){if(all||stack.length<=1)stack=[['bankruptcy']];else stack.pop();chrome();draw();return}
   if (all) stack = []
   else stack.pop()
   if (!stack.length && s.place !== 'guild') act(s, 'leave')
@@ -4929,6 +5005,7 @@ const crest = () => Object.fromEntries(['shape', 'field', 'symbol', 'ink'].map((
 async function action(op, x, y) {
   if (op !== 'respond') $('#toast').classList.remove('on')
   if (s.pending && op !== 'decide') return
+  if(s.bankrupt&&!['show','back','close','reset','save','load','backup','export','import'].includes(op))return
   switch (op) {
     case 'show':
       return show(x, y)
@@ -4982,6 +5059,7 @@ async function action(op, x, y) {
     case 'next':
       act(s, op, x)
       showScreen('home')
+      if(s.bankrupt)return
       if(s.pending){stack=[['summary']];draw()}else show('summary')
       return
     case 'promote':
@@ -5139,7 +5217,7 @@ if (s.place !== 'guild' && !s.pending) s.place = 'guild'
 if (s.pending) {
   showScreen(s.place === 'guild' ? 'home' : 'town')
 } else showScreen('home')
-if (!s.pending && new URLSearchParams(location.search).get('view') === 'member') {
+if (!s.bankrupt&&!s.pending && new URLSearchParams(location.search).get('view') === 'member') {
   const first = Object.values(s.people).find((a) => a.member)
   show('team')
   if (first) show('profile', first.id)
