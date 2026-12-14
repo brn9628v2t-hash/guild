@@ -1684,12 +1684,14 @@ for(const slot of Object.keys(slots)) {
   const limit=slot==='무기'?11:slot==='보조'?5:slot==='장신구'?6:slot==='몸통'?2:3
   chosen.push(...baseItems.filter(i=>i.slot===slot).slice(0,limit))
 }
+const activeTypes=new Set(['dagger','iron_longsword','greatsword','battle_axe','war_hammer','spear','longbow','crossbow','elementalist_staff','grimoire','holy_relic','wooden_shield','iron_round_shield','buckler','large_shield','quiver','cloth_cap','leather_hood','iron_helmet','leather_shoes','leather_boots','iron_boots','cloth_armor','chainmail','silver_ring','ruby_ring','mana_stone_ring','silver_necklace','holy_necklace','talisman'])
+for(const id of activeTypes)if(items[id]&&!chosen.some(i=>i.id===id))chosen.push(items[id])
 for(const i of chosen)for(let rank=0;rank<6;rank++)for(let q=0;q<4;q++){
   const [quality,power,price]=qualityTiers[q],id=i.id+'_r'+rank+'_q'+q
-  items[id]={...i,id,quality,rank,variant:true,q,name:quality+' '+i.name,price:Math.max(1,Math.round([45,110,260,620,1500,4000][rank]*price)),power:Math.max(1,Math.round([3,6,10,16,25,40][rank]*power))}
+  items[id]={...i,id,quality,rank,variant:true,legacyVariant:!activeTypes.has(i.id),q,name:quality+' '+i.name,price:Math.max(1,Math.round([45,110,260,620,1500,4000][rank]*price)),power:Math.max(1,Math.round([3,6,10,16,25,40][rank]*power))}
 }
 const size = (s) => Object.values(s.bag).reduce((n, v) => n + v, 0)
-const capacity = (s) => R.capacity + 10*s.level[0]
+const capacity = (s) => R.capacity * s.level[0]
 const sale = (i) => Math.floor(i.price * R.resale)
 function add(s, id, n = 1) {
   check(items[id] && (s.bag[id] || 0) + n >= 0, '물품이 없습니다.')
@@ -2350,8 +2352,13 @@ function shopCategory(i,r){
 }
 function assortment(s,r,k,custom=false){
  const lv=shopLevel(s,r,k),max=Math.min(s.rank,r*2+1)
- const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&i.rank<=max&&(!i.variant||(i.rank>=r*2&&i.q<=(lv>=5?3:lv>=2?2:1))))
- if(custom)return stock.filter(i=>i.variant&&i.q<=2).slice(0,48)
+ const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&i.rank<=max&&(!i.variant||(!i.legacyVariant&&i.rank>=r*2&&i.q<=(lv>=5?3:lv>=2?2:1))))
+ if(custom)return stock.filter(i=>i.variant&&i.q<=2).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name))
+ if(lv>=3&&stock.some(i=>i.variant&&i.q===2)){
+   // Reserve a specialist slot in the weekly selection for an upgraded-quality regional item.
+   const week=Math.floor((s.day-1)/5), special=stock.filter(i=>i.variant&&i.q===2);const first=special[week%special.length];stock.splice(stock.indexOf(first),1);
+   const hash=id=>{let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};return [first,...stock.sort((a,b)=>hash(a.id)-hash(b.id)||a.id.localeCompare(b.id)).slice(0,Math.min(15,5+lv*2))]
+ }
  const week=Math.floor((s.day-1)/5)
  function hash(id){let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
  return stock.sort((a,b)=>hash(a.id)-hash(b.id)||a.id.localeCompare(b.id)).slice(0,Math.min(16,6+lv*2))
@@ -2544,7 +2551,7 @@ function activity(s, a) {
     cash(s, -R.train, '훈련비', a.id)
     const j = spec[a.job],
       gain = 2
-    a.xp += Math.round(R.activity*(1+modules['rules'].trainingBonus(s)/100))
+    a.xp += Math.round(R.xp*(1+modules['rules'].trainingBonus(s)/100))
     a.stats[j] += gain
     grow(s,a)
     a.tired = Math.min(100, a.tired + R.fatigue)
@@ -2683,13 +2690,13 @@ function missionDuration(q,team){
  const pct=keys.size>1?30:keys.size?20:0
  return Math.max(1,Math.ceil(q.duration*(100-pct)/100))
 }
-function canSend(s, q, a) {
+function canSend(s, q, a, team=[a]) {
   return (
     q.status === '배정 대기' &&
     !a.away &&
     !a.condition &&
     a.tired < R.maxFatigue &&
-    q.deadline >= s.day + missionDuration(q,[a]) &&
+    q.deadline >= s.day + missionDuration(q,team) &&
     a.rank >= q.rank - 1
   )
 }
@@ -2697,7 +2704,7 @@ function dispatch(s, q, a, v, partner) {
   const team = partner ? [a, partner] : [a]
   if (partner) check(a.id !== partner.id && a.member && partner.member)
   check(
-    team.every((m) => canSend(s, q, m)),
+    team.every((m) => canSend(s,q,m,team)),
     '기한, 등급, 피로와 파견 상태를 확인하세요.',
   )
   if (!a.member) {
@@ -3494,7 +3501,7 @@ const migrations = {
     s.version = 3
     return s
   },
-  3(s){s.level=[Math.min(15,Math.max(s.level[0],2*s.level[0]-2)),s.level[1],Math.max(0,s.level[2]),0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
+  3(s){s.level=[...s.level,0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
 }
 const skillKey = (k) => Object.hasOwn(Specialties.data, k)
 function checkQuestSkills(q) {
@@ -3796,12 +3803,16 @@ const summary = (a) => ranks[a.rank] + '등급 ' + a.job + ' · 전력 ' + power
 const personLink = (a) => go(face(a) + big(a.name, summary(a)), 'profile ' + a.id, 'list')
 function details(s, q) {
   const def = quests[q.type]
+  const available=members(s).filter(a=>!a.away&&!a.condition&&a.rank>=q.rank-1&&a.tired<R.maxFatigue)
+  const best=available.length?Math.max(...available.map(a=>chance(q,a))):null
+  const error=Math.max(1,13-Math.floor(modules['rules'].recordBonus(s)/2))
+  const analysis=best===null?'대기 중인 적합 모험가 없음':Math.max(8,best-error)+'~'+Math.min(95,best+error)+'% (소속 1인 기준)'
   return `<div class="parchment">${row(seal(q.rank), big(q.title, def.type + ' · ' + q.term), q.monster != null ? pic(monsters[q.monster].img, 'icon') : '')}
   <p>“${def.line}”</p>
   ${row('의뢰인', person(s, q.client).name + ' · 신뢰 ' + (s.trust[q.client] || 0))}${row('장소', q.area)}
   ${row('기본 / 협의 보수', q.base + 'G / ' + q.price + 'G')}
   ${row('기간 · 기한', q.duration + '일 · ' + stamp(q.deadline))}${row('권장 인원',(q.recommended||1)+'명')}${q.actualDuration?row('실제 기간',q.actualDuration+'일'):''}
-  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${s.level[4]?row('기록실 분석','정보 보정 +'+modules['rules'].recordBonus(s)+'%p'):''}
+  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${s.level[4]?row('기록실 예상 적합도',analysis):''}
   ${row(stats[def.stat] + ' 특화', def.jobs.join(' · '))}
   ${row('유효 특기', T.keys(q).join(' · '))}
   </div>`
@@ -3817,7 +3828,7 @@ function relevant(q, a) {
   )
 }
 function partnerPanel(s, q, a) {
-  const allies = members(s).filter((m) => m.id !== a.id && canSend(s, q, m))
+  const allies = members(s).filter(m=>m.id!==a.id&&[a,m].every(x=>canSend(s,q,x,[a,m])))
   return [
     '동행자 선택',
     heading(q.title) +
@@ -3857,7 +3868,7 @@ function candidate(s, q, a, free = false) {
       ) +
       group(
         go(free ? '의뢰서' : '정보', free ? 'job ' + q.id : 'profile ' + a.id),
-        !free && valid && members(s).some((m) => m.id !== a.id && canSend(s, q, m))
+        !free && legal && members(s).some(m=>m.id!==a.id&&[a,m].every(x=>canSend(s,q,x,[a,m])))
           ? go('동행 추가', 'partner ' + q.id + ':' + a.id)
           : '',
         b(
@@ -4175,7 +4186,7 @@ function management(s, page, id) {
                     '성장 보너스 +'+modules['rules'].trainingBonus(s)+'%',
                     '정원 ' + roster.length + ' / ' + beds(s),
                     '부상 회복 기간 -'+modules['rules'].medicalBonus(s)+'%',
-                    '의뢰 정보 보정 +'+modules['rules'].recordBonus(s)+'%p',
+                    '의뢰 분석 오차 ±'+Math.max(1,13-Math.floor(modules['rules'].recordBonus(s)/2))+'%p',
                   ][i],
                 ),
               ) +
