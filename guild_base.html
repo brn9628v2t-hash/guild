@@ -1529,6 +1529,7 @@ const rules = {
   taxRates:[0,5,8,10,12,15],
   upkeep: [3, 6, 13, 28, 60, 120],
   gold: 250,
+  recoveryGrant: [1500,2500,5000,10000,20000,40000],
   members: ['lyra'],
   stock: { shortsword: 1, leather_armor: 1, small_potion: 2, compass: 1 },
   need: [48,78,130,220,360,610],
@@ -2632,8 +2633,23 @@ function toggleFacility(s,i){
  s.facilityOff[i]=!s.facilityOff[i]
  if(s.facilityOff[i]){const P=modules['people'];for(const a of Object.values(s.people))if(P.category(a.plan)===i||P.category(a.repeat)===i){a.plan=0;a.repeat=0}if(i===2)s.autoRest=''}
 }
+function recoveryNotice(s){if(s.recoveryAid?.notice&&!s.pending&&!s.bankrupt){s.pending='recovery_aid';return true}return false}
+function recoveryDecide(s,index){check(index===0&&s.pending==='recovery_aid'&&s.recoveryAid?.notice,'재기 지원금 통지를 확인하세요.');s.recoveryAid.notice=false;s.pending=null}
 function closeGuild(s){
  if(!s.closure.deadline||s.day<s.closure.deadline||!debtTotal(s,'길드 운영비'))return false
+ // One non-repayable rescue per save, before the first forced closure. The grant is not taxable income.
+ if(!s.recoveryAid){
+  const amount=R.recoveryGrant[s.rank],before=debtTotal(s),goldBefore=s.gold,paid=[];
+  s.recoveryAid={day:s.day,rank:s.rank,amount,before,paid,remaining:0,balance:0,notice:true};
+  cash(s,amount,'길드 협회 재기 지원금');
+  // Preserve the operating license first, then settle wages, taxes and fines. Never forgive debts.
+  for(const key of ['operation','wage','staff','tax','fine']){const label=debtLabels[debtKeys.indexOf(key)],n=Math.min(s.gold,debtTotal(s,label));if(n){payDebt(s,key,n);paid.push({label,amount:n})}}
+  if(debtTotal(s,'길드 운영비'))s.closure={stage:3,deadline:s.day+20,notice:0};else resetClosure(s);
+  if(s.pending==='union_notice')s.pending=null;
+  s.recoveryAid.remaining=debtTotal(s);s.recoveryAid.balance=s.gold;
+  modules['ending']?.milestone(s,'길드 협회 재기 지원금 수령');
+  return false;
+ }
  const I=modules['items'],assets=Object.entries(s.bag).reduce((n,[id,q])=>n+I.sale(items[id])*q,0)+Object.values(s.people).reduce((n,a)=>n+Object.values(a.eq).reduce((v,id)=>v+I.sale(items[id]),0),0)
  s.bankrupt={day:s.day,rank:s.rank,wins:s.jobs.filter(q=>q.status==='완료').length,losses:s.jobs.filter(q=>q.status==='실패').length,hired:Object.values(s.people).filter(a=>a.member||a.history.some(h=>['길드 영입','계약 종료','불만 누적으로 길드 탈퇴'].includes(h[1]))||R.members.includes(a.id)).length,gold:s.gold,assets:s.gold+assets,debt:debtTotal(s),operatingDebt:debtTotal(s,'길드 운영비')}
  s.pending=null;s.queue=[];s.place='guild';return true
@@ -2720,7 +2736,7 @@ function forecast(s){
  for(let d=s.day;d<=end;d++)total+=bills(s,d).filter(x=>x.label!=='왕국 세금').reduce((n,x)=>n+x.amount,0)
  return {next,nextTotal:bills(s,next).reduce((n,x)=>n+x.amount,0),taxDay:s.taxNotice?.status==='open'?s.taxNotice.due:Math.floor((s.day+9)/60)*60+50,total}
 }
-return {cash,staffWage,staffDebt,staffActive,releaseStaff,facilityCost,dailyUpkeepUnits,operatingCost,operatingBill,operatingAccrue,debtLabels,debtKeys,debtTotal,operatingAge,resetClosure,closureNotice,financialStatus,payDebt,toggleFacility,closeGuild,craftFee,craftDays,craftShop,craftOptions,craftMaterials,craft,bulkSell,taxIncome,issueTax,payTax,taxDebt,relationName,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
+return {cash,staffWage,staffDebt,staffActive,releaseStaff,facilityCost,dailyUpkeepUnits,operatingCost,operatingBill,operatingAccrue,debtLabels,debtKeys,debtTotal,operatingAge,resetClosure,closureNotice,financialStatus,payDebt,toggleFacility,closeGuild,recoveryNotice,recoveryDecide,craftFee,craftDays,craftShop,craftOptions,craftMaterials,craft,bulkSell,taxIncome,issueTax,payTax,taxDebt,relationName,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
 modules['people']=(()=>{
 const { Specialties } = modules['specialties'];
 const { generic } = modules['catalog'];
@@ -3594,6 +3610,7 @@ function matches(s, c = {}, roll = Math.random) {
 }
 function trigger(s) {
   if(s.bankrupt||s.pending)return
+  if(modules['economy'].recoveryNotice(s))return
   modules['economy'].closureNotice(s)
   if(s.pending)return
   modules['illegal'].advance(s)
@@ -4268,7 +4285,7 @@ modules['ending']=(()=>{
    for(const q of jobs.filter(q=>!q.illegal))if(nat(q.type)&&q.type<10)types[q.type]++;
    const joint=jobs.filter(q=>q.worldJoint||q.title.startsWith('공동 의뢰 · ')||q.title.startsWith('공동 원정 · ')),expeditions=joint.filter(q=>q.title.startsWith('공동 원정 · ')||q.worldJoint&&q.rank===5);
    const hires=Object.values(s.people).filter(a=>a.member||a.history.some(h=>h[1]==='길드 영입')||R.rules.members.includes(a.id)).length;
-   const income=s.ledger.filter(t=>t.amt>0&&!['설립 자금','개발 조정','테스트'].includes(t.label)).reduce((n,t)=>n+t.amt,0);
+   const income=s.ledger.filter(t=>t.amt>0&&!['설립 자금','개발 조정','테스트','길드 협회 재기 지원금'].includes(t.label)).reduce((n,t)=>n+t.amt,0);
    return {days:day,rep:s.rep,wins:s.wins,losses:fails.length,members:members.length,hires,gold:s.gold,power:C.playerPower(s),world:z.resolved.length,joint:joint.length,expeditions:expeditions.length,illegal:jobs.filter(q=>q.illegal).length,caught:s.jobs.filter(q=>q.illegalAudit==='caught').length,types,income,trusted:members.filter(a=>a.bond>=60).length,healthy:members.filter(a=>a.discontent<40).length};
  }
  function titles(t){const n=Math.max(1,t.wins),a=t.types;return titleDefs.filter(([id])=>({guardian:a[0]+a[6]>=Math.max(50,n*.35),haven:t.members>=8&&t.trusted>=Math.ceil(t.members*.5)&&t.healthy===t.members,golden:t.gold>=R.rules.fees[5]*10&&t.income>=R.rules.fees[5]*20,frontier:t.world>=10,pioneer:a[4]+a[7]>=Math.max(40,n*.25),alliance:t.joint>=10,shadow:t.illegal>=Math.max(30,n*.25)})[id]).map(([id])=>id)}
@@ -4316,7 +4333,7 @@ const { trigger, decide } = modules['events'];
 function start() {
   const s = {
     version: 10,
-    facilityOff:[false,false,false,false],upkeepUnits:0,legacyRentBilled:false,closure:{stage:0,deadline:0,notice:0},bankrupt:null,
+    facilityOff:[false,false,false,false],upkeepUnits:0,legacyRentBilled:false,closure:{stage:0,deadline:0,notice:0},bankrupt:null,recoveryAid:null,
     collection:{},
     royalRelation:0,taxUnits:0,taxNotice:null,
     itemLocks:{},salePick:{},
@@ -4386,6 +4403,7 @@ function nextDay(s, day) {
   const month = s.day % 20 === 0 ? totals(s, s.day - 19, s.day) : null
   const daily = totals(s, s.day, s.day)
   if(modules['economy'].closeGuild(s)){s.summary={day,notes,returns:[],daily,week,month,annual,settlement};return}
+  if(s.recoveryAid?.day===day){notes.push('길드 협회 · 재기 지원금 '+s.recoveryAid.amount+'G · 미납금 '+s.recoveryAid.paid.reduce((n,b)=>n+b.amount,0)+'G 정산');}
   s.day++
   s.place = 'guild'
   modules['illegal'].init(s)
@@ -4413,6 +4431,7 @@ function nextDay(s, day) {
   modules['economy'].closureNotice(s)
   modules['illegal'].advance(s)
   modules['ending'].review(s,day,notes)
+  modules['economy'].recoveryNotice(s)
 }
 function act(s, op, x, y) {
   check(!s.bankrupt,'폐쇄된 길드입니다.')
@@ -4538,7 +4557,7 @@ function act(s, op, x, y) {
       nextDay(s, +x)
       break
     case 'decide':
-      if(s.pending==='royal_ending'){modules['ending'].decide(s,+x);trigger(s)}else if(s.pending==='guild_visit'){modules['association'].visitDecision(s,+x);trigger(s)}else if(['illegal_informant','illegal_notice'].includes(s.pending)){modules['illegal'].decide(s,+x);trigger(s)}else if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else if(s.pending==='union_notice'){if(+x===1)modules['economy'].payDebt(s,'operation','all');s.closure.notice=0;s.pending=null;trigger(s)}else decide(s,+x)
+      if(s.pending==='recovery_aid'){modules['economy'].recoveryDecide(s,+x);trigger(s)}else if(s.pending==='royal_ending'){modules['ending'].decide(s,+x);trigger(s)}else if(s.pending==='guild_visit'){modules['association'].visitDecision(s,+x);trigger(s)}else if(['illegal_informant','illegal_notice'].includes(s.pending)){modules['illegal'].decide(s,+x);trigger(s)}else if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else if(s.pending==='union_notice'){if(+x===1)modules['economy'].payDebt(s,'operation','all');s.closure.notice=0;s.pending=null;trigger(s)}else decide(s,+x)
       return
     default:
       throw Error('알 수 없는 조작')
@@ -4729,13 +4748,16 @@ function decode(text) {
   check(Array.isArray(s.debts)&&s.debts.every(o=>nat(o.amount)&&nat(o.day)&&(!o.actor||profiles[o.actor])&&['모험가 주급','직원 주급','길드 운영비','왕국 세금','미납 벌금'].includes(o.label)))
   s.legacyRentBilled??=false;check(typeof s.legacyRentBilled==='boolean')
   check(Array.isArray(s.facilityOff)&&s.facilityOff.length===4&&s.facilityOff.every(v=>typeof v==='boolean')&&!s.facilityOff[0]&&nat(s.upkeepUnits))
+  s.recoveryAid??=null;
+  if(s.recoveryAid){const a=s.recoveryAid;check(nat(a.day)&&a.day>0&&a.day<=s.day&&nat(a.rank)&&a.rank<=5&&a.amount===modules['rules'].rules.recoveryGrant[a.rank]&&nat(a.before)&&nat(a.remaining)&&nat(a.balance)&&Array.isArray(a.paid)&&a.paid.every(p=>modules['economy'].debtLabels.includes(p.label)&&nat(p.amount)&&p.amount>0)&&new Set(a.paid.map(p=>p.label)).size===a.paid.length&&a.paid.reduce((n,p)=>n+p.amount,0)+a.remaining===a.before&&typeof a.notice==='boolean'&&s.ledger.filter(t=>t.label==='길드 협회 재기 지원금').length===1&&s.ledger.some(t=>t.label==='길드 협회 재기 지원금'&&t.amt===a.amount&&t.day===a.day),'재기 지원 기록 오류')}
+  else check(!s.ledger.some(t=>t.label==='길드 협회 재기 지원금'),'재기 지원 기록 누락');
   check(s.closure&&nat(s.closure.stage)&&s.closure.stage<=3&&nat(s.closure.notice)&&s.closure.notice<=s.closure.stage&&nat(s.closure.deadline)&&(s.closure.stage===3?!!s.closure.deadline:!s.closure.deadline))
   check(!s.bankrupt||(['day','rank','wins','losses','hired','gold','assets','debt','operatingDebt'].every(k=>nat(s.bankrupt[k]))&&s.bankrupt.day===s.day&&s.bankrupt.operatingDebt>0&&!s.pending))
   check(s.place === 'guild' || place(s.place))
   modules['association'].init(s);check(modules['association'].valid(s),'협회 저장 데이터 오류')
   modules['realm'].init(s);check(modules['realm'].valid(s),'세계 사건 저장 데이터 오류')
   modules['ending'].init(s);check(modules['ending'].valid(s),'길드 연대기 저장 데이터 오류')
-  check(!s.pending || (s.pending==='royal_ending'&&['invitation','ceremony','epilogue'].includes(s.ending.phase))||(s.pending==='guild_visit'&&!!s.association.visit)||(s.pending==='tax_notice'&&s.taxNotice?.status==='open')||(s.pending==='union_notice'&&s.closure.notice>0)||(s.pending==='illegal_informant'&&z.offer.length>0)||(s.pending==='illegal_notice'&&!!z.notice)||events.some((e)=>e.id===s.pending))
+  check(!s.pending || (s.pending==='recovery_aid'&&s.recoveryAid?.notice)||(s.pending==='royal_ending'&&['invitation','ceremony','epilogue'].includes(s.ending.phase))||(s.pending==='guild_visit'&&!!s.association.visit)||(s.pending==='tax_notice'&&s.taxNotice?.status==='open')||(s.pending==='union_notice'&&s.closure.notice>0)||(s.pending==='illegal_informant'&&z.offer.length>0)||(s.pending==='illegal_notice'&&!!z.notice)||events.some((e)=>e.id===s.pending))
   for (const map of [s.trust, s.done, s.flags, s.actions, s.visits, s.beasts, s.seen, s.people, s.bag])
     check(
       map &&
@@ -5525,15 +5547,15 @@ function panel(s, page, id) {
       const history=milestones.map(m=>row(stamp(m.day),m.label)).join(''),titles=Z.titleDefs.filter(([id])=>ts.includes(id)).map(([,name])=>row('✦',name)).join('');
       return [a?'변경에서 왕국의 중심으로':'길드 연대기',(a?box(heading('왕국 최고의 길드')+row(badge(a.crest),a.name,seal(5))+note(stamp(a.recognized)+' · 왕실 공식 인정')):box(heading('왕국 최고의 길드 · 최종 목표')+row('S등급',req.rank?'충족':'미충족')+row('왕국 수도',req.capital?'충족':'미충족')+row('월말 1위 연속',z.streak+' / '+Z.required+'개월')+meter(z.streak,Z.required)+row('현재 발표 순위',req.pos+'위')+row('미납금 없음',req.debt?'충족':'미충족')+row('행정 상태',req.clean?'정상':'확인 필요')+(z.phase==='complete'?go('왕실 공식 인정 기록','victory','wide'):note('매월 말 심사 · 운영 기간 제한 없음'))))+stats+heading('길드의 발자취')+history+heading(a?'획득 칭호':'현재 업적에 따른 칭호 후보')+(titles||note('해당 칭호 없음'))+(z.legacy?note('기존 저장에서 복원할 수 없는 과거 사건·강등 기록은 포함되지 않을 수 있습니다.'):'')+(a?heading('모험가 후일담')+a.members.map(m=>{const p=s.people[m.id];return box(row(face(p),big(p.name,ranks[m.rank]+'등급 · '+Z.duration(m.days)),modules['rules'].bondName(m.bond))+note(Z.epilogue(m)))}).join('')+note('왕실 인정 당시 기록입니다. 이후의 순위 및 경영 상태는 달라질 수 있습니다.'):'')];
     }
-    case 'bankruptcy':{const z=s.bankrupt;if(!z)return ['길드',note('운영 중입니다.')];return ['파산 엔딩',heading('닫힌 길드의 문')+note('쌓여가는 채무와 계속되는 경영난 끝에 길드 연합은 귀 길드의 운영 허가를 취소했습니다. 당신은 길드의 간판을 내리고 마지막으로 문을 닫았습니다.')+box(row('운영 종료일',stamp(z.day))+row('운영 기간',z.day+'일')+row('최종 등급',ranks[z.rank]+'등급')+row('성공 · 실패 의뢰',z.wins+'건 · '+z.losses+'건')+row('영입한 모험가',z.hired+'명')+row('최종 보유 골드',z.gold+'G')+row('현금 및 물품 처분가',z.assets+'G')+row('최종 부채',z.debt+'G')+row('미납 운영비',z.operatingDebt+'G'))+group(go('운영 기록','history'),go('길드 장부','ledger'))+go('길드 연대기','chronicle','wide')+group(b('기록 내보내기','export'),go('저장 관리','settings'))+b('새로운 시작','reset','primary wide')]}
-    case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt)+(!s.bankrupt&&Math.min(n,s.gold)>1?group('<input id="debt_'+E.debtKeys[i]+'" type="number" min="1" max="'+Math.min(n,s.gold)+'" step="1" placeholder="부분 납부액" aria-label="'+label+' 부분 납부액">',b('부분 납부','paydebt '+E.debtKeys[i]+' custom')):''):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 모험가 주급 → 직원 주급 → 운영비 → 세금 → 벌금.')]}
+    case 'bankruptcy':{const z=s.bankrupt;if(!z)return ['길드',note('운영 중입니다.')];return ['파산 엔딩',heading('닫힌 길드의 문')+note((s.recoveryAid?'협회의 재기 지원을 받았음에도 경영난을 극복하지 못했습니다. ':'')+'쌓여가는 채무와 계속되는 경영난 끝에 길드 연합은 귀 길드의 운영 허가를 취소했습니다. 당신은 길드의 간판을 내리고 마지막으로 문을 닫았습니다.')+box(row('운영 종료일',stamp(z.day))+row('운영 기간',z.day+'일')+row('최종 등급',ranks[z.rank]+'등급')+row('성공 · 실패 의뢰',z.wins+'건 · '+z.losses+'건')+row('영입한 모험가',z.hired+'명')+row('최종 보유 골드',z.gold+'G')+row('현금 및 물품 처분가',z.assets+'G')+row('최종 부채',z.debt+'G')+row('미납 운영비',z.operatingDebt+'G'))+group(go('운영 기록','history'),go('길드 장부','ledger'))+go('길드 연대기','chronicle','wide')+group(b('기록 내보내기','export'),go('저장 관리','settings'))+b('새로운 시작','reset','primary wide')]}
+    case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('협회 재기 지원',s.recoveryAid?stamp(s.recoveryAid.day)+' · '+s.recoveryAid.amount+'G 수령':'최초 강제 폐쇄 시 1회')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt)+(!s.bankrupt&&Math.min(n,s.gold)>1?group('<input id="debt_'+E.debtKeys[i]+'" type="number" min="1" max="'+Math.min(n,s.gold)+'" step="1" placeholder="부분 납부액" aria-label="'+label+' 부분 납부액">',b('부분 납부','paydebt '+E.debtKeys[i]+' custom')):''):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 모험가 주급 → 직원 주급 → 운영비 → 세금 → 벌금.')]}
     case 'guild':
       return [
         '길드 관리',
         row(badge(s.crest), big(s.name, region(s)), seal(s.rank)) +
           group(go('시설','facilities'),go('창고','bag'),go('도감','records'),go('지역 상점','regionalshops')) +
           box(row('접수 담당 직원',s.staff?(E.staffActive(s)?'업무 중':E.staffDebt(s)?'급여 연체 · 업무 중단':'E등급 · 업무 중단'):'미고용')+(!s.staff?b('직원 고용 · '+R.staffHire+'G','hirestaff','wide',s.rank<1||s.gold<R.staffHire||!!E.staffDebt(s)):row('주급',E.staffWage(s)+'G')+row('최소 적합도',s.staffFit+'%')+group(opt('stafffit',Array.from({length:10},(_,i)=>[50+i*5,(50+i*5)+'%']),s.staffFit),b('적용','stafffit'))+b('직원 계약 해지','releasestaff','danger wide'))+(E.staffDebt(s)?row('미납 직원 급여',E.staffDebt(s)+'G')+b('미납 급여 납부','paydebt staff all','wide',!s.gold):'')+note('D등급부터 고용 · 낮은 등급의 일반 의뢰만 자동 처리')) + box(row('자동 배정 가능',roster.filter(a=>!a.manualOnly).length+'명')+row('직접 파견 전용',roster.filter(a=>a.manualOnly).length+'명')+go('자동 배정 관리','reserves','wide')) + go('지역 길드 순위','rankings','wide') + go('길드 연대기 · 최종 목표','chronicle','wide') +
-          box(row('경영 상태',E.financialStatus(s))+go('채무 현황 · 납부','debts','wide')+row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',(roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+(s.staff?E.staffWage(s):0))+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
+          box(row('경영 상태',E.financialStatus(s))+row('협회 재기 지원',s.recoveryAid?'사용 완료':'1회 가능')+go('채무 현황 · 납부','debts','wide')+row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',(roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+(s.staff?E.staffWage(s):0))+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
           (r < 6
             ? heading(ranks[r] + '등급 승급 · ' + regions[Math.floor(r / 2)]) +
               box(
@@ -5759,6 +5781,9 @@ function panel(s, page, id) {
           heading('특별 수집품 도감 '+Object.keys(s.collection).length+' / 18')+modules['items'].collectibles.map(i=>s.collection[i.id]?row(pic(i.id,'icon',i.name),big(i.name,'최초 '+stamp(s.collection[i.id].day)+' · 획득 '+s.collection[i.id].count+'회'),i.price+'G'):row('미발견 수집품',ranks[i.rank]+'등급','?')).join(''),
       ]
     case 'event': {
+      if(s.pending==='recovery_aid'){
+        const a=s.recoveryAid;return ['길드 협회 직원',row(face(clients[8]),big('길드 협회 직원','재정 감독 담당'))+box(note('허어… 모험가들에게 일을 맡기는 것이 길드 마스터의 전부라고 생각하신 겁니까?')+note('주급도, 운영비도 제대로 감당하지 못하면서 무슨 길드를 운영하시겠다는 건지.')+note('쯧. 협회에서도 길드 하나가 문을 닫는 것은 달갑지 않습니다.')+note('이번 한 번만 특별히 지원금을 내어드리겠습니다. 다음에도 이런 일이 생긴다면 그때는 정말로 문을 닫으셔야 할 겁니다.'))+box(heading('길드 협회 재기 지원금')+row('지원금',signed(a.amount))+row('기존 미납금',a.before+'G')+a.paid.map(p=>row(p.label+' 정산',p.amount+'G')).join('')+row('남은 미납금',a.remaining+'G')+row('지원 직후 보유 골드',a.balance+'G')+(a.remaining?note('지원금으로 정산하지 못한 채무는 남습니다.'):note('미납금이 모두 정산되었습니다.'))+note('최초 1회 한정 · 상환 및 이자 없음 · 과세 제외'))+b('감사합니다. 명심하겠습니다.','decide 0','primary wide')];
+      }
       if(s.pending==='royal_ending'){
         const Z=modules['ending'],z=Z.init(s),a=z.award;
         if(z.phase==='invitation')return ['왕실의 초청',row(face(clients[8]),big('왕국 전령','왕실 서신'))+box(note('귀 길드는 세 차례의 연속 월말 심사에서 왕국 수도 최고의 길드로 선정되었습니다. 국왕 폐하께서 귀 길드와 소속 모험가들을 왕궁으로 초청하셨습니다.'))+b('왕궁으로 향한다','decide 0','primary wide')];
