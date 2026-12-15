@@ -3601,6 +3601,7 @@ function trigger(s) {
         matches(s, e.when),
     )
   if (e) s.pending = e.id
+  else if(modules['association']?.visitReady(s))s.pending='guild_visit'
 }
 function decide(s, index) {
   const id = s.pending,
@@ -3639,6 +3640,7 @@ modules['illegal']=(()=>{
    const z=init(s)
    q.normalBase??=q.base
    q.illegalAudit='pending';q.auditDue=Math.ceil(s.day/5)*5;q.auditWatch=z.watch
+   modules['association']?.externalWitness(s,q)
    if(roll()<R.informantChance)z.offer=pending(s).map(x=>x.id)
    // Another completion on the same day joins an already offered batch.
    if(z.offer.length)z.offer=pending(s).map(x=>x.id)
@@ -3652,9 +3654,10 @@ modules['illegal']=(()=>{
    z.offer=z.offer.filter(id=>pending(s).some(q=>q.id===id))
    if(z.offer.length){s.pending='illegal_informant';return}
    const E=modules['economy'],ids=[];let fine=0,paid=0,fame=0
-   for(const q of pending(s).filter(q=>q.auditDue<=s.day)){
+   for(const q of s.jobs.filter(q=>q.illegalAudit==='pending'&&q.auditDue<=s.day||q.externalReportDay&&q.externalReportDay<=s.day&&!q.externalResolved&&['pending','erased','clear'].includes(q.illegalAudit))){
      q.auditDay=s.day
-     if(roll()>=R.auditRisk[q.auditWatch]){q.illegalAudit='clear';continue}
+     const external=!!(q.externalReportDay&&q.externalReportDay<=s.day&&!q.externalResolved);if(external){q.externalResolved=true;modules['association'].change(s,q.externalGuild,-15)}
+     if(!external&&roll()>=R.auditRisk[q.auditWatch]){q.illegalAudit='clear';continue}
      q.illegalAudit='caught'
      q.auditFine=q.normalBase*R.illegalFine
      q.auditFame=Math.min(s.rep,R.rewards[q.rank]*R.illegalFameLoss)
@@ -3809,12 +3812,13 @@ modules['competition']=(function competition(){
      }
    }
  }
- function complete(a,day){
+ function complete(s,a,day){
    for(const q of a.pending.filter(q=>q.day===day)){
+     if(roll(a.id+a.seed*17,day,900+a.wins+a.losses)<modules['association'].busyRatio(s,a))continue;
      if(q.success){a.week.wins++;a.wins++;a.gradeWins[q.rank]++;a.week.fame+=R.rewards[q.rank];
        const gross=Math.round(R.pay[q.rank]*(q.illegal?R.illegalPay:1)*(1.12+roll(a.id+a.seed*17,day,500+a.wins)*.22));
        a.week.income+=gross;
-       if(q.illegal&&roll(a.id+a.seed*17,day,800+a.wins)<.18){const fine=Math.round(gross*R.illegalFine);a.week.cost+=fine;a.weekFines+=fine;a.week.fame-=R.rewards[q.rank]*R.illegalFameLoss;}
+       if(q.illegal&&roll(a.id+a.seed*17,day,800+a.wins)<.18){const fine=Math.round(gross*R.illegalFine);a.week.cost+=fine;a.weekFines+=fine;a.week.fame-=R.rewards[q.rank]*R.illegalFameLoss;}else if(q.illegal)modules['association'].rivalCase(s,a,day,q.rank,Math.round(gross*R.illegalFine));
      }else{a.week.losses++;a.losses++;a.week.fame-=R.fameFailure[q.rank]}
    }
    a.pending=a.pending.filter(q=>q.day>day);
@@ -3886,7 +3890,7 @@ modules['competition']=(function competition(){
       if(day%20===0){s.previousGuildRanks={};for(let region=0;region<3;region++)for(const a of calculate(s,region))s.previousGuildRanks[region+':'+a.id]=a.position}
      for(const a of s.rivals){
        if(a.planMonth!==Math.floor((day-1)/20))plan(a,day);
-       complete(a,day);if(day%5===0)week(a);if(day%20===0)month(s,a,day);
+       complete(s,a,day);if(day%5===0)week(a);if(day%20===0)month(s,a,day);
      }
      if(day%20===0){s.rivalMonth=day/20;snapshotPlayer(s);s.rivalNews=s.rivalNews.filter(n=>n.day>=day-60)}
      s.rivalDay=day;
@@ -3914,7 +3918,7 @@ modules['association']=(()=>{
  const R=modules['rules'].rules,check=modules['rules'].check,M=modules['missions'],P=modules['people'],E=modules['economy'];
  const area=s=>E.regionIndex(s),region=a=>Math.floor(a.residenceRank/2),clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),nat=x=>Number.isSafeInteger(x)&&x>=0;
  const style={aggressive:[55,.88,1.1],balanced:[65,.92,1],steady:[78,.98,.8],elite:[72,.96,.95],profit:[60,.90,1.05]};
- const init=s=>s.association??=( {week:-1,region:-1,seq:0,read:-1,posts:[],hires:[],active:[],results:[],relations:{},cases:[],investigations:[],visits:[]} );
+ const init=s=>{const z=s.association??={week:-1,region:-1,seq:0,read:-1,posts:[],hires:[],active:[],results:[],relations:{},cases:[],investigations:[],visits:[]};z.lastExternal??=-20;z.lastVisit??=-10;z.visit??=null;z.lastPlayerRank??=s.rank;return z};
  const result=(s,title,detail,reg=area(s))=>{const z=init(s);z.results.push({day:s.day,region:reg,title,detail});if(z.results.length>48)z.results.shift()};
  const local=s=>s.rivals.filter(a=>region(a)===area(s)),rival=(s,id)=>s.rivals.find(a=>a.id===id);
  const relation=(s,id)=>init(s).relations[id]||0;
@@ -3922,7 +3926,8 @@ modules['association']=(()=>{
  const reserved=(s,id)=>!!s.association?.posts.some(p=>p.status==='open'&&p.bid?.ids.includes(id));
  const listed=(s,id)=>!!s.association?.hires.some(h=>h.status==='open'&&h.person===id);
  const locks=(s,id,except)=>{const z=init(s);let n=0;for(const p of z.posts)if(p.id!==except&&p.status==='open')n+=p.bids.filter(b=>b.id===id).reduce((t,b)=>t+b.power,0);for(const p of z.active)if(p.id!==except)n+=p.npcs.filter(b=>b.id===id).reduce((t,b)=>t+b.power,0);return n};
- const powerAvailable=(s,a,except)=>Math.max(0,Math.floor(a.power*.65)-locks(s,a.id,except));
+ const powerAvailable=(s,a,except)=>Math.max(0,Math.floor(a.power*.8)-locks(s,a.id,except));
+ const busyRatio=(s,a)=>clamp(locks(s,a.id)/Math.max(1,a.power),0,.8);
  const publicPosts=s=>init(s).posts.filter(p=>p.status==='open'&&p.region===area(s));
  const publicHires=s=>init(s).hires.filter(h=>h.status==='open'&&h.region===area(s));
  function npcBids(s,p){
@@ -3935,17 +3940,17 @@ modules['association']=(()=>{
    }).filter(b=>b.power>0&&(joint?b.power>=p.q.need*.2:b.fit>=b.min)).sort((a,b)=>joint?b.power-a.power:a.id-b.id).slice(0,joint?(p.kind==='expedition'?4:2):4);
  }
  function makePost(s,kind,week){
-   const z=init(s),reg=area(s),rank=kind==='expedition'?5:Math.min(s.rank,reg*2+1),type=kind==='special'?(reg===0?0:reg===1?1:week%2?1:0):0;
+   const z=init(s),reg=area(s),rank=kind==='expedition'?5:kind==='joint'?3:reg*2+(week%3===2?1:0),type=kind==='special'?(reg===0?0:reg===1?1:week%2?1:0):0;
    const q=M.generate(s,reg===2?'npc8':reg===1?'npc3':'npc2',type,false,rank);
    q.title=(kind==='special'?'특별 의뢰 · ':kind==='joint'?'공동 의뢰 · ':'공동 원정 · ')+q.title;
    q.need=Math.round(R.need[rank]*(kind==='special'?.95:kind==='joint'?1.5:2));q.base=Math.round(q.base*(kind==='special'?1.35:kind==='joint'?1.7:2.5));q.price=q.base;q.specialFame=R.rewards[rank]*(kind==='special'?3:kind==='joint'?4:6);
    q.royal=reg===2;q.status='배정 대기';q.deadline=s.day+5+q.duration+10;
    const p={id:++z.seq,region:reg,kind,q,opened:s.day,close:s.day+5,status:'open',bids:[],bid:null};
-   p.bids=npcBids(s,p);if(kind!=='special'&&!p.bids.length)return;
+   p.bids=npcBids(s,p);if(kind!=='special'&&p.bids.length<(kind==='expedition'?2:1))return;
    z.posts.push(p);
  }
  function hireBids(s,h,a){
-   return local(s).filter(g=>g.rank+1>=a.rank&&g.members<R.cap[g.rank]&&!g.debt&&g.gold>=R.hireFees[a.rank]&&(!['decline','rebuild'].includes(g.state))).map(g=>({id:g.id,pay:Math.round(R.hireFees[a.rank]*style[g.style][2]),rank:g.rank,rep:g.rep,affinity:affinity(a,g.style),bond:50})).filter(b=>rival(s,b.id).gold>=b.pay).sort((a,b)=>b.affinity-a.affinity).slice(0,3);
+   return local(s).filter(g=>g.rank+1>=a.rank&&g.members<Math.min(R.cap[g.rank],[2,3,4,5,6,8][g.rank])&&!g.debt&&g.gold>=R.hireFees[a.rank]&&(!['decline','rebuild'].includes(g.state))).map(g=>({id:g.id,pay:Math.round(R.hireFees[a.rank]*style[g.style][2]),rank:g.rank,rep:g.rep,affinity:affinity(a,g.style),bond:50})).filter(b=>rival(s,b.id).gold>=b.pay).sort((a,b)=>b.affinity-a.affinity).slice(0,3);
  }
  const affinity=(a,style)=>({성실:{steady:95,balanced:90,elite:80,profit:60,aggressive:60},신중:{steady:100,elite:90,balanced:80,profit:65,aggressive:40},대담:{aggressive:100,elite:90,balanced:75,profit:60,steady:45},낙천:{balanced:90,aggressive:80,steady:75,elite:70,profit:65}}[a.trait]?.[style]??75);
  function publish(s){
@@ -3956,7 +3961,7 @@ modules['association']=(()=>{
    if(!publicPosts(s).some(p=>p.kind==='special'))makePost(s,'special',week);
    if(reg>=1&&week%3===1&&!publicPosts(s).some(p=>p.kind!=='special'))makePost(s,reg===2?'expedition':'joint',week);
    const candidate=Object.values(s.people).filter(a=>!a.sd&&!a.member&&a.rivalGuild==null&&!a.away&&!a.condition&&!P.violation(a)&&a.rank<=s.rank+1&&a.rank>=Math.max(0,s.rank-1)&&a.ban<=s.day&&a.rehireDay<=s.day&&!listed(s,a.id)).sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id));
-   if(week%2===0&&candidate.length&&!publicHires(s).length){const a=candidate[week%candidate.length],h={id:++z.seq,person:a.id,region:reg,close:s.day+5,status:'open',offer:0,bids:[]};h.bids=hireBids(s,h,a);if(h.bids.length){z.hires.push(h);s.queue=s.queue.filter(v=>v.id!==a.id)}}
+   if(week%4===0&&candidate.length&&!publicHires(s).length){const a=candidate[week%candidate.length],h={id:++z.seq,person:a.id,region:reg,close:s.day+5,status:'open',offer:0,bids:[]};h.bids=hireBids(s,h,a);if(h.bids.length){z.hires.push(h);s.queue=s.queue.filter(v=>v.id!==a.id)}}
  }
  function bid(s,id,ids,pay){
    const p=publicPosts(s).find(p=>p.id===id);check(s.place==='association'&&p&&s.day<p.close&&s.rank>=p.q.rank-(p.kind==='special'?0:1),'신청 기간 및 길드 등급을 확인하세요.');
@@ -3969,7 +3974,7 @@ modules['association']=(()=>{
  function withdraw(s,id){const p=publicPosts(s).find(p=>p.id===id);check(s.place==='association'&&p?.bid,'신청 기록이 없습니다.');p.bid=null}
  function offer(s,id,pay){const h=publicHires(s).find(h=>h.id===id),a=h&&s.people[h.person];check(s.place==='association'&&h&&s.day<h.close&&a&&!a.member&&a.rivalGuild==null&&a.rank<=s.rank+1&&P.members(s).length<R.cap[s.rank]&&nat(pay)&&pay>=R.hireFees[a.rank]&&pay<=R.hireFees[a.rank]*2&&s.gold>=pay,'계약 조건을 확인하세요.');h.offer=pay}
  function score(b,low,high){return .5*b.fit+25*low/b.pay+15*b.rep/Math.max(1,high)+.1*b.trust}
- function awardNPC(s,p,b){const g=rival(s,b.id);if(!g)return;const available=powerAvailable(s,g,p.id);if(available<b.power)return;g.pending=g.pending.filter(q=>q.day>=s.day+p.q.duration||q.day<s.day||q.rank>g.rank-1);const chance=b.fit;init(s).active.push({id:p.id,region:p.region,due:s.day+p.q.duration,job:0,rank:p.q.rank,npcs:[{id:b.id,power:b.power,pay:b.pay,fame:p.q.specialFame}],chance,title:p.q.title});result(s,p.q.title,g.name+' 수주',p.region)}
+ function awardNPC(s,p,b){const g=rival(s,b.id);if(!g)return;const available=powerAvailable(s,g,p.id);if(available<b.power)return;const chance=b.fit;init(s).active.push({id:p.id,region:p.region,due:s.day+p.q.duration,job:0,rank:p.q.rank,npcs:[{id:b.id,power:b.power,pay:b.pay,fame:p.q.specialFame}],chance,title:p.q.title});result(s,p.q.title,g.name+' 수주',p.region)}
  function closePost(s,p){
    const bid=p.bid;p.bid=null;p.status='closed';
    const team=(bid?.ids||[]).map(id=>s.people[id]),valid=bid&&p.region===area(s)&&s.rank>=p.q.rank-(p.kind==='special'?0:1)&&team.every(a=>a?.member&&M.canSend(s,p.q,a,team));
@@ -3983,11 +3988,10 @@ modules['association']=(()=>{
    }else{
      if(!mine){result(s,p.q.title,'공동 모집 종료 · 우리 길드 미참여',p.region);return}
      const own=team.reduce((n,a)=>n+P.power(a),0),other=npcs.reduce((n,b)=>n+b.power,0);
-     if(!npcs.length){result(s,p.q.title,'공동 모집 종료 · 협력 길드 없음',p.region);return}
+     if(npcs.length<(p.kind==='expedition'?2:1)){result(s,p.q.title,'공동 모집 종료 · 협력 길드 부족',p.region);return}
      const fraction=own/(own+other),total=bid.pay,fame=p.q.specialFame;
      p.q.price=Math.max(1,Math.floor(total*fraction));p.q.specialFame=Math.max(1,Math.floor(fame*fraction));
      s.jobs.push(p.q);M.dispatch(s,p.q,team[0],null,team[1],team[2]);p.q.chance=clamp(Math.round(mine.fit+75*other/p.q.need),8,95);
-     for(const b of npcs){const a=rival(s,b.id);a.pending=a.pending.filter(q=>q.day>=p.q.due||q.day<s.day||q.rank>a.rank-1)}
      init(s).active.push({id:p.id,region:p.region,due:p.q.due,job:p.q.id,rank:p.q.rank,npcs:npcs.map(b=>({id:b.id,power:b.power,pay:Math.floor(total*b.power/(own+other)),fame:Math.floor(fame*b.power/(own+other))})),chance:p.q.chance,title:p.q.title});
      result(s,p.q.title,'공동 파견 출발 · 협력 '+npcs.length+'개 길드',p.region);
    }
@@ -4005,25 +4009,85 @@ modules['association']=(()=>{
  function finish(s,p){
    const q=p.job?s.jobs.find(q=>q.id===p.job):null;if(q&&q.status==='수행 중')return false;
    const ok=q?q.status==='완료':Math.random()*100<p.chance;
-   for(const b of p.npcs){const g=rival(s,b.id);if(!g)continue;if(ok){g.wins++;g.gradeWins[p.rank]++;g.rep+=b.fame;g.gold+=b.pay;g.tax+=Math.round(b.pay*R.taxRates[g.rank]/100);g.year.wins++;g.year.income+=b.pay;g.year.fame+=b.fame}else{g.losses++;g.year.losses++;g.rep=Math.max(0,g.rep-R.fameFailure[p.rank])}if(q)change(s,b.id,ok?8:-2)}
+   for(const b of p.npcs){const g=rival(s,b.id);if(!g)continue;if(ok){g.wins++;g.gradeWins[p.rank]++;g.rep+=b.fame;g.gold+=b.pay;g.tax+=Math.round(b.pay*R.taxRates[g.rank]/100);g.year.wins++;g.year.income+=b.pay;g.year.fame+=b.fame;g.monthly.wins++;g.monthly.income+=b.pay;g.monthly.fame+=b.fame}else{g.losses++;g.year.losses++;g.monthly.losses++;const loss=Math.min(g.rep,R.fameFailure[p.rank]);g.rep-=loss;g.year.fame-=loss;g.monthly.fame-=loss}if(q)change(s,b.id,ok?8:-2)}
    result(s,p.title,ok?'수행 성공':'수행 실패',p.region);return true;
  }
  function advance(s,notes=[]){
-   const z=init(s),before=z.results.length;
-   z.active=z.active.filter(p=>p.due>s.day||!finish(s,p));
+   const z=init(s);
    for(const p of z.posts.filter(p=>p.status==='open'&&p.close<=s.day))closePost(s,p);
    for(const h of z.hires.filter(h=>h.status==='open'&&h.close<=s.day))closeHire(s,h);
    z.posts=z.posts.filter(p=>p.status==='open');z.hires=z.hires.filter(h=>h.status==='open');
    // When the abstract rival roster shrinks, release named public recruits in excess of actual headcount.
    for(const g of s.rivals){const named=Object.values(s.people).filter(a=>a.rivalGuild===g.id);for(const a of named.slice(g.members)){a.rivalGuild=null;a.rehireDay=s.day+20}}
-   publish(s);
-   for(const n of z.results.slice(Math.min(before,z.results.length)).filter(n=>n.day===s.day&&n.region===area(s)))notes.push('길드 협회 · '+n.title+' · '+n.detail);
+   publish(s);advanceInvestigations(s);scheduleVisit(s);
+   for(const n of z.results.filter(n=>n.day===s.day&&n.region===area(s)))notes.push('길드 협회 · '+n.title+' · '+n.detail);
+ }
+ function settleActive(s){const z=init(s);z.active=z.active.filter(p=>p.due>s.day||!finish(s,p))}
+ function rivalCase(s,g,day,rank,fine){
+   const z=init(s);z.cases.push({id:++z.seq,guild:g.id,region:region(g),day,rank,fine,evidence:0,known:false,erased:false,closed:false,lastReport:0});
+   z.cases=z.cases.filter(k=>k.day>=day-60).slice(-60);
+ }
+ const recordLevel=s=>modules['rules'].effectiveLevel(s,3);
+ const knownCases=s=>init(s).cases.filter(k=>k.region===area(s)&&k.known&&!k.closed);
+ const investigation=s=>init(s).investigations[0];
+ const investigationCost=k=>30+R.pay[k.rank];
+ function investigate(s,id){
+   const z=init(s),k=knownCases(s).find(k=>k.id===id),lv=recordLevel(s);
+   check(k&&lv>=1&&!z.investigations.length&&!k.erased&&k.evidence<3&&s.gold>=investigationCost(k),'기록실·조사 가능 여부·비용을 확인하세요.');
+   E.cash(s,-investigationCost(k),'기록실 조사 비용');z.investigations.push({id:k.id,due:s.day+Math.max(2,4-Math.floor(lv/5)),level:lv});
+ }
+ function advanceInvestigations(s){
+   const z=init(s);
+   z.cases=z.cases.filter(k=>k.day>=s.day-60||z.investigations.some(i=>i.id===k.id));
+   if(s.day%5===1){
+     const lv=recordLevel(s),hidden=z.cases.filter(k=>k.region===area(s)&&!k.known&&!k.closed&&!k.erased);
+     if(hidden.length&&Math.random()<Math.min(.85,.22+.055*lv)){const k=hidden[0];k.known=true;k.evidence=1;result(s,rival(s,k.guild).name,'불법 의뢰 의혹 · 기록실 조사 가능',k.region)}
+     for(const k of z.cases.filter(k=>!k.closed&&!k.erased&&s.day-k.day>=10&&rival(s,k.guild)?.style==='profit'))if(Math.random()<.15)k.erased=true;
+   }
+   for(const i of z.investigations.filter(i=>i.due<=s.day)){
+     const k=z.cases.find(k=>k.id===i.id);if(!k||k.closed)continue;
+     const ok=!k.erased&&recordLevel(s)>0&&Math.random()<Math.min(.95,.45+.035*i.level);
+     if(ok)k.evidence=Math.min(3,k.evidence+1);
+     result(s,rival(s,k.guild).name,ok?'조사 완료 · 추가 증거 확보':k.erased?'조사 종료 · 원본 기록을 찾지 못함':'조사 종료 · 추가 증거 미확보',k.region);
+   }
+   z.investigations=z.investigations.filter(i=>i.due>s.day);
+ }
+ function report(s,id){
+   const k=knownCases(s).find(k=>k.id===id);check(s.place==='association'&&k&&k.evidence>=2&&k.evidence>k.lastReport,'고발 가능한 증거를 확인하세요.');
+   k.lastReport=k.evidence;const g=rival(s,k.guild);if(k.evidence<3&&Math.random()>=.65){result(s,g.name,'감찰 결과 · 증거 불충분, 추가 조사 가능',k.region);return}
+   k.closed=true;const paid=Math.min(g.gold,k.fine),unpaid=k.fine-paid;g.gold-=paid;g.debt+=unpaid;g.fineArrears+=unpaid;const loss=Math.min(g.rep,R.rewards[k.rank]*R.illegalFameLoss);g.rep-=loss;g.year.cost+=k.fine;g.monthly.cost+=k.fine;g.year.fame-=loss;g.monthly.fame-=loss;g.royalRelation=Math.max(-100,g.royalRelation-5);change(s,g.id,-20);result(s,g.name,'불법 의뢰 적발 · 벌금 및 명성 손실',k.region);
+ }
+ function externalWitness(s,q){
+   const z=init(s);if(s.day-z.lastExternal<20)return;
+   const pool=local(s).filter(g=>g.members>0&&!g.debt&&g.rank>=Math.max(0,q.rank-1));
+   const g=pool.sort((a,b)=>relation(s,a.id)-relation(s,b.id)||a.id-b.id)[0];
+   if(g&&Math.random()<clamp(.12+Math.max(0,-relation(s,g.id))*.004+(g.style==='aggressive'?.08:0),.05,.6)){
+     q.externalGuild=g.id;q.externalReportDay=s.day+5;z.lastExternal=s.day;
+   }
+ }
+ function scheduleVisit(s){
+   const z=init(s);if(z.visit||s.day-z.lastVisit<10||s.day%5!==1)return;
+   const pool=local(s);if(!pool.length)return;
+   let g,kind,post=publicPosts(s).find(p=>p.kind!=='special'&&p.bids.length);
+   if(s.rank>z.lastPlayerRank){g=pool[0];kind='congrats'}
+   else if(post&&(g=rival(s,post.bids[0].id)))kind='joint';
+   else if((g=pool.find(g=>g.debt>0&&relation(s,g.id)>=20)))kind='support';
+   else if((g=pool.find(g=>relation(s,g.id)<=-20)))kind=relation(s,g.id)<=-60?'protest':'reconcile';
+   else if(Math.random()<.35){g=pool[Math.floor(Math.random()*pool.length)];kind='friendly'}
+   z.lastPlayerRank=s.rank;if(!g)return;
+   z.lastVisit=s.day;z.visit={guild:g.id,kind,region:area(s),post:post?.id||0,amount:kind==='support'?Math.min(g.debt,Math.max(50,R.pay[g.rank]*2)):0};
+ }
+ function visitReady(s){const z=init(s);if(z.visit&&z.visit.region!==area(s))z.visit=null;return s.place==='guild'&&!!z.visit}
+ function visitDecision(s,yes){
+   const z=init(s),v=z.visit,g=v&&rival(s,v.guild);check(v&&g&&(yes===0||yes===1),'방문 기록을 확인하세요.');
+   if(yes===1){if(v.kind==='support'){check(s.gold>=v.amount,'지원 자금이 부족합니다.');E.cash(s,-v.amount,'길드 긴급 지원');g.gold+=v.amount;change(s,g.id,15)}else change(s,g.id,v.kind==='reconcile'?15:v.kind==='joint'?3:5)}
+   result(s,g.name,yes?'대표 방문 · 교류 수락':'대표 방문 · 제안 거절',v.region);z.visit=null;s.pending=null;
  }
  function valid(s){
    const z=init(s),id=x=>s.rivals.some(a=>a.id===x),reg=x=>nat(x)&&x<=2,person=x=>Object.hasOwn(s.people,x),team=x=>Array.isArray(x)&&x.length>=1&&x.length<=3&&new Set(x).size===x.length&&x.every(person);
-   return Number.isInteger(z.week)&&z.week>=-1&&Number.isInteger(z.region)&&z.region>=-1&&z.region<=2&&nat(z.seq)&&Number.isInteger(z.read)&&z.read>=-1&&Array.isArray(z.posts)&&z.posts.length<=12&&z.posts.every(p=>nat(p.id)&&reg(p.region)&&['special','joint','expedition'].includes(p.kind)&&p.status==='open'&&nat(p.close)&&p.close>s.day&&p.q&&nat(p.q.id)&&nat(p.q.rank)&&p.q.rank<=5&&nat(p.q.base)&&p.q.base>0&&Array.isArray(p.bids)&&p.bids.every(b=>id(b.id)&&nat(b.power)&&nat(b.pay)&&b.pay>0&&nat(b.fit)&&b.fit<=95&&nat(b.rep))&&(!p.bid||team(p.bid.ids)&&nat(p.bid.pay)))&&Array.isArray(z.hires)&&z.hires.length<=6&&z.hires.every(h=>nat(h.id)&&person(h.person)&&reg(h.region)&&h.status==='open'&&nat(h.close)&&h.close>s.day&&nat(h.offer)&&Array.isArray(h.bids)&&h.bids.every(b=>id(b.id)&&nat(b.pay)&&b.pay>0))&&Array.isArray(z.active)&&z.active.length<=24&&z.active.every(p=>nat(p.id)&&reg(p.region)&&nat(p.due)&&nat(p.job)&&nat(p.rank)&&p.rank<=5&&Array.isArray(p.npcs)&&p.npcs.every(b=>id(b.id)&&nat(b.power)&&nat(b.pay)&&nat(b.fame)))&&Array.isArray(z.results)&&z.results.length<=48&&z.results.every(n=>nat(n.day)&&reg(n.region)&&typeof n.title==='string'&&typeof n.detail==='string')&&z.relations&&Object.entries(z.relations).every(([k,v])=>id(+k)&&Number.isInteger(v)&&Math.abs(v)<=100)&&Object.values(s.people).every(a=>a.rivalGuild==null||(!a.member&&id(a.rivalGuild)));
+   return Number.isInteger(z.week)&&z.week>=-1&&Number.isInteger(z.region)&&z.region>=-1&&z.region<=2&&nat(z.seq)&&Number.isInteger(z.read)&&z.read>=-1&&Array.isArray(z.posts)&&z.posts.length<=12&&z.posts.every(p=>nat(p.id)&&reg(p.region)&&['special','joint','expedition'].includes(p.kind)&&p.status==='open'&&nat(p.close)&&p.close>s.day&&p.q&&nat(p.q.id)&&nat(p.q.rank)&&p.q.rank<=5&&nat(p.q.base)&&p.q.base>0&&Array.isArray(p.bids)&&p.bids.every(b=>id(b.id)&&nat(b.power)&&nat(b.pay)&&b.pay>0&&nat(b.fit)&&b.fit<=95&&nat(b.rep))&&(!p.bid||team(p.bid.ids)&&nat(p.bid.pay)))&&Array.isArray(z.hires)&&z.hires.length<=6&&z.hires.every(h=>nat(h.id)&&person(h.person)&&reg(h.region)&&h.status==='open'&&nat(h.close)&&h.close>s.day&&nat(h.offer)&&Array.isArray(h.bids)&&h.bids.every(b=>id(b.id)&&nat(b.pay)&&b.pay>0))&&Array.isArray(z.active)&&z.active.length<=24&&z.active.every(p=>nat(p.id)&&reg(p.region)&&nat(p.due)&&nat(p.job)&&nat(p.rank)&&p.rank<=5&&Array.isArray(p.npcs)&&p.npcs.every(b=>id(b.id)&&nat(b.power)&&nat(b.pay)&&nat(b.fame)))&&Array.isArray(z.results)&&z.results.length<=48&&z.results.every(n=>nat(n.day)&&reg(n.region)&&typeof n.title==='string'&&typeof n.detail==='string')&&z.relations&&Object.entries(z.relations).every(([k,v])=>id(+k)&&Number.isInteger(v)&&Math.abs(v)<=100)&&Object.values(s.people).every(a=>a.rivalGuild==null||(!a.member&&id(a.rivalGuild)))&&Array.isArray(z.cases)&&z.cases.length<=60&&z.cases.every(k=>nat(k.id)&&id(k.guild)&&reg(k.region)&&nat(k.day)&&nat(k.rank)&&k.rank<=5&&nat(k.fine)&&nat(k.evidence)&&k.evidence<=3&&nat(k.lastReport)&&k.lastReport<=3&&['known','erased','closed'].every(t=>typeof k[t]==='boolean'))&&Array.isArray(z.investigations)&&z.investigations.length<=1&&z.investigations.every(i=>z.cases.some(k=>k.id===i.id)&&nat(i.due)&&nat(i.level)&&i.level<=15)&&Number.isSafeInteger(z.lastExternal)&&Number.isSafeInteger(z.lastVisit)&&nat(z.lastPlayerRank)&&z.lastPlayerRank<=5&&(!z.visit||id(z.visit.guild)&&reg(z.visit.region)&&['congrats','joint','support','protest','reconcile','friendly'].includes(z.visit.kind)&&nat(z.visit.post)&&nat(z.visit.amount));
  }
- return {init,publish,advance,valid,reserved,listed,publicPosts,publicHires,bid,withdraw,offer,relation,change,local,result};
+ return {init,publish,advance,settleActive,valid,reserved,listed,publicPosts,publicHires,bid,withdraw,offer,relation,change,local,result,busyRatio,rivalCase,externalWitness,knownCases,investigation,investigate,investigationCost,report,visitReady,visitDecision};
 })();
 modules['game']=(()=>{
 const { rules:R, facilities, ranks, check } = modules['rules'];
@@ -4123,6 +4187,7 @@ function nextDay(s, day) {
       notes.push(q.title + ' · 기한 초과 (명성 -1)')
     }
   s.summary = { day, notes, returns, daily, week, month, annual, settlement }
+  modules['association'].settleActive(s)
   modules['competition'].update(s)
   modules['association'].advance(s,notes)
   dayQueue(s)
@@ -4237,6 +4302,8 @@ function act(s, op, x, y) {
     case 'assocwithdraw':modules['association'].withdraw(s,+x);break
     case 'assochire':modules['association'].offer(s,+x,+y);break
     case 'assocread':modules['association'].init(s).read=Math.floor((s.day-1)/5);break
+    case 'associnvestigate':modules['association'].investigate(s,+x);break
+    case 'assocreport':modules['association'].report(s,+x);break
     case 'leave':
       s.place = 'guild'
       break
@@ -4248,7 +4315,7 @@ function act(s, op, x, y) {
       nextDay(s, +x)
       break
     case 'decide':
-      if(['illegal_informant','illegal_notice'].includes(s.pending)){modules['illegal'].decide(s,+x);trigger(s)}else if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else if(s.pending==='union_notice'){if(+x===1)modules['economy'].payDebt(s,'operation','all');s.closure.notice=0;s.pending=null;trigger(s)}else decide(s,+x)
+      if(s.pending==='guild_visit'){modules['association'].visitDecision(s,+x);trigger(s)}else if(['illegal_informant','illegal_notice'].includes(s.pending)){modules['illegal'].decide(s,+x);trigger(s)}else if(s.pending==='tax_notice'){if(+x===1)modules['economy'].payTax(s);s.pending=null;trigger(s)}else if(s.pending==='union_notice'){if(+x===1)modules['economy'].payDebt(s,'operation','all');s.closure.notice=0;s.pending=null;trigger(s)}else decide(s,+x)
       return
     default:
       throw Error('알 수 없는 조작')
@@ -4441,7 +4508,7 @@ function decode(text) {
   check(!s.bankrupt||(['day','rank','wins','losses','hired','gold','assets','debt','operatingDebt'].every(k=>nat(s.bankrupt[k]))&&s.bankrupt.day===s.day&&s.bankrupt.operatingDebt>0&&!s.pending))
   check(s.place === 'guild' || place(s.place))
   modules['association'].init(s);check(modules['association'].valid(s),'협회 저장 데이터 오류')
-  check(!s.pending || (s.pending==='tax_notice'&&s.taxNotice?.status==='open')||(s.pending==='union_notice'&&s.closure.notice>0)||(s.pending==='illegal_informant'&&z.offer.length>0)||(s.pending==='illegal_notice'&&!!z.notice)||events.some((e)=>e.id===s.pending))
+  check(!s.pending || (s.pending==='guild_visit'&&!!s.association.visit)||(s.pending==='tax_notice'&&s.taxNotice?.status==='open')||(s.pending==='union_notice'&&s.closure.notice>0)||(s.pending==='illegal_informant'&&z.offer.length>0)||(s.pending==='illegal_notice'&&!!z.notice)||events.some((e)=>e.id===s.pending))
   for (const map of [s.trust, s.done, s.flags, s.actions, s.visits, s.beasts, s.seen, s.people, s.bag])
     check(
       map &&
@@ -5271,7 +5338,10 @@ function panel(s, page, id) {
     case 'assochires':{
       const A=modules['association'];return ['모험가 구직 명부',A.publicHires(s).map(h=>{const a=s.people[h.person],fee=R.hireFees[a.rank];return box(row(face(a),big(a.name,ranks[a.rank]+' · '+a.job+' · '+a.trait))+row('마감',stamp(h.close))+h.bids.map(b=>row(s.rivals.find(a=>a.id===b.id).name,b.pay+'G')).join('')+row('계약금','<input id="hireoffer_'+h.id+'" type="number" min="'+fee+'" max="'+fee*2+'" value="'+(h.offer||fee)+'">')+b(h.offer?'제안 변경':'영입 제안','assochire '+h.id,'primary wide',s.gold<fee))}).join('')||note('현재 구직 공고가 없습니다.')]
     }
-    case 'assocreport':return ['신고 및 고발',note('기록실의 조사 및 감찰 기능과 연결될 예정입니다.')+go('도감과 기록','records','wide')];
+    case 'assocreport':case 'associnvestigations':{
+      const A=modules['association'],report=page==='assocreport',i=A.investigation(s),labels=['','소문 및 정황','관련 자료 확보','직접 증거 확보'];
+      return [report?'신고 및 고발':'기록실 · 정보 조사',note(report?'실제 위반 의혹을 조사한 뒤 증거를 제출할 수 있습니다.':'기록실이 활성화되어 있으면 지역 의혹을 조사할 수 있습니다. 다른 지역의 자료는 공개되지 않습니다.')+(i?note('조사 진행 중 · '+stamp(i.due)+' 완료'):'')+(A.knownCases(s).map(k=>box(row(s.rivals.find(a=>a.id===k.guild).name,labels[k.evidence])+note(k.erased?'원본 기록 유실 · 확보한 자료는 유지':'의혹 발생 '+stamp(k.day))+(report?b('고발 접수','assocreport '+k.id,'primary wide',s.place!=='association'||k.evidence<2||k.evidence<=k.lastReport):b('추가 조사 · '+A.investigationCost(k)+'G','associnvestigate '+k.id,'wide',!!i||k.erased||k.evidence>=3||!modules['rules'].effectiveLevel(s,3)||s.gold<A.investigationCost(k))))).join('')||note('현재 확보한 의혹이 없습니다.'))+(report?go('기록실 조사','associnvestigations','wide'):b('길드 협회 방문','visit association','wide'))]
+    }
     case 'rankings':{
       const list=modules['competition'].visible(s),area=modules['rules'].region(s)
       return [area+' 길드 순위',note('매월 말 갱신 · 등급 우선 · 같은 등급 내 명성 60% / 총전력 40%')+list.map(a=>box(row(a.position+'위 · '+a.name+(a.player?' (우리 길드)':''),seal(a.rank),a.score.toFixed(2)+'점')+row('명성 '+a.rep.toLocaleString(),'총전력 '+a.power.toLocaleString(),a.change==null?'—':a.change>0?'▲ '+a.change:a.change<0?'▼ '+(-a.change):'—'))).join('')]
@@ -5429,7 +5499,7 @@ function panel(s, page, id) {
     case 'records':
       return [
         '도감과 기록',
-        go('완료 의뢰', 'history', 'wide') +
+        go('완료 의뢰', 'history', 'wide') + go('기록실 · 정보 조사','associnvestigations','wide')+
           heading('모험가 명부') +
           Object.values(s.people)
             .filter((a) => a.member || a.visits || a.history.length)
@@ -5445,9 +5515,13 @@ function panel(s, page, id) {
           heading('특별 수집품 도감 '+Object.keys(s.collection).length+' / 18')+modules['items'].collectibles.map(i=>s.collection[i.id]?row(pic(i.id,'icon',i.name),big(i.name,'최초 '+stamp(s.collection[i.id].day)+' · 획득 '+s.collection[i.id].count+'회'),i.price+'G'):row('미발견 수집품',ranks[i.rank]+'등급','?')).join(''),
       ]
     case 'event': {
+      if(s.pending==='guild_visit'){
+        const v=modules['association'].init(s).visit,g=s.rivals.find(a=>a.id===v.guild),line=({friendly:'오랜만입니다. 앞으로 좋은 관계를 이어가고 싶군요.',congrats:'승급을 축하드립니다. 귀 길드의 앞날에 행운이 있기를.',joint:'혼자서는 버거운 의뢰가 있습니다. 협회의 공동 모집을 확인해 주시겠습니까?',support:'경영이 어려운 상황입니다. 조금만 지원해 주실 수 있겠습니까?',protest:'우리 길드와의 갈등에 대해 이야기하러 왔습니다.',reconcile:'지난 갈등을 뒤로하고 관계를 회복하고 싶습니다.'})[v.kind];
+        return [g.name+' 대표',row(face(clients[5]),big(g.name,'길드 대표 방문'))+box(note(line)+(v.amount?row('지원 요청',v.amount+'G'):''))+group(b('거절','decide 0'),b(v.kind==='support'?'지원하기':'제안 수락','decide 1','primary',v.amount>s.gold))]
+      }
       if(s.pending==='illegal_informant'){
         const I=modules['illegal'],qs=I.targets(s),cost=I.fee(s)
-        return ['수상한 정보상',row(face(clients[3]),big('수상한 정보상','은밀한 제안'))+box(note('최근 위험한 일을 맡으셨더군요. 문제가 될 만한 기록을 처리해 드리지요. 물론 공짜는 아닙니다.')+row('처리 대상',qs.length+'건')+row('요구 금액',cost+'G'))+group(b('제안 거절','decide 0'),b('기록 처리 의뢰','decide 1','primary',s.gold<cost))]
+        return ['수상한 정보상',row(face(clients[3]),big('수상한 정보상','은밀한 제안'))+box(note('최근 위험한 일을 맡으셨더군요. 문제가 될 만한 기록을 처리해 드리지요. 다만 외부에서 이미 확보한 증거까지 없앨 수는 없습니다. 물론 공짜는 아닙니다.')+row('처리 대상',qs.length+'건')+row('요구 금액',cost+'G'))+group(b('제안 거절','decide 0'),b('기록 처리 의뢰','decide 1','primary',s.gold<cost))]
       }
       if(s.pending==='illegal_notice'){
         const n=s.illegalState.notice,who=s.rank>=2?'왕실 감찰관':'경비대'
