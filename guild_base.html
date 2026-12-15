@@ -2362,7 +2362,7 @@ const Specialties = (() => {
       const rate = speed[level(a, k)]
       if (!rate || !gap || a.skills.includes(k)) continue
       const base = config.xp[q.rank][k === q.primarySkill ? 0 : 1]
-      a.skillXP[k] = (a.skillXP[k] || 0) + base * rate * outcome * gap
+      a.skillXP[k] = (a.skillXP[k] || 0) + base * rate * outcome * gap * (modules.morale?.trait(a)==='호기심'?1.2:1)
       if (a.skillXP[k] >= need) learned.push(k)
     }
     a.skills.push(...learned)
@@ -2623,7 +2623,7 @@ function payDebt(s,key,amount){
  let left=n
  for(const b of s.debts.filter(b=>b.label===label).sort((a,b)=>a.day-b.day)){const paid=Math.min(left,b.amount);if(paid){cash(s,-paid,label,b.actor);b.amount-=paid;left-=paid}if(!left)break}
  s.debts=s.debts.filter(b=>b.amount>0)
- if(label==='모험가 주급')for(const id of prior)if(!unpaid(s,id)&&s.people[id]?.member)discontent(s.people[id],-15)
+ if(label==='모험가 주급')for(const id of prior)if(!unpaid(s,id)&&s.people[id]?.member){discontent(s.people[id],-15);modules.morale.tick(s,s.people[id])}
  if(label==='왕국 세금'&&!taxDebt(s))relation(s,2)
  resetClosure(s)
  if(modules['discipline'])modules['discipline'].clear(s,modules['discipline'].playerConditions(s))
@@ -2833,7 +2833,7 @@ function createPeople() {
         Specialties.initialize({
           ...p,
           rank,
-          trait: modules.morale.rollTrait(),
+          trait: i<heroes.length?modules.morale.trait({trait:['성실','신중','대담','낙천'][i%4]}):modules.morale.rollTrait(),
           stats: stats.map((_, j) => 5 + rank * 5 + (j === main ? 5 + rank : 0)),
           eq: {},
           member: R.members.includes(p.id),
@@ -2933,7 +2933,7 @@ function activity(s,a){
  const points=use?Math.round(10000/(100-rules.medicalBonus(s)))+(p===4?100:0):100
  heal(a,points)
  if(a.member){
-  if(use)E.discontent(a,-2);modules.morale.daily(s,a,false,use)
+  if(use)E.discontent(a,-2);modules.morale.daily(s,a,false,use||(!p&&a.promise?.kind==='rest'))
   if(use&&a.tired===0&&!a.hurt)a.repeat=0
   const msg=(use?plans[p]:'자유 활동')+' · 피로 -'+(before-a.tired)+(inj?' / 부상 '+a.hurt+'일 남음':'')
   a.history.push([s.day,msg]);return a.name+' · '+msg
@@ -5045,7 +5045,7 @@ const { items, slots, blockedHand, size, capacity, sale } = modules['items'];
 const { expansion } = modules['game'];
 
 const H=modules.morale;
- const promiseMark=a=>note('🤝 '+H.label(a)+' · '+stamp(a.promise.due)+'까지')
+ const promiseMark=a=>note('🤝 '+H.label(a)+' · '+stamp(a.promise.due)+'까지'+(a.promise.kind==='rest'?' · 휴양 또는 자유 활동 2일':''))
  function trends(s,id){
   const keys=['name','rank','job','trait','status','power','bond','discontent','reason','promise','due'],labels=['이름','등급','직업','성격','상태','전력','관계도','불만도','불만 사유','약속','남은 기한'];
   const [raw,dir]=String(id||'name:asc').split(':'),k=keys.includes(raw)?raw:'name',desc=dir==='desc';
