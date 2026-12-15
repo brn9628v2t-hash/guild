@@ -2639,7 +2639,7 @@ function closeGuild(s){
  if(!s.closure.deadline||s.day<s.closure.deadline||!debtTotal(s,'길드 운영비'))return false
  // One non-repayable rescue per save, before the first forced closure. The grant is not taxable income.
  if(!s.recoveryAid){
-  const amount=R.recoveryGrant[s.rank],before=debtTotal(s),goldBefore=s.gold,paid=[];
+  const amount=R.recoveryGrant[s.rank],before=debtTotal(s),paid=[];
   s.recoveryAid={day:s.day,rank:s.rank,amount,before,paid,remaining:0,balance:0,notice:true};
   cash(s,amount,'길드 협회 재기 지원금');
   // Preserve the operating license first, then settle wages, taxes and fines. Never forgive debts.
@@ -4398,12 +4398,13 @@ function nextDay(s, day) {
   if(s.day%60===0)D.tax(s,s.taxNotice?.due===s.day&&s.taxNotice.status==='overdue',conditions.tax);
   D.clear(s,conditions);
   if(s.day%20===0){const review=D.playerReview(s,s.day);notes.push(...review.warnings.map(w=>'길드 협회 · '+w));if(review.reason)notes.push('길드 협회 · '+review.reason+'으로 '+ranks[s.rank]+'등급 강등')}
+  const closed=modules['economy'].closeGuild(s)
+  if(s.recoveryAid?.day===day){notes.push('길드 협회 · 재기 지원금 '+s.recoveryAid.amount+'G · 미납금 '+s.recoveryAid.paid.reduce((n,b)=>n+b.amount,0)+'G 정산');}
   const annual=s.day%240===0?totals(s,s.day-239,s.day):null
   const week = off(s) ? totals(s, s.day - 4, s.day) : null
   const month = s.day % 20 === 0 ? totals(s, s.day - 19, s.day) : null
   const daily = totals(s, s.day, s.day)
-  if(modules['economy'].closeGuild(s)){s.summary={day,notes,returns:[],daily,week,month,annual,settlement};return}
-  if(s.recoveryAid?.day===day){notes.push('길드 협회 · 재기 지원금 '+s.recoveryAid.amount+'G · 미납금 '+s.recoveryAid.paid.reduce((n,b)=>n+b.amount,0)+'G 정산');}
+  if(closed){s.summary={day,notes,returns:[],daily,week,month,annual,settlement};return}
   s.day++
   s.place = 'guild'
   modules['illegal'].init(s)
