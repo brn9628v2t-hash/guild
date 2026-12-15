@@ -2147,7 +2147,7 @@ const quests = [
     '농작물을 망치는 무리를 몰아내 주세요.',
     '검사 전사 궁수 마법사',
     0,
-    '토벌 추적',
+    '토벌 추적 지휘',
   ],
   [
     '호위',
@@ -2155,18 +2155,18 @@ const quests = [
     '상단이 무사히 도착하도록 지켜 주세요.',
     '기사 검사 성전사',
     0,
-    '호위 정찰 교섭',
+    '호위 정찰 교섭 지휘',
   ],
-  ['운송', '약재 배달', '습기에 약한 약재를 옮겨야 해요.', '전사 정찰자 연금술사', 1, '운반'],
+  ['운송', '약재 배달', '습기에 약한 약재를 옮겨야 해요.', '전사 정찰자 연금술사', 1, '운반 교섭'],
   [
     '채집',
     '치료용 약초',
     '잎이 상하지 않게 뿌리째 캐 주세요.',
     '연금술사 주술사 정찰자',
     2,
-    '채집 생존',
+    '채집',
   ],
-  ['탐색', '옛길 답사', '수레가 다닐 샛길을 찾아주세요.', '도적 정찰자 궁수', 1, '탐사 정찰 생존'],
+  ['탐색', '옛길 답사', '수레가 다닐 샛길을 찾아주세요.', '도적 정찰자 궁수', 1, '탐사 정찰'],
   ['수색', '분실물 회수', '어제 잃어버린 가방을 찾고 있어요.', '도적 음유시인 정찰자', 1, '추적 정찰'],
   [
     '구조',
@@ -2174,7 +2174,7 @@ const quests = [
     '다친 일꾼을 안전하게 데려와 주세요.',
     '성직자 성전사 전사',
     2,
-    '치유 추적 생존',
+    '치유 추적 지휘',
   ],
   [
     '조사',
@@ -2198,7 +2198,7 @@ const quests = [
     '해가 뜰 때까지 창고를 지켜 주세요.',
     '기사 궁수 마법사',
     0,
-    '호위 정찰',
+    '호위 정찰 교섭 지휘',
   ],
 ].map(([type, title, line, jobs, stat, skills]) => ({
   type,
@@ -2253,18 +2253,18 @@ const Specialties = (() => {
     extraPartner: 0.35,
   }
   const rows = [
-    ['토벌', '◎○△○◎○◎', '마물과 적대 세력의 약점을 공략합니다.', {}],
+    ['토벌', '◎○△○◎○◎', '마물과 적대 세력의 약점을 공략해 불필요한 전투와 체력 소모를 줄입니다.', { fatigue: 0.2 }],
     ['호위', '◎○△△◎△◎', '호위 대상을 보호해 실패하더라도 보수 일부를 지킵니다.', { recover: 0.1 }],
     ['정화', '××◎××○×', '저주와 마법 오염으로 인한 부상을 줄입니다.', { injury: 0.2 }],
     ['정찰', '△◎△◎○○△', '주변을 살피고 기습에 대비합니다.', { injury: 0.1 }],
-    ['추적', '△◎△◎○△△', '흔적을 읽어 실종자와 가축, 도주 대상을 찾습니다.', {}],
+    ['추적', '△◎△◎○△△', '흔적을 읽어 마물과 수색·구조 대상의 위치를 빠르게 파악합니다.', {}],
     ['탐사', '○○○◎○◎○', '던전과 폐허의 구조를 파악하고 함정을 피합니다.', { injury: 0.1 }],
     ['채집', '○◎○○○◎△', '유용한 자원을 찾아 추가 전리품을 얻을 기회를 높입니다.', { loot: 0.15 }],
     ['감정', '△△○◎△◎△', '가치 있는 물품을 식별해 추가 전리품을 얻을 기회를 높입니다.', { loot: 0.1 }],
     ['운반', '◎○△○◎△◎', '짐을 안전하게 다루어 운송 중 화물 손실을 줄입니다.', { cargo: 0.1 }],
-    ['치유', '△△◎△△△△', '응급처치와 치료로 일행을 보호합니다.', { injury: 0.25, death: 0.25 }],
-    ['생존', '○◎○◎◎○○', '야외에서 조난과 부상을 줄입니다.', { injury: 0.1, death: 0.3, missing: 0.3 }],
-    ['교섭', '○○◎○○○◎', '분쟁 당사자를 설득하고 평화적인 해결책을 찾습니다.', {}],
+    ['치유', '△△◎△△△△', '응급처치와 치료로 일행을 보호합니다.', { injury: 0.25 }],
+    ['지휘', '○△○△◎△◎', '두 명 이상으로 구성된 파티의 전력 기여도를 높입니다.', { command: 1 }],
+    ['교섭', '○○◎○○○◎', '분쟁 당사자를 설득하고 실패 시 길드의 평판을 보호합니다.', { fameProtection: 0.3 }],
   ]
   const data = Object.fromEntries(
     rows.map(([name, levels, description, effects]) => [
@@ -2275,11 +2275,11 @@ const Specialties = (() => {
 
   // Provisional extensions, in the same order as rows. Purification stays exclusive.
   const careers = {
-    전사: '◎◎×○○○○△◎△◎○',
-    정찰자: '○○×◎◎◎◎○○△◎○',
-    주술사: '○△×○○○◎○△◎◎○',
-    성전사: '◎◎×△△○△○◎◎○◎',
-    연금술사: '△△×○△◎◎◎○◎○○',
+    전사: '◎◎×○○○○△◎△○○',
+    정찰자: '○○×◎◎◎◎○○△○○',
+    주술사: '○△×○○○◎○△◎△○',
+    성전사: '◎◎×△△○△○◎◎◎◎',
+    연금술사: '△△×○△◎◎◎○◎△○',
     음유시인: '△○×○○○○○△○○◎',
   }
   for (const [job, matrix] of Object.entries(careers))
@@ -2291,15 +2291,15 @@ const Specialties = (() => {
     edwin: ['치유', '정화'],
     velmut: ['정찰', '추적'],
     regilion: ['정찰', '탐사', '감정', '추적'],
-    leon: ['호위', '토벌', '치유', '생존', '교섭'],
-    beshike: ['생존', '치유', '채집', '추적', '탐사', '토벌'],
+    leon: ['호위', '토벌', '치유', '지휘', '교섭'],
+    beshike: ['정찰', '치유', '채집', '추적', '탐사', '토벌'],
     emily: ['토벌', '감정'],
-    valla: ['정찰', '추적', '생존'],
-    dupin: ['토벌', '운반', '생존'],
-    malfin: ['호위', '토벌', '운반', '교섭'],
-    elizabeth: ['정화', '탐사', '감정', '토벌', '생존'],
-    ian: ['정찰', '추적', '생존', '채집', '토벌', '호위'],
-    miley: ['교섭', '생존'],
+    valla: ['정찰', '추적', '탐사'],
+    dupin: ['토벌', '운반', '지휘'],
+    malfin: ['호위', '토벌', '운반', '교섭', '지휘'],
+    elizabeth: ['정화', '탐사', '감정', '토벌', '정찰'],
+    ian: ['정찰', '추적', '탐사', '채집', '토벌', '호위'],
+    miley: ['교섭', '지휘'],
   }
   const level = (a, key) => data[key]?.levels[a.job] || '×'
   function seed(a, random = Math.random) {
@@ -2321,7 +2321,7 @@ const Specialties = (() => {
   }
 
   function assign(q, keys) {
-    keys ??= q.type === 0 && q.monster === 1 ? ['토벌', '정찰'] : quests[q.type]?.skills || []
+    keys ??= q.type === 0 && q.monster === 1 ? ['토벌', '정찰', '추적', '지휘'] : quests[q.type]?.skills || []
     const [primary, ...extra] = new Set(keys.filter((k) => data[k]))
     q.primarySkill = primary || null
     q.supportSkills = extra
@@ -2330,14 +2330,14 @@ const Specialties = (() => {
   const keys = (q) => [...new Set([q.primarySkill, ...(q.supportSkills || [])])].filter((k) => data[k])
   const valid = (q, a) => keys(q).filter((k) => a.skills.includes(k))
   function effects(q, team) {
-    const active = new Set(team.flatMap((a) => valid(q, a)))
-    const out = { bonus: 0, injury: 0, death: 0, missing: 0, recover: 0, loot: 0 }
+    const active = new Set(team.flatMap((a) => valid(q, a)).filter(k=>k!=='지휘'||team.length>=2))
+    const out = { bonus: 0, injury: 0, death: 0, missing: 0, recover: 0, loot: 0, command: 0, fameProtection: 0 }
     for (const k of active) {
       out.bonus += k === q.primarySkill ? config.primary : config.secondary
       for (const [prop, value] of Object.entries(data[k].effects)) {
         if (prop === 'cargo') {
           if (quests[q.type]?.type === '운송') out.recover += value
-        } else out[prop] += value
+        } else if(prop!=='fatigue') out[prop] += value
       }
     }
     out.bonus = Math.min(config.ceiling, out.bonus)
@@ -2360,7 +2360,7 @@ const Specialties = (() => {
     // Snapshot the threshold before processing any of the skills in this return.
     for (const k of keys(q)) {
       const rate = speed[level(a, k)]
-      if (!rate || !gap || a.skills.includes(k)) continue
+      if (!rate || !gap || a.skills.includes(k) || (k==='지휘'&&(q.actors?.length||1)<2)) continue
       const base = config.xp[q.rank][k === q.primarySkill ? 0 : 1]
       a.skillXP[k] = (a.skillXP[k] || 0) + base * rate * outcome * gap * (modules.morale?.trait(a)==='호기심'?1.2:1)
       if (a.skillXP[k] >= need) learned.push(k)
@@ -2392,7 +2392,11 @@ const Specialties = (() => {
         (f.cargo ? '운송 ' : '') + '실패 시 보수 보전 ' + Math.round(100 * (f.cargo || f.recover)) + '%',
       )
     if (f.loot) parts.push('소속 파견 성공 시 추가 전리품 ' + Math.round(f.loot * 100) + '%')
-    if(['정찰','추적','탐사','채집','운반'].includes(k))parts.push('해당 의뢰 기간 20% 단축 · 복수 유효 특기 최대 30% · 올림')
+    if(['정찰','탐사','채집','운반'].includes(k))parts.push('해당 의뢰 기간 20% 단축 · 복수 유효 특기 최대 30% · 올림')
+    if(k==='추적')parts.push('유효한 토벌·수색·구조 의뢰 기간 30% 단축 · 다른 기간 단축과 합산 최대 30% · 올림')
+    if(k==='토벌')parts.push('토벌 의뢰에서 보유자 본인의 피로 누적량 20% 감소')
+    if(k==='지휘')parts.push('유효한 2~3인 파티에서 유효 전력 기여율 100% / 100% / 95% · 단독 파견 시 성공률 및 습득 경험치 포함 효과 없음')
+    if(k==='교섭')parts.push('유효한 의뢰 실패 시 명성 손실 30% 감소 · 반올림')
     return parts
   }
   return {
@@ -3049,14 +3053,15 @@ function haggle(s, q, percent) {
 function chance(q,actor){
  const def=quests[q.type],team=[actor].flat()
  const scores=team.map(a=>{const benchmark=20+16*a.rank+[15,24,32,45,63,90][a.rank],raw=power(a),extra=Math.max(0,raw-benchmark),effectivePower=Math.min(raw,benchmark)+extra/(1+extra/(benchmark*.45));const stat=Math.min(a.stats[def.stat],10+6*a.rank+benchmark*.25);return Math.max(0,(effectivePower+stat*.15)*(def.jobs.includes(a.job)?1.1:.95)-a.tired*.35-5*Math.max(0,q.rank-a.rank))}).sort((a,b)=>b-a)
- const effective=scores.reduce((n,p,i)=>n+p*[1,.9,.8][i],0)
- return clamp(Math.round([20,18,15,10,5,0][q.rank]+75*effective/Math.max(1,q.need))+Specialties.effects(q,team).bonus,8,95)
+ const fx=Specialties.effects(q,team),weights=fx.command?[1,1,.95]:[1,.9,.8]
+ const effective=scores.reduce((n,p,i)=>n+p*weights[i],0)
+ return clamp(Math.round([20,18,15,10,5,0][q.rank]+75*effective/Math.max(1,q.need))+fx.bonus,8,95)
 }
 const actors = (q) => q.actors || (q.actor ? [q.actor] : [])
 function missionDuration(q,team){
- const allowed=({2:['운반'],3:['채집'],4:['탐사','정찰'],5:['추적','정찰'],6:['추적'],7:['탐사'],8:['운반']})[q.type]||[]
+ const allowed=({0:['추적'],2:['운반'],3:['채집'],4:['탐사','정찰'],5:['추적','정찰'],6:['추적'],7:['탐사'],8:['운반']})[q.type]||[]
  const keys=new Set(team.flatMap(a=>Specialties.valid(q,a)).filter(k=>allowed.includes(k)))
- const pct=keys.size>1?30:keys.size?20:0
+ const pct=keys.has('추적')||keys.size>1?30:keys.size?20:0
  return Math.max(1,Math.ceil(q.duration*(100-pct)/100))
 }
 function canSend(s, q, a, team=[a]) {
@@ -3138,10 +3143,11 @@ function pay(s, q, team, gross) {
   )
 }
 // Automatic and manual missions share the same reputation and completion rules.
+const fameLoss=q=>Math.round(R.fameFailure[q.rank]*(1-(q.fameProtection||0)))
 function settle(s,q){
   check(['완료','실패'].includes(q.status)&&q.settled!==true)
   const team=actors(q).map(id=>s.people[id]),success=q.status==='완료'
-  q.fame=success?(q.specialFame??R.rewards[q.rank]):-Math.min(R.fameFailure[q.rank],s.rep)
+  q.fame=success?(q.specialFame??R.rewards[q.rank]):-Math.min(fameLoss(q),s.rep)
   s.rep+=q.fame
   pay(s,q,team,q.gross)
   if(success){s.wins++;s.trust[q.client]=(s.trust[q.client]||0)+1;loot(s,q,Specialties.effects(q,team))}
@@ -3159,7 +3165,8 @@ function resolve(s, q, force) {
   const success = force ?? Math.random() * 100 < q.chance
   q.status = success ? '완료' : '실패'
   q.end = s.day
-  q.fame = success ? R.rewards[q.rank] : -Math.min(R.fameFailure[q.rank],s.rep)
+  q.fameProtection=fx.fameProtection||0
+  q.fame = success ? (q.specialFame??R.rewards[q.rank]) : -Math.min(fameLoss(q),s.rep)
   q.gross = Math.round(q.price * (success ? 1 : fx.recover))
   if(q.auto){q.settled=false;q.net=q.gross-Math.round(q.gross*q.share/100)}
   else settle(s,q)
@@ -3167,7 +3174,7 @@ function resolve(s, q, force) {
   q.injured = []
   for (const a of team) {
     a.away = 0
-    a.tired = Math.min(100, a.tired + R.fatigue * (q.actualDuration||q.duration))
+    a.tired = Math.min(100, a.tired + Math.round(R.fatigue * (q.actualDuration||q.duration)*(q.type===0&&Specialties.valid(q,a).includes('토벌')?1-Specialties.data['토벌'].effects.fatigue:1)))
     const risk=Math.min(.85,(success?.06:.45)+q.rank*.035+a.tired*.0015)*(1-(fx.injury||0))
     if(Math.random()<risk){
       const roll=Math.random(),severity=roll<.06+q.rank*.025?3:roll<.34+q.rank*.05?2:1
@@ -4365,7 +4372,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 10,
+    version: 11,
     facilityOff:[false,false,false,false],upkeepUnits:0,legacyRentBilled:false,closure:{stage:0,deadline:0,notice:0},bankrupt:null,recoveryAid:null,
     collection:{},
     royalRelation:0,taxUnits:0,taxNotice:null,
@@ -4710,6 +4717,18 @@ const migrations = {
   3(s){s.level=[...s.level,0,0];s.shops={};s.orders=[];s.debts=[];s.taxable=0;for(const a of Object.values(s.people))a.share=0;s.version=4;return s},
   4(s){s.level=[s.level[0],s.level[1],Math.max(s.level[2],s.level[3]),s.level[4]];s.autoRest='';for(const a of Object.values(s.people)){a.wageUnits=a.member?modules['economy'].wage(a)*((s.day-1)%5):0;a.discontent=0;a.warnDay=0;a.rehireDay=0;a.repeat=0;a.healCredit=0;a.injury=a.hurt?(a.hurt<=3?1:a.hurt<=7?2:3):0;if(a.condition){delete a.condition;delete a.missingFrom;a.hurt=Math.max(8,a.hurt);a.injury=3}a.plan=0;a.bond=Math.max(-100,Math.min(100,a.bond))}for(const q of s.jobs)if(q.member&&q.status==='수행 중')q.share=0;s.version=5;return s},
   9(s){for(const a of Object.values(s.people))a.trainingCredit=0;s.version=10;return s},
+  10(s){
+    for(const a of Object.values(s.people)){
+      if(Array.isArray(a.skills))a.skills=[...new Set(a.skills.map(k=>k==='생존'?'지휘':k))]
+      if(a.skillXP&&Object.hasOwn(a.skillXP,'생존')){a.skillXP['지휘']=Math.max(a.skillXP['지휘']||0,a.skillXP['생존']);delete a.skillXP['생존']}
+    }
+    const qs=[...s.jobs,...s.queue.map(v=>v.q).filter(Boolean),...(s.association?.posts||[]).map(p=>p.q).filter(Boolean)];
+    for(const q of new Set(qs)){
+      if(['접수 대기','접수 보류','배정 대기','수행 중'].includes(q.status))Specialties.assign(q)
+      else {const map=k=>k==='생존'?'지휘':k;q.primarySkill=map(q.primarySkill);q.supportSkills=[...new Set((q.supportSkills||[]).map(map))].filter(k=>k!==q.primarySkill)}
+    }
+    s.version=11;return s
+  },
   8(s){const monthStart=s.day-(s.day-1)%20;s.legacyRentBilled=s.day>=monthStart+10&&(s.ledger.some(t=>t.label==='임대료'&&t.day>=monthStart+9&&t.day<s.day)||s.debts.some(t=>t.label==='임대료'&&t.day===monthStart+9));s.facilityOff=[false,false,false,false];s.upkeepUnits=modules['economy'].dailyUpkeepUnits(s)*((s.day-1)%20);s.closure={stage:0,deadline:0,notice:0};s.bankrupt=null;for(const b of s.debts)if(['임대료','시설 유지비'].includes(b.label))b.label='길드 운영비';s.version=9;modules['economy'].closureNotice(s);return s},
   7(s){s.collection={};s.salePick={};s.version=8;return s},
   6(s){s.royalRelation=0;s.taxUnits=(s.taxable||0)*modules['rules'].rules.taxRates[s.rank];s.taxNotice=null;s.version=7;return s},
@@ -4746,7 +4765,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 10, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 11, '지원하지 않는 저장 버전입니다.')
   modules['illegal'].migrate(s)
   s.staff??=false;s.autoReport??=[]
   if(s.residenceRank==null){s.residenceRank=s.rank;s.block=0}
@@ -4818,6 +4837,7 @@ function decode(text) {
         nat(q.duration),
     )
     checkQuestSkills(q)
+    check(q.fameProtection===undefined||[0,.3].includes(q.fameProtection))
     if(q.illegal){check(nat(q.normalBase)&&!q.auto);if(q.illegalAudit){check(['pending','clear','caught','erased','legacy'].includes(q.illegalAudit));if(q.illegalAudit!=='legacy')check(nat(q.auditDue)&&nat(q.auditWatch)&&q.auditWatch<=2&&['완료','실패'].includes(q.status));if(q.illegalAudit==='caught')check(nat(q.auditFine)&&nat(q.auditFame))}}
     if(q.lootItems)check(Array.isArray(q.lootItems)&&q.lootItems.every(id=>items[id]?.directSale)&&q.lootItems.filter(id=>!items[id].collectible).length<=2&&q.lootItems.filter(id=>items[id].collectible).length<=1)
     const ids = actors(q)
@@ -5706,7 +5726,7 @@ function panel(s, page, id) {
       const t = s.summary
       const pending=modules['missions'].unsettled(s),autoReturns=t.returns.map(id=>s.jobs.find(q=>q.id===id)).filter(q=>q?.auto)
       const manual=t.returns.filter(id=>!s.jobs.find(q=>q.id===id)?.auto)
-      const projected=pending.reduce((rep,q)=>Math.max(0,rep+(q.status==='완료'?R.rewards[q.rank]:-R.fameFailure[q.rank])),s.rep)-s.rep
+      const projected=pending.reduce((rep,q)=>Math.max(0,rep+(q.status==='완료'?(q.specialFame??R.rewards[q.rank]):-Math.round(R.fameFailure[q.rank]*(1-(q.fameProtection||0))))),s.rep)-s.rep
       const report=(s.autoReport||[]).map(id=>s.jobs.find(q=>q.id===id)).filter(Boolean)
       return [
         '마감 보고',
