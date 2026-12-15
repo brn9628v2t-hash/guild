@@ -3976,12 +3976,12 @@ function nextDay(s, day) {
     .map((a) => activity(s, a))
     .filter(Boolean)
   const settlement=maintain(s)
+  if(s.day%20===0)for(const a of Object.values(s.people))if(a.bond<0)a.bond=Math.min(0,a.bond+10)
+  modules['people'].checkDepartures(s,notes)
   const D=modules['discipline'],conditions=D.playerConditions(s);
   if(s.day%60===0)D.tax(s,s.taxNotice?.due===s.day&&s.taxNotice.status==='overdue',conditions.tax);
   D.clear(s,conditions);
   if(s.day%20===0){const review=D.playerReview(s,s.day);notes.push(...review.warnings.map(w=>'길드 협회 · '+w));if(review.reason)notes.push('길드 협회 · '+review.reason+'으로 '+ranks[s.rank]+'등급 강등')}
-  if(s.day%20===0)for(const a of Object.values(s.people))if(a.bond<0)a.bond=Math.min(0,a.bond+10)
-  modules['people'].checkDepartures(s,notes)
   const annual=s.day%240===0?totals(s,s.day-239,s.day):null
   const week = off(s) ? totals(s, s.day - 4, s.day) : null
   const month = s.day % 20 === 0 ? totals(s, s.day - 19, s.day) : null
@@ -5119,7 +5119,7 @@ function panel(s, page, id) {
                   b('승급 심사', 'promote', 'primary wide', !ready(s)),
               )
             : heading('S등급 · 최고 등급')) +
-          (s.discipline&&['fame','debt','members','tax'].some(k=>s.discipline[k]>0)?box(heading('길드 협회 · 심사 경고')+[['fame','명성 부족',3],['debt','장기 연체',3],['members','소속 모험가 부재',3],['tax','세금 체납',2]].filter(([k])=>s.discipline[k]>0).map(([k,label,max])=>row(label,s.discipline[k]+'/'+max)).join('')):'')+(s.lastDemotion?box(row('최근 강등',stamp(s.lastDemotion.day)+' · '+s.lastDemotion.reason)+row('기존 지역 및 시설','유지')+row('재승급 가능일',stamp(s.lastDemotion.day+R.demotionDays))):'')+note('예상 월 운영비 '+E.operatingCost(s)+'G · 매월 20일 납부 · 심사 유예 중 경고 '+s.warnings+'회')+(s.closure.deadline?note('길드 폐쇄 최종 납부 기한 '+stamp(s.closure.deadline)):'') +
+          (s.discipline&&['fame','debt','members','tax'].some(k=>s.discipline[k]>0)?box(heading('길드 협회 · 심사 경고')+[['fame','명성 부족',3],['debt','장기 연체',3],['members','소속 모험가 부재',3],['tax','세금 체납',2]].filter(([k])=>s.discipline[k]>0).map(([k,label,max])=>row(label,s.discipline[k]+'/'+max)).join('')):'')+(s.lastDemotion?box(row('최근 강등',stamp(s.lastDemotion.day)+' · '+s.lastDemotion.reason)+row('기존 지역 및 시설','유지')+row('재승급 가능일',stamp(s.lastDemotion.day+R.demotionDays))):'')+note('예상 월 운영비 '+E.operatingCost(s)+'G · 매월 20일 납부')+(s.closure.deadline?note('길드 폐쇄 최종 납부 기한 '+stamp(s.closure.deadline)):'') +
           go('이름 · 문장 변경', 'settings', 'wide'),
       ]
     case 'reserves':{
