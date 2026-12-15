@@ -2487,8 +2487,8 @@ const specialist=i=>activeItem(i)&&specialistTypes.has(i.id.replace(/_r\d_(?:q\d
 const basic=(i,r)=>!i.retired&&!i.crafted&&((r===0&&activeItem(i)&&i.rank===0&&i.q===1)||!!(i.heal||i.treatment))
 function assortment(s,r,k,custom=false){
  if(k==='tavern')return []
- const lv=shopLevel(s,r,k),max=Math.min(5,s.rank+1,r*2+1+Number(lv>=3))
- const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&(!i.retired&&((basic(i,r))||(activeItem(i)&&i.rank>=r*2&&i.rank<=max&&i.q<=(lv>=5?3:lv>=2?2:1)&&(!specialist(i)||lv>=3))||(!i.variant&&!i.crafted&&(i.heal||i.treatment)&&i.rank<=max))))
+ const lv=shopLevel(s,r,k),eventRare=!custom&&modules['realm'].marketEvent(s,r),max=Math.min(5,s.rank+1,r*2+1+Number(lv>=3||eventRare))
+ const stock=Object.values(items).filter(i=>shopCategory(i,r)===k&&(!i.retired&&((basic(i,r))||(activeItem(i)&&i.rank>=r*2&&i.rank<=max&&i.q<=(lv>=5?3:lv>=2||eventRare?2:1)&&(!specialist(i)||lv>=3))||(!i.variant&&!i.crafted&&(i.heal||i.treatment)&&i.rank<=max))))
  if(custom)return lv<4?[]:stock.filter(activeItem).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name))
  const basics=stock.filter(i=>basic(i,r)),limited=stock.filter(i=>!basic(i,r)),week=weekOf(s)
  function hash(id){let h=week+r*31;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
@@ -2496,6 +2496,7 @@ function assortment(s,r,k,custom=false){
  const selected=[]
  if(lv>=3){const i=limited.findIndex(x=>specialist(x));if(i>=0)selected.push(...limited.splice(i,1))}
  if(lv>=5){const i=limited.findIndex(x=>activeItem(x)&&x.q===3);if(i>=0)selected.push(...limited.splice(i,1))}
+ if(eventRare){const i=limited.findIndex(x=>activeItem(x)&&x.q>=2);if(i>=0)selected.push(...limited.splice(i,1))}
  return [...basics,...selected,...limited.slice(0,Math.max(0,Math.round((6+lv*2)*modules['realm'].mod(s,r).supply)-selected.length))]
 }
 function sold(s,i,r,k){return !basic(i,r)&&s.shopStock?.week===weekOf(s)&&!!s.shopStock.used[r+'_'+k+'_'+i.id]}
@@ -3630,9 +3631,9 @@ modules['illegal']=(()=>{
  const week=s=>Math.floor((s.day-1)/5)
  const drawWatch=(roll=Math.random)=>{const n=roll();return n<.75?0:n<.95?1:2}
  function init(s,roll=Math.random){
-   if(!s.illegalState)s.illegalState={week:week(s),watch:drawWatch(roll),uses:0,offer:[],notice:null}
-   else if(s.illegalState.week!==week(s)){s.illegalState.week=week(s);s.illegalState.watch=drawWatch(roll)}
-   return s.illegalState
+   if(!s.illegalState){const watch=drawWatch(roll);s.illegalState={week:week(s),watch,baseWatch:watch,uses:0,offer:[],notice:null}}
+   else if(s.illegalState.week!==week(s)){s.illegalState.week=week(s);s.illegalState.baseWatch=drawWatch(roll)}
+   const z=s.illegalState;z.baseWatch??=z.watch;z.watch=Math.max(z.baseWatch,modules['realm']?.auditLevel(s)??0);return z
  }
  function mark(q){
    if(q.illegal)return
@@ -3939,7 +3940,7 @@ modules['association']=(()=>{
  const publicHires=s=>init(s).hires.filter(h=>h.status==='open'&&h.region===area(s));
  function npcBids(s,p){
    const joint=p.kind!=='special';
-   return s.rivals.filter(a=>region(a)===p.region&&a.rank>=p.q.rank-(joint?1:0)&&a.members>0&&a.debt===0&&(!joint||relation(s,a.id)>=-20)).map(a=>{
+   return s.rivals.filter(a=>region(a)===p.region&&a.rank>=p.q.rank-(joint?1:0)&&a.members>0&&a.debt===0&&(!joint||p.region!==area(s)||relation(s,a.id)>=-20)).map(a=>{
      const [min,ratio]=style[a.style],power=Math.min(powerAvailable(s,a,p.id),Math.ceil(p.q.need*(joint?.55:1.25)));
      const fit=clamp(Math.round([20,18,15,10,5,0][p.q.rank]+75*power/p.q.need),8,95);
      const pay=Math.max(1,Math.round(p.q.base*ratio));
@@ -3969,7 +3970,8 @@ modules['association']=(()=>{
    if(reg>=1&&week%3===1&&!publicPosts(s).some(p=>p.kind!=='special'))makePost(s,reg===2?'expedition':'joint',week);
    if(!publicPosts(s).some(p=>p.kind==='special'))makePost(s,'special',week);
    const candidate=Object.values(s.people).filter(a=>!a.sd&&!a.member&&a.rivalGuild==null&&!a.away&&!a.condition&&!P.violation(a)&&a.rank<=s.rank+1&&a.rank>=Math.max(0,s.rank-1)&&a.ban<=s.day&&a.rehireDay<=s.day&&!listed(s,a.id)).sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id));
-   if(week%4===0&&candidate.length&&!publicHires(s).length){const a=candidate[week%candidate.length],h={id:++z.seq,person:a.id,region:reg,close:s.day+5,status:'open',offer:0,bids:[]};h.bids=hireBids(s,h,a);if(h.bids.length){z.hires.push(h);s.queue=s.queue.filter(v=>v.id!==a.id)}}
+   const guest=modules['realm'].visible(s,reg).find(e=>[4,16,27].includes(e.def)&&!e.guestListed);
+   if((week%4===0||guest)&&candidate.length&&!publicHires(s).length){const a=candidate[guest?0:week%candidate.length],h={id:++z.seq,person:a.id,region:reg,close:s.day+5,status:'open',offer:0,bids:[]};h.bids=hireBids(s,h,a);if(h.bids.length){z.hires.push(h);if(guest)guest.guestListed=true;s.queue=s.queue.filter(v=>v.id!==a.id)}}
  }
  function bid(s,id,ids,pay){
    const p=publicPosts(s).find(p=>p.id===id);check(s.place==='association'&&p&&s.day<p.close&&s.rank>=p.q.rank-(p.kind==='special'?0:1),'신청 기간 및 길드 등급을 확인하세요.');
@@ -4155,17 +4157,20 @@ modules['realm']=(()=>{
  const festivals=[[35,'봄꽃제','꽃으로 꾸민 광장에서 주민들이 풍요를 기원합니다.'],[95,'한여름 밤의 축제','등불과 음악이 어우러진 야시장이 열립니다.'],[120,'건국 기념일','왕국의 건국을 기념하며 무예 대회가 열립니다.'],[155,'수확제','주민들이 수확의 기쁨을 나누며 길드를 초대합니다.'],[200,'전몰자 추모일','전쟁에서 돌아오지 못한 사람들을 기억하는 날입니다.'],[215,'동짓날 축제','긴 겨울밤을 따뜻한 식사와 이야기로 함께 보냅니다.']];
  const weights=[[110,100,105,115,105,100,100,105,115,100],[110,110,100,110,115,100,105,105,100,100],[100,115,115,100,100,100,100,100,115,100],[105,90,105,85,85,115,115,90,85,105]];
  const season=day=>Math.floor(((day-1)%240)/60),year=day=>Math.floor((day-1)/240);
- const init=s=>s.realm??={last:s.day-1,seq:0,events:[],history:[],cooldowns:{},large:{},festivalDay:0,festivalChoice:'',festivalText:'',personal:{}};
+ const init=s=>{const z=s.realm??={last:s.day-1,seq:0,events:[],history:[],cooldowns:{},large:{},festivalDay:0,festivalChoice:'',festivalText:'',personal:{}};z.tournamentYear??=-1;z.tournamentRegions??=[];return z};
  const visible=(s,r=region(s),day=s.day)=>init(s).events.filter(e=>e.start<=day&&e.status==='active'&&(e.region===r||e.region===3));
  const festival=s=>festivals.find(f=>f[0]===(s.day-1)%240+1)||null;
- const nextFestival=s=>{const d=(s.day-1)%240+1,f=festivals.find(f=>f[0]>=d)||festivals[0];return {name:f[1],day:s.day+(f[0]>=d?f[0]-d:240-d+f[0])}};
+ const marketEvent=(s,r)=>visible(s,r).some(e=>[1,12,14,26,36].includes(e.def))||!!(festival(s)&&festival(s)[0]!==200);
+ const auditLevel=s=>visible(s).some(e=>[33,41].includes(e.def))?2:0;
+ const natural=d=>[0,8,9,10,20,22,34,37].includes(d.id);
+ const nextFestival=s=>{const d=(s.day-1)%240+1,f=festivals.find(f=>f[0]>d||f[0]===d&&init(s).festivalDay!==s.day)||festivals[0];return {name:f[1],day:s.day+(f[0]>=d?f[0]-d:240-d+f[0])}};
  const roll=(s,day,salt)=>{let x=Math.imul((s.rivalSeed||1)+salt*71,0x9e3779b1)^Math.imul(day+19,0x85ebca6b);x=Math.imul(x^(x>>>16),0x7feb352d);return ((x^(x>>>15))>>>0)/4294967296};
  function mod(s,r,type=-1,day=s.day){let price=0,supply=0,pay=0,need=0,kingdom=false;
    for(const e of visible(s,r,day)){const d=rows[e.def];price+=d.price;supply+=d.supply;if(e.region===3)kingdom=true;if(type===d.type){pay+=d.pay;need+=d.price>0?Math.min(20,d.price):0}}
    if(festivals.some(f=>f[0]===(day-1)%240+1&&f[0]!==200))supply+=10;
    return {price:1+clamp(price,kingdom?-30:-20,kingdom?30:20)/100,supply:1+clamp(supply,-30,30)/100,pay:1+clamp(pay,-15,15)/100,need:1+clamp(need,0,20)/100};
  }
- function missionType(s,r,v=Math.random(),day=s.day){const w=weights[season(day)].slice();for(const e of visible(s,r,day)){const d=rows[e.def];if(d.stages.length)w[d.type]+=20}let n=v*w.reduce((a,b)=>a+b,0);return Math.max(0,w.findIndex(x=>(n-=x)<0))}
+ function missionType(s,r,v=Math.random(),day=s.day){const w=weights[season(day)].slice();for(const e of visible(s,r,day)){const d=rows[e.def];if(d.stages.length)w[d.type]=Math.min(150,w[d.type]+20)}let n=v*w.reduce((a,b)=>a+b,0);return Math.max(0,w.findIndex(x=>(n-=x)<0))}
  function record(s,e,status){const z=init(s);e.status=status;z.history.push({id:e.id,def:e.def,region:e.region,day:s.day,status,stage:e.stage,contributions:{...e.contributions}});if(z.history.length>48)z.history.shift()}
  function startEvent(s,def,day=s.day){
    const z=init(s),d=rows[def];if(!d||z.events.filter(e=>e.status==='active'&&e.region===d.region).length>=(d.region===3?1:2)||z.events.some(e=>e.def===def&&e.status==='active'))return null;
@@ -4189,7 +4194,7 @@ modules['realm']=(()=>{
  function advance(s,notes=[]){
    const z=init(s);if(z.last>=s.day)return;
    for(let day=z.last+1;day<=s.day;day++)schedule(s,day);z.last=s.day;
-   for(const e of z.events.filter(e=>e.status==='active'&&s.day>=e.end)){if(busy(s,e)&&s.day<e.end+20)continue;record(s,e,rows[e.def].stages.length?'expired':'ended')}
+   for(const e of z.events.filter(e=>e.status==='active'&&s.day>=e.end)){if(busy(s,e)&&s.day<e.end+20)continue;record(s,e,e.relief?'resolved':natural(rows[e.def])||!rows[e.def].stages.length?'ended':'expired')}
    z.events=z.events.filter(e=>e.status==='active'||s.day-e.end<60);
    if(festival(s))notes.push('계절 행사 · '+festival(s)[1]+' 개최');
    for(const e of z.events.filter(e=>e.start===s.day&&(e.region===region(s)||e.region===3)))notes.push('지역 소식 · '+rows[e.def].name);
@@ -4207,12 +4212,22 @@ modules['realm']=(()=>{
    e.stage++;e.next=s.day+1;const d=rows[e.def];if(e.stage<d.stages.length)return;
    const points=Object.values(e.contributions).reduce((a,b)=>a+b,0),budget=[15,40,100][d.size]*(d.region===3?2:d.region+1);
    for(const [id,n] of Object.entries(e.contributions)){const gain=Math.max(1,Math.floor(budget*n/Math.max(1,points)));if(+id===14)s.rep+=gain;else{const g=s.rivals.find(a=>a.id===+id);if(g){g.rep+=gain;g.year.fame+=gain;g.monthly.fame+=gain}}}
-   record(s,e,'resolved');if(e.region===region(s)||e.region===3)modules['association'].result(s,d.name,'사건 해결 · 기여 길드 추가 명성',region(s));
+   if(natural(d)&&s.day<e.end)e.relief=true;else record(s,e,'resolved');if(e.region===region(s)||e.region===3)modules['association'].result(s,d.name,(e.relief?'구호 활동 완료 · ':'사건 해결 · ')+'기여 길드 추가 명성',region(s));
  }
  function guildRelationName(n){return n>=60?'친밀':n>=20?'우호':n>=-19?'중립':n>=-59?'불화':'적대'}
  const eligible=s=>P.members(s).filter(a=>!a.away&&!a.condition&&modules['rules'].injuryLevel(a)<2);
  const fee=s=>[50,100,200,400,800,1500][s.rank];
  function personalLine(a,f){return f[0]===200?'오늘은 돌아오지 못한 사람들을 기억하고 싶습니다. 함께 있어 주셔서 감사합니다.':a.trait==='신중'?'이렇게 여유로운 날도 필요하겠지요. 오늘은 조금 마음이 놓입니다.':a.trait==='대담'?'이런 날은 마음껏 즐겨야죠. 다음 모험도 기대되네요.':a.trait==='성실'?'언제나 일만 하다가 이렇게 함께 시간을 보내니 좋네요.':'마스터와 이런 날을 함께 보내니 기분이 좋네요.'}
+ function tournament(s,r,a=null){
+   const z=init(s),y=year(s.day);if(z.tournamentYear!==y){z.tournamentYear=y;z.tournamentRegions=[]}check(!z.tournamentRegions.includes(r),'이미 대회 결과가 확정되었습니다.');z.tournamentRegions.push(r);
+   const competitors=s.rivals.filter(g=>Math.floor(g.residenceRank/2)===r&&g.members>0).map(g=>({id:g.id,name:g.name,p:Math.round(g.power/g.members*(.9+roll(s,s.day,300+g.id)*.2))}));
+   if(a)competitors.push({id:14,name:s.name,p:Math.round(P.power(a)*(.9+roll(s,s.day,314)*.2))});competitors.sort((a,b)=>b.p-a.p||a.id-b.id);
+   const rank=r*2+1,prizes=[R.pay[rank]*2,R.pay[rank]],fames=[R.rewards[rank]*2,R.rewards[rank]];
+   for(let i=0;i<Math.min(2,competitors.length);i++){const entry=competitors[i],prize=prizes[i],gain=fames[i];if(entry.id===14){E.cash(s,prize,'무예 대회 상금');E.taxIncome(s,prize);s.rep+=gain}else{const g=s.rivals.find(g=>g.id===entry.id);g.gold+=prize;g.rep+=gain;g.tax+=Math.round(prize*R.taxRates[g.rank]/100);g.year.income+=prize;g.year.fame+=gain;g.monthly.income+=prize;g.monthly.fame+=gain}}
+   if(competitors.length)modules['association'].result(s,'무예 대회',competitors[0].name+' 우승',r);
+   if(!a)return '';const place=competitors.findIndex(g=>g.id===14)+1;return a.name+' · '+place+'위 / '+competitors.length+'개 길드 · 상금 '+(prizes[place-1]||0)+'G · 명성 +'+(fames[place-1]||0);
+ }
+ function finishFestival(s){if(festival(s)?.[0]!==120)return;const z=init(s);for(let r=0;r<3;r++)if(z.tournamentYear!==year(s.day)||!z.tournamentRegions.includes(r))tournament(s,r)}
  function celebrate(s,choice,id=''){
    const z=init(s),f=festival(s),pool=eligible(s);check(f&&z.festivalDay!==s.day&&['attend','friend','sponsor','guild','contest','skip'].includes(choice),'오늘 행사는 이미 마쳤거나 개최일이 아닙니다.');
    let msg='';
@@ -4221,17 +4236,14 @@ modules['realm']=(()=>{
    if(choice==='sponsor'){check(f[0]!==200&&s.gold>=fee(s),'후원 조건을 확인하세요.');E.cash(s,-fee(s),'축제 후원');const gain=[3,5,8,12,18,25][s.rank];s.rep+=gain;msg='행사를 후원했습니다. 명성 +'+gain}
    if(choice==='guild'){const g=modules['association'].local(s).find(g=>g.id===+id);check(g,'현재 지역 길드를 선택하세요.');modules['association'].change(s,g.id,6);msg=g.name+'와 교류했습니다.'}
    if(choice==='contest'){const a=pool.find(a=>a.id===id);check(f[0]===120&&a,'출전 조건을 확인하세요.');
-     const competitors=modules['association'].local(s).filter(g=>g.members>0).map(g=>({id:g.id,name:g.name,p:Math.round(g.power/g.members*(.9+roll(s,s.day,300+g.id)*.2))}));
-     competitors.push({id:14,name:s.name,p:Math.round(P.power(a)*(.9+roll(s,s.day,314)*.2))});competitors.sort((a,b)=>b.p-a.p||a.id-b.id);
-     const place=competitors.findIndex(g=>g.id===14)+1,prize=place===1?R.pay[s.rank]*2:place===2?R.pay[s.rank]:0,gain=place===1?R.rewards[s.rank]*2:place===2?R.rewards[s.rank]:0;
-     if(prize){E.cash(s,prize,'무예 대회 상금');E.taxIncome(s,prize);s.rep+=gain}msg=a.name+' · '+place+'위 / '+competitors.length+'개 길드 · 상금 '+prize+'G · 명성 +'+gain;
+     msg=tournament(s,region(s),a);
    }
    if(choice==='skip')msg='이번 행사에는 참석하지 않았습니다.';
    z.festivalDay=s.day;z.festivalChoice=choice;z.festivalText=msg;return msg;
  }
  function valid(s){const z=init(s),g=id=>+id===14||s.rivals.some(a=>a.id===+id),ev=e=>nat(e.id)&&rows[e.def]&&e.region===rows[e.def].region&&nat(e.start)&&nat(e.end)&&e.end>e.start&&nat(e.stage)&&e.stage<=rows[e.def].stages.length&&['active','resolved','expired','ended'].includes(e.status)&&e.contributions&&Object.entries(e.contributions).every(([id,n])=>g(id)&&nat(n));
-   return nat(z.last)&&z.last<=s.day&&nat(z.seq)&&Array.isArray(z.events)&&z.events.length<=48&&z.events.every(e=>ev(e)&&nat(e.next))&&Array.isArray(z.history)&&z.history.length<=48&&z.history.every(e=>rows[e.def]&&nat(e.id)&&nat(e.day)&&['resolved','expired','ended'].includes(e.status))&&z.cooldowns&&Object.entries(z.cooldowns).every(([id,n])=>rows[id]&&nat(n))&&z.large&&Object.entries(z.large).every(([id,n])=>+id>=0&&+id<=3&&nat(n))&&nat(z.festivalDay)&&z.festivalDay<=s.day&&typeof z.festivalChoice==='string'&&typeof z.festivalText==='string'&&z.personal&&Object.values(z.personal).every(v=>v===true)}
- return {init,valid,rows,festivals,festival,nextFestival,eligible,fee,celebrate,visible,mod,missionType,advance,ensurePosts,missionResult,startEvent,guildRelationName};
+   return nat(z.last)&&z.last<=s.day&&nat(z.seq)&&Array.isArray(z.events)&&z.events.length<=48&&z.events.every(e=>ev(e)&&nat(e.next))&&Array.isArray(z.history)&&z.history.length<=48&&z.history.every(e=>rows[e.def]&&nat(e.id)&&nat(e.day)&&['resolved','expired','ended'].includes(e.status))&&z.cooldowns&&Object.entries(z.cooldowns).every(([id,n])=>rows[id]&&nat(n))&&z.large&&Object.entries(z.large).every(([id,n])=>+id>=0&&+id<=3&&nat(n))&&nat(z.festivalDay)&&z.festivalDay<=s.day&&typeof z.festivalChoice==='string'&&typeof z.festivalText==='string'&&z.personal&&Object.values(z.personal).every(v=>v===true)&&Number.isInteger(z.tournamentYear)&&z.tournamentYear>=-1&&Array.isArray(z.tournamentRegions)&&new Set(z.tournamentRegions).size===z.tournamentRegions.length&&z.tournamentRegions.every(r=>nat(r)&&r<=2)}
+ return {init,valid,rows,festivals,festival,nextFestival,eligible,fee,celebrate,visible,mod,missionType,advance,ensurePosts,missionResult,startEvent,guildRelationName,marketEvent,auditLevel,finishFestival};
 })();
 modules['game']=(()=>{
 const { rules:R, facilities, ranks, check } = modules['rules'];
@@ -4298,6 +4310,7 @@ function nextDay(s, day) {
   check(!s.bankrupt,'폐쇄된 길드입니다.')
   check(day === s.day, '이미 마감했습니다.')
   check(!modules['missions'].unsettled(s).length,'직원 의뢰를 먼저 일괄 정산하세요.')
+  modules['realm'].finishFestival(s)
   modules['economy'].operatingAccrue(s)
   modules['economy'].accrue(s)
   const notes = Object.values(s.people)
@@ -4335,6 +4348,7 @@ function nextDay(s, day) {
   modules['association'].settleActive(s)
   modules['competition'].update(s)
   modules['realm'].advance(s,notes)
+  modules['illegal'].init(s)
   modules['association'].advance(s,notes)
   modules['realm'].ensurePosts(s)
   dayQueue(s)
@@ -4488,6 +4502,7 @@ function debug(s, key, value, arg) {
       }
       if(n<s.day){s.rivalDay=n-1;s.rivalMonth=Math.floor((n-1)/20);for(const rival of s.rivals){rival.pending=[];rival.planMonth=-1;rival.week={wins:0,losses:0,income:0,cost:0,fame:0}}}
       s.day = n
+      s.realm={...modules['realm'].init(s),last:n-1,events:[],history:[],cooldowns:{},large:{},festivalDay:0,festivalChoice:'',festivalText:'',tournamentYear:-1,tournamentRegions:[]};s.association.posts=[];s.association.hires=[];s.association.active=s.association.active.filter(p=>p.job&&s.jobs.some(q=>q.id===p.job&&q.status==='수행 중')).map(p=>({...p,due:s.jobs.find(q=>q.id===p.job).due,event:0}));s.association.week=-1;modules['association'].publish(s)
       s.place = 'guild'
       s.summary = null
       dayQueue(s)
@@ -5477,7 +5492,7 @@ function panel(s, page, id) {
       return [f[1],heading(stamp(s.day)+' · '+d.season)+note(f[2])+b('모험가들과 함께 참석','festival attend','wide',!pool.length)+heading('동행할 모험가')+(pool.map(a=>row(face(a),big(a.name,modules['rules'].bondName(a.bond)),b('동행','festival friend '+a.id))).join('')||note('동행 가능 인원 없음'))+(f[0]===200?'':b('축제 후원 · '+W.fee(s)+'G','festival sponsor','wide',s.gold<W.fee(s)))+heading('길드 교류')+A.local(s).map(g=>row(g.name,W.guildRelationName(A.relation(s,g.id)),b('교류','festival guild '+g.id))).join('')+(f[0]===120?heading('무예 대회')+pool.map(a=>row(a.name,'대표 출전',b('출전','festival contest '+a.id))).join(''):'')+go('지역 상점','regionalshops','wide')+b('참석하지 않기','festival skip','wide')]
     }
     case 'worldevents':{
-      const W=modules['realm'],reg=E.regionIndex(s),z=W.init(s),list=W.visible(s),mod=W.mod(s,reg),next=W.nextFestival(s);return ['지역 및 왕국 소식',heading(d.season+' · '+region(s))+box(row('구매 물가',Math.round(mod.price*100)+'%')+row('한정 상품 공급',Math.round(mod.supply*100)+'%')+row('다음 행사',next.name+' · '+stamp(next.day)))+(list.map(e=>{const t=W.rows[e.def];return box(heading(t.name)+note(e.region===3?'왕국 전체 사건':'지역 사건')+row('예상 종료',stamp(e.end))+(t.stages.length?row('해결 단계',e.stage+' / '+t.stages.length):note('기간 종료 시 자연 해소'))+(e.contributions[14]?note('우리 길드가 해결에 기여했습니다.'):'')+b('길드 협회 방문','visit association','wide'))}).join('')||note('현재 진행 중인 주요 사건이 없습니다.'))+heading('최근 사건 기록')+z.history.filter(e=>e.region===reg||e.region===3).slice(-6).reverse().map(e=>box(row(stamp(e.day),W.rows[e.def].name)+note(({resolved:'해결',expired:'기간 만료 · 미해결',ended:'자연 종료'})[e.status]))).join('')]
+      const W=modules['realm'],reg=E.regionIndex(s),z=W.init(s),list=W.visible(s),mod=W.mod(s,reg),next=W.nextFestival(s);return ['지역 및 왕국 소식',heading(d.season+' · '+region(s))+box(row('구매 물가',Math.round(mod.price*100)+'%')+row('한정 상품 공급',Math.round(mod.supply*100)+'%')+row('다음 행사',next.name+' · '+stamp(next.day)))+(list.map(e=>{const t=W.rows[e.def];return box(heading(t.name)+note(e.region===3?'왕국 전체 사건':'지역 사건')+row('예상 종료',stamp(e.end))+(t.stages.length?row(e.relief?'구호 활동':'해결 단계',e.stage+' / '+t.stages.length):note('기간 종료 시 자연 해소'))+(e.contributions[14]?note('우리 길드 기여도 '+Math.round(100*e.contributions[14]/Object.values(e.contributions).reduce((n,v)=>n+v,0))+'%'):'')+b('길드 협회 방문','visit association','wide'))}).join('')||note('현재 진행 중인 주요 사건이 없습니다.'))+heading('최근 사건 기록')+z.history.filter(e=>e.region===reg||e.region===3).slice(-6).reverse().map(e=>box(row(stamp(e.day),W.rows[e.def].name)+note(({resolved:'해결',expired:'기간 만료 · 미해결',ended:'자연 종료'})[e.status]+(e.contributions?.[14]?' · 우리 길드 기여':'')))).join('')]
     }
     case 'guildrelations':{const A=modules['association'],W=modules['realm'];return ['지역 길드 관계',A.local(s).map(g=>box(row(seal(g.rank),g.name,W.guildRelationName(A.relation(s,g.id))))).join('')||note('현재 지역의 경쟁 길드가 없습니다.')]}
     case 'association':{
