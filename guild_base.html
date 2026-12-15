@@ -2958,6 +2958,7 @@ function grow(s, a) {
     a.growthDays=0;modules.morale.change(a,-15)
     a.stats = a.stats.map((v) => v + R.growth * 2)
     a.history.push([s.day, '모험가 승급'])
+    modules.ending?.adventurerPromoted(s,a)
     if(!rules.canGainXP(s,a))a.xp=0
   }
 }
@@ -3154,6 +3155,7 @@ function settle(s,q){
   if(success&&q.referralGuild!=null){const g=s.rivals.find(a=>a.id===q.referralGuild);if(g){g.gold+=q.referralFee;g.year.income+=q.referralFee;g.monthly.income+=q.referralFee;g.tax+=Math.round(q.referralFee*R.taxRates[g.rank]/100)}}
   if(q.worldEvent&&!q.worldJoint)modules['realm'].missionResult(s,q.worldEvent,q.worldStage,success,[{id:14,weight:1}]);
   q.settled=true
+  modules.ending?.settledRecord(s,q)
 }
 const unsettled=s=>s.jobs.filter(q=>q.auto&&q.settled===false&&['완료','실패'].includes(q.status))
 function settleAuto(s){for(const q of unsettled(s))settle(s,q)}
@@ -3850,6 +3852,7 @@ modules['competition']=(function competition(){
      a.tax??=0;a.losses??=0;a.strategy??=100;a.planMonth??=-1;a.pending??=[];
      a.week??=tally();a.year??=tally();a.lastYear??=null;a.monthly??=tally();a.lastMonth??=null;a.taxArrears??=0;a.fineArrears??=0;a.weekFines??=0;a.state??=a.debt?'decline':'stable';a.badMonths??=0;D.init(a);
      a.rankingRep??=a.rep;a.rankingRank??=a.rank;a.rankingPower??=a.power;a.rankingResidence??=a.residenceRank;
+     a.titleTypes??=Array(10).fill(0);a.titleIllegal??=0;a.earnedTitles??={};a.representativeTitle??='';
      if(old)a.planMonth=-1;
    }
  }
@@ -3882,7 +3885,7 @@ modules['competition']=(function competition(){
    let slot=0;for(const q of a.pending.filter(q=>q.day===day)){
      if(roll(a.id+a.seed*17,day,900+(slot++))<modules['association'].busyRatio(s,a))continue;
      const mod=modules['realm'].mod(s,regionOf(a.residenceRank),q.type??0,day),ok=q.success&&roll(a.id+a.seed*17,day,1100+slot)<Math.min(1,1/mod.need);
-     if(ok){a.week.wins++;a.wins++;a.gradeWins[q.rank]++;a.week.fame+=R.rewards[q.rank];
+     if(ok){a.week.wins++;a.wins++;a.gradeWins[q.rank]++;a.week.fame+=R.rewards[q.rank];if(q.illegal)a.titleIllegal++;else if(Number.isInteger(q.type)&&q.type>=0&&q.type<10)a.titleTypes[q.type]++;
        const gross=Math.round(R.pay[q.rank]*(q.illegal?R.illegalPay:1)*(1.12+roll(a.id+a.seed*17,day,500+a.wins)*.22)*mod.pay);
        a.week.income+=gross;
        if(q.illegal&&roll(a.id+a.seed*17,day,800+a.wins)<.18){const fine=Math.round(gross*R.illegalFine);a.week.cost+=fine;a.weekFines+=fine;a.week.fame-=R.rewards[q.rank]*R.illegalFameLoss;}else if(q.illegal)modules['association'].rivalCase(s,a,day,q.rank,Math.round(gross*R.illegalFine));
@@ -3947,6 +3950,7 @@ modules['competition']=(function competition(){
    if(!review.reason&&!recovering(a)&&P.ready(a,day+1)&&!a.debt&&a.gold>=R.fees[r+1]+reserve[r+1]*reserveFactor&&a.power>=R.need[r+1]*.75){a.gold-=R.fees[r+1];a.year.cost+=R.fees[r+1];a.rank++;a.residenceRank=Math.max(a.residenceRank,a.rank);addNews(s,a,day,regionOf(a.residenceRank)!==priorRegion?'move':'promote')}
    if(a.state==='decline'&&priorState!=='decline')addNews(s,a,day,'decline');
    if(['decline','rebuild'].includes(priorState)&&!['decline','rebuild'].includes(a.state))addNews(s,a,day,'rebuild');
+   const nt=a.titleTypes,n=Math.max(1,a.wins),eligible={guardian:nt[0]+nt[6]>=Math.max(50,n*.35),pioneer:nt[4]+nt[7]>=Math.max(40,n*.25),shadow:a.titleIllegal>=Math.max(30,n*.25),golden:a.gold>=1000000};for(const [id,ok] of Object.entries(eligible))if(ok&&!a.earnedTitles[id]){a.earnedTitles[id]=day;if(!a.representativeTitle)a.representativeTitle=id;}
    a.lastMonth={...a.monthly};a.monthly=tally();
    a.rankingRep=a.rep;a.rankingRank=a.rank;a.rankingPower=a.power;a.rankingResidence=a.residenceRank;
    if(day%240===0){a.lastYear={...a.year};a.year=tally()}
@@ -4307,17 +4311,61 @@ modules['realm']=(()=>{
 modules['ending']=(()=>{
  const E=modules['economy'],P=modules['people'],C=modules['competition'],R=modules['rules'],check=R.check;
  const nat=n=>Number.isSafeInteger(n)&&n>=0,required=3;
- const titleDefs=[['guardian','왕국의 수호자'],['haven','모험가들의 낙원'],['golden','황금의 길드'],['frontier','변경의 영웅'],['pioneer','위대한 개척자'],['alliance','연합의 중심'],['shadow','어둠 속의 실력자']];
+ const titleDefs=[['guardian','왕국의 수호자'],['haven','모험가들의 낙원'],['golden','황금의 길드'],['frontier','변경의 영웅'],['pioneer','위대한 개척자'],['alliance','연합의 중심'],['shadow','어둠 속의 실력자'],['mentor','명장의 요람'],['resilient','불굴의 길드'],['expedition','전설의 원정대'],['royal','왕실의 신뢰'],['companion','오랜 동반자'],['best','왕국 최고의 길드']];
  function init(s){
    if(!s.ending){
      const milestones=[{day:1,label:'길드 설립',rank:0}];
      for(const t of s.ledger||[]){if(t.label!=='승급 심사비')continue;const rank=R.rules.fees.indexOf(-t.amt);if(rank>0){milestones.push({day:t.day,label:R.ranks[rank]+'등급 승급',rank});if(rank===2||rank===4)milestones.push({day:t.day,label:rank===2?'지방 도시 이전':'왕국 수도 이전',rank})}}
      if(s.lastDemotion)milestones.push({day:s.lastDemotion.day,label:R.ranks[s.lastDemotion.rank]+'등급 강등',rank:s.lastDemotion.rank});
      s.ending={last:Math.floor((s.day-1)/20)*20,streak:0,first:0,phase:'none',award:null,milestones:milestones.sort((a,b)=>a.day-b.day),resolved:[...new Set((s.realm?.history||[]).filter(e=>e.status==='resolved'&&e.contributions?.[14]).map(e=>e.id))],legacy:s.day>1};
-   }return s.ending;
+   }
+   const z=s.ending;
+   if(!z.earnedTitles){
+     z.earnedTitles={};z.representativeTitle='';
+     for(const id of z.award?.titles||[])if(titleDefs.some(t=>t[0]===id))z.earnedTitles[id]=z.award.recognized||z.award.day;
+     if(['epilogue','complete'].includes(z.phase))z.earnedTitles.best=z.award.recognized;
+     z.chronicleSeen={};z.hadDebt=E.debtTotal(s)>0;z.sGraduates={};
+     if(s.recoveryAid)z.rescueRank=s.recoveryAid.rank;
+     z.chronicleMigrated=s.day>1;
+   }
+   z.chronicleSeen??={};z.hadDebt??=false;z.sGraduates??={};z.representativeTitle??='';
+   return z;
  }
  function milestone(s,label,rank=s.rank,day=s.day){const z=init(s);if(!z.milestones.some(m=>m.day===day&&m.label===label&&m.rank===rank))z.milestones.push({day,label,rank})}
- function worldResolved(s,e){if(e.contributions?.[14]){const z=init(s);if(!z.resolved.includes(e.id))z.resolved.push(e.id)}}
+ function once(s,key,label,day=s.day,rank=s.rank){const z=init(s);if(z.chronicleSeen[key])return false;z.chronicleSeen[key]=day;milestone(s,label,rank,day);return true}
+ function titleName(id){return titleDefs.find(t=>t[0]===id)?.[1]||''}
+ function grant(s,id,day=s.day,notes){const z=init(s);if(!titleName(id)||Object.hasOwn(z.earnedTitles,id))return false;z.earnedTitles[id]=day;milestone(s,'칭호 「'+titleName(id)+'」 획득',s.rank,day);if(notes)notes.push('칭호 획득 · '+titleName(id));return true}
+ function selectTitle(s,id){const z=init(s);check(id==='none'||Object.hasOwn(z.earnedTitles,id),'획득한 칭호만 선택할 수 있습니다.');z.representativeTitle=id==='none'?'':id}
+ function representative(s){return titleName(init(s).representativeTitle)}
+ function worldResolved(s,e){if(e.contributions?.[14]){const z=init(s);if(!z.resolved.includes(e.id)){z.resolved.push(e.id);once(s,'world_'+e.id,'세계 사건 해결 기여 · '+(modules.realm.rows[e.def]?.name||'지역 사건'))}}}
+ function adventurerPromoted(s,a){if(!a.member)return;const z=init(s);once(s,'adventurer_'+a.rank,'최초 '+R.ranks[a.rank]+'등급 모험가 배출 · '+a.name);if(a.rank===5)z.sGraduates[a.id]=s.day}
+ function financialRecord(s){const z=init(s),debt=E.debtTotal(s)>0;if(debt){once(s,'financial_crisis','최초 경영난 · 미납금 발생');z.hadDebt=true}else if(z.hadDebt){milestone(s,'채무 완납');z.hadDebt=false}}
+ function settledRecord(s,q){if(q.status!=='완료')return;for(const n of [1,100,500,1000])if(s.wins===n)once(s,'wins_'+n,n===1?'첫 의뢰 성공':n.toLocaleString()+'번째 의뢰 성공');if(q.worldJoint||q.title.startsWith('공동 의뢰 · ')||q.title.startsWith('공동 원정 · '))once(s,'joint','최초 공동 의뢰 성공');if(q.title.startsWith('공동 원정 · ')||q.worldJoint&&q.rank===5)once(s,'expedition','최초 공동 원정 성공')}
+ function backfill(s){
+   const z=init(s);if(z.backfilled)return;z.backfilled=true;
+   const jobs=s.jobs.filter(q=>q.status==='완료'&&q.settled!==false&&q.end).sort((a,b)=>a.end-b.end||a.id-b.id);
+   const historicalRank=day=>z.milestones.filter(m=>m.day<=day&&/등급 (승급|강등)/.test(m.label)).sort((a,b)=>a.day-b.day).at(-1)?.rank||0;
+   for(const n of [1,100,500,1000])if(jobs[n-1])once(s,'wins_'+n,n===1?'첫 의뢰 성공':n.toLocaleString()+'번째 의뢰 성공',jobs[n-1].end,historicalRank(jobs[n-1].end));
+   for(const [key,label,pred] of [['joint','최초 공동 의뢰 성공',q=>q.worldJoint||q.title.startsWith('공동 의뢰 · ')||q.title.startsWith('공동 원정 · ')],['expedition','최초 공동 원정 성공',q=>q.title.startsWith('공동 원정 · ')||q.worldJoint&&q.rank===5]]){const q=jobs.find(pred);if(q)once(s,key,label,q.end,historicalRank(q.end))}
+   const promoted=[];
+   for(const a of Object.values(s.people)){
+     const hs=a.history||[],ps=hs.filter(h=>h[1]==='모험가 승급');let rank=a.rank-ps.length,member=R.rules.members.includes(a.id);
+     for(const h of hs){if(h[1]==='길드 영입')member=true;else if(['계약 종료','불만 누적으로 길드 탈퇴'].includes(h[1]))member=false;else if(h[1]==='모험가 승급'){rank++;if(member&&rank>=1&&rank<=5){promoted.push({id:a.id,name:a.name,rank,day:h[0]});if(rank===5)z.sGraduates[a.id]??=h[0]}}}
+   }
+   for(const h of promoted.sort((a,b)=>a.day-b.day))once(s,'adventurer_'+h.rank,'최초 '+R.ranks[h.rank]+'등급 모험가 배출 · '+h.name,h.day,historicalRank(h.day));
+   for(const e of s.realm?.history||[])if(e.status==='resolved'&&e.contributions?.[14])once(s,'world_'+e.id,'세계 사건 해결 기여 · '+(modules.realm.rows[e.def]?.name||'지역 사건'),e.day,historicalRank(e.day));
+   if(s.recoveryAid){z.rescueRank=s.recoveryAid.rank;milestone(s,'길드 협회 재기 지원금 수령',s.recoveryAid.rank,s.recoveryAid.day)}
+   if(s.bankrupt)milestone(s,'길드 강제 폐쇄',s.bankrupt.rank,s.bankrupt.day);
+   for(const [id,day] of Object.entries(z.earnedTitles))milestone(s,'칭호 「'+titleName(id)+'」 획득',historicalRank(day),day)
+ }
+ function dailyChronicle(s,day,notes=[]){
+   const z=init(s);backfill(s);financialRecord(s);
+   if(day%20===0&&C.standings(s).find(a=>a.player)?.position===1)once(s,'first_region_'+E.regionIndex(s),'최초 지역 길드 순위 1위 · '+R.region(s),day);
+   const t=statistics(s),jobs=s.jobs.filter(q=>q.status==='완료'&&q.settled!==false);
+   const more={mentor:Object.keys(z.sGraduates).length>=3,resilient:!!s.recoveryAid&&!E.debtTotal(s)&&z.milestones.some(m=>m.day>s.recoveryAid.day&&/등급 승급/.test(m.label)),expedition:t.expeditions>=10,royal:s.royalRelation>=80&&jobs.filter(q=>q.royal&&!q.illegal).length>=20,companion:P.members(s).some(a=>tenure(a,s.day)>=720),best:['epilogue','complete'].includes(z.phase)};
+   for(const id of [...titles(t),...Object.keys(more).filter(k=>more[k])])grant(s,id,s.day,notes);
+ }
+
  function requirements(s){const d=s.discipline||{},pos=C.standings(s).find(a=>a.player)?.position||0;return {rank:s.rank===5,capital:(s.residenceRank??s.rank)>=4,first:pos===1,debt:E.debtTotal(s)===0,clean:!s.bankrupt&&s.royalRelation>-80&&s.day>=s.block&&!s.closure?.stage&&!['fame','debt','members','tax'].some(k=>d[k]>0)&&!s.illegalState?.notice&&P.members(s).length>0,pos}}
  function tenure(a,day){const joins=a.history.filter(h=>h[1]==='길드 영입');return Math.max(1,day-(joins.at(-1)?.[0]||1)+1)}
  function statistics(s,day=s.day){
@@ -4328,8 +4376,8 @@ modules['ending']=(()=>{
    const income=s.ledger.filter(t=>t.amt>0&&!['설립 자금','개발 조정','테스트','길드 협회 재기 지원금'].includes(t.label)).reduce((n,t)=>n+t.amt,0);
    return {days:day,rep:s.rep,wins:s.wins,losses:fails.length,members:members.length,hires,gold:s.gold,power:C.playerPower(s),world:z.resolved.length,joint:joint.length,expeditions:expeditions.length,illegal:jobs.filter(q=>q.illegal).length,caught:s.jobs.filter(q=>q.illegalAudit==='caught').length,types,income,trusted:members.filter(a=>a.bond>=60).length,healthy:members.filter(a=>a.discontent<40).length};
  }
- function titles(t){const n=Math.max(1,t.wins),a=t.types;return titleDefs.filter(([id])=>({guardian:a[0]+a[6]>=Math.max(50,n*.35),haven:t.members>=8&&t.trusted>=Math.ceil(t.members*.5)&&t.healthy===t.members,golden:t.gold>=R.rules.fees[5]*10&&t.income>=R.rules.fees[5]*20,frontier:t.world>=10,pioneer:a[4]+a[7]>=Math.max(40,n*.25),alliance:t.joint>=10,shadow:t.illegal>=Math.max(30,n*.25)})[id]).map(([id])=>id)}
- function snapshot(s,day){const stats=statistics(s,day),z=init(s);return {day,recognized:s.day,name:s.name,crest:{...s.crest},stats,titles:titles(stats),milestones:z.milestones.map(m=>({...m})),members:P.members(s).map(a=>({id:a.id,rank:a.rank,bond:a.bond,days:tenure(a,day),wins:a.wins,story:Object.keys(s.realm?.personal||{}).some(k=>k.startsWith(a.id+'_')),named:!!a.sd})),rivals:C.standings(s).filter(a=>!a.player).slice(0,4).map(a=>({id:a.id,relation:modules['association'].relation(s,a.id)}))}}
+ function titles(t){const n=Math.max(1,t.wins),a=t.types;return titleDefs.filter(([id])=>({guardian:a[0]+a[6]>=Math.max(50,n*.35),haven:t.members>=8&&t.trusted>=Math.ceil(t.members*.5)&&t.healthy===t.members,golden:t.gold>=1000000,frontier:t.world>=10,pioneer:a[4]+a[7]>=Math.max(40,n*.25),alliance:t.joint>=10,shadow:t.illegal>=Math.max(30,n*.25)})[id]).map(([id])=>id)}
+ function snapshot(s,day){const stats=statistics(s,day),z=init(s);return {day,recognized:s.day,name:s.name,crest:{...s.crest},stats,titles:Object.keys(z.earnedTitles),milestones:z.milestones.map(m=>({...m})),members:P.members(s).map(a=>({id:a.id,rank:a.rank,bond:a.bond,days:tenure(a,day),wins:a.wins,story:Object.keys(s.realm?.personal||{}).some(k=>k.startsWith(a.id+'_')),named:!!a.sd})),rivals:C.standings(s).filter(a=>!a.player).slice(0,4).map(a=>({id:a.id,relation:modules['association'].relation(s,a.id)}))}}
  function review(s,day,notes=[]){
    const z=init(s);if(z.phase!=='none'||s.bankrupt||!day||day%20||day<=z.last)return false;
    if(z.last&&day!==z.last+20){z.streak=0;z.first=0}
@@ -4343,7 +4391,7 @@ modules['ending']=(()=>{
  function offer(s){const z=init(s);if(!s.pending&&!s.bankrupt&&['invitation','ceremony','epilogue'].includes(z.phase)){s.pending='royal_ending';return true}return false}
  function decide(s,index){const z=init(s);check(s.pending==='royal_ending'&&index===0&&z.award,'왕실 행사 기록을 확인하세요.');
    if(z.phase==='invitation')z.phase='ceremony';
-   else if(z.phase==='ceremony'){z.phase='epilogue';milestone(s,'왕실 공식 인정',5);z.award.milestones=z.milestones.map(m=>({...m}));z.award.recognized=s.day}
+   else if(z.phase==='ceremony'){z.phase='epilogue';milestone(s,'왕실 공식 인정',5);grant(s,'best');z.award.titles=[...new Set([...z.award.titles,'best'])];z.award.milestones=z.milestones.map(m=>({...m}));z.award.recognized=s.day}
    else if(z.phase==='epilogue'){z.phase='complete';s.pending=null;return}
    else throw Error('이미 마친 행사입니다.');s.pending='royal_ending';
  }
@@ -4353,11 +4401,12 @@ modules['ending']=(()=>{
  function valid(s){
    const z=init(s),milestones=a=>Array.isArray(a)&&a.every(m=>nat(m.day)&&m.day>0&&typeof m.label==='string'&&nat(m.rank)&&m.rank<=5);
    if(!nat(z.last)||z.last%20||z.last>s.day||!nat(z.streak)||z.streak>required||!nat(z.first)||z.first%20||!['none','invitation','ceremony','epilogue','complete'].includes(z.phase)||!milestones(z.milestones)||!Array.isArray(z.resolved)||!z.resolved.every(nat)||new Set(z.resolved).size!==z.resolved.length||typeof z.legacy!=='boolean')return false;
+   if(!z.earnedTitles||!Object.entries(z.earnedTitles).every(([id,d])=>titleName(id)&&nat(d)&&d>0&&d<=s.day)||typeof z.representativeTitle!=='string'||(z.representativeTitle&&!Object.hasOwn(z.earnedTitles,z.representativeTitle))||!z.chronicleSeen||!Object.values(z.chronicleSeen).every(d=>nat(d)&&d>0)||!z.sGraduates||!Object.entries(z.sGraduates).every(([id,d])=>s.people[id]&&nat(d)&&d>0)||typeof z.hadDebt!=='boolean')return false;
    if(z.phase==='none')return z.award===null&&z.streak<required&&(!z.streak&&!z.first||z.streak>0&&z.first>0&&z.last-z.first===(z.streak-1)*20);
    const a=z.award,k=a?.stats;
    return z.streak===required&&a&&nat(a.day)&&a.day%20===0&&nat(a.recognized)&&a.recognized>=a.day&&typeof a.name==='string'&&a.crest&&k&&['days','rep','wins','losses','members','hires','gold','power','world','joint','expeditions','illegal','caught','income','trusted','healthy'].every(x=>nat(k[x]))&&Array.isArray(k.types)&&k.types.length===10&&k.types.every(nat)&&Array.isArray(a.titles)&&a.titles.every(id=>titleDefs.some(t=>t[0]===id))&&milestones(a.milestones)&&Array.isArray(a.members)&&a.members.every(m=>s.people[m.id]&&nat(m.rank)&&m.rank<=5&&Number.isInteger(m.bond)&&Math.abs(m.bond)<=100&&nat(m.days)&&nat(m.wins)&&typeof m.story==='boolean'&&typeof m.named==='boolean')&&Array.isArray(a.rivals)&&a.rivals.every(g=>s.rivals.some(r=>r.id===g.id)&&Number.isInteger(g.relation)&&Math.abs(g.relation)<=100);
  }
- return {init,valid,milestone,worldResolved,requirements,statistics,titles,titleDefs,review,offer,decide,resetStreak,duration,epilogue,required};
+ return {init,valid,milestone,worldResolved,requirements,statistics,titles,titleDefs,review,offer,decide,resetStreak,duration,epilogue,required,backfill,dailyChronicle,financialRecord,adventurerPromoted,settledRecord,selectTitle,representative,titleName,grant};
 })();
 modules['game']=(()=>{
 const { rules:R, facilities, ranks, check } = modules['rules'];
@@ -4438,13 +4487,14 @@ function nextDay(s, day) {
   if(s.day%60===0)D.tax(s,s.taxNotice?.due===s.day&&s.taxNotice.status==='overdue',conditions.tax);
   D.clear(s,conditions);
   if(s.day%20===0){const review=D.playerReview(s,s.day);notes.push(...review.warnings.map(w=>'길드 협회 · '+w));if(review.reason)notes.push('길드 협회 · '+review.reason+'으로 '+ranks[s.rank]+'등급 강등')}
+  modules.ending.financialRecord(s)
   const closed=modules['economy'].closeGuild(s)
   if(s.recoveryAid?.day===day){notes.push('길드 협회 · 재기 지원금 '+s.recoveryAid.amount+'G · 미납금 '+s.recoveryAid.paid.reduce((n,b)=>n+b.amount,0)+'G 정산');}
   const annual=s.day%240===0?totals(s,s.day-239,s.day):null
   const week = off(s) ? totals(s, s.day - 4, s.day) : null
   const month = s.day % 20 === 0 ? totals(s, s.day - 19, s.day) : null
   const daily = totals(s, s.day, s.day)
-  if(closed){s.summary={day,notes,returns:[],daily,week,month,annual,settlement};return}
+  if(closed){modules.ending.milestone(s,'길드 강제 폐쇄');s.summary={day,notes,returns:[],daily,week,month,annual,settlement};return}
   s.day++
   s.place = 'guild'
   modules['illegal'].init(s)
@@ -4471,6 +4521,7 @@ function nextDay(s, day) {
   dayQueue(s)
   modules['economy'].closureNotice(s)
   modules['illegal'].advance(s)
+  modules.ending.dailyChronicle(s,day,notes)
   modules['ending'].review(s,day,notes)
   modules['economy'].recoveryNotice(s)
 }
@@ -4481,6 +4532,7 @@ function act(s, op, x, y) {
     q = s.jobs.find((j) => j.id === +x)
   let result
   switch (op) {
+    case 'representativetitle':modules.ending.selectTitle(s,x);break
     case 'hirestaff':
       check(s.rank>=1&&!s.staff,'D등급부터 고용할 수 있습니다.')
       check(!modules['economy'].staffDebt(s),'직원 미납 급여를 먼저 지급하세요.')
@@ -4604,6 +4656,7 @@ function act(s, op, x, y) {
     default:
       throw Error('알 수 없는 조작')
   }
+  if(['paydebt','paytax','settleauto','promote'].includes(op))modules.ending.financialRecord(s)
   s.actions[op] = (s.actions[op] || 0) + 1
   trigger(s)
   return result
@@ -4901,6 +4954,7 @@ function decode(text) {
   }
   check(nat(s.shopStock.week)&&s.shopStock.used&&Object.entries(s.shopStock.used).every(([k,v])=>/^[0-2]_[a-z0-9_]+$/.test(k)&&v===true))
   if(s.shopMeet){const e=s.shopMeet;check(nat(e.week)&&nat(e.region)&&e.region<=2&&nat(e.day)&&Array.isArray(e.tavern)&&e.daily&&e.met&&typeof e.tavernReady==='boolean');const ids=[...e.tavern,...Object.values(e.daily).flat()];check(ids.every(id=>profiles[id])&&new Set(ids).size===ids.length&&Object.entries(e.met).every(([id,d])=>profiles[id]&&nat(d)))}
+  modules.ending.backfill(s)
   if(!s.bankrupt){modules['association'].publish(s);modules['economy'].encounters(s);modules['economy'].closureNotice(s)}
   return s
 }
@@ -5610,19 +5664,20 @@ function panel(s, page, id) {
     roster = members(s)
   switch (page) {
     case 'victory':case 'chronicle':{
-      const Z=modules['ending'],z=Z.init(s),a=page==='victory'&&['epilogue','complete'].includes(z.phase)?z.award:null,t=a?a.stats:Z.statistics(s),milestones=a?a.milestones:z.milestones,ts=a?a.titles:Z.titles(t),req=Z.requirements(s);
+      const Z=modules['ending'],z=Z.init(s),a=page==='victory'&&['epilogue','complete'].includes(z.phase)?z.award:null,t=a?a.stats:Z.statistics(s),milestones=a?a.milestones:z.milestones,ts=a?a.titles:Object.keys(z.earnedTitles),req=Z.requirements(s);
       const stats=box(row('운영 기간',Z.duration(t.days))+row('누적 명성',t.rep.toLocaleString())+row('성공 · 실패 의뢰',t.wins+'건 · '+t.losses+'건')+row('현재 소속 · 누적 영입',t.members+'명 · '+t.hires+'명')+row('보유 골드',t.gold.toLocaleString()+'G')+row('총전력',t.power.toLocaleString())+row('해결 사건 기여',t.world+'건')+row('공동 의뢰 및 원정',t.joint+'건')+row('공동 원정 성공',t.expeditions+'회'));
-      const history=milestones.map(m=>row(stamp(m.day),m.label)).join(''),titles=Z.titleDefs.filter(([id])=>ts.includes(id)).map(([,name])=>row('✦',name)).join('');
-      return [a?'변경에서 왕국의 중심으로':'길드 연대기',(a?box(heading('왕국 최고의 길드')+row(badge(a.crest),a.name,seal(5))+note(stamp(a.recognized)+' · 왕실 공식 인정')):box(heading('왕국 최고의 길드 · 최종 목표')+row('S등급',req.rank?'충족':'미충족')+row('왕국 수도',req.capital?'충족':'미충족')+row('월말 1위 연속',z.streak+' / '+Z.required+'개월')+meter(z.streak,Z.required)+row('현재 발표 순위',req.pos+'위')+row('미납금 없음',req.debt?'충족':'미충족')+row('행정 상태',req.clean?'정상':'확인 필요')+(z.phase==='complete'?go('왕실 공식 인정 기록','victory','wide'):note('매월 말 심사 · 운영 기간 제한 없음'))))+stats+heading('길드의 발자취')+history+heading(a?'획득 칭호':'현재 업적에 따른 칭호 후보')+(titles||note('해당 칭호 없음'))+(z.legacy?note('기존 저장에서 복원할 수 없는 과거 사건·강등 기록은 포함되지 않을 수 있습니다.'):'')+(a?heading('모험가 후일담')+a.members.map(m=>{const p=s.people[m.id];return box(row(face(p),big(p.name,ranks[m.rank]+'등급 · '+Z.duration(m.days)),modules['rules'].bondName(m.bond))+note(Z.epilogue(m)))}).join('')+note('왕실 인정 당시 기록입니다. 이후의 순위 및 경영 상태는 달라질 수 있습니다.'):'')];
+      const history=milestones.slice().sort((a,b)=>a.day-b.day).map(m=>row(stamp(m.day),m.label)).join(''),titles=Z.titleDefs.filter(([id])=>ts.includes(id)).map(([id,name])=>row('✦ '+name,a?'':stamp(z.earnedTitles[id]),!a&&z.representativeTitle===id?'대표 칭호':'')).join('');
+      return [a?'변경에서 왕국의 중심으로':'길드 연대기',(a?box(heading('왕국 최고의 길드')+row(badge(a.crest),a.name,seal(5))+note(stamp(a.recognized)+' · 왕실 공식 인정')):box(heading('왕국 최고의 길드 · 최종 목표')+row('S등급',req.rank?'충족':'미충족')+row('왕국 수도',req.capital?'충족':'미충족')+row('월말 1위 연속',z.streak+' / '+Z.required+'개월')+meter(z.streak,Z.required)+row('현재 발표 순위',req.pos+'위')+row('미납금 없음',req.debt?'충족':'미충족')+row('행정 상태',req.clean?'정상':'확인 필요')+(z.phase==='complete'?go('왕실 공식 인정 기록','victory','wide'):note('매월 말 심사 · 운영 기간 제한 없음'))))+stats+heading('길드의 발자취')+history+heading('획득 칭호')+(titles||note('아직 획득한 칭호가 없습니다.'))+(!a?go('대표 칭호 선택','guildtitles','wide'):'')+(z.legacy?note('기존 저장에서 복원할 수 없는 과거 사건·강등 기록은 포함되지 않을 수 있습니다.'):'')+(a?heading('모험가 후일담')+a.members.map(m=>{const p=s.people[m.id];return box(row(face(p),big(p.name,ranks[m.rank]+'등급 · '+Z.duration(m.days)),modules['rules'].bondName(m.bond))+note(Z.epilogue(m)))}).join('')+note('왕실 인정 당시 기록입니다. 이후의 순위 및 경영 상태는 달라질 수 있습니다.'):'')];
     }
+    case 'guildtitles':{const Z=modules.ending,z=Z.init(s),list=Z.titleDefs.filter(([id])=>Object.hasOwn(z.earnedTitles,id));return ['길드 칭호',box(row('대표 칭호',Z.representative(s)||'없음')+note('칭호는 영구 기록되며 능력치·명성·골드 보너스는 없습니다.'))+(list.map(([id,name])=>box(row('✦ '+name,stamp(z.earnedTitles[id]))+b(z.representativeTitle===id?'선택 중':'대표 칭호로 설정','representativetitle '+id,z.representativeTitle===id?'primary wide':'wide',!!s.bankrupt||z.representativeTitle===id))).join('')||note('아직 획득한 칭호가 없습니다.'))+b('대표 칭호 해제','representativetitle none','wide',!!s.bankrupt||!z.representativeTitle)+go('길드 연대기','chronicle','wide')]}
     case 'bankruptcy':{const z=s.bankrupt;if(!z)return ['길드',note('운영 중입니다.')];return ['파산 엔딩',heading('닫힌 길드의 문')+note((s.recoveryAid?'협회의 재기 지원을 받았음에도 경영난을 극복하지 못했습니다. ':'')+'쌓여가는 채무와 계속되는 경영난 끝에 길드 연합은 귀 길드의 운영 허가를 취소했습니다. 당신은 길드의 간판을 내리고 마지막으로 문을 닫았습니다.')+box(row('운영 종료일',stamp(z.day))+row('운영 기간',z.day+'일')+row('최종 등급',ranks[z.rank]+'등급')+row('성공 · 실패 의뢰',z.wins+'건 · '+z.losses+'건')+row('영입한 모험가',z.hired+'명')+row('최종 보유 골드',z.gold+'G')+row('현금 및 물품 처분가',z.assets+'G')+row('최종 부채',z.debt+'G')+row('미납 운영비',z.operatingDebt+'G'))+group(go('운영 기록','history'),go('길드 장부','ledger'))+go('길드 연대기','chronicle','wide')+group(b('기록 내보내기','export'),go('저장 관리','settings'))+b('새로운 시작','reset','primary wide')]}
     case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('협회 재기 지원',s.recoveryAid?stamp(s.recoveryAid.day)+' · '+s.recoveryAid.amount+'G 수령':'최초 강제 폐쇄 시 1회')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt)+(!s.bankrupt&&Math.min(n,s.gold)>1?group('<input id="debt_'+E.debtKeys[i]+'" type="number" min="1" max="'+Math.min(n,s.gold)+'" step="1" placeholder="부분 납부액" aria-label="'+label+' 부분 납부액">',b('부분 납부','paydebt '+E.debtKeys[i]+' custom')):''):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 모험가 주급 → 직원 주급 → 운영비 → 세금 → 벌금.')]}
     case 'guild':
       return [
         '길드 관리',
-        row(badge(s.crest), big(s.name, region(s)), seal(s.rank)) +
+        row(badge(s.crest), big(s.name, region(s)+(modules.ending.representative(s)?' · '+modules.ending.representative(s):'')), seal(s.rank)) +
           group(go('시설','facilities'),go('창고','bag'),go('도감','records'),go('지역 상점','regionalshops')) +
-          box(row('접수 담당 직원',s.staff?(E.staffActive(s)?'업무 중':E.staffDebt(s)?'급여 연체 · 업무 중단':'E등급 · 업무 중단'):'미고용')+(!s.staff?b('직원 고용 · '+R.staffHire+'G','hirestaff','wide',s.rank<1||s.gold<R.staffHire||!!E.staffDebt(s)):row('주급',E.staffWage(s)+'G')+row('최소 적합도',s.staffFit+'%')+group(opt('stafffit',Array.from({length:10},(_,i)=>[50+i*5,(50+i*5)+'%']),s.staffFit),b('적용','stafffit'))+b('직원 계약 해지','releasestaff','danger wide'))+(E.staffDebt(s)?row('미납 직원 급여',E.staffDebt(s)+'G')+b('미납 급여 납부','paydebt staff all','wide',!s.gold):'')+note('D등급부터 고용 · 낮은 등급의 일반 의뢰만 자동 처리')) + box(row('자동 배정 가능',roster.filter(a=>!a.manualOnly).length+'명')+row('직접 파견 전용',roster.filter(a=>a.manualOnly).length+'명')+go('자동 배정 관리','reserves','wide')) + go('지역 길드 순위','rankings','wide') + go('길드 연대기 · 최종 목표','chronicle','wide') +
+          box(row('접수 담당 직원',s.staff?(E.staffActive(s)?'업무 중':E.staffDebt(s)?'급여 연체 · 업무 중단':'E등급 · 업무 중단'):'미고용')+(!s.staff?b('직원 고용 · '+R.staffHire+'G','hirestaff','wide',s.rank<1||s.gold<R.staffHire||!!E.staffDebt(s)):row('주급',E.staffWage(s)+'G')+row('최소 적합도',s.staffFit+'%')+group(opt('stafffit',Array.from({length:10},(_,i)=>[50+i*5,(50+i*5)+'%']),s.staffFit),b('적용','stafffit'))+b('직원 계약 해지','releasestaff','danger wide'))+(E.staffDebt(s)?row('미납 직원 급여',E.staffDebt(s)+'G')+b('미납 급여 납부','paydebt staff all','wide',!s.gold):'')+note('D등급부터 고용 · 낮은 등급의 일반 의뢰만 자동 처리')) + box(row('자동 배정 가능',roster.filter(a=>!a.manualOnly).length+'명')+row('직접 파견 전용',roster.filter(a=>a.manualOnly).length+'명')+go('자동 배정 관리','reserves','wide')) + go('지역 길드 순위','rankings','wide') + go('길드 연대기 · 최종 목표','chronicle','wide') + go('길드 칭호','guildtitles','wide') +
           box(row('경영 상태',E.financialStatus(s))+row('협회 재기 지원',s.recoveryAid?'사용 완료':'1회 가능')+go('채무 현황 · 납부','debts','wide')+row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',(roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+(s.staff?E.staffWage(s):0))+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
           (r < 6
             ? heading(ranks[r] + '등급 승급 · ' + regions[Math.floor(r / 2)]) +
@@ -5677,7 +5732,7 @@ function panel(s, page, id) {
     }
     case 'rankings':{
       const list=modules['competition'].visible(s),area=modules['rules'].region(s)
-      return [area+' 길드 순위',note('매월 말 갱신 · 등급 우선 · 같은 등급 내 명성 60% / 총전력 40%')+go('최종 목표 · 월말 1위 '+modules['ending'].init(s).streak+'/3개월','chronicle','wide')+list.map(a=>box(row(a.position+'위 · '+a.name+(a.player?' (우리 길드)':''),seal(a.rank),a.score.toFixed(2)+'점')+row('명성 '+a.rep.toLocaleString(),'총전력 '+a.power.toLocaleString(),a.change==null?'—':a.change>0?'▲ '+a.change:a.change<0?'▼ '+(-a.change):'—'))).join('')]
+      return [area+' 길드 순위',note('매월 말 갱신 · 등급 우선 · 같은 등급 내 명성 60% / 총전력 40%')+go('최종 목표 · 월말 1위 '+modules['ending'].init(s).streak+'/3개월','chronicle','wide')+list.map(a=>box(row(a.position+'위 · '+a.name+(a.player?' (우리 길드)':''),seal(a.rank),a.score.toFixed(2)+'점')+((a.player?modules.ending.representative(s):modules.ending.titleName(s.rivals.find(g=>g.id===a.id)?.representativeTitle))?note('✦ '+(a.player?modules.ending.representative(s):modules.ending.titleName(s.rivals.find(g=>g.id===a.id)?.representativeTitle))):'')+row('명성 '+a.rep.toLocaleString(),'총전력 '+a.power.toLocaleString(),a.change==null?'—':a.change>0?'▲ '+a.change:a.change<0?'▼ '+(-a.change):'—'))).join('')]
     }
     case 'calendar':
       return [
