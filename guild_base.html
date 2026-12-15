@@ -2673,7 +2673,7 @@ function payTax(s,late=false){
 function taxPenalty(s){if(taxDebt(s)&&s.day%5===0&&s.day>Math.min(...s.debts.filter(b=>b.label==='왕국 세금').map(b=>b.day)))relation(s,-2)}
 
 const unpaid=(s,id)=>s.debts.filter(x=>x.actor===id&&x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)
-const discontent=(a,n)=>a.discontent=Math.max(0,Math.min(100,(a.discontent||0)+n))
+const discontent=(a,n,key)=>{a.moraleReasons??={};if(n>0&&modules.morale?.trait(a)==='충직함')n=Math.max(1,Math.round(n*.7));const old=a.discontent||0;a.discontent=Math.max(0,Math.min(100,old+n));if(n>0&&key)a.moraleReasons[key]=(a.moraleReasons[key]||0)+a.discontent-old;else if(n<0&&old){for(const k of Object.keys(a.moraleReasons)){a.moraleReasons[k]*=a.discontent/old;if(a.moraleReasons[k]<.1)delete a.moraleReasons[k]}}return a.discontent}
 const staffWage=s=>R.staffWages[s.rank]
 const staffDebt=s=>debtTotal(s,'직원 주급')
 const staffActive=s=>!!s.staff&&s.rank>=1&&!staffDebt(s)
@@ -2716,7 +2716,7 @@ function maintain(s){
   const a=s.people[b.actor],now=current.find(x=>x.actor===b.actor&&x.label==='모험가 주급')?.amount||0,prior=unpaid(s,b.actor)
   if(paid)cash(s,-paid,b.label,b.actor)
   const remaining=b.amount-paid
-  if(a.member){const paidCurrent=Math.min(now,Math.max(0,paid-prior));if(now)discontent(a,paidCurrent===now?-5:paidCurrent?10:25);if(prior&&!remaining)discontent(a,-15)}
+  if(a.member){const paidCurrent=Math.min(now,Math.max(0,paid-prior));if(now)discontent(a,paidCurrent===now?-5:paidCurrent?10:25,'wage');if(prior&&!remaining)discontent(a,-15)}
   let left=paid;for(const bill of [...old,...current.map(x=>({...x,day:s.day}))].filter(x=>x.label==='모험가 주급'&&x.actor===b.actor).sort((a,b)=>a.day-b.day)){const applied=Math.min(left,bill.amount);left-=applied;if(bill.amount>applied)debts.push({...bill,amount:bill.amount-applied})}
   notes.push(b.label+' · '+a.name+' '+paid+'G'+(remaining?' / 연체 '+remaining+'G':''))
  }
@@ -2737,6 +2737,36 @@ function forecast(s){
  return {next,nextTotal:bills(s,next).reduce((n,x)=>n+x.amount,0),taxDay:s.taxNotice?.status==='open'?s.taxNotice.due:Math.floor((s.day+9)/60)*60+50,total}
 }
 return {cash,staffWage,staffDebt,staffActive,releaseStaff,facilityCost,dailyUpkeepUnits,operatingCost,operatingBill,operatingAccrue,debtLabels,debtKeys,debtTotal,operatingAge,resetClosure,closureNotice,financialStatus,payDebt,toggleFacility,closeGuild,recoveryNotice,recoveryDecide,craftFee,craftDays,craftShop,craftOptions,craftMaterials,craft,bulkSell,taxIncome,issueTax,payTax,taxDebt,relationName,totals,trade,maintain,wage,upkeep,taxDue,bills,forecast,accrue,unpaid,discontent,shopNames,regionIndex,shopLevel,shopCost,shopPrice,assortment,invest,order,deliver,shopCategory,basic,sold,orderCost,encounters,guests,meet}})();
+modules['morale']=(()=>{
+ const E=()=>modules.economy,R=()=>modules.rules,M=()=>modules.missions;
+ const traits=['용감함','신중함','성실함','느긋함','야심가','탐욕스러움','충직함','호기심','사교적','개인주의','냉정함','예민함'],weights=[12,12,12,10,10,10,4,6,6,6,6,6];
+ const trait=a=>({'대담':'용감함','신중':'신중함','성실':'성실함','낙천':'느긋함'}[a.trait]||a.trait);
+ function rollTrait(){let n=Math.random()*100;return traits.find((t,i)=>(n-=weights[i])<0)||traits[11]}
+ const reasons={preference:'비선호 의뢰 반복',idle:'장기간 대기',growth:'성장 정체',rest:'휴식 부족',wage:'주급 미지급',training:'훈련 부족',variety:'동일 유형 의뢰 반복',failure:'의뢰 실패'};
+ const names={preference:'선호 의뢰 배정',idle:'의뢰 배정',growth:'동급 이상 의뢰 배정',rest:'휴식 보장',wage:'미지급 주급 정산',training:'훈련 기회 제공',variety:'다른 유형 의뢰 배정'};
+ function pref(q,a,n=1){const t=trait(a),d=q.rank-a.rank;if(t==='용감함')return d>=0?1:-1;if(t==='신중함')return d<0?1:d>0?-1:0;if(t==='야심가')return d>0?1:d<0?-1:0;if(t==='탐욕스러움')return q.price>=(q.base||q.price)*1.08?1:q.price<=(q.base||q.price)?-1:0;if(t==='사교적')return n>1?1:-1;if(t==='개인주의')return n===1?1:-1;if(t==='호기심')return a.lastMissionType==null||q.type!==a.lastMissionType?1:-1;return 0}
+ function init(a){a.nonPreferred??=0;a.idleDays??=0;a.trainingDays??=0;a.growthDays??=0;a.moraleReasons??={}}
+ function change(a,n,key){init(a);E().discontent(a,n,key)}
+ function reasonKeys(s,a){init(a);if(!a.discontent)return [];const list=Object.entries(a.moraleReasons).filter(([k,v])=>v>0&&reasons[k]&&(k!=='wage'||E().unpaid(s,a.id)>0));if(E().unpaid(s,a.id)>0&&!list.some(([k])=>k==='wage'))list.push(['wage',25]);return list.sort((x,y)=>y[1]-x[1]).map(x=>x[0])}
+ const reason=(s,a)=>reasonKeys(s,a)[0]||(a.discontent?'general':'');
+ const reasonText=(s,a)=>reasonKeys(s,a).map(k=>reasons[k]).join(' · ')||(a.discontent?'기타 근무 불만':'—');
+ function choices(s,a){return (({preference:['preference'],idle:['idle'],growth:['growth'],rest:['rest'],wage:['wage'],training:['training'],variety:['variety'],failure:['rest','idle'],general:['idle','training']})[reason(s,a)]||[]).filter(k=>k!=='wage'||E().unpaid(s,a.id)>0)}
+ function deadline(s,n,work){let d=s.day;while(n>0){d++;if(!work||d%5!==0)n--}return d}
+ function make(s,a,k){R().check(a?.member&&!a.away&&!a.condition&&!a.promise&&choices(s,a).includes(k),'현재 가능한 약속을 확인하세요.');a.promise={kind:k,due:deadline(s,({preference:5,idle:4,growth:10,rest:2,wage:5,training:5,variety:5})[k],!['rest','wage'].includes(k)),type:a.lastMissionType??null,rest:0,rank:a.rank};a.history.push([s.day,'약속 · '+names[k]])}
+ function finish(s,a,ok){const p=a.promise;if(!p)return;delete a.promise;change(a,ok?-15:15,ok?null:p.kind);a.bond=R().clamp(a.bond+(ok?5:-10),-100,100);a.history.push([s.day,'약속 '+(ok?'이행':'불이행')+' · '+names[p.kind]])}
+ function match(s,q,a,n=1){const p=a.promise;if(!p||s.day>p.due)return false;return p.kind==='preference'?pref(q,a,n)>0:p.kind==='idle'?true:p.kind==='growth'?q.rank>=p.rank:p.kind==='variety'?p.type!=null&&q.type!==p.type:false}
+ function potential(s,q,a,n=1){return Array.from({length:4-n},(_,i)=>n+i).some(k=>match(s,q,a,k))}
+ const warning=(q,a,n)=>a.member&&pref(q,a,n)<0&&(a.nonPreferred||0)>=2;
+ function line(a){const n=(a.nonPreferred||0)+1,t=trait(a),d={'용감함':'이번에도 너무 쉬운 의뢰군요. 조금 더 어려운 일을 맡고 싶습니다.','신중함':'이번에도 위험한 의뢰군요. 제 안전도 고려해 주셨으면 합니다.','야심가':'이런 의뢰만으로는 더 성장하기 어렵습니다.','탐욕스러움':'이번 의뢰도 보수가 너무 적습니다.','사교적':'이번에도 혼자 가는 건가요? 동료와 함께하고 싶습니다.','개인주의':'저는 혼자 일하는 편이 좋다고 말씀드렸는데요.','호기심':'또 같은 종류의 의뢰인가요? 다른 일도 해보고 싶습니다.'};return (n>=5?'마스터, 정말 계속 이러실 건가요? ':n===4?'마스터, 다시 말씀드리지만… ':'마스터, ')+(d[t]||'다른 의뢰를 맡고 싶습니다.')}
+ function sent(s,q,a,n){if(!a.member)return;init(a);if(match(s,q,a,n))finish(s,a,true);else if(a.promise?.kind==='rest')finish(s,a,false);const p=pref(q,a,n);a.nonPreferred=p<0?a.nonPreferred+1:0;if(a.nonPreferred>=3)change(a,a.nonPreferred===3?2:a.nonPreferred===4?3:5,'preference');a.idleDays=0;a.lastMissionType=q.type;a.lastPreference=p}
+ function result(s,q,a,success){if(!a.member)return;const t=trait(a),p=a.lastPreference||0;if(success){change(a,p>0?-5:p===0?-2:0);let v=t==='예민함'?50:t==='냉정함'?-20:p>0&&['용감함','신중함','탐욕스러움','사교적','개인주의'].includes(t)?30:0;a.moraleBond=(a.moraleBond||0)+v;while(a.moraleBond>=100){a.bond=Math.min(100,a.bond+1);a.moraleBond-=100}while(a.moraleBond<=-100){a.bond=Math.max(-100,a.bond-1);a.moraleBond+=100}}else change(a,t==='냉정함'?1:t==='예민함'?3:2,'failure')}
+ function daily(s,a,trained,rested){if(!a.member)return;init(a);const t=trait(a);if(trained){a.trainingDays=0;if(a.promise?.kind==='training')finish(s,a,true)}else if(s.day%5!==0){a.trainingDays++;if(t==='성실함'&&a.trainingDays>=8&&a.trainingDays%4===0)change(a,2,'training')}if(rested){change(a,-1);if(a.promise?.kind==='rest'&&++a.promise.rest>=2)finish(s,a,true)}if(!trained&&!rested&&s.day%5!==0){a.idleDays++;if(t!=='느긋함'&&a.idleDays>=5)change(a,2,'idle')}if(t==='야심가'&&R().canGainXP(s,a)&&s.day%5!==0){a.growthDays++;if(a.growthDays>=10&&a.growthDays%5===0)change(a,2,'growth')}}
+ function tick(s,a){if(!a.promise)return;if(a.promise.kind==='wage'&&!E().unpaid(s,a.id))finish(s,a,true);else if(s.day>a.promise.due)finish(s,a,false)}
+ const label=a=>a.promise?names[a.promise.kind]||'약속':'—';
+ function priority(s,q,a,b,n=1){const x=Number(M().canSend(s,q,a)&&potential(s,q,a,n)),y=Number(M().canSend(s,q,b)&&potential(s,q,b,n));return y-x||(x&&y?(a.promise.due-b.promise.due||b.discontent-a.discontent||M().chance(q,b)-M().chance(q,a)):0)}
+ function dialogue(s,a){return ({preference:line(a),idle:'마스터, 저도 슬슬 일을 맡고 싶습니다.',growth:'이곳에서 더 성장할 기회를 얻고 싶습니다.',rest:'저도 조금은 쉬어야 하지 않을까요?',wage:'지난번 주급은 언제 지급해 주시는 겁니까?',training:'훈련할 기회를 좀 더 주시면 좋겠습니다.',variety:'다른 종류의 의뢰도 맡아 보고 싶습니다.',failure:'지난 의뢰의 실패가 마음에 걸립니다.',general:'최근 길드 생활에 불만이 있습니다.'})[reason(s,a)]||'마스터, 무슨 일이신가요?'}
+ return {trait,rollTrait,init,change,reasonText,choices,make,finish,match,potential,warning,line,sent,result,daily,tick,label,priority,dialogue,names}
+})();
 modules['people']=(()=>{
 const { Specialties } = modules['specialties'];
 const { generic } = modules['catalog'];
@@ -2803,7 +2833,7 @@ function createPeople() {
         Specialties.initialize({
           ...p,
           rank,
-          trait: ['성실', '신중', '대담', '낙천'][i % 4],
+          trait: modules.morale.rollTrait(),
           stats: stats.map((_, j) => 5 + rank * 5 + (j === main ? 5 + rank : 0)),
           eq: {},
           member: R.members.includes(p.id),
@@ -2847,7 +2877,7 @@ function contract(s,a,join,dev=false,quit=false){
   if(!dev){a.bond=clamp(a.bond-(quit?30:50),-100,100);a.rehireDay=s.day+60}
   a.history.push([s.day,quit?'불만 누적으로 길드 탈퇴':'계약 종료'])
  }
- a.plan=0;a.repeat=0;a.member=join;a.manualOnly=false
+ a.plan=0;a.repeat=0;a.member=join;a.manualOnly=false;delete a.promise;a.nonPreferred=0;a.idleDays=0;a.trainingDays=0;a.growthDays=0;a.moraleReasons={};delete a.lastMissionType
 }
 const category=p=>p===1||p===3?1:p===2||p===4?2:0
 const limit=(s,p)=>category(p)===1?rules.effectiveLevel(s,1):category(p)===2?rules.restSlots(s):Infinity
@@ -2856,7 +2886,7 @@ function canPlan(s,a,p){
  if(!a?.member||a.away||a.condition||!Number.isInteger(p)||!plans[p])return false
  if(!p)return true
  if(category(p)===1&&(a.hurt||a.tired>=70))return false
- if(category(p)===2&&!(a.hurt||a.tired))return false
+ if(category(p)===2&&!(a.hurt||a.tired)&&a.promise?.kind!=='rest')return false
  if(p===4&&!a.hurt)return false
  if(assigned(s,p)-Number(category(a.plan)===category(p))>=limit(s,p))return false
  const reserved=members(s).filter(m=>m!==a).reduce((n,m)=>n+rules.planCost(m,m.plan),0)
@@ -2887,10 +2917,11 @@ function activity(s,a){
  const train=category(p)===1,rest=category(p)===2
  if(a.member&&train&&rules.effectiveLevel(s,1)>0&&!a.hurt&&a.tired<70&&s.gold>=rules.planCost(a,p)){
   const fee=rules.planCost(a,p);if(fee)cash(s,-fee,'집중 훈련비',a.id)
-  const base=p===3?4:2,j=spec[a.job],units=(a.trainingCredit||0)+base*(100+rules.trainingBonus(s)),gain=Math.floor(units/100)
+  const base=p===3?4:2,j=spec[a.job],units=(a.trainingCredit||0)+base*(100+rules.trainingBonus(s)+(modules.morale.trait(a)==='성실함'?20:modules.morale.trait(a)==='느긋함'?-20:0)),gain=Math.floor(units/100)
   a.trainingCredit=units%100;a.stats[j]+=gain
   a.tired=Math.min(100,a.tired+(p===3?35:20));a.history.push([s.day,plans[p]+' · '+stats[j]+' +'+gain])
   if(a.tired>=70)a.repeat=0
+  modules.morale.daily(s,a,true,false)
   return a.name+' · '+plans[p]+' · '+stats[j]+' +'+gain
  }
  const before=a.tired,inj=a.hurt
@@ -2902,7 +2933,7 @@ function activity(s,a){
  const points=use?Math.round(10000/(100-rules.medicalBonus(s)))+(p===4?100:0):100
  heal(a,points)
  if(a.member){
-  if(use)E.discontent(a,-2)
+  if(use)E.discontent(a,-2);modules.morale.daily(s,a,false,use)
   if(use&&a.tired===0&&!a.hurt)a.repeat=0
   const msg=(use?plans[p]:'자유 활동')+' · 피로 -'+(before-a.tired)+(inj?' / 부상 '+a.hurt+'일 남음':'')
   a.history.push([s.day,msg]);return a.name+' · '+msg
@@ -2910,16 +2941,17 @@ function activity(s,a){
 }
 function checkDepartures(s,notes){
  for(const a of members(s)){
-  if(a.discontent>=40&&a.discontent<80&&a.lastNotice!==Math.floor((s.day-1)/5)){a.lastNotice=Math.floor((s.day-1)/5);notes.push(a.name+' · '+(a.discontent>=60?'신규 파견 거부':'주급 및 근무 불만'))}
+  modules.morale.tick(s,a)
   if(a.discontent<80){a.warnDay=0;continue}
-  if(!a.warnDay){a.warnDay=s.day;notes.push(a.name+' · 계약 해지 경고');continue}
-  if(a.discontent>=100&&E.unpaid(s,a.id)>0&&!a.away&&s.day>=a.warnDay+5+(a.bond>=60?5:0)){contract(s,a,false,false,true);notes.push(a.name+' · 주급 연체로 길드 탈퇴')}
+  if(!a.warnDay){a.warnDay=s.day;continue}
+  if(a.discontent>=100&&!a.away&&!a.condition&&s.day>=a.warnDay+5+(a.bond>=60?5:0)){contract(s,a,false,false,true);notes.push(a.name+' · 불만 누적으로 길드 탈퇴')}
  }
 }
 function grow(s, a) {
   while (rules.canGainXP(s,a) && a.xp >= rules.rankXP(a.rank)) {
     a.xp -= rules.rankXP(a.rank)
     a.rank++
+    a.growthDays=0;modules.morale.change(a,-15)
     a.stats = a.stats.map((v) => v + R.growth * 2)
     a.history.push([s.day, '모험가 승급'])
     if(!rules.canGainXP(s,a))a.xp=0
@@ -3063,7 +3095,7 @@ function dispatch(s,q,a,v,partner,third){
     chance: chance(q, team),
   })
   for (const m of team) {
-    if(m.member){if(m.tired>=70)modules['economy'].discontent(m,5);if(m.hurt)modules['economy'].discontent(m,5)}
+    if(m.member){modules.morale.sent(s,q,m,team.length);if(m.tired>=70)modules.morale.change(m,5,'rest');if(m.hurt)modules.morale.change(m,5,'rest')}
     m.away = q.id
     m.plan = 0;m.repeat=0
   }
@@ -3146,10 +3178,11 @@ function resolve(s, q, force) {
     const state=q.injured.includes(a.id)?' · '+modules['rules'].injuryName(a):''
     a.history.push([s.day, q.title + ' · ' + q.status + state])
     settleSkills(s, q, a)
+    modules.morale.result(s,q,a,success)
     if (success) {
       a.wins++
       a.bond=Math.min(100,a.bond+1)
-      const xp=modules['rules'].canGainXP(s,a)?modules['rules'].missionXP(a.rank,q.rank):0
+      const xp=modules['rules'].canGainXP(s,a)?Math.round(modules['rules'].missionXP(a.rank,q.rank)*(modules.morale.trait(a)==='야심가'&&q.rank>a.rank?1.15:1)):0
       a.xp+=xp
       a.stats[quests[q.type].stat]++
       if(xp){a.history.push([s.day,'의뢰 경험치 +'+xp]);grow(s,a)}
@@ -3425,7 +3458,7 @@ function assignStaff(s){
    function search(team,start,cost,tired){
      if(cost>bestRank)return
      if(team.length===need){
-       if(!team.every(a=>M.canSend(s,q,a,team)))return
+       if(!team.every(a=>M.canSend(s,q,a,team)&&!modules.morale.warning(q,a,team.length)&&!a.promise))return
        const fit=M.chance(q,team)
        if(fit<(s.staffFit??R.staffFit))return
        if(cost<bestRank||cost===bestRank&&(fit>bestFit||fit===bestFit&&tired<bestFatigue)){
@@ -3471,7 +3504,7 @@ function respond(s, action, arg) {
     case 'offer': {
       check(a && v.tries < R.negotiationTries && R.offers.includes(+arg) && +arg < v.share)
       v.tries++
-      if (+arg >= 75 - Math.min(10, a.bond * 2) - (a.trait === '성실' ? 5 : 0)) {
+      if (+arg >= 75 - Math.min(10, a.bond * 2) - (modules.morale.trait(a) === '성실함' ? 5 : 0)) {
         v.share = +arg
         v.reply = '제 몫은 ' + arg + '%로 하죠.'
       } else v.reply = '그 조건은 어렵습니다. ' + v.share + '%는 받아야겠어요.'
@@ -4236,7 +4269,7 @@ modules['realm']=(()=>{
  function guildRelationName(n){return n>=60?'친밀':n>=20?'우호':n>=-19?'중립':n>=-59?'불화':'적대'}
  const eligible=s=>P.members(s).filter(a=>!a.away&&!a.condition&&modules['rules'].injuryLevel(a)<2);
  const fee=s=>[50,100,200,400,800,1500][s.rank];
- function personalLine(a,f){return f[0]===200?'오늘은 돌아오지 못한 사람들을 기억하고 싶습니다. 함께 있어 주셔서 감사합니다.':a.trait==='신중'?'이렇게 여유로운 날도 필요하겠지요. 오늘은 조금 마음이 놓입니다.':a.trait==='대담'?'이런 날은 마음껏 즐겨야죠. 다음 모험도 기대되네요.':a.trait==='성실'?'언제나 일만 하다가 이렇게 함께 시간을 보내니 좋네요.':'마스터와 이런 날을 함께 보내니 기분이 좋네요.'}
+ function personalLine(a,f){return f[0]===200?'오늘은 돌아오지 못한 사람들을 기억하고 싶습니다. 함께 있어 주셔서 감사합니다.':modules.morale.trait(a)==='신중함'?'이렇게 여유로운 날도 필요하겠지요. 오늘은 조금 마음이 놓입니다.':modules.morale.trait(a)==='용감함'?'이런 날은 마음껏 즐겨야죠. 다음 모험도 기대되네요.':modules.morale.trait(a)==='성실함'?'언제나 일만 하다가 이렇게 함께 시간을 보내니 좋네요.':'마스터와 이런 날을 함께 보내니 기분이 좋네요.'}
  function tournament(s,r,a=null){
    const z=init(s),y=year(s.day);if(z.tournamentYear!==y){z.tournamentYear=y;z.tournamentRegions=[]}check(!z.tournamentRegions.includes(r),'이미 대회 결과가 확정되었습니다.');z.tournamentRegions.push(r);
    const competitors=s.rivals.filter(g=>Math.floor(g.residenceRank/2)===r&&g.members>0).map(g=>({id:g.id,name:g.name,p:Math.round(g.power/g.members*(.9+roll(s,s.day,300+g.id)*.2))}));
@@ -4466,6 +4499,7 @@ function act(s, op, x, y) {
     case 'respond':
       result = respond(s, x, y)
       break
+    case 'promise': modules.morale.make(s,a,y);break
     case 'dispatch': {
       const ids = y.split(',')
       check(ids.length>=1&&ids.length<=3&&new Set(ids).size===ids.length&&ids.every(id=>s.people[id]?.member))
@@ -5010,6 +5044,17 @@ const { person } = modules['visitors'];
 const { items, slots, blockedHand, size, capacity, sale } = modules['items'];
 const { expansion } = modules['game'];
 
+const H=modules.morale;
+ const promiseMark=a=>note('🤝 '+H.label(a)+' · '+stamp(a.promise.due)+'까지')
+ function trends(s,id){
+  const keys=['name','rank','job','trait','status','power','bond','discontent','reason','promise','due'],labels=['이름','등급','직업','성격','상태','전력','관계도','불만도','불만 사유','약속','남은 기한'];
+  const [raw,dir]=String(id||'name:asc').split(':'),k=keys.includes(raw)?raw:'name',desc=dir==='desc';
+  const values=a=>({name:a.name,rank:a.rank,job:a.job,trait:H.trait(a),status:status(a),power:power(a),bond:a.bond,discontent:a.discontent,reason:H.reasonText(s,a),promise:H.label(a),due:a.promise?Math.max(0,a.promise.due-s.day):999999});
+  const list=members(s).slice().sort((a,b)=>{const x=values(a)[k],y=values(b)[k],d=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko');return (desc?-d:d)||a.name.localeCompare(b.name,'ko')});
+  const cell=(v,style='')=>'<td style="padding:8px;white-space:nowrap;border-bottom:1px solid #8884;'+style+'">'+v+'</td>';
+  const head=keys.map((key,i)=>'<th style="position:sticky;top:0;z-index:'+(i?2:4)+';background:#342c24;'+(i?'':'left:0;')+'">'+go(labels[i]+(k===key?(desc?' ▼':' ▲'):''),'trends '+key+':'+(k===key&&!desc?'desc':'asc'))+'</th>').join('');
+  return ['모험가 동향',note('소속 '+list.length+'명 · 항목 제목을 눌러 정렬')+'<div style="overflow:auto;max-height:65vh"><table style="border-collapse:separate;border-spacing:0;min-width:100%;text-align:left"><thead><tr>'+head+'<th style="position:sticky;top:0;background:#342c24;z-index:2">대화</th></tr></thead><tbody>'+list.map(a=>{const v=values(a);return '<tr>'+keys.map(key=>cell(key==='rank'?ranks[v.rank]:key==='due'?(a.promise?v.due+'일':'—'):key==='promise'&&a.promise?'🤝 '+v.promise:v[key],key==='name'?'position:sticky;left:0;background:#342c24;z-index:1':key==='discontent'&&v.discontent>=60?'color:#e29486':'')).join('')+cell(go('대화','moraledialog '+a.id,'',!!a.away||!!a.condition))+'</tr>'}).join('')+'</tbody></table></div>']
+ }
 const brief = (q) =>
   q.status === '수행 중'
     ? stamp(q.due) + ' 귀환'
@@ -5048,9 +5093,9 @@ function relevant(q, a) {
   )
 }
 function partnerPanel(s,q,a,selected=[]){
- const team=[a,...selected],allies=members(s).filter(m=>!team.includes(m)&&[...team,m].every(x=>canSend(s,q,x,[...team,m])))
+ const team=[a,...selected],allies=members(s).filter(m=>!team.includes(m)&&[...team,m].every(x=>canSend(s,q,x,[...team,m]))).sort((a,b)=>H.priority(s,q,a,b,team.length+1))
  const ids=team.map(m=>m.id).join(',')
- return ['파티 구성',heading(q.title)+note('권장 '+q.recommended+'명 · 최대 3명 · 같은 특기는 한 번만 적용')+team.map(m=>row(face(m),big(m.name,summary(m)),relevant(q,m))).join('')+box(row('파티 적합도',chance(q,team)+'%')+row('예상 기간',modules['missions'].missionDuration(q,team)+'일')+b('이 구성으로 파견','dispatch '+q.id+' '+ids,'primary wide',!team.every(m=>canSend(s,q,m,team))))+(team.length<3?heading('동행자 추가')+allies.map(m=>box(row(face(m),big(m.name,summary(m)),chance(q,[...team,m])+'%')+relevant(q,m)+go('동행 추가','partner '+q.id+':'+ids+','+m.id,'wide'))).join(''):'')]
+ return ['파티 구성',heading(q.title)+note('권장 '+q.recommended+'명 · 최대 3명 · 같은 특기는 한 번만 적용')+team.map(m=>row(face(m),big(m.name,summary(m)),relevant(q,m))).join('')+box(row('파티 적합도',chance(q,team)+'%')+row('예상 기간',modules['missions'].missionDuration(q,team)+'일')+b('파견','dispatch '+q.id+' '+ids,'primary wide',!team.every(m=>canSend(s,q,m,team))))+(team.length<3?heading('동행자 추가')+allies.map(m=>box(row(face(m),big(m.name,summary(m)),chance(q,[...team,m])+'%')+relevant(q,m)+(H.match(s,q,m,team.length+1)?promiseMark(m):'')+go('동행 추가','partner '+q.id+':'+ids+','+m.id,'wide'))).join(''):'')]
 }
 function candidate(s, q, a, free = false) {
   const legal = !free || !violation(a) || s.rank < R.firstAudit
@@ -5063,7 +5108,7 @@ function candidate(s, q, a, free = false) {
       '<strong>' + chance(q, a) + '%</strong>',
     ) +
       (free ? note('의뢰 특기 · ' + T.keys(q).join(' · ')) : '') +
-      relevant(q,a)+note('예상 기간 '+modules['missions'].missionDuration(q,[a])+'일')+
+      (!free&&valid&&H.potential(s,q,a)?(H.match(s,q,a)?promiseMark(a):note('🤝 동행 구성에 따라 약속 이행 가능')):'')+relevant(q,a)+note('예상 기간 '+modules['missions'].missionDuration(q,[a])+'일')+
       note(
         (free ? q.area + ' · ' + quests[q.type].type + '<br>' : '') +
           '성공 시 길드 ' +
@@ -5076,7 +5121,7 @@ function candidate(s, q, a, free = false) {
           ? go('동행 추가', 'partner ' + q.id + ':' + a.id)
           : '',
         b(
-          !legal ? '중개 제한' : !valid ? '배정 불가' : free ? '중개 확정' : '파견 확정',
+          !legal ? '중개 제한' : !valid ? '배정 불가' : free ? '중개 확정' : '파견',
           free ? 'respond broker ' + q.id : 'dispatch ' + q.id + ' ' + a.id,
           'primary',
           !valid,
@@ -5145,6 +5190,9 @@ function management(s, page, id) {
   const valid = v?.checked && a && !violation(a)
   const [owner, key] = String(id).split(':')
   switch (page) {
+    case 'trends':return trends(s,id)
+    case 'moraledialog':return [a.name+' · 대화',box(row(face(a),big(a.name,H.trait(a)))+note(H.dialogue(s,a)))+(a.promise?promiseMark(a):H.choices(s,a).map(k=>b(H.names[k]+' 약속','promise '+a.id+' '+k,'wide',!!a.away||!!a.condition)).join(''))+go('약속 없이 대화 종료','trends','wide')]
+    case 'dispatchwarning':{const [qid,ids]=id.split(':'),job=s.jobs.find(j=>j.id===+qid),team=ids.split(',').map(i=>s.people[i]);return ['파견 확인',team.filter(m=>H.warning(job,m,team.length)).map(m=>box(row(face(m),big(m.name,H.trait(m)))+note(H.line(m)))).join('')+group(b('취소','back'),b('파견','dispatchconfirmed '+qid+' '+ids,'primary'))]}
     case 'slot':
       return slotPanel(s, s.people[owner], key)
     case 'skill':
@@ -5271,7 +5319,7 @@ function management(s, page, id) {
         details(s, q) +
           (q.status === '배정 대기'
             ? heading('소속 모험가 · 예상 성공률') +
-              (roster.map((m) => candidate(s, q, m)).join('') ||
+              (roster.slice().sort((a,b)=>H.priority(s,q,a,b)).map((m) => candidate(s, q, m)).join('') ||
                 note('창구에서 자유 모험가에게 중개할 수 있습니다.')) +
               note('한 등급 아래까지 배정 가능 · 피로 ' + R.maxFatigue + ' 미만') +
               b('의뢰 취소 (명성 -1)', 'cancel ' + q.id, 'wide danger')
@@ -5280,7 +5328,6 @@ function management(s, page, id) {
                   actors(q)
                     .map((id) => personLink(s.people[id]))
                     .join('') +
-                    learning(q) +
                     (q.lootItems?.length?note('전리품 · '+Object.entries(q.lootItems.reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>items[id].name+' ('+items[id].quality+') ×'+n).join(' · ')):'') +
                     row('파견 당시 성공률', q.chance + '%') +
                     row(brief(q), q.end ? signed(q.net) + ' / 명성 ' + signed(q.fame, '') : '진행 중') +
@@ -5299,7 +5346,7 @@ function management(s, page, id) {
     case 'team':
       return [
         '소속 모험가',
-        row('고용 정원 ' + roster.length + ' / ' + beds(s), go('명부', 'records'))+note('주급 합계 '+roster.reduce((n,m)=>n+modules['economy'].wage(m),0)+'G · 불만 경고 '+roster.filter(m=>m.discontent>=40).length+'명') +
+        row('고용 정원 ' + roster.length + ' / ' + beds(s), go('명부', 'records'))+go('모험가 동향','trends','wide')+note('주급 합계 '+roster.reduce((n,m)=>n+modules['economy'].wage(m),0)+'G') +
           (roster.map(personLink).join('') || note('창구에서 모험가의 등록증을 대조하고 영입하세요.')) +
           go('훈련장 · 휴양실', 'facilities', 'wide')+heading('미착용 장비 확인')+roster.filter(m=>Object.keys(m.eq).length<5).map(m=>row(m.name,(5-Object.keys(m.eq).length)+'칸 미착용',go('정보','profile '+m.id))).join(''),
       ]
@@ -5324,7 +5371,7 @@ function management(s, page, id) {
       ]
     case 'contract':{
       const E=modules['economy'],fee=Math.round(E.wage(a)/2)
-      return ['계약 관리',box(row(a.name,'무기한 계약')+row('주급',E.wage(a)+'G')+row('다음 지급일',stamp(Math.ceil(s.day/5)*5))+row('누적 주급',Math.round(a.wageUnits/5)+'G')+row('미지급 주급',E.unpaid(s,a.id)+'G')+row('관계',modules['rules'].bondName(a.bond))+row('불만도',a.discontent+'/100')+meter(a.discontent,100)+note(a.discontent>=80?'계약 해지 경고 · 최소 '+(a.bond>=60?10:5)+'일의 대응 기간':a.discontent>=60?'신규 파견 거부':a.discontent>=40?'불만 표출':'정상 계약'))+group(b('격려금 '+signed(-fee),'bonus '+a.id,'',!!a.away||s.gold<fee),b('계약 종료','release '+a.id,'danger',!!a.away))+note('해고 후 60일 동안 재영입 제한 · 미지급 주급 완납 필요 · 성장 기록 유지')]
+      return ['계약 관리',box(row(a.name,'무기한 계약')+row('주급',E.wage(a)+'G')+row('다음 지급일',stamp(Math.ceil(s.day/5)*5))+row('누적 주급',Math.round(a.wageUnits/5)+'G')+row('미지급 주급',E.unpaid(s,a.id)+'G')+row('관계',modules['rules'].bondName(a.bond))+row('불만도',a.discontent+'/100')+meter(a.discontent,100)+note(a.discontent>=80?'계약 해지 가능 · 최소 '+(a.bond>=60?10:5)+'일의 대응 기간':a.discontent>=60?'신규 파견 거부':a.discontent>=40?'불만 표출':'정상 계약'))+group(b('격려금 '+signed(-fee),'bonus '+a.id,'',!!a.away||s.gold<fee),b('계약 종료','release '+a.id,'danger',!!a.away))+note('해고 후 60일 동안 재영입 제한 · 미지급 주급 완납 필요 · 성장 기록 유지')]
     }
     case 'assign':
       return [
@@ -5373,7 +5420,7 @@ function management(s, page, id) {
     case 'plan':{
       const p=+id,P=modules['people'],F=modules['rules'],train=p===1
       if(s.facilityOff[p])return [facilities[p],note('운영이 중단된 시설입니다.')+b('무료 재가동','facilitytoggle '+p,'primary wide')+go('시설 관리','facilities','wide')]
-      return [facilities[p],box(row('일일 배정',P.assigned(s,p)+' / '+P.limit(s,p)+'명')+note(train?'일반 훈련 능력치 +2 (무료) · 집중 훈련 능력치 +4 (주급 20%) · 경험치 없음 · 시설 성장 보너스 적용':'피로 -'+F.restRecovery(s)+' · 부상 회복 가속 '+F.medicalBonus(s)+'% · 기본 무료')+group(b(train?'일괄 훈련':'부상자 우선','autoplan '+p+' injury'),train?'':b('피로도 우선','autoplan 2 fatigue'),b('배정 해제','clearplan '+p))+(!train?group(b('자동 부상 우선','autorestore injury',s.autoRest==='injury'?'primary':''),b('자동 피로 우선','autorestore fatigue',s.autoRest==='fatigue'?'primary':''),b('자동 끄기','autorestore off')):''))+roster.map(m=>box(row(face(m),big(m.name,summary(m)+' · 피로 '+m.tired),plans[m.plan])+group(b(train?'일반 훈련':'휴양','plan '+m.id+' '+p,'',!P.canPlan(s,m,p)),b(train?'집중 훈련':'집중 치료','plan '+m.id+' '+(train?3:4),'',!P.canPlan(s,m,train?3:4)),b('지속 배정','plan '+m.id+' '+p+':1','',!P.canPlan(s,m,p)),b('해제','plan '+m.id+' 0','',!!m.away||!m.plan)))).join('')]
+      return [facilities[p],box(row('일일 배정',P.assigned(s,p)+' / '+P.limit(s,p)+'명')+note(train?'일반 훈련 능력치 +2 (무료) · 집중 훈련 능력치 +4 (주급 20%) · 경험치 없음 · 시설 성장 보너스 적용':'피로 -'+F.restRecovery(s)+' · 부상 회복 가속 '+F.medicalBonus(s)+'% · 기본 무료')+group(b(train?'일괄 훈련':'부상자 우선','autoplan '+p+' injury'),train?'':b('피로도 우선','autoplan 2 fatigue'),b('배정 해제','clearplan '+p))+(!train?group(b('자동 부상 우선','autorestore injury',s.autoRest==='injury'?'primary':''),b('자동 피로 우선','autorestore fatigue',s.autoRest==='fatigue'?'primary':''),b('자동 끄기','autorestore off')):''))+roster.slice().sort((a,b)=>Number(b.promise?.kind===(train?'training':'rest'))-Number(a.promise?.kind===(train?'training':'rest'))).map(m=>box(row(face(m),big(m.name,summary(m)+' · 피로 '+m.tired),plans[m.plan])+(m.promise?.kind===(train?'training':'rest')?promiseMark(m):'')+group(b(train?'일반 훈련':'휴양','plan '+m.id+' '+p,'',!P.canPlan(s,m,p)),b(train?'집중 훈련':'집중 치료','plan '+m.id+' '+(train?3:4),'',!P.canPlan(s,m,train?3:4)),b('지속 배정','plan '+m.id+' '+p+':1','',!P.canPlan(s,m,p)),b('해제','plan '+m.id+' 0','',!!m.away||!m.plan)))).join('')]
     }
     case 'regionalshops':{
       const E=modules['economy']
@@ -5680,7 +5727,7 @@ function panel(s, page, id) {
       const ts = s.ledger.slice().reverse()
       return [
         '길드 장부',
-        row('잔액', tag(s.gold + ' G'))+box(row('다음 정산일',stamp(modules['economy'].forecast(s).next))+row('다음 정산 예정',modules['economy'].forecast(s).nextTotal+'G')+row('왕국 세금',s.taxNotice?.status==='open'?s.taxNotice.amount+'G · '+stamp(s.taxNotice.due):'고지된 세금 없음')+go('세금 납부 · 왕국 관계','tax','wide')+row('경영 상태',E.financialStatus(s))+row('연체금',E.debtTotal(s)+'G')+go('채무 현황 · 납부','debts','wide')+row('이번 달 운영비',E.operatingBill(s,s.day+20-(s.day-1)%20-1)+'G')+(s.legacyRentBilled?note('기존 저장에서 이미 청구된 임대료는 이번 달 중복 청구하지 않습니다.'):'')+row('실질 여유 자금',signed(s.gold-modules['economy'].forecast(s).total))) +
+        row('잔액', tag(s.gold + ' G'))+roster.filter(a=>a.promise?.kind==='wage').map(a=>row('🤝 '+a.name,'미지급 주급 '+E.unpaid(s,a.id)+'G · '+stamp(a.promise.due),go('납부','debts'))).join('')+box(row('다음 정산일',stamp(modules['economy'].forecast(s).next))+row('다음 정산 예정',modules['economy'].forecast(s).nextTotal+'G')+row('왕국 세금',s.taxNotice?.status==='open'?s.taxNotice.amount+'G · '+stamp(s.taxNotice.due):'고지된 세금 없음')+go('세금 납부 · 왕국 관계','tax','wide')+row('경영 상태',E.financialStatus(s))+row('연체금',E.debtTotal(s)+'G')+go('채무 현황 · 납부','debts','wide')+row('이번 달 운영비',E.operatingBill(s,s.day+20-(s.day-1)%20-1)+'G')+(s.legacyRentBilled?note('기존 저장에서 이미 청구된 임대료는 이번 달 중복 청구하지 않습니다.'):'')+row('실질 여유 자금',signed(s.gold-modules['economy'].forecast(s).total))) +
           sum('오늘', totals(s, s.day, s.day)) +
           sum('이번 주', totals(s, s.day - d.weekday, s.day)) +
           sum('이번 달', totals(s, s.day - d.date + 1, s.day)) +
@@ -5979,7 +6026,7 @@ function show(page, id) {
     document.querySelector('[data-do="show news"] i')?.remove()
   }
   const same=stack.at(-1)?.[0]===page
-  if (['history','ledger','bag','sell','bagfilter'].includes(page)&&same)stack.pop()
+  if (['history','ledger','bag','sell','bagfilter','trends'].includes(page)&&same)stack.pop()
   if(page==='bag'&&stack.at(-1)?.[0]==='bagfilter'){stack.pop();if(['bag','sell'].includes(stack.at(-1)?.[0]))stack.pop()}
   stack.push([page,id]);chrome();draw(same&&['bag','sell'].includes(page))
 }
@@ -6132,6 +6179,11 @@ async function action(op, x, y) {
     !confirm(op === 'cancel' ? '의뢰를 취소할까요?' : '소속 계약을 종료할까요?')
   )
     return
+  if(op==='dispatch'){
+    const q=s.jobs.find(j=>j.id===+x),team=String(y).split(',').map(id=>s.people[id]);
+    if(q&&team.every(Boolean)&&team.some(a=>modules.morale.warning(q,a,team.length))){show('dispatchwarning',x+':'+y);return}
+  }
+  if(op==='dispatchconfirmed')op='dispatch';
   act(s, op, x, y)
   if (['wear', 'remove'].includes(op) && stack.at(-1)?.[0] === 'slot') stack.pop()
   if (['dispatch', 'release', 'cancel'].includes(op)) {
