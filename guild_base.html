@@ -6063,7 +6063,9 @@ function showScreen(next) {
 }
 function draw(keep = false) {
   const shade = $('#shade')
-  const scroll = keep ? ($('.inventory-scroll')||$('.body'))?.scrollTop || 0 : 0
+  const section = shade.querySelector('section')
+  const scrollContainer = () => section.querySelector('.inventory-scroll') || section.querySelector('.body')
+  const scroll = keep ? scrollContainer()?.scrollTop ?? 0 : 0
   if(s.bankrupt&&(!stack.length||!endingPages.includes(stack.at(-1)?.[0])))stack=[['bankruptcy']]
   if (s.pending && stack.at(-1)?.[0] !== 'event') stack.push(['event'])
   const profile = [...stack].reverse().find(([name]) => name === 'profile')
@@ -6080,17 +6082,18 @@ function draw(keep = false) {
   }
   shade.hidden = !stack.length || stack.at(-1) === profile
   if (shade.hidden) {
-    $('section').innerHTML = ''
+    section.innerHTML = ''
     return
   }
   const [page, id] = stack.at(-1)
   const [title, body] = panel(s, page, id)
   const back = stack.length > 1 && !s.pending && stack.at(-2)?.[0] !== 'profile'
   const inv=['bag','sell'].includes(page)
-  $('section').classList.toggle('inventory-section',inv)
-  $('section').innerHTML =
+  section.classList.toggle('inventory-section',inv)
+  section.innerHTML =
     `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending||page==='bankruptcy' ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body ${inv?'inventory-body':''}">${body}</div>`
-  ($('.inventory-scroll')||$('.body')).scrollTop = scroll
+  const renderedScrollContainer = scrollContainer()
+  if (renderedScrollContainer) renderedScrollContainer.scrollTop = scroll
 }
 function show(page, id) {
   if(s.bankrupt&&!endingPages.includes(page))return
@@ -6305,8 +6308,12 @@ document.addEventListener('click', async (e) => {
     if (before !== JSON.stringify(s)) persist()
   } catch (err) {
     s = JSON.parse(before)
-    toast(err.message)
-    if (err instanceof TypeError) console.error(err)
+    if (err instanceof TypeError || err instanceof ReferenceError || err instanceof SyntaxError) {
+      console.error(err)
+      toast('화면을 처리하는 중 오류가 발생했습니다.')
+    } else {
+      toast(err.message)
+    }
   } finally {
     busy = false
   }
