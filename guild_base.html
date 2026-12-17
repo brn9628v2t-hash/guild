@@ -1496,6 +1496,17 @@ section.inventory-section{height:100%;min-height:0}
 .inventory-sale small{font-size:11px;display:block}
 .inventory-bottom>small{font-size:10px;display:block;text-align:center;margin-top:3px}
 @media(max-height:600px){.inventory-shell{gap:3px}.inventory-top .row{min-height:28px}.inventory-detail .icon{height:28px;width:28px}.inventory-grid{gap:3px}.inventory-top .group{margin:2px 0}.inventory-sale{min-height:36px}}
+.roster-scroll{overflow:auto;height:min(48vh,460px);border:1px solid #b6a176;border-radius:6px;background:#f6eed9;color:#493923}
+.roster-table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:12px;text-align:center}
+.roster-table th,.roster-table td{white-space:nowrap;padding:5px 8px;border-bottom:1px solid #d5c5a1;height:44px;box-sizing:border-box}
+.roster-table th{position:sticky;top:0;z-index:3;background:#dfd0aa;height:34px;padding:0 4px}
+.roster-table th button{min-height:0;padding:5px 4px;font-size:12px;border:0;background:none;box-shadow:none;color:#493923}
+.roster-table td{background:#faf3e2}.roster-table tr:nth-child(even) td{background:#eee4cb}
+.roster-table .roster-name{position:sticky;left:0;z-index:2;text-align:left;min-width:110px;box-shadow:1px 0 #bca87d}
+.roster-table th.roster-name{z-index:4}
+.roster-table .roster-person{display:flex;align-items:center;gap:5px;padding:0;border:0;background:none;box-shadow:none;min-height:0;text-align:left;color:#493923}
+.roster-table .roster-person .face{width:32px;height:32px;min-width:32px;object-fit:cover;border-radius:4px}
+.roster-person small{display:block;font-size:10px;color:#766345}.roster-table .roster-dis{color:#a54a31}
 </style>
   </head>
   <body>
@@ -5417,13 +5428,15 @@ function management(s, page, id) {
                 )
               : ''),
       ]
-    case 'team':
-      return [
-        '소속 모험가',
-        row('고용 정원 ' + roster.length + ' / ' + beds(s), go('명부', 'records'))+go('모험가 동향','trends','wide')+note('주급 합계 '+roster.reduce((n,m)=>n+modules['economy'].wage(m),0)+'G') +
-          (roster.map(personLink).join('') || note('창구에서 모험가의 등록증을 대조하고 영입하세요.')) +
-          go('훈련장 · 휴양실', 'facilities', 'wide')+heading('미착용 장비 확인')+roster.filter(m=>Object.keys(m.eq).length<5).map(m=>row(m.name,(5-Object.keys(m.eq).length)+'칸 미착용',go('정보','profile '+m.id))).join(''),
-      ]
+    case 'team': {
+      const cols=[['name','모험가'],['rank','등급'],['power','전력'],['trait','성격'],['rate','성공률'],['gold','보수'],['bond','관계'],['dis','불만'],['status','상태']];
+      const [raw,dir]=String(id||'name:asc').split(':'),key=cols.some(c=>c[0]===raw)?raw:'name',desc=dir==='desc';
+      const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const list=roster.map(a=>{const jobs=s.jobs.filter(q=>q.end&&modules.missions.actors(q).includes(a.id)&&['완료','실패'].includes(q.status));return {a,name:a.name,rank:a.rank,power:modules.people.power(a),trait:modules.morale.trait(a),rate:jobs.length?Math.round(100*jobs.filter(q=>q.status==='완료').length/jobs.length):-1,gold:jobs.reduce((sum,q)=>{if(q.settled===false)return sum;const ids=modules.missions.actors(q),net=Math.max(0,Math.round(q.net??0));return sum+Math.floor(net/ids.length)+Number(ids.indexOf(a.id)<net%ids.length)},0),bond:a.bond,dis:a.discontent,status:status(a)}}).sort((a,b)=>{const x=a[key],y=b[key],d=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko');return (desc?-d:d)||a.name.localeCompare(b.name,'ko')});
+      const head=cols.map(([k,label])=>'<th'+(k==='name'?' class="roster-name"':'')+'>'+go(label+(key===k?(desc?' ▾':' ▴'):''),'team '+k+':'+(key===k&&!desc?'desc':'asc'))+'</th>').join('');
+      const body=list.map(v=>'<tr>'+cols.map(([k])=>k==='name'?'<td class="roster-name">'+go(face(v.a)+'<span><b>'+esc(v.name)+'</b><small>'+esc(v.a.job)+'</small></span>','profile '+v.a.id,'roster-person')+'</td>':'<td'+(k==='dis'&&v.dis>0?' class="roster-dis"':'')+'>'+esc(k==='rank'?ranks[v.rank]:k==='rate'?(v.rate<0?'—':v.rate+'%'):k==='gold'?v.gold.toLocaleString()+'G':v[k])+'</td>').join('')+'</tr>').join('');
+      return ['소속 모험가 ('+roster.length+'/'+beds(s)+')','<div class="roster-scroll"><table class="roster-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'+(!roster.length?note('창구에서 모험가를 영입하세요.'):'')+'</div>'+note('주급 합계 '+roster.reduce((n,a)=>n+modules.economy.wage(a),0)+'G')];
+    }
     case 'activity':
       return [
         a.name + ' · 활동 관리',
@@ -6104,7 +6117,7 @@ function show(page, id) {
     document.querySelector('[data-do="show news"] i')?.remove()
   }
   const same=stack.at(-1)?.[0]===page
-  if (['history','ledger','bag','sell','bagfilter','trends'].includes(page)&&same)stack.pop()
+  if (['history','ledger','bag','sell','bagfilter','trends','team'].includes(page)&&same)stack.pop()
   if(page==='bag'&&stack.at(-1)?.[0]==='bagfilter'){stack.pop();if(['bag','sell'].includes(stack.at(-1)?.[0]))stack.pop()}
   stack.push([page,id]);chrome();draw(same&&['bag','sell'].includes(page))
 }
