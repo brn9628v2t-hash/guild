@@ -1496,17 +1496,21 @@ section.inventory-section{height:100%;min-height:0}
 .inventory-sale small{font-size:11px;display:block}
 .inventory-bottom>small{font-size:10px;display:block;text-align:center;margin-top:3px}
 @media(max-height:600px){.inventory-shell{gap:3px}.inventory-top .row{min-height:28px}.inventory-detail .icon{height:28px;width:28px}.inventory-grid{gap:3px}.inventory-top .group{margin:2px 0}.inventory-sale{min-height:36px}}
-.roster-scroll{overflow:auto;height:min(48vh,460px);border:1px solid #b6a176;border-radius:6px;background:#f6eed9;color:#493923}
-.roster-table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-size:12px;text-align:center}
-.roster-table th,.roster-table td{white-space:nowrap;padding:5px 8px;border-bottom:1px solid #d5c5a1;height:44px;box-sizing:border-box}
-.roster-table th{position:sticky;top:0;z-index:3;background:#dfd0aa;height:34px;padding:0 4px}
-.roster-table th button{min-height:0;padding:5px 4px;font-size:12px;border:0;background:none;box-shadow:none;color:#493923}
-.roster-table td{background:#faf3e2}.roster-table tr:nth-child(even) td{background:#eee4cb}
-.roster-table .roster-name{position:sticky;left:0;z-index:2;text-align:left;min-width:110px;box-shadow:1px 0 #bca87d}
-.roster-table th.roster-name{z-index:4}
-.roster-table .roster-person{display:flex;align-items:center;gap:5px;padding:0;border:0;background:none;box-shadow:none;min-height:0;text-align:left;color:#493923}
-.roster-table .roster-person .face{width:32px;height:32px;min-width:32px;object-fit:cover;border-radius:4px}
+.roster-section{height:min(78vh,100%);min-height:0}
+.roster-section>.body{display:flex;flex-direction:column;flex:1;min-height:0;padding:0;overflow:hidden}
+.roster-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.roster-table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:12px;text-align:center;color:#493923}
+.roster-table th,.roster-table td{padding:5px 2px;border-bottom:1px solid #d5c5a1;box-sizing:border-box;overflow-wrap:anywhere}
+.roster-table th{position:sticky;top:0;z-index:3;background:#dfd0aa;padding:3px 1px}
+.roster-table th button{display:block;width:100%;min-width:0;min-height:0;padding:3px 0;font-size:11px;line-height:1.25;border:0;background:none;box-shadow:none;color:#493923;white-space:normal}
+.roster-table td{background:#faf3e2;height:50px}.roster-table tr:nth-child(even) td{background:#eee4cb}
+.roster-table .roster-person{display:flex;align-items:center;gap:3px;padding:0 2px;border:0;background:none;box-shadow:none;min-width:0;width:100%;min-height:0;text-align:left;color:#493923;font-size:12px}
+.roster-person span{min-width:0}.roster-person b{display:block;overflow-wrap:anywhere}
+.roster-table .roster-person .face{width:30px;height:30px;min-width:30px;object-fit:cover;border-radius:4px}
 .roster-person small{display:block;font-size:10px;color:#766345}.roster-table .roster-dis{color:#a54a31}
+.roster-value{display:block;line-height:1.4;min-height:17px}
+.roster-wage{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-top:1px solid #d5c5a1;background:#f6eed9;font-size:13px;color:#493923}
+@media(max-width:360px){.roster-table{font-size:11px}.roster-table .roster-person{font-size:11px}.roster-table .roster-person .face{width:24px;height:24px;min-width:24px}}
 </style>
   </head>
   <body>
@@ -5433,9 +5437,11 @@ function management(s, page, id) {
       const [raw,dir]=String(id||'name:asc').split(':'),key=cols.some(c=>c[0]===raw)?raw:'name',desc=dir==='desc';
       const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       const list=roster.map(a=>{const jobs=s.jobs.filter(q=>q.end&&modules.missions.actors(q).includes(a.id)&&['완료','실패'].includes(q.status));return {a,name:a.name,rank:a.rank,power:modules.people.power(a),trait:modules.morale.trait(a),rate:jobs.length?Math.round(100*jobs.filter(q=>q.status==='완료').length/jobs.length):-1,gold:jobs.reduce((sum,q)=>{if(q.settled===false)return sum;const ids=modules.missions.actors(q),net=Math.max(0,Math.round(q.net??0));return sum+Math.floor(net/ids.length)+Number(ids.indexOf(a.id)<net%ids.length)},0),bond:a.bond,dis:a.discontent,status:status(a)}}).sort((a,b)=>{const x=a[key],y=b[key],d=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko');return (desc?-d:d)||a.name.localeCompare(b.name,'ko')});
-      const head=cols.map(([k,label])=>'<th'+(k==='name'?' class="roster-name"':'')+'>'+go(label+(key===k?(desc?' ▾':' ▴'):''),'team '+k+':'+(key===k&&!desc?'desc':'asc'))+'</th>').join('');
-      const body=list.map(v=>'<tr>'+cols.map(([k])=>k==='name'?'<td class="roster-name">'+go(face(v.a)+'<span><b>'+esc(v.name)+'</b><small>'+esc(v.a.job)+'</small></span>','profile '+v.a.id,'roster-person')+'</td>':'<td'+(k==='dis'&&v.dis>0?' class="roster-dis"':'')+'>'+esc(k==='rank'?ranks[v.rank]:k==='rate'?(v.rate<0?'—':v.rate+'%'):k==='gold'?v.gold.toLocaleString()+'G':v[k])+'</td>').join('')+'</tr>').join('');
-      return ['소속 모험가 ('+roster.length+'/'+beds(s)+')','<div class="roster-scroll"><table class="roster-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'+(!roster.length?note('창구에서 모험가를 영입하세요.'):'')+'</div>'+note('주급 합계 '+roster.reduce((n,a)=>n+modules.economy.wage(a),0)+'G')];
+      const pairs=[['rank','power'],['trait','status'],['rate','gold'],['bond','dis']];
+      const head=k=>go(cols.find(c=>c[0]===k)[1]+(key===k?(desc?' ▾':' ▴'):''),'team '+k+':'+(key===k&&!desc?'desc':'asc'));
+      const value=(v,k)=>esc(k==='rank'?ranks[v.rank]:k==='rate'?(v.rate<0?'—':v.rate+'%'):k==='gold'?v.gold.toLocaleString()+'G':k==='status'?(v.a.away?'수행 중':v.a.hurt?'회복 중':v.status.replace(' 예정','')):v[k]);
+      const body=list.map(v=>'<tr><td>'+go(face(v.a)+'<span><b>'+esc(v.name)+'</b><small>'+esc(v.a.job)+'</small></span>','profile '+v.a.id,'roster-person')+'</td>'+pairs.map(pair=>'<td>'+pair.map(k=>'<span class="roster-value'+(k==='dis'&&v.dis>0?' roster-dis':'')+'">'+value(v,k)+'</span>').join('')+'</td>').join('')+'</tr>').join('');
+      return ['소속 모험가 ('+roster.length+'/'+beds(s)+')','<div class="roster-scroll"><table class="roster-table"><colgroup><col style="width:30%"><col style="width:13%"><col style="width:22%"><col style="width:20%"><col style="width:15%"></colgroup><thead><tr><th>'+head('name')+'</th>'+pairs.map(pair=>'<th>'+pair.map(head).join('')+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'+(!roster.length?note('창구에서 모험가를 영입하세요.'):'')+'</div><div class="roster-wage"><span>주급 합계</span><strong>'+roster.reduce((n,a)=>n+modules.economy.wage(a),0).toLocaleString()+'G</strong></div>'];
     }
     case 'activity':
       return [
@@ -6103,6 +6109,7 @@ function draw(keep = false) {
   const back = stack.length > 1 && !s.pending && stack.at(-2)?.[0] !== 'profile'
   const inv=['bag','sell'].includes(page)
   section.classList.toggle('inventory-section',inv)
+  section.classList.toggle('roster-section',page==='team')
   section.innerHTML =
     `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending||page==='bankruptcy' ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body ${inv?'inventory-body':''}">${body}</div>`
   const renderedScrollContainer = scrollContainer()
