@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "count": 479,
-  "totalBytes": 46892852,
+  "count": 493,
+  "totalBytes": 48320446,
   "assets": [
     {
       "id": "backgrounds/guild/main/guild_main_a",
@@ -5750,6 +5750,174 @@
       "bytes": 60742,
       "sha256": "95346fe7a693ef843cdee3854844297f42d13913e642bb0c09126e888c11405c",
       "originalId": "characters/adventurers/sd/elshyra"
+    },
+    {
+      "id": "characters/adventurers/portraits/swordsman_female_01/neutral_20deg_left",
+      "name": "마렌 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/swordsman_female_01/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 119094,
+      "sha256": "11d6250b58db602f32c8b357805cbbf850eafa27aa2d9600e85f5702893a3e95",
+      "originalId": "characters/adventurers/portraits/swordsman_female_01/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/warrior_female_01/neutral_20deg_left",
+      "name": "이졸데 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/warrior_female_01/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 107154,
+      "sha256": "d880bb4bbdd70cd48677567a092d7945307b07fdae85969a61f7cb56eee2eb9e",
+      "originalId": "characters/adventurers/portraits/warrior_female_01/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/knight_male_02/neutral_20deg_left",
+      "name": "펠릭스 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/knight_male_02/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 99682,
+      "sha256": "fd850bc58b69ff64b436ec6709ebc98659cf814bfaaea081330c0a61c9b2a48c",
+      "originalId": "characters/adventurers/portraits/knight_male_02/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/archer_female_02/neutral_20deg_left",
+      "name": "실바 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/archer_female_02/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 102332,
+      "sha256": "be05a9f92d9ee5743052ecbf12cbe1e5cb11e677fe7bf09f6449a5036fc4087b",
+      "originalId": "characters/adventurers/portraits/archer_female_02/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/scout_female_01/neutral_20deg_left",
+      "name": "테아 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/scout_female_01/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 127494,
+      "sha256": "be0ac03be184b3988f82f58d707b40506dc1fe5e7fe520f4200010ce613d0cbc",
+      "originalId": "characters/adventurers/portraits/scout_female_01/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/mage_male_02/neutral_20deg_left",
+      "name": "콘라드 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/mage_male_02/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 113624,
+      "sha256": "066b596129eea916d6d918ab0ab45c796695694a1c2df3604af8f6071a164d5a",
+      "originalId": "characters/adventurers/portraits/mage_male_02/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/cleric_female_01/neutral_20deg_left",
+      "name": "에린 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/cleric_female_01/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 104774,
+      "sha256": "1b0b6d51e2a824075166b3b715f511546360162d44efc152c268d8352bb99335",
+      "originalId": "characters/adventurers/portraits/cleric_female_01/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/paladin_female_01/neutral_20deg_left",
+      "name": "팔라 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/paladin_female_01/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 95728,
+      "sha256": "7fdef81e58ffbecbdd8d0d8f3e4456384a4caf0c9cacd9b92f3bc4096cdd3eb2",
+      "originalId": "characters/adventurers/portraits/paladin_female_01/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/alchemist_female_01/neutral_20deg_left",
+      "name": "마리 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/alchemist_female_01/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 117068,
+      "sha256": "ecbfa1c7719ea6146e2fcbe3cadf65229cd87306a9fb8de19953ff57019b3955",
+      "originalId": "characters/adventurers/portraits/alchemist_female_01/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/bard_female_02/neutral_20deg_left",
+      "name": "레나 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/bard_female_02/neutral_20deg_left.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 112510,
+      "sha256": "2b5c930f71f819b7d91583805a5dddcd5d8d45fab1db65e626de91861e55429e",
+      "originalId": "characters/adventurers/portraits/bard_female_02/neutral_20deg_left"
+    },
+    {
+      "id": "characters/adventurers/portraits/borendal/neutral_20deg_left_v2",
+      "name": "보렌달 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/borendal/neutral_20deg_left_v2.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 82756,
+      "sha256": "847969aa7c5a75d62164cd6394c0d515f4c06c2b770734dce6daffb356cbbc08",
+      "originalId": "characters/adventurers/portraits/borendal/neutral_20deg_left_v2"
+    },
+    {
+      "id": "characters/adventurers/sd/borendal_v2",
+      "name": "보렌달 SD 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/sd/borendal_v2.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 59504,
+      "sha256": "57c3e5f2160a61e8890f471119831ae85396b923c1197c9aaeb66692fa47ad24",
+      "originalId": "characters/adventurers/sd/borendal_v2"
+    },
+    {
+      "id": "characters/adventurers/portraits/taevan/neutral_20deg_left_v2",
+      "name": "태이반 기본 표정 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/portraits/taevan/neutral_20deg_left_v2.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 111896,
+      "sha256": "7f9e4d583712782cd3b5d2a34987e50bdb4bb3344b0a7674bbbab918ba7f05c3",
+      "originalId": "characters/adventurers/portraits/taevan/neutral_20deg_left_v2"
+    },
+    {
+      "id": "characters/adventurers/sd/taevan_v2",
+      "name": "태이반 SD 외형 개정",
+      "category": "characters/adventurers",
+      "path": "./assets_base/characters/adventurers/sd/taevan_v2.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 800,
+      "bytes": 73978,
+      "sha256": "27c1636ae1ad2cbf928d95af08ca173991168761b7e53309004b132e1fb20949",
+      "originalId": "characters/adventurers/sd/taevan_v2"
     }
   ]
 }
