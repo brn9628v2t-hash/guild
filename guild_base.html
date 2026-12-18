@@ -1655,10 +1655,7 @@ const rules = {
   inn: 6,
   expand: [100,180,300,140],
   capacity: 20,
-  fine: 20,
-  bounty: 12,
   firstAudit: 2,
-  reportPenalty: 2,
   demotionDays: 20,
   staffHire: 200,
   staffWages: [80,80,90,100,110,120],
@@ -1695,7 +1692,6 @@ const rules = {
   bonusRest: 5,
   meal: 35,
   injury: 2,
-  banDays: 10,
   premiums: [5, 10, 20, 30],
   offers: [65, 70, 75],
   negotiationTries: 3,
@@ -2206,7 +2202,7 @@ const places = [
     'officials/guard_captain',
     89,
     56,
-    '최신 수배 명단을 확인하십시오.',
+    '왕국의 포고령과 치안 소식을 확인하십시오.',
   ],
   [
     'village_gate',
@@ -2643,7 +2639,7 @@ function order(s,id,r,k,custom=false){
  if(!custom&&!basic(i,r)){if(s.shopStock?.week!==weekOf(s))s.shopStock={week:weekOf(s),used:{}};s.shopStock.used[r+'_'+k+'_'+id]=true}
 }
 const preferredJobs={blacksmith:['검사','전사','기사','성전사'],general_store:['궁수','정찰자','도적'],alchemy_shop:['성직자','주술사','연금술사'],magic:['마법사']}
-const recruitable=(s,a)=>a&&!a.member&&a.rivalGuild==null&&!modules['association']?.listed(s,a.id)&&!a.away&&!a.condition&&a.rank<=s.rank+1&&a.ban<=s.day&&(a.rehireDay||0)<=s.day&&a.tired<R.maxFatigue
+const recruitable=(s,a)=>a&&!a.member&&a.rivalGuild==null&&!modules['association']?.listed(s,a.id)&&!a.away&&!a.condition&&a.rank<=s.rank+1&&(a.rehireDay||0)<=s.day&&a.tired<R.maxFatigue
 function encounters(s){
  const region=regionIndex(s),week=weekOf(s)
  if(!s.shopMeet||s.shopMeet.week!==week||s.shopMeet.region!==region)s.shopMeet={week,region,day:0,tavern:[],daily:{},met:{},tavernReady:false}
@@ -2969,8 +2965,6 @@ function createPeople() {
           plan: 0,
           history: [],
           license: i > 12 && i % 9 === 0 ? '만료' : '유효',
-          wanted: i > 12 && i % 13 === 0,
-          ban: 0,
         }),
       ]
     }),
@@ -2980,7 +2974,7 @@ const members = (s) => Object.values(s.people).filter((a) => a.member)
 const beds = s=>R.cap[s.rank]
 const power = a=>Math.round((a.stats.reduce((n,v)=>n+v,0)+equipmentPower(a.eq))*[1,.9,.7,.5][modules['rules'].injuryLevel(a)])
 const hireFee = (a) => R.hireFees[a.rank]
-const violation = (a) => a.wanted || a.license !== '유효'
+const violation = (a) => a.license !== '유효'
 const rules=modules['rules'],E=modules['economy']
 const eligibleHire=(s,a)=>!!a&&!a.member&&a.rivalGuild==null&&!modules['association']?.listed(s,a.id)&&!a.away&&!a.condition&&!violation(a)&&a.rank<=s.rank+1&&(a.rehireDay||0)<=s.day&&E.unpaid(s,a.id)===0&&members(s).length<beds(s)&&s.gold>=hireFee(a)
 function contract(s,a,join,dev=false,quit=false){
@@ -3546,7 +3540,7 @@ function dayQueue(s) {
       !a.away &&
       !a.condition &&
       a.rank <= s.rank + 1 &&
-      a.ban <= s.day && (a.rehireDay||0)<=s.day &&
+      (a.rehireDay||0)<=s.day &&
       a.tired < R.maxFatigue,
   )
   const choose = (preferred) => {
@@ -3677,22 +3671,6 @@ function respond(s, action, arg) {
       check(a && v.checked, '등록증을 먼저 확인하세요.')
       contract(s, a, true)
       break
-    case 'report':
-      check(a && v.checked)
-      if (violation(a)) {
-        cash(s, R.bounty, '신고 포상', a.id)
-        a.ban = s.day + R.banDays
-        a.license = '유효'
-        a.wanted = false
-      } else {
-        a.bond--
-        s.rep = Math.max(0, s.rep - R.reportPenalty)
-        if (s.rank >= R.firstAudit) {
-          cash(s, -Math.min(s.gold, R.fine), '감찰 · 허위 신고')
-          // Ordinary false reports carry only their existing fine and reputation penalty.
-        }
-      }
-      break
     case 'pass':
       break
     default:
@@ -3719,8 +3697,8 @@ function dialogue(s, v) {
   }
   if (a.official)
     return a.id === 'npc9'
-      ? '등록증 대조는 끝내셨습니까? 수배자 중개는 금지입니다.'
-      : '이번 주 포고령을 가져왔습니다. 수배지를 확인해 주세요.'
+      ? '등록이 만료된 모험가의 중개는 제한됩니다. 왕국의 의뢰 규정도 준수해 주십시오.'
+      : '이번 주 포고령을 가져왔습니다. 왕국의 소식을 확인해 주세요.'
   return (
     (a.visits > 1 ? '다시 왔습니다. ' : '') +
     {
@@ -4178,7 +4156,7 @@ modules['association']=(()=>{
    z.week=week;z.region=reg;
    if(reg>=1&&week%3===1&&!publicPosts(s).some(p=>p.kind!=='special'))makePost(s,reg===2?'expedition':'joint',week);
    if(!publicPosts(s).some(p=>p.kind==='special'))makePost(s,'special',week);
-   const candidate=Object.values(s.people).filter(a=>!a.sd&&!a.member&&a.rivalGuild==null&&!a.away&&!a.condition&&!P.violation(a)&&a.rank<=s.rank+1&&a.rank>=Math.max(0,s.rank-1)&&a.ban<=s.day&&a.rehireDay<=s.day&&!listed(s,a.id)).sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id));
+   const candidate=Object.values(s.people).filter(a=>!a.sd&&!a.member&&a.rivalGuild==null&&!a.away&&!a.condition&&!P.violation(a)&&a.rank<=s.rank+1&&a.rank>=Math.max(0,s.rank-1)&&a.rehireDay<=s.day&&!listed(s,a.id)).sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id));
    const guest=modules['realm'].visible(s,reg).find(e=>[4,16,27].includes(e.def)&&!e.guestListed);
    if((week%4===0||guest)&&candidate.length&&!publicHires(s).length){const a=candidate[guest?0:week%candidate.length],h={id:++z.seq,person:a.id,region:reg,close:s.day+5,status:'open',offer:0,bids:[]};h.bids=hireBids(s,h,a);if(h.bids.length){z.hires.push(h);if(guest)guest.guestListed=true;s.queue=s.queue.filter(v=>v.id!==a.id)}}
  }
@@ -4567,7 +4545,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 11,
+    version: 12,
     facilityOff:[false,false,false,false],upkeepUnits:0,legacyRentBilled:false,closure:{stage:0,deadline:0,notice:0},bankrupt:null,recoveryAid:null,
     collection:{},
     royalRelation:0,taxUnits:0,taxNotice:null,
@@ -4581,7 +4559,7 @@ function start() {
     rep: 0,
     wins: 0,
     staff:false,staffUnits:0,staffFit:R.staffFit,autoReport:[],
-    residenceRank:0,falseReports:0,lastDemotion:null,illegalState:null,
+    residenceRank:0,lastDemotion:null,illegalState:null,
     level: [1,1,0,0],autoRest:'',
     shops:{}, orders:[], debts:[], taxable:0, shopStock:{week:0,used:{}},shopMeet:null,
     people: createPeople(),
@@ -4896,6 +4874,7 @@ const prefix =
   (typeof location !== 'undefined' && new URLSearchParams(location.search).has('dev') ? '-dev' : '') +
   '.'
 const migrations = {
+  11(s){for(const a of Object.values(s.people)){delete a.wanted;delete a.ban}delete s.falseReports;s.version=12;return s},
   1(s) {
     for (const a of Object.values(s.people)) {
       const profile = profiles[a.id]
@@ -4964,15 +4943,15 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 11, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 12, '지원하지 않는 저장 버전입니다.')
   modules['illegal'].migrate(s)
   s.staff??=false;s.autoReport??=[]
   if(s.residenceRank==null){s.residenceRank=s.rank;s.block=0}
   if(s.staffFit==null){s.staffFit=80;for(const q of s.jobs)if(q.auto&&q.status==='배정 대기')q.status='접수 보류'}
-  s.staffUnits??=0;s.falseReports??=0;s.lastDemotion??=null
+  s.staffUnits??=0;s.lastDemotion??=null
   check(Number.isSafeInteger(s.residenceRank)&&s.residenceRank>=s.rank&&s.residenceRank<=5)
   check(Number.isSafeInteger(s.staffUnits)&&s.staffUnits>=0&&Number.isInteger(s.staffFit)&&s.staffFit>=50&&s.staffFit<=95&&s.staffFit%5===0)
-  check(Number.isSafeInteger(s.falseReports)&&s.falseReports>=0&&(!s.lastDemotion||(Number.isSafeInteger(s.lastDemotion.day)&&Number.isInteger(s.lastDemotion.rank)&&s.lastDemotion.rank>=0&&s.lastDemotion.rank<5&&typeof s.lastDemotion.reason==='string')))
+  check(!s.lastDemotion||(Number.isSafeInteger(s.lastDemotion.day)&&Number.isInteger(s.lastDemotion.rank)&&s.lastDemotion.rank>=0&&s.lastDemotion.rank<5&&typeof s.lastDemotion.reason==='string'))
   check(typeof s.staff==='boolean'&&Array.isArray(s.autoReport)&&s.autoReport.every(id=>s.jobs.some(q=>q.id===id&&q.auto)))
   modules['competition'].init(s)
   check(s.rivals.every((a,i)=>a.id===modules['competition'].roster[i][3]&&typeof a.name==='string'&&Number.isSafeInteger(a.rank)&&a.rank>=0&&a.rank<=5&&Number.isSafeInteger(a.rep)&&a.rep>=0&&Number.isSafeInteger(a.wins)&&a.wins>=0))
@@ -5466,7 +5445,7 @@ function reception(s, enter = true) {
     : ''
   $('choices').innerHTML = !v
     ? '<strong>오늘의 응대를 마쳤습니다.</strong>' + go('하루 마감', 'end', 'primary')
-    : `<div class="deskline"><span>${q ? quests[q.type].type : a.job ? ranks[a.rank] + '등급 ' + a.job : '왕국 공문'}</span><b>${q ? q.title + ' · ' + q.price + 'G' : a.job ? a.name + ' · ' + (v.checked ? '대조 완료' : '미확인') : a.name}</b><small>대기 ${s.queue.length - 1}명</small></div>
+    : `<div class="deskline"><span>${q ? quests[q.type].type : a.job ? ranks[a.rank] + '등급 ' + a.job : '왕국 공문'}</span><b>${q ? q.title + ' · ' + q.price + 'G' : a.job ? a.name + ' · ' + (v.checked ? '확인 완료' : '미확인') : a.name}</b><small>대기 ${s.queue.length - 1}명</small></div>
     <div class="deskbuttons">${q ? go('의뢰서', 'request') + go('협상', 'haggle') + b('수락', 'respond accept', 'primary') : a.job ? go('등록증', 'license') + go('중개', 'broker', 'primary', !v.checked) + go('영입', 'hire', '', !v.checked) : go('포고령 확인', 'news') + b('확인 완료', 'respond pass', 'primary')}${a.official&&!q ? '' : b('거절', 'respond pass', 'decline')}</div>`
 }
 function town(s) {
@@ -5676,34 +5655,20 @@ function management(s, page, id) {
             seal(a.rank),
           ) +
             row(a.race + ' · ' + a.sex, a.job) +
-            row('등록 상태', a.license) +
-            row('수배 명단', v.checked ? (a.wanted ? '수배 중' : '해당 없음') : '미대조'),
+            row('등록 상태', a.license),
         ) +
           go('인물 정보 · ' + summary(a), 'profile ' + a.id, 'wide') +
           note(
             s.rank >= R.firstAudit
-              ? '감찰 시행 중 · 만료 및 수배자 중개 금지'
+              ? '감찰 시행 중 · 만료된 등록증으로 중개 금지'
               : '감찰 유예 · 위반 중개 시 경고 기록',
           ) +
           (v.checked
             ? group(
-                go('신고', 'report', 'danger'),
                 go('의뢰 중개', 'broker', 'primary'),
                 go('영입', 'hire', '', !valid),
               )
-            : b('수배지와 대조', 'respond verify', 'primary wide')),
-      ]
-    case 'report':
-      return [
-        '경비대 신고',
-        personLink(a) +
-          box(a.license + ' · ' + (a.wanted ? '수배 중' : '수배 없음')) +
-          note(
-            '위반 신고 시 ' +
-              R.bounty +
-              'G 포상. 허위 신고 시 명성이 하락하며 C등급부터 벌금이 부과됩니다.',
-          ) +
-          b('신고 확정', 'respond report', 'wide danger'),
+            : b('등록증 확인', 'respond verify', 'primary wide')),
       ]
     case 'hire':
       return [
@@ -5892,7 +5857,7 @@ function management(s, page, id) {
       const shop=E.shopNames[region][key]
       const services = {
         carpenter: go('시설 확장', 'facilities', 'primary wide'),
-        guard_post: go('수배지 열람', 'news', 'wide'),
+        guard_post: go('왕국 포고령 열람', 'news', 'wide'),
         alley: go('소문 듣기', 'news', 'wide'),
         village_gate: pic('view', 'wide'),
         inn:go('길드 휴양실','plan 2','wide'),temple:go('길드 휴양실','plan 2','wide'),
@@ -6222,9 +6187,7 @@ function panel(s, page, id) {
       ]
     }
     case 'news': {
-      const w = d.week,
-        m = monsters[w % 2],
-        wanted = Object.values(s.people).filter((a) => a.wanted)
+      const w = d.week
       return [
         '왕국 주보 · 제' + (w + 1) + '호',
         go('길드 협회보','assocpaper','wide')+heading(region(s) + ' 소식') +
@@ -6234,15 +6197,11 @@ function panel(s, page, id) {
           (s.illegalState.watch===1?box(heading('각 지역 경비 및 감시 강화')+note('왕국은 이번 주 허가받지 않은 의뢰에 대한 순찰과 기록 확인을 강화한다고 발표했습니다.')):s.illegalState.watch===2?box(heading('왕실 집중 감찰 시행')+note('왕실은 이번 주 각 지역에 감찰관을 파견하여 길드의 의뢰 기록을 집중 조사할 예정입니다.')):'')+
           heading('왕국 포고령') +
           note(
-            '등록 기한과 수배 명단을 대조하십시오. ' +
+            '모험가의 등록 상태를 확인하고 의뢰 규정을 준수하십시오. ' +
               (s.rank >= R.firstAudit
-                ? '감찰 시행 · 허위 신고 시 최대 ' +
-                  R.fine +
-                  'G 벌금'
-                : 'C등급부터 정식 감찰이 시행됩니다.'),
+                ? '만료된 등록증으로 중개할 수 없습니다.'
+                : 'C등급부터 만료된 등록증으로 중개할 수 없습니다.'),
           ) +
-          heading('수배자 · 신고 포상 ' + R.bounty + 'G') +
-          (wanted.map((a) => row(face(a), a.name, a.race)).join('') || note('현재 수배자 없음')) +
           heading('길드 협회') + go('길드 협회보','assocpaper','wide') +
           note(
             '매월 5·10·15·20일은 휴무입니다. ' +
@@ -6525,8 +6484,6 @@ async function action(op, x, y) {
     case 'town':
       return showScreen(op)
     case 'respond': {
-      const v = s.queue[0],
-        bad = x === 'report' && !s.people[v.id].wanted && s.people[v.id].license === '유효'
       const done = act(s, op, x, y)
       if (!done) {
         reception(s, false)
@@ -6549,7 +6506,6 @@ async function action(op, x, y) {
           accept: '의뢰 접수 완료',
           hire: '소속 계약 체결',
           broker: '중개 완료 · 파견 출발',
-          report: bad ? '허위 신고 · 명성 감소' : '신고 완료 · 포상 지급',
         }[x] || '응대 완료',
       )
       return
