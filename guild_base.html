@@ -2425,7 +2425,7 @@ const Specialties = (() => {
       q.skillAwards[a.id] = { status: a.condition, rank: prior?.rank ?? rank }
       return []
     }
-    const outcome = !prior && result === '완료' ? config.success : config.survived
+    const outcome = !prior && result === '완료' ? config.success*(q.outcome==='대성공'?1.2:1) : q.outcome==='부분 성공'?0.5:config.survived
     const gap = config.gap[Math.min(4, Math.max(0, (prior?.rank ?? rank) - q.rank))]
     const need = required(a),
       learned = []
@@ -5700,7 +5700,7 @@ function management(s, page, id) {
       ]
     case 'job':
       return [
-        q.status + ' · 제' + q.id + '호',
+        (q.outcome||q.status) + ' · 제' + q.id + '호',
         details(s, q) +
           (q.status === '배정 대기'
             ? heading('소속 모험가 · 예상 성공률') +
@@ -6097,7 +6097,7 @@ function panel(s, page, id) {
       const t = s.summary
       const pending=modules['missions'].unsettled(s),autoReturns=t.returns.map(id=>s.jobs.find(q=>q.id===id)).filter(q=>q?.auto)
       const manual=t.returns.filter(id=>!s.jobs.find(q=>q.id===id)?.auto)
-      const projected=pending.reduce((rep,q)=>Math.max(0,rep+(q.status==='완료'?(q.specialFame??R.rewards[q.rank]):-Math.round(R.fameFailure[q.rank]*(1-(q.fameProtection||0))))),s.rep)-s.rep
+      const projected=pending.reduce((rep,q)=>Math.max(0,rep+(q.status==='완료'?Math.round((q.specialFame??R.rewards[q.rank])*(q.outcome==='대성공'?1.2:1)):q.outcome==='부분 성공'?0:-Math.round(R.fameFailure[q.rank]*(1-(q.fameProtection||0))))),s.rep)-s.rep
       const report=(s.autoReport||[]).map(id=>s.jobs.find(q=>q.id===id)).filter(Boolean)
       return [
         '마감 보고',
@@ -6105,7 +6105,7 @@ function panel(s, page, id) {
           (autoReturns.length||pending.length?heading('직원 의뢰 일괄 정산')+box(row('성공 · 실패',autoReturns.filter(q=>q.status==='완료').length+'건 · '+autoReturns.filter(q=>q.status==='실패').length+'건')+row('미정산 보수',signed(pending.reduce((n,q)=>n+q.net,0)))+row('명성 변동',signed(projected,''))+go('상세 내역','summarydetails','wide')+(pending.length?b('일괄 정산','settleauto','primary wide'):note('정산 완료'))):'')+
           (report.length?heading('오늘 접수한 의뢰')+box(report.map(q=>row(seal(q.rank),big(q.title,q.status==='접수 보류'?'미계약 · 적합도 또는 인원 부족':q.status))).join('')):'')+
           (manual.length
-            ? heading('오늘 아침 귀환') + manual.map((j) => {const q=s.jobs.find(q=>q.id===j);return link(s,j)+(q.lootItems?.length?note('전리품 · '+q.lootItems.map(id=>items[id].name).join(' · ')):'')}).join('')
+            ? heading('오늘 아침 귀환') + manual.map((j) => {const q=s.jobs.find(q=>q.id===j);return link(s,j)+note((q.outcome||q.status)+' · '+(['대성공','성공','부분 성공','실패'].includes(q.outcome)?({'대성공':'목표를 초과 달성했습니다.','성공':'목표를 달성했습니다.','부분 성공':'일부 목표만 달성했습니다.','실패':'목표를 달성하지 못했습니다.'}[q.outcome]):'귀환했습니다.'))+(q.lootItems?.length?note('전리품 · '+q.lootItems.map(id=>items[id].name).join(' · ')):'')}).join('')
             : '') +
           (t.settlement?.length?heading('정기 정산서')+t.settlement.map(note).join(''):'') + t.notes.map(note).join('') +
           sum(stamp(t.day), t.daily) +
