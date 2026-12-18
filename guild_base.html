@@ -2243,12 +2243,12 @@ const clients = [
   ['왕실 감찰관', 'officials/female_inspector'],
 ].map(([name, path], i) => ({ id: 'npc' + i, name, img: 'characters/npc/' + path, official: i >= 8 }))
 const monsterRows=[
- ['볼퍼팅어','wolpertinger',['horn','hide']],['거대 쥐','giant_rat',['hide','fang']],['슬라임',null,['scrap','core']],['야생 멧돼지',null,['hide','fang']],
- ['고블린',null,['scrap']],['마랑',null,['hide','fang']],['거대거미',null,['hide','scrap']],['코볼트',null,['scale','bone']],
- ['오크',null,['scrap']],['트롤',null,['bone','hide']],['리자드맨',null,['scale','bone']],['스톤 골렘',null,['ore','core']],
- ['오우거',null,['bone','hide']],['미노타우로스',null,['horn','hide']],['와이번',null,['scale','bone']],['정령',null,['mana','core']],
- ['히드라',null,['scale','fang']],['그리폰',null,['scrap','bone']],['상급 악마',null,['horn','mana']],['아룡',null,['scale','fang']],
- ['고룡',null,['scale','mana']],['베히모스',null,['horn','bone']],['고대 골렘',null,['ore','core']],['심연의 마물',null,['mana','scrap']]
+ ['볼퍼팅어','wolpertinger',['horn','hide']],['거대 쥐','giant_rat',['hide','fang']],['슬라임','slime',['scrap','core']],['야생 멧돼지','wild_boar',['hide','fang']],
+ ['고블린','goblin',['scrap']],['마랑','dire_wolf',['hide','fang']],['거대거미','giant_spider',['hide','scrap']],['코볼트','kobold',['scale','bone']],
+ ['오크','orc',['scrap']],['트롤','troll',['bone','hide']],['리자드맨','lizardman',['scale','bone']],['스톤 골렘','stone_golem',['ore','core']],
+ ['오우거','ogre',['bone','hide']],['미노타우로스','minotaur',['horn','hide']],['와이번','wyvern',['scale','bone']],['정령','spirit',['mana','core']],
+ ['히드라','hydra',['scale','fang']],['그리폰','griffin',['scrap','bone']],['상급 악마','archdemon',['horn','mana']],['아룡','drake',['scale','fang']],
+ ['고룡','elder_dragon',['scale','mana']],['베히모스','behemoth',['horn','bone']],['고대 골렘','ancient_golem',['ore','core']],['심연의 마물','abyssal_horror',['mana','scrap']]
 ]
 const monsters=monsterRows.map(([name,id,kinds],i)=>({name,img:id?'monsters/'+id:'monsters/placeholder',kinds,rank:Math.floor(i/4)}))
 const areas = [
