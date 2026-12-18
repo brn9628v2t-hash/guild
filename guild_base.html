@@ -2865,6 +2865,45 @@ const heroes = [
   ['ian', '이안', '인간', '남성', '궁수'],
   ['miley', '마일리', '수인', '여성', '음유시인', 'aligned_'],
 ]
+const uniqueIds = new Set(heroes.map(([id]) => id))
+const isUnique = (id) => uniqueIds.has(id)
+const newAdventurers = [
+  ['aldren', '알드렌', '드워프', '남성', '검사'],
+  ['varkesh', '바르케시', '하프오크', '남성', '검사'],
+  ['seravi', '세라비', '수인', '여성', '검사'],
+  ['tharvek', '타르베크', '다크엘프', '남성', '전사'],
+  ['ilethra', '일레트라', '엘프', '여성', '전사'],
+  ['mirewen', '미레웬', '인간', '여성', '전사'],
+  ['vaeldor', '바일도르', '다크엘프', '남성', '기사'],
+  ['grosham', '그로샴', '하프오크', '남성', '기사'],
+  ['neriska', '네리스카', '수인', '여성', '기사'],
+  ['borendal', '보렌달', '드워프', '남성', '궁수'],
+  ['reshka', '레슈카', '하프오크', '여성', '궁수'],
+  ['fenrig', '펜리그', '드워프', '남성', '정찰자'],
+  ['taevan', '태이반', '인간', '남성', '정찰자'],
+  ['korduun', '코르둔', '하프오크', '남성', '도적'],
+  ['briska', '브리스카', '드워프', '여성', '도적'],
+  ['ysavelle', '이사벨레', '인간', '여성', '도적'],
+  ['maeruk', '마에루크', '수인', '남성', '마법사'],
+  ['drogath', '드로가트', '하프오크', '남성', '마법사'],
+  ['nythara', '니타라', '다크엘프', '여성', '마법사'],
+  ['olestrin', '올레스트린', '엘프', '남성', '주술사'],
+  ['grundel', '그룬델', '드워프', '남성', '주술사'],
+  ['sivrenna', '시브렌나', '다크엘프', '여성', '주술사'],
+  ['calmior', '칼미오르', '수인', '남성', '성직자'],
+  ['draevena', '드라베나', '다크엘프', '여성', '성직자'],
+  ['helgrida', '헬그리다', '드워프', '여성', '성직자'],
+  ['morgrin', '모르그린', '드워프', '남성', '성전사'],
+  ['aeloria', '아엘로리아', '엘프', '여성', '성전사'],
+  ['ruvenna', '루벤나', '수인', '여성', '성전사'],
+  ['faeric', '페이릭', '엘프', '남성', '연금술사'],
+  ['dameran', '다메란', '인간', '남성', '연금술사'],
+  ['ketzari', '케차리', '수인', '여성', '연금술사'],
+  ['zurelka', '주렐카', '하프오크', '여성', '연금술사'],
+  ['orvald', '오르발드', '드워프', '남성', '음유시인'],
+  ['mazgoran', '마즈고란', '하프오크', '남성', '음유시인'],
+  ['elshyra', '엘쉬라', '다크엘프', '여성', '음유시인'],
+]
 const names = {
   남성: '에드릭 고드윈 토비아스 브란 하콘 펠릭스 오스윈 카일 다릭 군터 바르톨 아벨 루퍼트 콘라드 볼프 하랄드 오토 지그 베른 아르노 디터 루카 올리버 필립 로건 리온'.split(
     ' ',
@@ -2897,38 +2936,54 @@ const profiles = Object.fromEntries(
       sex,
       img,
     })),
+    ...newAdventurers.map(([id, name, race, sex, job]) => ({
+      id,
+      name,
+      race,
+      sex,
+      job,
+      img: 'characters/adventurers/portraits/' + id + '/neutral_20deg_left',
+      sd: 'characters/adventurers/sd/' + id,
+    })),
   ].map((a) => [a.id, a]),
 )
+const orderedProfiles = Object.values(profiles)
+const legacyRosterSize = heroes.length + generic.length
+function createPerson(p, i) {
+  const rank = i < 3 ? 0 : (i * 7) % 6
+  const main = spec[p.job]
+  return Specialties.initialize({
+    ...p,
+    rank,
+    trait: i<heroes.length?modules.morale.trait({trait:['성실','신중','대담','낙천'][i%4]}):modules.morale.rollTrait(),
+    stats: stats.map((_, j) => 5 + rank * 5 + (j === main ? 5 + rank : 0)),
+    eq: {},
+    member: R.members.includes(p.id),
+    manualOnly: false,
+    share: R.share,
+    visits: 0,
+    bond: 0,
+    wins: 0,
+    xp: 0,trainingCredit:0,
+    tired: 0,
+    hurt: 0, injury:0,discontent:0,wageUnits:0,rehireDay:0,warnDay:0,repeat:0,healCredit:0,
+    away: 0,
+    plan: 0,
+    history: [],
+    license: i > 12 && i < legacyRosterSize && i % 9 === 0 ? '만료' : '유효',
+  })
+}
 function createPeople() {
-  return Object.fromEntries(
-    Object.values(profiles).map((p, i) => {
-      const rank = i < 3 ? 0 : (i * 7) % 6,
-        main = spec[p.job]
-      return [
-        p.id,
-        Specialties.initialize({
-          ...p,
-          rank,
-          trait: i<heroes.length?modules.morale.trait({trait:['성실','신중','대담','낙천'][i%4]}):modules.morale.rollTrait(),
-          stats: stats.map((_, j) => 5 + rank * 5 + (j === main ? 5 + rank : 0)),
-          eq: {},
-          member: R.members.includes(p.id),
-          manualOnly: false,
-          share: R.share,
-          visits: 0,
-          bond: 0,
-          wins: 0,
-          xp: 0,trainingCredit:0,
-          tired: 0,
-          hurt: 0, injury:0,discontent:0,wageUnits:0,rehireDay:0,warnDay:0,repeat:0,healCredit:0,
-          away: 0,
-          plan: 0,
-          history: [],
-          license: i > 12 && i % 9 === 0 ? '만료' : '유효',
-        }),
-      ]
-    }),
-  )
+  return Object.fromEntries(orderedProfiles.map((p, i) => [p.id, createPerson(p, i)]))
+}
+function addNewAdventurers(people) {
+  const legacyProfiles = orderedProfiles.slice(0, legacyRosterSize)
+  check(Object.keys(people).length === legacyRosterSize &&
+    legacyProfiles.every((profile) => Object.hasOwn(people, profile.id)))
+  for (let i = legacyRosterSize; i < orderedProfiles.length; i++) {
+    const profile = orderedProfiles[i]
+    people[profile.id] = createPerson(profile, i)
+  }
 }
 const members = (s) => Object.values(s.people).filter((a) => a.member)
 const beds = s=>R.cap[s.rank]
@@ -3047,7 +3102,7 @@ function grow(s, a) {
   }
 }
 function care(s,a,inn=false){schedule(s,a,inn?2:4)}
-return {profiles,createPeople,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care,eligibleHire,canPlan,category,limit,assigned,autoAssign,restorePlans,heal,plannedDays,checkDepartures}})();
+return {profiles,createPeople,addNewAdventurers,isUnique,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care,eligibleHire,canPlan,category,limit,assigned,autoAssign,restorePlans,heal,plannedDays,checkDepartures}})();
 modules['missions']=(()=>{
 const { Specialties, settleSkills } = modules['specialties'];
 const { rules:R, clamp, check, pick } = modules['rules'];
@@ -4138,7 +4193,7 @@ modules['association']=(()=>{
    z.week=week;z.region=reg;
    if(reg>=1&&week%3===1&&!publicPosts(s).some(p=>p.kind!=='special'))makePost(s,reg===2?'expedition':'joint',week);
    if(!publicPosts(s).some(p=>p.kind==='special'))makePost(s,'special',week);
-   const candidate=Object.values(s.people).filter(a=>!a.sd&&!a.member&&a.rivalGuild==null&&!a.away&&!a.condition&&!P.violation(a)&&a.rank<=s.rank+1&&a.rank>=Math.max(0,s.rank-1)&&a.rehireDay<=s.day&&!listed(s,a.id)).sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id));
+   const candidate=Object.values(s.people).filter(a=>!P.isUnique(a.id)&&!a.member&&a.rivalGuild==null&&!a.away&&!a.condition&&!P.violation(a)&&a.rank<=s.rank+1&&a.rank>=Math.max(0,s.rank-1)&&a.rehireDay<=s.day&&!listed(s,a.id)).sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id));
    const guest=modules['realm'].visible(s,reg).find(e=>[4,16,27].includes(e.def)&&!e.guestListed);
    if((week%4===0||guest)&&candidate.length&&!publicHires(s).length){const a=candidate[guest?0:week%candidate.length],h={id:++z.seq,person:a.id,region:reg,close:s.day+5,status:'open',offer:0,bids:[]};h.bids=hireBids(s,h,a);if(h.bids.length){z.hires.push(h);if(guest)guest.guestListed=true;s.queue=s.queue.filter(v=>v.id!==a.id)}}
  }
@@ -4527,7 +4582,7 @@ const { trigger, decide } = modules['events'];
 
 function start() {
   const s = {
-    version: 12,
+    version: 13,
     facilityOff:[false,false,false,false],upkeepUnits:0,legacyRentBilled:false,closure:{stage:0,deadline:0,notice:0},bankrupt:null,recoveryAid:null,
     collection:{},
     royalRelation:0,taxUnits:0,taxNotice:null,
@@ -4846,7 +4901,7 @@ modules['save']=(()=>{
 const { Specialties, migrateSkills } = modules['specialties'];
 const { actors } = modules['missions'];
 const { items, migrateEquipment, slots } = modules['items'];
-const { profiles } = modules['people'];
+const { profiles, addNewAdventurers } = modules['people'];
 const { clients, quests, place } = modules['world'];
 const { herald } = modules['catalog'];
 const { events } = modules['events'];
@@ -4856,6 +4911,11 @@ const prefix =
   (typeof location !== 'undefined' && new URLSearchParams(location.search).has('dev') ? '-dev' : '') +
   '.'
 const migrations = {
+  12(s) {
+    addNewAdventurers(s.people)
+    s.version = 13
+    return s
+  },
   11(s){for(const a of Object.values(s.people)){delete a.wanted;delete a.ban}delete s.falseReports;s.version=12;return s},
   1(s) {
     for (const a of Object.values(s.people)) {
@@ -4925,7 +4985,7 @@ function decode(text) {
     return v
   })
   while (Object.hasOwn(migrations, s.version)) s = migrations[s.version](s)
-  check(s.version === 12, '지원하지 않는 저장 버전입니다.')
+  check(s.version === 13, '지원하지 않는 저장 버전입니다.')
   modules['illegal'].migrate(s)
   s.staff??=false;s.autoReport??=[]
   if(s.residenceRank==null){s.residenceRank=s.rank;s.block=0}
