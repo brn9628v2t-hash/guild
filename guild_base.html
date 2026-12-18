@@ -1650,7 +1650,6 @@ const rules = {
   rankXP:[180,360,600,960,1440],
   growth: 2,
   train: 8,
-  fatigue: 22,
   heal: 15,
   inn: 6,
   expand: [100,180,300,140],
@@ -2252,77 +2251,37 @@ const areas = [
   ['외성', '상단 거리', '동부 교외'],
   ['성벽 아래', '왕도 외곽', '남문'],
 ]
+// Mission type defines professional affinity and baseline injury/fatigue risk.
+const riskLevels = [
+  {name:'매우 낮음',factor:.25,fatigue:10},
+  {name:'낮음',factor:.45,fatigue:14},
+  {name:'보통',factor:.65,fatigue:18},
+  {name:'높음',factor:.85,fatigue:20},
+  {name:'매우 높음',factor:1,fatigue:22},
+]
 const quests = [
-  [
-    '토벌',
-    '해충 퇴치',
-    '농작물을 망치는 무리를 몰아내 주세요.',
-    '검사 전사 궁수 마법사',
-    0,
-    '토벌 추적 지휘',
-  ],
-  [
-    '호위',
-    '상단 호위',
-    '상단이 무사히 도착하도록 지켜 주세요.',
-    '기사 검사 성전사',
-    0,
-    '호위 정찰 교섭 지휘',
-  ],
-  ['운송', '약재 배달', '습기에 약한 약재를 옮겨야 해요.', '전사 정찰자 연금술사', 1, '운반 교섭'],
-  [
-    '채집',
-    '치료용 약초',
-    '잎이 상하지 않게 뿌리째 캐 주세요.',
-    '연금술사 주술사 정찰자',
-    2,
-    '채집',
-  ],
-  ['탐색', '옛길 답사', '수레가 다닐 샛길을 찾아주세요.', '도적 정찰자 궁수', 1, '탐사 정찰'],
-  ['수색', '분실물 회수', '어제 잃어버린 가방을 찾고 있어요.', '도적 음유시인 정찰자', 1, '추적 정찰'],
-  [
-    '구조',
-    '부상자 구조',
-    '다친 일꾼을 안전하게 데려와 주세요.',
-    '성직자 성전사 전사',
-    2,
-    '치유 추적 지휘',
-  ],
-  [
-    '조사',
-    '이상 징후',
-    '밤마다 들리는 소리의 원인을 밝혀 주세요.',
-    '마법사 주술사',
-    2,
-    '탐사 감정 정화',
-  ],
-  [
-    '일손 돕기',
-    '수확 지원',
-    '비가 오기 전까지 수확을 거들어 주세요.',
-    '전사 음유시인 성직자',
-    0,
-    '운반',
-  ],
-  [
-    '경비 및 보호',
-    '야간 경비',
-    '해가 뜰 때까지 창고를 지켜 주세요.',
-    '기사 궁수 마법사',
-    0,
-    '호위 정찰 교섭 지휘',
-  ],
-].map(([type, title, line, jobs, stat, skills]) => ({
-  type,
-  title,
-  line,
-  jobs: jobs.split(' '),
-  stat,
-  skills: skills.split(' '),
+  ['토벌','해충 퇴치','농작물을 망치는 무리를 몰아내 주세요.','검사 전사 마법사','궁수 기사 성전사 주술사',0,'토벌 추적 지휘',4],
+  ['호위','상단 호위','상단이 무사히 도착하도록 지켜 주세요.','기사 검사 성전사','전사 궁수 정찰자',0,'호위 정찰 교섭 지휘',2],
+  ['운송','약재 배달','습기에 약한 약재를 옮겨야 해요.','전사 정찰자','기사 검사 연금술사',1,'운반 교섭',1],
+  ['채집','치료용 약초','잎이 상하지 않게 뿌리째 캐 주세요.','연금술사 주술사 정찰자','궁수 도적 마법사',2,'채집',1],
+  ['탐색','옛길 답사','수레가 다닐 샛길을 찾아주세요.','정찰자 도적','궁수 마법사 주술사',1,'탐사 정찰',3],
+  ['수색','분실물 회수','어제 잃어버린 가방을 찾고 있어요.','궁수 정찰자 도적','주술사 음유시인',1,'추적 정찰',2],
+  ['구조','부상자 구조','다친 일꾼을 안전하게 데려와 주세요.','성직자 성전사','전사 기사 정찰자 주술사',2,'치유 추적 지휘',3],
+  ['조사','이상 징후','밤마다 들리는 소리의 원인을 밝혀 주세요.','마법사 주술사 음유시인','도적 연금술사 성직자',2,'탐사 감정 정화',3],
+  ['일손 돕기','수확 지원','비가 오기 전까지 수확을 거들어 주세요.','전사','검사 기사 성전사 음유시인',0,'운반',0],
+  ['경비 및 보호','야간 경비','해가 뜰 때까지 창고를 지켜 주세요.','기사 궁수 성전사','검사 전사 정찰자 마법사',0,'호위 정찰 교섭 지휘',2],
+].map(([type,title,line,specialist,suitable,stat,skills,risk])=>({
+  type,title,line,stat,skills:skills.split(' '),
+  specialistJobs:specialist.split(' '),suitableJobs:suitable.split(' '),risk:riskLevels[risk],
 }))
+const affinities=[{label:'전문',factor:1.25},{label:'적합',factor:1.05},{label:'비전문',factor:.85}]
+function jobAffinity(q,job){
+  const def=quests[q.type]
+  return affinities[def.specialistJobs.includes(job)?0:def.suitableJobs.includes(job)?1:2]
+}
 const terms = ['일반', '긴급', '정밀']
 
-return {places,place,clients,monsters,areas,quests,terms}})();
+return {places,place,clients,monsters,areas,quests,terms,riskLevels,jobAffinity}})();
 modules['specialties']=(()=>{
 const { quests } = modules['world'];
 const { check } = modules['rules'];
@@ -3091,7 +3050,7 @@ return {profiles,createPeople,members,beds,power,hireFee,violation,contract,sche
 modules['missions']=(()=>{
 const { Specialties, settleSkills } = modules['specialties'];
 const { rules:R, clamp, check, pick } = modules['rules'];
-const { quests, areas, monsters, terms } = modules['world'];
+const { quests, areas, monsters, terms, jobAffinity } = modules['world'];
 const { power, violation, grow } = modules['people'];
 const { cash } = modules['economy'];
 const { size, capacity, add, sale, items } = modules['items'];
@@ -3174,13 +3133,26 @@ function haggle(s, q, percent) {
     : '그건 좀 부담스럽군요. ' + q.price + 'G로 하면 어떨까요?'
 }
 
-// Solo keeps the original power, affinity, fatigue, injury and rank terms.
+// Preserve power, fatigue, injury and rank terms; use three-tier job affinity.
 function chance(q,actor){
  const def=quests[q.type],team=[actor].flat()
- const scores=team.map(a=>{const benchmark=20+16*a.rank+[15,24,32,45,63,90][a.rank],raw=power(a),extra=Math.max(0,raw-benchmark),effectivePower=Math.min(raw,benchmark)+extra/(1+extra/(benchmark*.45));const stat=Math.min(a.stats[def.stat],10+6*a.rank+benchmark*.25);return Math.max(0,(effectivePower+stat*.15)*(def.jobs.includes(a.job)?1.1:.95)-a.tired*.35-5*Math.max(0,q.rank-a.rank))}).sort((a,b)=>b-a)
+ const scores=team.map(a=>{const benchmark=20+16*a.rank+[15,24,32,45,63,90][a.rank],raw=power(a),extra=Math.max(0,raw-benchmark),effectivePower=Math.min(raw,benchmark)+extra/(1+extra/(benchmark*.45));const stat=Math.min(a.stats[def.stat],10+6*a.rank+benchmark*.25);return Math.max(0,(effectivePower+stat*.15)*jobAffinity(q,a.job).factor-a.tired*.35-5*Math.max(0,q.rank-a.rank))}).sort((a,b)=>b-a)
  const fx=Specialties.effects(q,team),weights=fx.command?[1,1,.95]:[1,.9,.8]
  const effective=scores.reduce((n,p,i)=>n+p*weights[i],0)
  return clamp(Math.round([20,18,15,10,5,0][q.rank]+75*effective/Math.max(1,q.need))+fx.bonus,8,95)
+}
+// Predict and resolve with the same return-fatigue and injury formulas.
+function returnFatigue(q,a,team=[a]){
+  const duration=q.actualDuration??(q.start!=null?q.duration:missionDuration(q,team))
+  const reduction=q.type===0&&Specialties.valid(q,a).includes('토벌')?Specialties.data['토벌'].effects.fatigue:0
+  return Math.min(100,a.tired+Math.round(quests[q.type].risk.fatigue*duration*(1-reduction)))
+}
+function injuryRisk(q,success,fatigue,mitigation=0){
+  return Math.min(.85,(success?.06:.45)+q.rank*.035+fatigue*.0015)*quests[q.type].risk.factor*(1-mitigation)
+}
+function injurySeverity(q,roll){
+  const factor=quests[q.type].risk.factor
+  return roll<(.06+q.rank*.025)*factor?3:roll<(.34+q.rank*.05)*factor?2:1
 }
 const actors = (q) => q.actors || (q.actor ? [q.actor] : [])
 const lastDispatch = q => q.deadline - Math.max(1, Math.ceil(q.duration * .7))
@@ -3301,10 +3273,10 @@ function resolve(s, q, force) {
   q.injured = []
   for (const a of team) {
     a.away = 0
-    a.tired = Math.min(100, a.tired + Math.round(R.fatigue * (q.actualDuration||q.duration)*(q.type===0&&Specialties.valid(q,a).includes('토벌')?1-Specialties.data['토벌'].effects.fatigue:1)))
-    const risk=Math.min(.85,(success?.06:.45)+q.rank*.035+a.tired*.0015)*(1-(fx.injury||0))
+    a.tired = returnFatigue(q,a,team)
+    const risk=injuryRisk(q,success,a.tired,fx.injury||0)
     if(Math.random()<risk){
-      const roll=Math.random(),severity=roll<.06+q.rank*.025?3:roll<.34+q.rank*.05?2:1
+      const severity=injurySeverity(q,Math.random())
       const [lo,hi]=[[0,0],[1,3],[4,7],[8,15]][severity]
       const days=lo+Math.floor(Math.random()*(hi-lo+1))
       a.injury=Math.max(modules['rules'].injuryLevel(a),severity);a.hurt=Math.max(a.hurt,days);a.healCredit=0;q.injured.push(a.id)
@@ -3325,7 +3297,7 @@ function resolve(s, q, force) {
   return q
 }
 
-return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration,lastDispatch,loot,unsettled,settleAuto}})();
+return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration,lastDispatch,loot,unsettled,settleAuto,returnFatigue,injuryRisk,injurySeverity}})();
 modules['member']=(()=>{
 const { ranks, stats, plans } = modules['rules'];
 const { stamp } = modules['calendar'];
@@ -5463,8 +5435,8 @@ const { stamp, off } = modules['calendar'];
 const { pic, rooms } = modules['art'];
 const { b, go, group, row, note, box, big, heading, signed, tag, face, meter, seal } = modules['ui'];
 const { members, beds, violation, power, hireFee } = modules['people'];
-const { open, active, actors, chance, attempts, canSend } = modules['missions'];
-const { quests, monsters, place } = modules['world'];
+const { open, active, actors, chance, attempts, canSend, returnFatigue, injuryRisk } = modules['missions'];
+const { quests, monsters, place, jobAffinity } = modules['world'];
 const { person } = modules['visitors'];
 const { items, slots, blockedHand, size, capacity, sale } = modules['items'];
 const { expansion } = modules['game'];
@@ -5486,6 +5458,8 @@ function details(s, q) {
   const record=modules['rules'].effectiveLevel(s,3)
   const available=members(s).filter(a=>!a.away&&!a.condition&&a.rank>=q.rank-1&&a.tired<R.maxFatigue&&modules['rules'].injuryLevel(a)<2&&a.discontent<60)
   const best=available.length?Math.max(...available.map(a=>chance(q,a))):null
+  const baseFatigue=Math.min(100,def.risk.fatigue*q.duration)
+  const riskText=(injuryRisk(q,true,baseFatigue)*100).toFixed(1)+'% / '+(injuryRisk(q,false,baseFatigue)*100).toFixed(1)+'%'
   const error=Math.max(1,13-Math.floor(modules['rules'].recordBonus(s)/2))
   const analysis=best===null?'대기 중인 적합 모험가 없음':Math.max(8,best-error)+'~'+Math.min(95,best+error)+'% (소속 1인 기준)'
   return `<div class="parchment">${row(seal(q.rank), big(q.title, def.type + ' · ' + q.term), q.monster != null ? pic(monsters[q.monster].img, 'icon') : '')}
@@ -5493,9 +5467,9 @@ function details(s, q) {
   ${row('의뢰인', person(s, q.client).name + ' · 신뢰 ' + (s.trust[q.client] || 0))}${row('장소', q.area)}
   ${row('기본 / 협의 보수', q.base + 'G / ' + q.price + 'G')}
   ${row('기간 · 기한', q.duration + '일 · ' + stamp(q.deadline))}${row('권장 인원',(q.recommended||1)+'명')}${q.actualDuration?row('실제 기간',q.actualDuration+'일'):''}
-  ${row('위험도 · 요구 전력', ['낮음', '보통', '주의', '위험', '높음', '극한'][q.rank] + ' · ' + q.need)}${record?row('기록실 예상 적합도',analysis):''}
-  ${row(stats[def.stat] + ' 특화', def.jobs.join(' · '))}
-  ${row('유효 특기', T.keys(q).join(' · '))}${record>=3?row('예상 부상 위험',['낮음','보통','주의','높음','매우 높음','극한'][q.rank]):''}${record>=5?row('위험 요인',q.term+' · '+q.need+' 전력 요구 · '+q.duration+'일'):''}${record>=7?row('전리품','성공 시 소재 0~2개 · 특별 수집품 별도 판정'):''}${record>=10?row('팀 분석','배정 화면에서 동행자 적합도 확인'):''}
+  ${row('기본 위험도 · 요구 전력', def.risk.name + ' · ' + q.need)}${row('하루 피로 · 관련 능력', '+'+def.risk.fatigue+' · '+stats[def.stat])}${record?row('기록실 예상 적합도',analysis):''}
+  ${row('전문 직업 (125%)',def.specialistJobs.join(' · '))}${row('적합 직업 (105%)',def.suitableJobs.join(' · '))}
+  ${row('유효 특기', T.keys(q).join(' · '))}${record>=3?row('기본 부상률 (성공/실패)',riskText)+note('피로 0 출발 · 기본 기간 · 특기 미적용'):''}${record>=5?row('위험 요인',q.term+' · '+q.need+' 전력 요구 · '+q.duration+'일'):''}${record>=7?row('전리품','성공 시 소재 0~2개 · 특별 수집품 별도 판정'):''}${record>=10?row('팀 분석','배정 화면에서 동행자 적합도 확인'):''}
   </div>`
 }
 function relevant(q, a) {
@@ -5503,7 +5477,7 @@ function relevant(q, a) {
   return (
     '<small class="' +
     (keys.length ? 'learned' : 'muted') +
-    '">유효 특기 ' +
+    '">직업 '+jobAffinity(q,a.job).label+' · 유효 특기 ' +
     (keys.join(' · ') || '없음') +
     '</small>'
   )
@@ -5524,7 +5498,7 @@ function candidate(s, q, a, free = false) {
       '<strong>' + chance(q, a) + '%</strong>',
     ) +
       (free ? note('의뢰 특기 · ' + T.keys(q).join(' · ')) : '') +
-      (!free&&valid&&H.potential(s,q,a)?(H.match(s,q,a)?promiseMark(a):note('🤝 동행 구성에 따라 약속 이행 가능')):'')+relevant(q,a)+note('예상 기간 '+modules['missions'].missionDuration(q,[a])+'일')+
+      (!free&&valid&&H.potential(s,q,a)?(H.match(s,q,a)?promiseMark(a):note('🤝 동행 구성에 따라 약속 이행 가능')):'')+relevant(q,a)+note('예상 기간 '+modules['missions'].missionDuration(q,[a])+'일 · 귀환 피로 '+returnFatigue(q,a)+'/100')+
       note(
         (free ? q.area + ' · ' + quests[q.type].type + '<br>' : '') +
           '성공 시 길드 ' +
@@ -6053,7 +6027,7 @@ function panel(s, page, id) {
     }
     case 'assocpost':{
       const A=modules['association'],p=A.publicPosts(s).find(p=>p.id===n);if(!p)return ['특별 의뢰',note('모집이 종료되었습니다.')];const q=p.q,selected=p.bid?.ids||[],pool=roster.filter(a=>!a.away&&!a.condition&&a.rank>=q.rank-1&&a.tired<R.maxFatigue&&modules['rules'].injuryLevel(a)<2&&(a.discontent||0)<60&&(!A.reserved(s,a.id)||selected.includes(a.id)));
-      return [q.title,box(row(seal(q.rank),'요구 전력 '+q.need)+row('기준 보수',q.base+'G')+row('명성 보상',q.specialFame)+row('수행 기간',q.duration+'일')+row('모집 마감',stamp(p.close)))+(p.kind==='special'?note('선정 기준: 적합도 50% · 제안 보수 25% · 명성 15% · 신뢰도 10%'):note('공동 수행: 참가 전력에 따라 보수와 명성을 배분합니다.'))+heading('참가 길드')+(p.bids.map(b=>box(row(s.rivals.find(a=>a.id===b.id).name,p.kind==='special'?b.fit+'%':b.power+' 전력')+row('제안 보수',b.pay+'G'))).join('')||note('현재 경쟁 길드 없음'))+heading('파견 모험가 선택 · 최대 3명')+(pool.map(a=>row(face(a),big(a.name,ranks[a.rank]+' · 전력 '+modules['people'].power(a)), '<input class="assocmember" type="checkbox" value="'+a.id+'" '+(selected.includes(a.id)?'checked':'')+'>')).join('')||note('파견 가능 인원 없음'))+row('제안 보수','<input id="assocpay" type="number" min="'+Math.ceil(q.base*.75)+'" max="'+q.base+'" value="'+(p.bid?.pay||q.base)+'">')+b(p.bid?'신청 변경':'수주 신청','assocbid '+p.id,'primary wide',!pool.length)+(p.bid?b('신청 취소','assocwithdraw '+p.id,'wide'):'')+note('신청한 모험가는 결과 결정까지 일반 의뢰에 파견할 수 없습니다.')]
+      return [q.title,box(row(seal(q.rank),'요구 전력 '+q.need)+row('기본 위험도 · 하루 피로',quests[q.type].risk.name+' · +'+quests[q.type].risk.fatigue)+row('기준 보수',q.base+'G')+row('명성 보상',q.specialFame)+row('수행 기간',q.duration+'일')+row('모집 마감',stamp(p.close)))+(p.kind==='special'?note('선정 기준: 적합도 50% · 제안 보수 25% · 명성 15% · 신뢰도 10%'):note('공동 수행: 참가 전력에 따라 보수와 명성을 배분합니다.'))+heading('참가 길드')+(p.bids.map(b=>box(row(s.rivals.find(a=>a.id===b.id).name,p.kind==='special'?b.fit+'%':b.power+' 전력')+row('제안 보수',b.pay+'G'))).join('')||note('현재 경쟁 길드 없음'))+heading('파견 모험가 선택 · 최대 3명')+(pool.map(a=>row(face(a),big(a.name,ranks[a.rank]+' · 전력 '+modules['people'].power(a)+' · '+modules['world'].jobAffinity(q,a.job).label), '<input class="assocmember" type="checkbox" value="'+a.id+'" '+(selected.includes(a.id)?'checked':'')+'>')).join('')||note('파견 가능 인원 없음'))+row('제안 보수','<input id="assocpay" type="number" min="'+Math.ceil(q.base*.75)+'" max="'+q.base+'" value="'+(p.bid?.pay||q.base)+'">')+b(p.bid?'신청 변경':'수주 신청','assocbid '+p.id,'primary wide',!pool.length)+(p.bid?b('신청 취소','assocwithdraw '+p.id,'wide'):'')+note('신청한 모험가는 결과 결정까지 일반 의뢰에 파견할 수 없습니다.')]
     }
     case 'assochires':{
       const A=modules['association'];return ['모험가 구직 명부',A.publicHires(s).map(h=>{const a=s.people[h.person],fee=R.hireFees[a.rank];return box(row(face(a),big(a.name,ranks[a.rank]+' · '+a.job+' · '+a.trait))+note('전력 '+modules['people'].power(a)+' · 특기 '+(a.skills||[]).join(' · '))+row('마감',stamp(h.close))+h.bids.map(b=>row(s.rivals.find(a=>a.id===b.id).name,b.pay+'G')).join('')+row('계약금','<input id="hireoffer_'+h.id+'" type="number" min="'+fee+'" max="'+fee*2+'" value="'+(h.offer||fee)+'">')+b(h.offer?'제안 변경':'영입 제안','assochire '+h.id,'primary wide',s.gold<fee))}).join('')||note('현재 구직 공고가 없습니다.')]
