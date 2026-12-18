@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#122f2b" />
     <title>변경의 길드</title>
+    <link rel="icon" type="image/webp" href="./assets_base/ui/emblems/guild_emblem.webp" />
     <style>* {
   box-sizing: border-box;
 }
@@ -97,7 +98,6 @@ p {
 h1,
 h2,
 h3,
-.cta,
 .location {
   font-family: var(--serif);
   font-weight: bold;
@@ -158,9 +158,7 @@ header button,
 nav button,
 button.clear,
 .panelhead button,
-.counter button,
-button.hero,
-button.tool {
+.counter button {
   background: none;
   border: 0;
   box-shadow: none;
@@ -336,145 +334,12 @@ main {
   mix-blend-mode: multiply;
   opacity: 0.5;
 }
-.location {
-  position: absolute;
-  top: 13px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  background: linear-gradient(90deg, transparent, #321c0bf2 20%, #321c0bf2 80%, transparent);
-  color: #fff0c5;
-  padding: 7px 29px;
-  font-size: 16px;
-  letter-spacing: 1px;
-  text-shadow: 0 1px 2px #2a1305;
-}
-.location span {
-  color: #efc985;
-  margin: 0 6px;
-  font-size: 12px;
-}
-.tools {
-  position: absolute;
-  right: 12px;
-  top: 11%;
-  display: grid;
-  gap: 10px;
-}
-button.tool {
-  flex-direction: column;
-  position: relative;
-  gap: 0;
-  width: 54px;
-  color: #fff3d0;
-  font-size: 12px;
-  border: 1px solid #ffde9b;
-  border-radius: 13px;
-  background: linear-gradient(#56371fea, #321d12ea);
-  box-shadow:
-    0 2px 4px #241607aa,
-    inset 0 0 0 2px #351f11;
-  padding: 2px 0 4px;
-}
-.tool img {
-  width: 38px;
-  height: 35px;
-  filter: drop-shadow(0 2px 1px #130a02);
-}
-.tool i,
 nav em {
   position: absolute;
   border: 1px solid #ffda8e;
   background: #a32e20;
   color: white;
   border-radius: 20px;
-}
-.tool i {
-  width: 11px;
-  height: 11px;
-  top: -3px;
-  right: -3px;
-}
-button.hero {
-  position: absolute;
-  left: 9%;
-  bottom: 21%;
-  width: 33%;
-  height: 30%;
-  transform-origin: center bottom;
-}
-.hero:before {
-  content: '';
-  position: absolute;
-  bottom: 1%;
-  width: 83%;
-  height: 9%;
-  border-radius: 50%;
-  background: #3c1e0e80;
-  filter: blur(3px);
-}
-.sprite {
-  width: 100%;
-  height: 100%;
-  object-position: bottom;
-  transform-origin: bottom;
-  animation: breathe 3.2s ease-in-out infinite;
-}
-@keyframes breathe {
-  50% {
-    transform: scaleY(0.987) translateY(-1px);
-  }
-}
-.launch {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  background: linear-gradient(transparent, #2514067a);
-  padding: 16px 10px 26px;
-}
-.cta {
-  position: relative;
-  background: linear-gradient(#306153, #15372e);
-  font-size: 21px;
-  color: #fff4d5;
-  border-radius: 12px;
-  min-height: 64px;
-  padding: 9px 14px 9px 27px;
-  width: 84%;
-  max-width: 335px;
-  gap: 12px;
-  border: 2px solid #48280f;
-  box-shadow:
-    0 3px #311b09,
-    inset 0 0 0 2px #efc985,
-    inset 0 0 0 5px #234236,
-    inset 0 0 0 6px #e6b86570,
-    0 6px 13px #3218057a;
-  text-shadow: 0 2px #06201b;
-}
-.cta img {
-  width: 66px;
-  height: 70px;
-  margin: -19px 0 -5px -40px;
-  filter: drop-shadow(1px 3px 2px #221006a8);
-}
-.cta span {
-  font:
-    600 13px -apple-system,
-    sans-serif;
-  color: #ffe0a2;
-}
-.cta svg {
-  color: #ffdc95;
-  width: 15px;
-}
-.notice {
-  min-height: 44px;
-  border-radius: 30px;
-  padding: 5px 15px;
 }
 nav {
   display: flex;
@@ -1079,26 +944,6 @@ article .row {
   nav img {
     height: 32px;
   }
-  .tools {
-    gap: 5px;
-  }
-  button.tool {
-    width: 48px;
-  }
-  .tool img {
-    height: 29px;
-  }
-  .launch {
-    padding-bottom: 13px;
-  }
-  .cta {
-    min-height: 54px;
-    font-size: 18px;
-  }
-  .cta img {
-    width: 57px;
-    height: 60px;
-  }
   .counter {
     top: 59%;
   }
@@ -1152,29 +997,8 @@ article .row {
   .group {
     gap: 5px;
   }
-  .cta {
-    gap: 6px;
-  }
-  .cta span {
-    font-size: 12px;
-  }
-  .tools {
-    right: 7px;
-  }
 }
 @media (max-height: 610px) {
-  .tools {
-    top: 7%;
-  }
-  .launch {
-    padding-bottom: 9px;
-  }
-  .notice {
-    position: absolute;
-    right: 12px;
-    bottom: 78px;
-    font-size: 12px;
-  }
   .counter {
     top: 55%;
   }
@@ -1208,18 +1032,6 @@ nav img.navseal {
   height: 21px;
   left: 50%;
   top: 26%;
-}
-button.hero {
-  left: 10%;
-  width: 39%;
-  height: 33%;
-}
-.tool img.newsseal {
-  position: absolute;
-  top: 14px;
-  right: 9px;
-  width: 15px;
-  height: 15px;
 }
 .waiting .guest,
 .waiting #choices,
@@ -1598,6 +1410,198 @@ section.inventory-section{height:100%;min-height:0}
 .roster-value{display:block;line-height:1.4;min-height:17px}
 .roster-wage{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-top:1px solid #d5c5a1;background:#f6eed9;font-size:13px;color:#493923}
 @media(max-width:360px){.roster-table{font-size:11px}.roster-table .roster-person{font-size:11px}.roster-table .roster-person .face{width:24px;height:24px;min-width:24px}}
+
+/* Office. The scene and desk navigation stay still while the planner moves. */
+header.office .top {padding-inline:15px 9px;gap:9px}
+header.office .brand {gap:9px}
+header.office .brand .crest {width:41px;height:45px}
+header.office .brand .seal {width:29px;height:29px}
+header.office .brand h1 {line-height:1.4}
+header.office .fame {gap:8px;color:#efcf93;font-size:12.5px;margin-top:1px;overflow:hidden}
+header.office .fame .meter {height:5px;width:52px}
+header.office .gold {font-size:17px}
+header.office .gold img {width:25px;height:25px}
+nav.office {border-top:1px solid #e7bf798c}
+nav.office button {height:clamp(60px,8.55vh,72px)}
+nav.office img {width:32px;height:31px}
+nav.office img.navseal {width:15px;height:15px;top:calc(50% - 10px)}
+nav.office .selected {background:linear-gradient(#e7bf793b,transparent);box-shadow:none}
+nav.office .selected:before {
+  content:"";position:absolute;top:0;left:10px;right:10px;height:3px;
+  background:var(--brass);border-radius:0 0 2px 2px;
+}
+main.home {container-type:size;--week-height:clamp(354px,62cqh,432px)}
+@supports (height: 1cqh) {
+  .home .scene {
+    --wall-height:max(177.778cqw,100cqh);
+    width:calc(var(--wall-height) * .5625);
+    height:var(--wall-height);
+    /* Keep the crest above the weekly sheet and the floor below the folded sheet. */
+    top:clamp(calc(100% - 80px - var(--wall-height)),calc((100% - var(--week-height)) * .75 - var(--wall-height) * .376),0px);
+    transform:translateX(-50%);
+  }
+}
+.location {
+  display:flex;align-items:center;justify-content:center;padding:14px 0 40px;gap:10px;
+  font:700 16px/1.5 var(--serif);letter-spacing:.9px;color:#fff4da;
+  text-shadow:0 1px 4px #351802,0 0 10px #1c0e00;
+  background:linear-gradient(#200f03c9,#250f0470 49%,transparent);
+}
+.home:has(.planner[data-mode=month]) .location {visibility:hidden}
+.location:before,.location:after {content:"";width:37px;height:1px;background:linear-gradient(90deg,transparent,#f2d395)}
+.location:after {transform:rotate(180deg)}
+.location span:before,.location span:after {content:"✦";color:#f2cf92;margin:0 9px;font-size:12px;vertical-align:1px}
+
+.planner {
+  --rule:#b297666b;--side:clamp(12px,4.9vw,19px);--fold-height:83px;
+  --month-height:min(680px,calc(100% - 14px));--foot:49px;
+  position:absolute;bottom:0;width:100%;height:432px;height:var(--week-height);
+  min-height:var(--fold-height);max-height:100%;overflow:hidden;isolation:isolate;
+  transition:height .28s cubic-bezier(.17,.67,.2,1);
+  border-radius:21px 21px 0 0;letter-spacing:-.28px;
+  background:radial-gradient(ellipse 83% 100% at 52% 27%,#fff9ea,#f9efd9 72%,#f1ddbc 113%);
+  box-shadow:0 -5px 18px #32180968,0 -1px 0 #643510b3,inset 0 2px 0 #f9dd9d;
+}
+.planner:before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;
+  background:linear-gradient(90deg,#a76c2212,transparent 6%,transparent 94%,#a76c2212);
+  box-shadow:inset 0 1px 0 #fdf7de;
+}
+.planner[data-mode=month] {height:var(--month-height)}
+.planner[data-mode=fold] {height:var(--fold-height)}
+.planner.dragging {transition:none;max-height:var(--month-height)}
+.planner button {
+  min-height:0;border:0;background:none;padding:0;box-shadow:none;gap:0;
+  font-weight:inherit;letter-spacing:inherit;border-radius:0;
+}
+.planner button:focus-visible {outline:2px solid #9c723a;outline-offset:-2px}
+.planner button.grip {
+  height:32px;width:145px;display:flex;align-items:start;padding-top:11px;
+  margin:auto;position:relative;z-index:2;cursor:ns-resize;touch-action:none;
+}
+.planner .grip i {height:4px;width:47px;border-radius:5px;background:#b08e5a9e}
+.planner-body {
+  margin-top:-10px;padding:0 var(--side) 12px;height:calc(100% - 22px);
+  display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+}
+.planner-body>* {flex-shrink:0}
+.planner .brief {width:100%;height:55px;gap:9px;padding:0 2px 5px}
+.planner .brief svg {color:#9b6823}
+.planner .brief b {font:700 18px var(--serif);letter-spacing:-.6px}
+.planner .brief span {margin-left:auto;color:#6b4e33;font-size:14px}
+.planner .brief strong {color:var(--pine);font-size:16px;margin-left:3px}
+.planner .brief .i-fold {transform:rotate(180deg)}
+.planner .stripdate,.planner .heading,.planner .subject,.planner .shortcuts,
+.planner .task-group strong,.planner .entry {display:flex;align-items:center}
+.planner .stripdate {height:43px;position:relative;justify-content:center}
+.planner .heading {gap:5px}
+.planner .heading strong {font:700 20px var(--serif);letter-spacing:.1px;color:#462f1e}
+.planner .heading button,.planner .down {width:42px;height:42px;color:#795b35}
+.planner .heading svg {width:18px;height:18px}
+.planner .down {position:absolute;left:-9px}
+.planner .down svg {width:22px;height:22px}
+.planner .period {
+  position:absolute;right:0;height:43px;justify-content:flex-end;gap:5px;
+  color:var(--pine);font-size:14px;font-weight:700;
+}
+.planner .period svg {width:17px;height:17px}
+.planner .dates {display:grid;grid-template-columns:repeat(5,1fr);margin:3px -3px 0}
+.planner .dates button {height:59px;position:relative;color:#442e20}
+.planner .dates span {
+  display:flex;width:54px;height:calc(100% - 3px);flex-direction:column;
+  justify-content:center;align-items:center;gap:1px;border-radius:11px;
+}
+.planner .dates b {font:700 19px/1.25 var(--serif);font-variant-numeric:tabular-nums}
+.planner .dates small {font-size:11.5px;font-weight:600;line-height:1.3;height:16px;display:flex;align-items:center;gap:4px}
+.planner .dates .off {color:#a6452d}
+.planner .dates i {border-radius:50%;width:5px;height:5px;background:#b38443}
+.planner .dates .now span {box-shadow:inset 0 0 0 1.3px #426357;color:#254f45}
+.planner .dates [aria-pressed=true] span {
+  background:linear-gradient(133deg,#2c564a,#133c34);
+  box-shadow:0 2px 3px #54360f20;color:#fff6dd;
+}
+.planner .dates [aria-pressed=true] small {color:#f4ddaa}
+.planner .dates [aria-pressed=true] i {background:#f4ddaa}
+.planner[data-mode=month] .dates button {height:clamp(46px,8cqh,55px)}
+.planner[data-mode=month] .dates button:nth-child(n+6):before {
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;background:#b297663f;
+}
+.planner[data-mode=month] .dates span {height:calc(100% - 6px);gap:0}
+.planner[data-mode=month] .dates b {font-size:17px}
+.planner[data-mode=month] .dates small {height:15px;font-size:11px}
+.planner .ruler {height:19px;display:flex;align-items:center;justify-content:center;gap:7px}
+.planner .ruler:before,.planner .ruler:after {
+  content:"";height:1px;flex:1;background:linear-gradient(90deg,#b48b4c3d,#b48b4caa);
+}
+.planner .ruler:after {transform:rotate(180deg)}
+.planner .ruler i {width:5px;height:5px;transform:rotate(45deg);background:#b58b4a}
+.planner .agenda {min-height:81px;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 2px}
+.planner .subject {min-height:36px;gap:9px;flex-wrap:wrap}
+.planner .subject h2 {font:700 18px/1.3 var(--serif);letter-spacing:-.45px}
+.planner .subject span,.planner .more {font-size:14px;color:#83602e;font-weight:600}
+.planner .subject .more {margin-left:auto;min-height:36px}
+.planner .subject small {color:#9a4029;font-weight:bold}
+.planner .task {width:100%;gap:11px;font-size:15.5px;min-height:41px;letter-spacing:-.3px}
+.planner .task svg,.planner .task-group svg {width:19px;height:19px;color:#886130;stroke-width:1.7}
+.planner .task b {margin-left:auto;font-size:15px;color:var(--pine)}
+.planner .urgent b,.planner .urgent svg {color:#a4452e}
+.planner .i-next {width:16px}
+.planner .shortcuts {height:63px;border-top:1px solid var(--rule)}
+.planner .shortcuts button {flex:1;position:relative;gap:5px;min-height:44px;font-weight:600;font-size:14.5px;color:#4b3421}
+.planner .shortcuts button+button:before {
+  content:"";position:absolute;height:19px;width:1px;left:0;top:50%;transform:translateY(-50%);background:var(--rule);
+}
+.planner .shortcuts span {display:grid;place-items:center}
+.planner .shortcuts img {grid-area:1/1;width:29px;height:30px;filter:drop-shadow(0 2px 1px #42220820)}
+.planner .shortcuts .mini-seal {width:13px;height:13px}
+.planner .finish,.planner .return-today {
+  height:var(--foot);gap:8px;border-radius:10px;font-weight:700;
+  box-shadow:0 2px 3px #674c2821;
+}
+.planner .finish {font-size:17px;color:#fff6dd;background:linear-gradient(124deg,#295549,#14382f)}
+.planner .finish svg {color:#f4cf87}
+.planner .return-today {font-size:16px;color:var(--pine);background:#fff9e88c;border:1px solid #af9467}
+.planner .task-group {margin-top:6px}
+.planner .task-group+.task-group {border-top:1px solid #b2976650;margin-top:8px;padding-top:6px}
+.planner .task-group strong {gap:9px;color:#805827;font-size:14px;font-weight:650;min-height:28px}
+.planner .entry {padding:5px 0 5px 28px;min-height:36px;width:100%;gap:11px;font-size:15.5px;text-align:left}
+.planner .entry span {overflow-wrap:anywhere}
+.planner .entry span:first-child {font-weight:600;flex-shrink:0;max-width:53%}
+.planner .entry span+span {margin-left:auto;font-size:15px;color:#644e33;text-align:right}
+.planner .no-work {font-size:15px;color:#785e45;margin:15px auto;text-align:center}
+@container (max-height:650px) {
+  .planner {--foot:45px}
+  .planner-body {padding-bottom:8px}
+  .planner .dates button {height:51px}
+  .planner .stripdate {height:39px}
+  .planner .ruler {height:13px}
+  .planner .subject,.planner .subject .more {min-height:32px}
+  .planner .task {min-height:38px}
+  .planner .shortcuts {height:50px}
+}
+@container (max-height:465px) {
+  .planner .agenda {min-height:78px}
+  .planner .subject {min-height:30px}
+  .location {padding-top:5px;font-size:14px}
+}
+@container (max-height:395px) {
+  .planner .planner-body {display:block}
+  .planner .finish,.planner .return-today {width:100%}
+}
+@media (max-width:370px) {
+  header.office .top {padding-inline:8px 4px;gap:3px}
+  header.office .brand {gap:5px}
+  header.office .brand .crest {width:34px;height:40px}
+  header.office .fame .meter {display:none}
+  header.office .gold {font-size:14px}
+  .planner .shortcuts button {gap:3px;font-size:14px}
+  .planner .shortcuts img {width:24px;height:26px}
+  .planner .heading strong,.planner .brief b {font-size:16px}
+  .planner .heading {gap:0}
+  .planner .brief {gap:5px}
+  .planner .entry {padding-left:12px;gap:5px}
+  .planner .entry span+span {font-size:14px}
+}
 </style>
   </head>
   <body>
@@ -2130,8 +2134,18 @@ const big = (title, text) =>
 const meter = (v, m) =>
   `<span class="meter"><i style="width:${Math.min(100, (v / m) * 100)}%"></i></span>`
 const svg = (id) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
+  `<svg class="i-${id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
     {
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v5m10-5v5M3 10h18M8 14h2m4 0h2M8 17h2"/>',
+      fold: '<path d="m6 9 6 6 6-6"/>',
+      rewind: '<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-3v5l3 2"/>',
+      return: '<path d="M2 12 12 3l10 9m-17-2v10h6m8-10v3"/><path d="M22 14v4h-8m3-3-3 3 3 3"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+      mail: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+      flag: '<path d="M5 21V3m0 1q4-3 8-1t7 0v11q-4 2-7 0t-8 0"/>',
+      swords: '<path d="M3 3l4 1 11 11-3 3L4 7zM14 19l5-5m-2 3 4 4M14 7l3-3 4-1-1 4-3 3m-9 3-3 3m5-1-3 3m3 1-5-5m2 3-4 4"/>',
+      star: '<path d="m12 2 2.7 6.9L22 10l-5.6 4.6L18 22l-6-4-6 4 1.6-7.4L2 10l7.3-1.1z"/>',
+      scroll: '<path d="M6 3h13a2 2 0 0 1 2 2v3h-4m0 10V5a2 2 0 0 1 2-2M6 3a2 2 0 0 0-2 2v11m4-8h5m-5 4h4m5 6a3 3 0 0 1-6 0v-2H2v2a3 3 0 0 0 3 3h9"/>',
       settings:
         '<path d="M10 2h4l.6 2.7 2 .9L19 4.3l2.6 3.5-1.9 2v3.4l2 2-2.5 3.7-2.7-1.1-2 .9L14 22h-4l-.7-3.1-2-.9-2.5 1-2.5-3.6 2-2.3V10l-2-2L5 4.3l2.5 1.3 2-.9z"/><circle cx="12" cy="12" r="3.4"/>',
       moon: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/><path d="M17 3v6m-3-3h6"/>',
@@ -2988,10 +3002,24 @@ function contract(s,a,join,dev=false,quit=false){
 const category=p=>p===1||p===3?1:p===2||p===4?2:0
 const limit=(s,p)=>category(p)===1?rules.effectiveLevel(s,1):category(p)===2?rules.restSlots(s):Infinity
 const assigned=(s,p)=>members(s).filter(a=>category(a.plan)===category(p)).length
+const trainingLimit = 70
+const trainingFatigue = p => p === 3 ? 35 : 20
+const recoveryPoints = s => Math.round(10000 / (100 - rules.medicalBonus(s)))
+// Forecast existing repeat assignments without running daily actions or spending gold.
+function plannedDays(s, a) {
+  if (!a.plan || a.away || a.condition) return 0
+  if (a.repeat === 1) return Math.ceil((trainingLimit - a.tired) / trainingFatigue(a.repeat))
+  if (a.repeat === 2 && rules.restRecovery(s)) {
+    const rest = Math.ceil(a.tired / rules.restRecovery(s))
+    const treatment = Math.ceil((a.hurt * 100 - (a.healCredit || 0)) / recoveryPoints(s))
+    return Math.max(1, rest, treatment)
+  }
+  return 1
+}
 function canPlan(s,a,p){
  if(!a?.member||a.away||a.condition||!Number.isInteger(p)||!plans[p])return false
  if(!p)return true
- if(category(p)===1&&(a.hurt||a.tired>=70))return false
+ if(category(p)===1&&(a.hurt||a.tired>=trainingLimit))return false
  if(category(p)===2&&!(a.hurt||a.tired)&&a.promise?.kind!=='rest')return false
  if(p===4&&!a.hurt)return false
  if(assigned(s,p)-Number(category(a.plan)===category(p))>=limit(s,p))return false
@@ -3021,12 +3049,12 @@ function activity(s,a){
  if(a.away||a.condition)return
  const p=a.plan;a.plan=0
  const train=category(p)===1,rest=category(p)===2
- if(a.member&&train&&rules.effectiveLevel(s,1)>0&&!a.hurt&&a.tired<70&&s.gold>=rules.planCost(a,p)){
+ if(a.member&&train&&rules.effectiveLevel(s,1)>0&&!a.hurt&&a.tired<trainingLimit&&s.gold>=rules.planCost(a,p)){
   const fee=rules.planCost(a,p);if(fee)cash(s,-fee,'집중 훈련비',a.id)
   const base=p===3?4:2,j=spec[a.job],units=(a.trainingCredit||0)+base*(100+rules.trainingBonus(s)+(modules.morale.trait(a)==='성실함'?20:modules.morale.trait(a)==='느긋함'?-20:0)),gain=Math.floor(units/100)
   a.trainingCredit=units%100;a.stats[j]+=gain
-  a.tired=Math.min(100,a.tired+(p===3?35:20));a.history.push([s.day,plans[p]+' · '+stats[j]+' +'+gain])
-  if(a.tired>=70)a.repeat=0
+  a.tired=Math.min(100,a.tired+trainingFatigue(p));a.history.push([s.day,plans[p]+' · '+stats[j]+' +'+gain])
+  if(a.tired>=trainingLimit)a.repeat=0
   modules.morale.daily(s,a,true,false)
   return a.name+' · '+plans[p]+' · '+stats[j]+' +'+gain
  }
@@ -3036,7 +3064,7 @@ function activity(s,a){
  if(fee>s.gold){use=false;fee=0}
  if(fee)cash(s,-fee,'집중 치료비',a.id)
  a.tired=Math.max(0,a.tired-(use?rules.restRecovery(s):R.recovery))
- const points=use?Math.round(10000/(100-rules.medicalBonus(s)))+(p===4?100:0):100
+ const points=use?recoveryPoints(s)+(p===4?100:0):100
  heal(a,points)
  if(a.member){
   if(use)E.discontent(a,-2);modules.morale.daily(s,a,false,use||(!p&&a.promise?.kind==='rest'))
@@ -3065,7 +3093,7 @@ function grow(s, a) {
   }
 }
 function care(s,a,inn=false){schedule(s,a,inn?2:4)}
-return {profiles,createPeople,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care,eligibleHire,canPlan,category,limit,assigned,autoAssign,restorePlans,heal,checkDepartures}})();
+return {profiles,createPeople,members,beds,power,hireFee,violation,contract,schedule,activity,grow,care,eligibleHire,canPlan,category,limit,assigned,autoAssign,restorePlans,heal,plannedDays,checkDepartures}})();
 modules['missions']=(()=>{
 const { Specialties, settleSkills } = modules['specialties'];
 const { rules:R, clamp, check, pick } = modules['rules'];
@@ -3161,6 +3189,7 @@ function chance(q,actor){
  return clamp(Math.round([20,18,15,10,5,0][q.rank]+75*effective/Math.max(1,q.need))+fx.bonus,8,95)
 }
 const actors = (q) => q.actors || (q.actor ? [q.actor] : [])
+const lastDispatch = q => q.deadline - Math.max(1, Math.ceil(q.duration * .7))
 function missionDuration(q,team){
  const allowed=({0:['추적'],2:['운반'],3:['채집'],4:['탐사','정찰'],5:['추적','정찰'],6:['추적'],7:['탐사'],8:['운반']})[q.type]||[]
  const keys=new Set(team.flatMap(a=>Specialties.valid(q,a)).filter(k=>allowed.includes(k)))
@@ -3302,7 +3331,7 @@ function resolve(s, q, force) {
   return q
 }
 
-return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration,loot,unsettled,settleAuto}})();
+return {generate,open,active,attempts,haggle,chance,actors,canSend,dispatch,cancel,resolve,missionDuration,lastDispatch,loot,unsettled,settleAuto}})();
 modules['member']=(()=>{
 const { ranks, stats, plans } = modules['rules'];
 const { stamp } = modules['calendar'];
@@ -4624,7 +4653,7 @@ function nextDay(s, day) {
   modules['people'].restorePlans(s)
   for(const q of s.jobs.filter(q=>q.auto&&q.status==='접수 보류'))if(q.deadline<=s.day){q.status='미계약 종료';q.end=s.day;notes.push(q.title+' · 미계약 종료 (명성 변동 없음)')}
   for (const q of open(s))
-    if (q.deadline < s.day + Math.max(1,Math.ceil(q.duration*.7))) {
+    if (modules.missions.lastDispatch(q) < s.day) {
       cancel(s, q, true)
       notes.push(q.title + ' · 기한 초과 (명성 -1)')
     }
@@ -5098,29 +5127,274 @@ function reset() {
 }
 
 return {encode,decode,save,load,reset}})();
+modules['planner']=(()=>{
+const {date, stamp} = modules.calendar
+const {actors, unsettled, lastDispatch} = modules.missions
+const {members} = modules.people
+const {publicPosts, publicHires} = modules.association
+const {b, go, svg} = modules.ui
+const {pic} = modules.art
+const {plans} = modules.rules
+const modes = ['fold', 'week', 'month']
+
+// Work on absolute game days. Only known commitments and recorded results are shown.
+function agenda(s, first, last) {
+  const today = s.day, week = date(today).week
+  const days = new Map()
+  function add(day, icon, title, label, detail, cmd, unit = '건') {
+    if (day < first || day > last) return
+    if (!days.has(day)) days.set(day, new Map())
+    const groups = days.get(day)
+    if (!groups.has(title)) groups.set(title, {icon, title, unit, rows: []})
+    groups.get(title).rows.push({label, detail, cmd})
+  }
+  const here = (...args) => add(today, ...args)
+  if (s.summary && unsettled(s).length)
+    here('clock', '직원 의뢰 미정산', '일괄 정산', '마감 보고', 'show summary')
+  if (s.closure.deadline >= today)
+    add(s.closure.deadline, 'clock', '채무 납부 기한', '길드 운영비', '채무 확인', 'show debts')
+
+  for (const q of s.jobs) {
+    const cmd = 'show job ' + q.id
+    const active = q.status === '수행 중'
+    if (active || q.status === '완료' || q.status === '실패') {
+      const day = active ? q.due : q.end
+      if (day >= first && day <= last) {
+        for (const id of actors(q))
+          add(day, 'return', active ? '의뢰 귀환 예정' : '모험가 귀환', s.people[id].name, q.title, cmd, '명')
+      }
+    } else if (q.status === '배정 대기') {
+      const limit = lastDispatch(q)
+      const normal = q.deadline - q.duration
+      if (normal <= today + 1)
+        here('clock', '기한 임박 의뢰', q.title, normal < today ? '기간 단축 필요' : normal === today ? '오늘 파견' : '내일까지 파견', cmd)
+      if (normal > today) add(normal, 'clock', '일반 파견 마감', q.title, q.duration + '일 소요', cmd)
+      if (limit > normal && limit > today) add(limit, 'clock', '단축 파견 마감', q.title, '기간 단축 필요', cmd)
+      add(q.deadline, 'clock', '의뢰 수행 기한', q.title, '기한 내 귀환', cmd)
+    }
+  }
+
+  for (const a of members(s)) {
+    const until = today + modules.people.plannedDays(s, a)
+    for (let day = Math.max(today, first); day < until && day <= last; day++) {
+      const label = plans[a.plan] + (day === today ? '' : ' 예정')
+      add(day, 'swords', '소속 모험가 일정', a.name, label, 'show activity ' + a.id, '명')
+    }
+    if (a.promise)
+      add(a.promise.due, 'clock', '약속 기한', a.name, modules.morale.label(a), 'show info ' + a.id)
+    if (first < today) {
+      for (const [day, line] of a.history) {
+        if (day < first || day >= today || day > last) continue
+        const activity = plans.find(plan => String(line).startsWith(plan + ' · '))
+        if (activity) add(day, 'swords', '활동 기록', a.name, activity, 'show info ' + a.id, '명')
+      }
+    }
+  }
+  if (s.read !== week) here('mail', '새로운 소식', '왕국 주보', '제' + (week + 1) + '호', 'show news')
+  if (s.association.read !== week) here('mail', '새로운 소식', '길드 협회보', '제' + (week + 1) + '호', 'show assocpaper')
+  if (modules.game.ready(s)) here('star', '길드 승급 가능', '길드 협회', '승급 심사', 'visit association')
+  for (const post of [...publicPosts(s), ...publicHires(s)]) {
+    const title = post.q ? post.q.title : s.people[post.person].name + ' · 공개 구직'
+    // Results are announced on the morning of close. Bids must be filed the day before.
+    const finalDay = post.close - 1
+    if (finalDay > today) here('flag', '길드 협회 모집 중', title, date(finalDay).month + '월 ' + date(finalDay).date + '일까지', 'visit association')
+    add(finalDay, 'flag', '길드 협회 모집 마감', title, '신청 마지막 날', 'visit association')
+    if (post.bid || post.offer) add(post.close, 'flag', '협회 결과 발표', title, '결과 확인', 'visit association')
+  }
+  for (const order of s.orders) {
+    const late = order.due <= today
+    add(Math.max(order.due, today), 'scroll', late ? '수령 대기' : '주문 도착 예정',
+      modules.items.items[order.id].name, late ? '창고 공간 확인' : '창고 입고', 'show bag')
+  }
+  for (let day = first; day <= last; day++) {
+    const festival = modules.realm.festival({day})
+    if (festival) add(day, 'star', '지역 행사', festival[1],
+      day === today ? (s.realm.festivalDay === today ? '참여 완료' : '오늘 개최') : stamp(day),
+      day === today ? 'show festival' : '')
+    if (day < today) continue
+    if (day % 5 === 0) {
+      for (const bill of modules.economy.bills(s, day)) {
+        const name = bill.actor ? s.people[bill.actor].name + ' 주급' : bill.label
+        // Operating accruals reset at month-end. Avoid carrying them into later months.
+        const amount = date(day).monthIndex === date(today).monthIndex ? bill.amount.toLocaleString() + ' G' : '지급 예정'
+        add(day, 'scroll', '정기 정산 예정', name, amount, 'show ledger')
+      }
+      if (day % 60 === 50 && day > today) add(day, 'mail', '세금 고지 예정', '왕국 세금', '분기 고지', 'show tax')
+      if (day % 60 === 0 && s.taxNotice?.due !== day && day > today)
+        add(day, 'clock', '세금 납부 기한', '왕국 세금', '분기 마감', 'show tax')
+    }
+  }
+  if (s.summary && (s.autoReport?.length || s.summary.notes.some(note => note.startsWith('길드 협회 · '))))
+    here('scroll', '아침 업무 보고', '오늘의 보고', '보고서 열기', 'show summary')
+  if (s.ending.phase === 'complete') here('star', '왕국 최고 길드', '달성 기록', '기록 열기', 'show victory')
+  return days
+}
+
+const text = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const control = (cmd, label, cls = '', name = '', disabled = false) =>
+  `<button type="button" class="${cls}" data-plan="${cmd}" ${name ? 'aria-label="' + name + '"' : ''} ${disabled ? 'disabled' : ''}>${label}</button>`
+
+function task(group, monthly, today, report) {
+  const {title, rows, unit, icon} = group
+  if (monthly) {
+    const lines = rows.map(({label, detail, cmd}) => {
+      const line = '<span>' + text(label) + '</span><span>' + text(detail) + '</span>'
+      return cmd ? b(line + svg('next'), cmd, 'entry') : '<div class="entry">' + line + '</div>'
+    })
+    return '<div class="task-group"><strong>' + svg(icon) + title + '</strong>' + lines.join('') + '</div>'
+  }
+  const line = svg(icon) + title + '<b>' + rows.length + unit + '</b>' + svg('next')
+  const cls = 'task' + (icon === 'clock' ? ' urgent' : '')
+  if (today && report && title === '모험가 귀환') return go(line, 'summary', cls)
+  if (title === '새로운 소식') return b(line, rows[0].cmd, cls)
+  if (rows.length === 1 && rows[0].cmd) return b(line, rows[0].cmd, cls)
+  return control('month', line, cls)
+}
+
+function shortcut(icon, label, cmd) {
+  const image = pic(icon) + (icon === 'fold' ? pic('E', 'mini-seal') : '')
+  return b('<span>' + image + '</span>' + label, cmd)
+}
+
+function contents(s, mode, selected) {
+  const monthly = mode === 'month', today = selected === s.day
+  const d = date(selected), first = selected - (monthly ? d.date - 1 : d.weekday)
+  const count = monthly ? 20 : 5
+  const days = agenda(s, first, first + count - 1)
+  const groups = [...(days.get(selected)?.values() || [])]
+  if (mode === 'fold') {
+    return control('week', svg('sun') + '<b>' + stamp(s.day) + '</b><span>확인할 업무 <strong>' +
+      groups.length + '건</strong></span>' + svg('fold'), 'brief')
+  }
+  const dates = Array.from({length: count}, (_, i) => {
+    const day = first + i, now = day === s.day, rest = day % 5 === 0
+    const marker = now ? '오늘' : (rest ? '휴무' : '') + (days.has(day) ? '<i></i>' : '')
+    const name = stamp(day) + (now ? ' 오늘' : '') + (rest ? ' 휴무일' : '') + (days.has(day) ? ' 일정 있음' : '')
+    return `<button type="button" data-plan="${day}" class="${now?'now ':''}${rest?'off':''}" aria-label="${name}" aria-pressed="${day===selected}">
+      <span><b>${date(day).date}</b><small>${marker}</small></span></button>`
+  }).join('')
+  const heading = today ? '오늘의 업무' : d.month + '월 ' + d.date + '일 일정'
+  const total = groups.length + '건'
+  const more = !monthly && groups.length >= 3 ? control('month', '전체 ' + total + svg('next'), 'more') : ''
+  const empty = selected < s.day ? '기록된 일정이 없습니다.' : '예정된 업무가 없습니다.'
+  const list = groups.map(item => task(item, monthly, today, s.summary)).join('')
+  const footer = monthly || !today
+    ? control('today', svg('rewind') + '오늘로 돌아가기', 'return-today')
+    : go(svg('moon') + '하루 마감', 'end', 'finish')
+  return `<div class="stripdate">
+    ${control('less', svg('fold'), 'down', '수첩 접기')}
+    <div class="heading">
+      ${control('prev', svg('back'), '', monthly?'이전 달':'이전 주', first===1)}
+      <strong>${d.year}년 ${d.month}월</strong>
+      ${control('next', svg('next'), '', monthly?'다음 달':'다음 주')}
+    </div>
+    ${control(monthly?'week':'month', svg('calendar') + (monthly?'주간':'월간'), 'period')}
+  </div>
+  <div class="dates">${dates}</div>
+  <div class="ruler"><i></i></div>
+  <div class="agenda">
+    <div class="subject"><h2>${heading}</h2>${d.weekday===4?'<small>휴무일</small>':''}${more || (today?'<span>'+total+'</span>':'')}</div>
+    ${list || '<p class="no-work">'+empty+'</p>'}
+  </div>
+  ${monthly ? '' : '<div class="shortcuts">' + shortcut('war_hammer','시설','show facilities') +
+    shortcut('adventurer_backpack','창고','show bag') + shortcut('fold','협회','visit association') +
+    shortcut('hall','관리','show guild') + '</div>'}
+  ${footer}`
+}
+
+// The selected day and sheet position belong to this screen only, never to the save.
+function mount(el, state, enabled) {
+  let selected = state().day, mode = 'week', drag = null, moved = false
+  const grip = el.querySelector('.grip'), body = el.querySelector('.planner-body')
+  function refresh(resetScroll = false) {
+    const scroll = resetScroll ? 0 : body.querySelector('.agenda')?.scrollTop || 0
+    el.dataset.mode = mode
+    body.innerHTML = contents(state(), mode, selected)
+    const list = body.querySelector('.agenda')
+    if (list) list.scrollTop = scroll
+  }
+  function change(cmd) {
+    const previous = mode
+    if (cmd === 'less') mode = mode === 'month' ? 'week' : 'fold'
+    else if (modes.includes(cmd)) mode = cmd
+    else if (cmd === 'today') selected = state().day
+    else if (cmd === 'prev' || cmd === 'next') {
+      selected = Math.max(1, selected + (mode === 'month' ? 20 : 5) * (cmd === 'prev' ? -1 : 1))
+    } else selected = Number(cmd)
+    if (mode === 'fold') selected = state().day
+    refresh(true)
+    if (previous !== mode) body.scrollTop = 0
+  }
+  el.addEventListener('click', e => {
+    if (!enabled()) return
+    const target = e.target.closest('[data-plan]')
+    if (target) change(target.dataset.plan)
+  })
+  grip.addEventListener('pointerdown', e => {
+    if (!enabled() || !e.isPrimary || e.button !== 0) return
+    moved = false
+    grip.setPointerCapture(e.pointerId)
+    drag = {id:e.pointerId, y:e.clientY, height:el.offsetHeight}
+  })
+  grip.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return
+    const delta = drag.y - e.clientY
+    if (Math.abs(delta) > 5 || el.classList.contains('dragging')) {
+      if (mode === 'fold' && delta > 18 && !drag.preview) {
+        body.innerHTML = contents(state(), 'week', selected)
+        drag.preview = true
+      }
+      el.classList.add('dragging')
+      el.style.height = Math.max(0, drag.height + delta) + 'px'
+    }
+  })
+  function release(e) {
+    if (drag?.id !== e.pointerId) return
+    const delta = drag.y - e.clientY
+    if (drag.preview && (e.type !== 'pointerup' || delta < 18)) refresh(true)
+    drag = null
+    el.classList.remove('dragging')
+    el.style.removeProperty('height')
+    if (e.type !== 'pointerup' || !enabled()) return
+    // A tap must wait for click. Moving the sheet on pointerup can send the
+    // following synthesized click to a shortcut underneath the original tap.
+    if (Math.abs(delta) < 18) return
+    moved = true
+    change(modes[modules.rules.clamp(modes.indexOf(mode) + Math.sign(delta), 0, 2)])
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(type, release)
+  grip.addEventListener('click', e => {
+    if ((!moved || e.detail === 0) && enabled()) change(mode === 'fold' ? 'week' : 'less')
+  })
+  return refresh
+}
+
+return {mount, agenda}
+})();
 modules['screens']=(()=>{
 const { rules:R, ranks, region } = modules['rules'];
 const { date, off, stamp } = modules['calendar'];
 const { pic, badge, hall } = modules['art'];
 const { b, go, meter, svg, seal } = modules['ui'];
-const { members } = modules['people'];
-const { open, active } = modules['missions'];
-const { ready } = modules['game'];
+const { open } = modules['missions'];
 const { person, dialogue } = modules['visitors'];
 const { quests, places } = modules['world'];
 
-function header(s) {
+function header(s, office) {
   const d = date(s.day)
-  return `<div class="top">
-   ${go(badge(s.crest) + '<div><h1>' + s.name + '</h1><div class="fame">명성 ' + s.rep + meter(s.rep, s.rank === 5 ? Math.max(1, s.rep) : R.fame[s.rank + 1]) + '</div></div>' + seal(s.rank), 'guild', 'brand')}
+  const goal = R.fame[s.rank + 1]
+  const fame = '명성 ' + s.rep + (office && goal ? ' / ' + goal : '')
+  const top = `<div class="top">
+   ${go(badge(s.crest) + '<div><h1>' + s.name + '</h1><div class="fame">' + fame + meter(s.rep, goal || Math.max(1, s.rep)) + '</div></div>' + seal(s.rank), 'guild', 'brand')}
    ${go(pic('gold') + s.gold.toLocaleString() + ' G', 'ledger', 'gold')}
-   <button class="clear" aria-label="설정" data-do="show settings">${svg('settings')}</button></div>
-   <div class="date">${go(svg('sun') + stamp(s.day) + '<span>' + (off(s) ? '휴무일' : '근무 ' + (d.weekday + 1) + '일차') + '</span>', 'calendar', 'clear')}
+   <button class="clear" aria-label="설정" data-do="show settings">${svg('settings')}</button></div>`
+  if (office) return top
+  return top + `<div class="date">${go(svg('sun') + stamp(s.day) + '<span>' + (off(s) ? '휴무일' : '근무 ' + (d.weekday + 1) + '일차') + '</span>', 'calendar', 'clear')}
    ${go(svg('moon') + '하루 마감', 'end', 'clear')}</div>`
 }
 function nav(s, screen, page) {
   const tabs = [
-    ['hall', '길드', 'home'],
+    ['hall', '집무실', 'home'],
     ['bell', '창구', off(s) ? 'town' : 'desk'],
     ['paper', '의뢰', 'show jobs'],
     ['knight_helmet', '모험가', 'show team'],
@@ -5143,42 +5417,11 @@ function nav(s, screen, page) {
     .join('')
 }
 function home(s) {
-  const hero = members(s).find((a) => !a.away && a.sd)
-  const holiday = off(s),
-    n = s.queue.length
-  const action = holiday ? '마을 방문' : n ? '창구 열기' : '업무 마감'
-  const hint = holiday ? '오늘은 휴무일' : n ? '방문객 ' + n + '명 대기' : '응대 완료'
-  return (
-    hall(s) +
-    `<div class="location"><span>✦</span> ${region(s)} <span>✦</span></div>
-  <div class="tools">${[
-    ['fold', '소식', 'news', s.read !== date(s.day).week||modules['association'].init(s).read!==date(s.day).week],
-    ['war_hammer', '시설', 'facilities'],
-    ['adventurer_backpack', '창고', 'bag'],
-    ['hall', '관리', 'guild', ready(s)],
-  ]
-    .map(([i, l, p, dot]) =>
-      go(
-        pic(i) +
-          (p === 'news' ? pic('E', 'newsseal') : '') +
-          '<span>' +
-          l +
-          '</span>' +
-          (dot ? '<i></i>' : ''),
-        p,
-        'tool',
-      ),
-    )
-    .join('')}</div>
-  ${hero ? go(pic(hero.sd, 'sprite', hero.name), 'profile ' + hero.id, 'hero') : ''}
-  <div class="launch">
-    ${modules['ending'].init(s).phase==='complete'?go('왕국 최고 길드 · 달성 기록','victory','notice'):''}
-    ${modules['realm'].festival(s)&&modules['realm'].init(s).festivalDay!==s.day?go(modules['realm'].festival(s)[1],'festival','notice'):''}
-    ${b('길드 협회'+(modules['association'].publicPosts(s).length?' · 모집 중':''),'visit association','wide')}
-    ${s.summary&&(s.summary.returns.length||s.autoReport?.length||modules['missions'].unsettled(s).length||s.summary.notes.some(n=>n.startsWith('길드 협회 · '))) ? go('아침 업무 보고 ' + svg('next'), 'summary', 'notice') : ''}
-    ${b(pic(holiday ? 'map' : n ? 'bell' : 'book') + '<strong>' + action + '</strong><span>' + hint + '</span>' + svg('next'), holiday ? 'town' : n ? 'desk' : 'show end', 'cta')}
-  </div>`
-  )
+  return hall(s) + `<div class="location"><span>${region(s)}</span></div>
+    <div class="planner" data-mode="week" role="region" aria-label="업무 수첩">
+      <button class="grip" aria-label="업무 수첩 접기 또는 펼치기"><i></i></button>
+      <div class="planner-body"></div>
+    </div>`
 }
 function desk(s) {
   return `${pic('greeting', 'backdrop')}<div id="visitor"></div>
@@ -5788,6 +6031,7 @@ function panel(s, page, id) {
         '길드 관리',
         row(badge(s.crest), big(s.name, region(s)+(modules.ending.representative(s)?' · '+modules.ending.representative(s):'')), seal(s.rank)) +
           group(go('시설','facilities'),go('창고','bag'),go('도감','records'),go('지역 상점','regionalshops')) +
+          group(go('운영 달력','calendar'), go('주간 소식','news'), s.summary ? go('마감 보고','summary') : '') +
           box(row('접수 담당 직원',s.staff?(E.staffActive(s)?'업무 중':E.staffDebt(s)?'급여 연체 · 업무 중단':'E등급 · 업무 중단'):'미고용')+(!s.staff?b('직원 고용 · '+R.staffHire+'G','hirestaff','wide',s.rank<1||s.gold<R.staffHire||!!E.staffDebt(s)):row('주급',E.staffWage(s)+'G')+row('최소 적합도',s.staffFit+'%')+group(opt('stafffit',Array.from({length:10},(_,i)=>[50+i*5,(50+i*5)+'%']),s.staffFit),b('적용','stafffit'))+b('직원 계약 해지','releasestaff','danger wide'))+(E.staffDebt(s)?row('미납 직원 급여',E.staffDebt(s)+'G')+b('미납 급여 납부','paydebt staff all','wide',!s.gold):'')+note('D등급부터 고용 · 낮은 등급의 일반 의뢰만 자동 처리')) + box(row('자동 배정 가능',roster.filter(a=>!a.manualOnly).length+'명')+row('직접 파견 전용',roster.filter(a=>a.manualOnly).length+'명')+go('자동 배정 관리','reserves','wide')) + go('지역 길드 순위','rankings','wide') + go('길드 연대기 · 최종 목표','chronicle','wide') + go('길드 칭호','guildtitles','wide') +
           box(row('경영 상태',E.financialStatus(s))+row('협회 재기 지원',s.recoveryAid?'사용 완료':'1회 가능')+go('채무 현황 · 납부','debts','wide')+row('왕국 관계',modules['economy'].relationName(s)+' · '+signed(s.royalRelation,''))+go('세금 납부','tax','wide')+row('고용 정원',roster.length+' / '+modules['people'].beds(s))+row('주간 인건비',(roster.reduce((n,a)=>n+modules['economy'].wage(a),0)+(s.staff?E.staffWage(s):0))+'G')+row('미지급 주급',s.debts.filter(x=>x.label==='모험가 주급').reduce((n,x)=>n+x.amount,0)+'G')+roster.filter(a=>a.discontent>=40).map(a=>row(a.name,a.discontent+'/100 · '+(a.discontent>=80?'탈퇴 위험':a.discontent>=60?'파견 거부':'불만'))).join('')) +
           (r < 6
@@ -5878,7 +6122,7 @@ function panel(s, page, id) {
             .join('') +
           note('남은 방문객은 돌아갑니다. 훈련비가 모자라면 자유 활동을 합니다.') +
           open(s)
-            .filter((q) => q.deadline === s.day + q.duration)
+            .filter((q) => modules.missions.lastDispatch(q) === s.day)
             .map((q) => note('마감 시 만료 · ' + q.title))
             .join('') +
           b(stamp(s.day + 1) + '로 진행', 'next ' + s.day, 'primary wide'),
@@ -6123,6 +6367,7 @@ const $ = (sel) => document.querySelector(sel)
 const dev = new URLSearchParams(location.search).has('dev')
 let s,
   screen = 'home',
+  refreshPlanner,
   stack = [],
   busy = false,
   timer,
@@ -6147,7 +6392,10 @@ function persist() {
 }
 function chrome() {
   $('#game').classList.toggle('still', !s.motion)
-  $('header').innerHTML = header(s)
+  const office = screen === 'home'
+  $('header').classList.toggle('office', office)
+  $('nav').classList.toggle('office', office)
+  $('header').innerHTML = header(s, office)
   $('nav').innerHTML = nav(s, screen, stack[0]?.[0])
 }
 function preloadNext() {
@@ -6166,7 +6414,12 @@ function showScreen(next) {
   const main = $('main')
   main.className = screen
   main.innerHTML = { home, desk, town }[screen](s)
-  if (screen === 'home') install(s)
+  refreshPlanner = null
+  if (screen === 'home') {
+    install(s)
+    refreshPlanner = modules.planner.mount($('.planner'), () => s, () => !busy && !stack.length && !s.pending)
+    refreshPlanner()
+  }
   if (screen === 'desk') reception(s)
   if (dev) main.insertAdjacentHTML('beforeend', '<button class="dev" data-do="show dev">DEV</button>')
   draw()
@@ -6196,6 +6449,7 @@ function draw(keep = false) {
   section.classList.toggle('member-info-section', activePanel === 'info')
   shade.hidden = !stack.length || stack.at(-1) === profile
   if (shade.hidden) {
+    if (!stack.length && (section.firstChild || card)) refreshPlanner?.()
     section.innerHTML = ''
     return
   }
@@ -6214,10 +6468,7 @@ function show(page, id) {
   if(s.bankrupt&&!endingPages.includes(page))return
   if (page === 'dev' && !dev) return
   if(page==='assocpaper')act(s,'assocread')
-  if (page === 'news') {
-    act(s, 'news')
-    document.querySelector('[data-do="show news"] i')?.remove()
-  }
+  if (page === 'news') act(s, 'news')
   const same=stack.at(-1)?.[0]===page
   if (['history','ledger','bag','sell','bagfilter','team'].includes(page)&&same)stack.pop()
   if(page==='bag'&&stack.at(-1)?.[0]==='bagfilter'){stack.pop();if(['bag','sell'].includes(stack.at(-1)?.[0]))stack.pop()}
