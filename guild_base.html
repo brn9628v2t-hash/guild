@@ -5435,16 +5435,28 @@ function reception(s, enter = true) {
   const $ = (id) => document.getElementById(id)
   if (enter) {
     const stage = document.querySelector('main')
-    $('visitor').innerHTML = a ? pic(a.img, 'guest', a.name) : ''
-    const img = $('visitor').firstElementChild
-    stage.classList.toggle('waiting', !!img && !img.complete)
-    if (img && !img.complete) {
-      const ready = () => {
-        if (img.isConnected) stage.classList.remove('waiting')
-      }
-      img.addEventListener('load', ready, { once: true })
-      img.addEventListener('error', ready, { once: true })
-    }
+    const visitor = $('visitor')
+    const firstEntry = !visitor.hasAttribute('data-ready')
+    stage.classList.add('waiting')
+    visitor.innerHTML = a ? pic(a.img, 'guest', a.name) : ''
+    const portrait = visitor.firstElementChild
+    const fixedLayers = firstEntry
+      ? [...stage.querySelectorAll('.backdrop, .counter > img')]
+      : []
+    const decode = (image) => image.decode().catch(() => {})
+    // Give the decoded desk a frame to paint before starting the entrance.
+    const painted = () => new Promise(resolve => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    })
+    const portraitReady = portrait ? decode(portrait) : Promise.resolve()
+    Promise.all(fixedLayers.map(decode))
+      .then(() => firstEntry ? painted() : undefined)
+      .then(() => portraitReady)
+      .then(() => {
+        if (!visitor.isConnected || visitor.firstElementChild !== portrait) return
+        visitor.setAttribute('data-ready', '')
+        stage.classList.remove('waiting')
+      })
   }
   $('doc').innerHTML = !v
     ? ''
@@ -6399,7 +6411,10 @@ function chrome() {
   $('nav').innerHTML = nav(s, screen, stack[0]?.[0])
 }
 function preloadNext() {
-  if (screen === 'home') preload(off(s) ? 'map' : 'greeting')
+  if (screen === 'home') {
+    if (off(s)) preload('map')
+    else for (const layer of ['greeting', 'desk', 'tray', 'bell']) preload(layer)
+  }
   const next = s.queue[screen === 'desk' ? 1 : 0]
   if (next) preload(person(s, next.id).img)
 }
