@@ -424,9 +424,9 @@ section {
 }
 .member-info-facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin: 10px 0;
+  margin: 0 0 10px;
 }
 .member-info-facts div {
   background: #efe3ca;
@@ -438,42 +438,6 @@ section {
 }
 .member-info-facts dd {
   margin: 0;
-  font-weight: 700;
-}
-#shade.member-info-shade {
-  padding-inline: 6px;
-}
-.member-info-section {
-  height: 100%;
-}
-.member-info-hero {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid #d4bc90;
-  border-radius: 10px;
-  background: #fff8e8;
-}
-.member-info-hero img {
-  flex: 0 0 62px;
-  width: 62px;
-  height: 68px;
-  object-fit: cover;
-  object-position: center 25%;
-  border-radius: 7px;
-  background: #dbc298;
-}
-.member-info-hero h3, .member-info-hero p {
-  margin: 0;
-}
-.member-info-status {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 7px;
-  background: #dbe9dc;
-  color: #234e39;
-  border-radius: 5px;
   font-weight: 700;
 }
 .member-info-facts div {
@@ -1077,54 +1041,52 @@ nav img.navseal {
   container-type: size;
   padding: 6px 12px 10px;
 }
-.member-card {
-  height: 100%;
-  min-height: 364px;
-  display: grid;
-  grid-template-rows: clamp(38px, 7cqh, 49px) minmax(0, 1fr) clamp(18px, 3.6cqh, 26px) clamp(
-      30px,
-      6.4cqh,
-      46px
-    ) clamp(18px, 4cqh, 28px) clamp(102px, 22cqh, 158px) clamp(36px, 7cqh, 51px);
-  gap: clamp(3px, 0.85cqh, 7px);
-}
-.member-card button {
-  padding: 0;
-  min-height: 0;
-  touch-action: manipulation;
-  min-width: 0;
+.member-card { display: grid; align-content: start; gap: 10px; }
+.member-card button { min-width: 0; touch-action: manipulation; }
+.member-bar {
+  position: sticky; top: -6px; z-index: 2;
+  display: grid; gap: 9px; padding: 6px 0 1px;
+  background: linear-gradient(112deg, #fbf1d9, #f4e5c6);
 }
 .member-head {
-  display: grid;
-  grid-template-columns: 46px 1fr 46px;
-  text-align: center;
-  align-items: center;
+  display: grid; grid-template-columns: 42px minmax(0, 1fr) minmax(0, 38%);
+  align-items: center; gap: 8px;
 }
-.member-title {display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; min-width:0;}
-.member-title h2 {margin:0; white-space:nowrap;}
-.member-card .member-head .personality-tag {width:auto; height:auto; min-height:24px; padding:3px 6px; font-size:clamp(10px,2.8vw,13px); white-space:nowrap; line-height:1.2; border-radius:5px;}
-.member-head h2 {
-  font-size: clamp(19px, 3.8cqh, 26px);
-  letter-spacing: 0.04em;
-  color: #4d311a;
+.member-head h2 { margin: 0; font-size: clamp(19px, 4.6vw, 26px); color: #4d311a; }
+.member-head .member-meta { display: block; color: #715637; font-size: 12px; }
+.member-head .member-back { width: 42px; height: 42px; padding: 8px; }
+.member-status {
+  justify-self: end; text-align: right; color: #265240; font-size: 12px; font-weight: 700;
 }
-.member-head button {
-  height: 94%;
-  width: 42px;
+.member-status::before { content: '◆'; margin-right: 4px; color: #966327; font-size: 8px; }
+.member-status.minus { color: #a23429; }
+.member-tabbar {
+  display: flex; gap: 4px; background: #eaddc1; border-radius: 7px 7px 0 0;
+  border-bottom: 1px solid #bd9b68; padding: 3px 4px 0;
 }
-.member-head .seal {
-  height: 100%;
-  width: 100%;
-  max-height: clamp(38px, 7cqh, 49px);
-  filter: drop-shadow(0 2px 1px #623f1366);
+.member-tabbar button {
+  flex: 1; min-height: 42px; padding: 6px 4px; border: 0; border-radius: 5px 5px 0 0;
+  background: transparent; box-shadow: none; color: #59432e; font-size: 14px;
 }
+.member-tabbar button[aria-pressed="true"] {
+  background: #fff8e7; border-bottom: 3px solid #356147; color: #1e4738; font-weight: 750;
+}
+.member-pane { min-width: 0; }
+.member-pane > .muted, .member-pane > .row:first-child { margin-top: 0; }
+.member-pane h3 { margin: 12px 0 5px; }
+.member-pane details { border-top: 1px solid #d5be98; margin-top: 9px; }
+.member-pane summary { min-height: 44px; padding: 10px 2px; font-weight: 700; cursor: pointer; }
+.member-skill-label { font-weight: 700; margin: 8px 0 5px; font-size: 13px; }
+.member-personalities { justify-content: flex-start; }
+.member-personalities button { flex: 0 1 auto; min-height: 36px; padding: 4px 10px; }
+.member-actions .group { margin-bottom: 4px; }
 .equipment-stage {
   display: grid;
   grid-template-columns: 25% 50% 25%;
   position: relative;
   background: radial-gradient(ellipse at 50% 37%, #fffaee, #f9e9c6 50%, #ddba84);
   container-type: size;
-  min-height: 0;
+  height: clamp(205px, 49cqh, 390px);
   border: 1px solid #916030;
   border-radius: 10px;
   box-shadow:
@@ -1158,6 +1120,7 @@ nav img.navseal {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center bottom;
   filter: drop-shadow(0 3px 1px #56362042);
 }
 .member-figure .bust {
@@ -1181,11 +1144,11 @@ nav img.navseal {
 .member-figure:after {
   content: '';
   position: absolute;
-  bottom: 1%;
-  left: 23%;
-  width: 54%;
-  height: 5%;
-  background: #613b1647;
+  bottom: 2%;
+  left: 29%;
+  width: 42%;
+  height: 3%;
+  background: #613b1636;
   filter: blur(3px);
   border-radius: 50%;
   z-index: -1;
@@ -1193,13 +1156,11 @@ nav img.navseal {
 .member-card .equip-slot {
   flex: none;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0;
-  justify-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
   width: var(--cell);
   height: var(--cell);
-  padding: 3px;
-  line-height: 1.18;
+  padding: clamp(5px, 4cqh, 13px);
   border-radius: 8px;
   background: linear-gradient(#e2c69b, #f5e3bf);
   box-shadow:
@@ -1213,7 +1174,7 @@ nav img.navseal {
   width: 100%;
   height: 100%;
   min-height: 0;
-  opacity: 0.27;
+  opacity: 0.52;
   filter: sepia(1) grayscale(0.5);
 }
 .member-card .equip-slot.filled {
@@ -1232,67 +1193,11 @@ nav img.navseal {
   opacity: 0.82;
   filter: none;
 }
-.member-status,
-.skill-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 9px;
-  font-weight: bold;
-  font-size: 14px;
-  margin: 0;
-  line-height: 1.1;
-}
-.member-status:not(.minus) {
-  color: #265240;
-}
-.member-status:before,
-.member-status:after {
-  content: '◆';
-  color: #966327;
-  font-size: 9px;
-}
-.member-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.2fr;
-  align-items: center;
-  text-align: center;
-  border-block: 1px solid #bc9256;
-  background: #fff7de9e;
-  font-weight: bold;
-  font-size: 14px;
-}
-.member-facts > * + * {
-  border-left: 1px solid #caad7c;
-}
-.member-facts strong {
-  color: #815114;
-  line-height: 1.2;
-}
-.member-facts b {
-  font-size: clamp(18px, 3.8cqh, 25px);
-  vertical-align: middle;
-  margin-left: 3px;
-}
-.skill-divider {
-  font-size: 16px;
-}
-.skill-divider:before,
-.skill-divider:after {
-  content: '';
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #af7f46);
-  flex: 1;
-}
-.skill-divider:after {
-  transform: scaleX(-1);
-}
 .skill-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: clamp(5px, 1cqh, 8px);
+  grid-auto-rows: minmax(36px, auto);
+  gap: 5px;
 }
 .member-card .skill {
   background: #e6e0d5;
@@ -1324,37 +1229,31 @@ nav img.navseal {
   width: 10px;
   height: 12px;
 }
-.member-actions {
-  display: flex;
-  gap: 8px;
+.member-actions { margin-top: 9px; }
+.member-gear-actions > button { width: 100%; }
+.member-plan-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 61px;
+  gap: 6px; margin-top: 6px;
 }
-.member-actions button {
-  flex: 1;
-  font-size: 15px;
+.member-plan-grid button {
+  display: grid; grid-template-rows: 1fr 14px; place-items: center; align-content: center;
+  min-height: 0; padding: 7px 3px 5px; line-height: 1.2; font-size: 13px; box-shadow: none;
 }
+.member-plan-grid small { font-size: 10px; }
+.member-plan-grid button[aria-pressed="true"] {
+  background: #dce9d7; color: #204a38; border-color: #5a7b61;
+}
+.member-pane .member-plan-effect {
+  margin: 8px 0 5px; padding: 7px 9px; border-left: 2px solid #b19161;
+  background: #efe3c8; font-size: 12px;
+}
+.member-pane .member-plan-when { font-size: 12px; margin: 0 0 8px; }
 .body .learned {
   display: block;
   color: #1e6a44;
   font-weight: bold;
   line-height: 1.55;
   margin: 4px 0;
-}
-@container (max-height:475px) {
-  .member-card {
-    gap: 3px;
-    grid-template-rows: 34px minmax(0, 1fr) 18px 29px 17px 102px 34px;
-  }
-  .member-head .seal {
-    max-height: 34px;
-  }
-  .member-status,
-  .member-facts {
-    font-size: 13px;
-  }
-  .skill-divider,
-  .member-actions button {
-    font-size: 14px;
-  }
 }
 
 .body > .list + .learned {
@@ -1363,16 +1262,6 @@ nav img.navseal {
   border: 1px solid #a4b585;
   background: #edf2d8;
   border-radius: 6px;
-}
-@container (max-height:420px) {
-  .gear-column,
-  .gear-center {
-    --cell: min(20cqw, 29cqh);
-  }
-  .member-card .equip-slot {
-    width: min(20cqw, 40cqh);
-    padding: 2px;
-  }
 }
 /* Five-column warehouse, fixed controls, scrolling item area */
 section.inventory-section{height:100%;min-height:0}
@@ -1398,22 +1287,26 @@ section.inventory-section{height:100%;min-height:0}
 .inventory-sale small{font-size:11px;display:block}
 .inventory-bottom>small{font-size:10px;display:block;text-align:center;margin-top:3px}
 @media(max-height:600px){.inventory-shell{gap:3px}.inventory-top .row{min-height:28px}.inventory-detail .icon{height:28px;width:28px}.inventory-grid{gap:3px}.inventory-top .group{margin:2px 0}.inventory-sale{min-height:36px}}
-.roster-section{height:min(78vh,100%);min-height:0}
-.roster-section>.body{display:flex;flex-direction:column;flex:1;min-height:0;padding:0;overflow:hidden}
-.roster-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.roster-table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:12px;text-align:center;color:#493923}
-.roster-table th,.roster-table td{padding:5px 2px;border-bottom:1px solid #d5c5a1;box-sizing:border-box;overflow-wrap:anywhere}
-.roster-table th{position:sticky;top:0;z-index:3;background:#dfd0aa;padding:3px 1px}
-.roster-table th button{display:block;width:100%;min-width:0;min-height:0;padding:3px 0;font-size:11px;line-height:1.25;border:0;background:none;box-shadow:none;color:#493923;white-space:normal}
-.roster-table td{background:#faf3e2;height:50px}.roster-table tr:nth-child(even) td{background:#eee4cb}
-.roster-table .roster-person{display:flex;align-items:center;gap:3px;padding:0 2px;border:0;background:none;box-shadow:none;min-width:0;width:100%;min-height:0;text-align:left;color:#493923;font-size:12px}
-.roster-person span{min-width:0}.roster-person b{display:block;overflow-wrap:anywhere}
-.roster-table .roster-person .face{width:30px;height:30px;min-width:30px;object-fit:cover;border-radius:4px}
-.roster-person small{display:block;font-size:10px;color:#766345}.roster-table .roster-dis{color:#a54a31}
-.roster-value{display:block;line-height:1.4;min-height:17px}
-.roster-wage{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-top:1px solid #d5c5a1;background:#f6eed9;font-size:13px;color:#493923}
-@media(max-width:360px){.roster-table{font-size:11px}.roster-table .roster-person{font-size:11px}.roster-table .roster-person .face{width:24px;height:24px;min-width:24px}}
-
+.roster-section { max-height: min(78vh,100%); min-height: 0; }
+.roster-section > .body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; overflow: hidden; }
+.roster-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 10px 12px; }
+.roster-scroll .roster-sort { margin: 2px 0 6px; font-size: 12px; }
+.roster-sort summary, .roster-record summary { padding: 8px 3px; color: #664c33; cursor: pointer; }
+.roster-sort .group button { flex-basis: 28%; min-height: 34px; font-size: 12px; padding: 4px; }
+.roster-record { margin: 6px 0; border: 1px solid #cfb487; border-radius: 7px; background: #fff7e3; }
+.roster-record .roster-person {
+  width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, 45%);
+  align-items: center; gap: 8px; min-height: 57px; text-align: left; padding: 6px 9px;
+  color: #493923; border: 0; box-shadow: none; background: transparent;
+}
+.roster-person .face { width: 38px; height: 40px; border-radius: 5px; }
+.roster-person small { display: block; color: #715637; font-size: 11px; }
+.roster-person .roster-at-a-glance { text-align: right; }
+.roster-at-a-glance > span { color: #265240; font-size: 12px; }
+.roster-record details { border-top: 1px solid #e2cda7; padding: 0 9px; font-size: 12px; }
+.roster-record dl { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; margin: 0 0 8px; }
+.roster-record dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.roster-wage { flex-shrink: 0; display: flex; justify-content: space-between; padding: 10px 12px; border-top: 1px solid #d5c5a1; background: #f6eed9; }
 /* Office. The scene and desk navigation stay still while the planner moves. */
 header.office .top {padding-inline:15px 9px;gap:9px}
 header.office .brand {gap:9px}
@@ -3391,7 +3284,7 @@ const { ranks, stats, plans } = modules['rules'];
 const { stamp } = modules['calendar'];
 const { items, slots, blockedHand, changePlan, equipmentPower, capacity, size } = modules['items'];
 const { pic } = modules['art'];
-const { b, go, row, heading, big, seal, box, meter, note, signed, svg } = modules['ui'];
+const { b, go, row, heading, big, box, meter, note, signed, svg } = modules['ui'];
 const { power } = modules['people'];
 const { Specialties:T } = modules['specialties'];
 const { actors } = modules['missions'];
@@ -3421,8 +3314,7 @@ const status = (a) =>
 function slotButton(a, key) {
   const id = a.eq[key],
     lock = blockedHand(a, key)
-  const label = lock ? '양손' : slots[key]
-  return `<button class="equip-slot ${id ? 'filled' : ''}" data-do="show slot ${a.id}:${key}" aria-label="${slots[key]} · ${lock ? '양손 사용 중' : id ? items[id].name : '미장착'}" ${unavailable(a) || lock ? 'disabled' : ''}>${pic(items[id || empty[key]].img)}<span>${label}</span></button>`
+  return `<button class="equip-slot ${id ? 'filled' : ''}" data-do="show slot ${a.id}:${key}" aria-label="${slots[key]} · ${lock ? '양손 사용 중' : id ? items[id].name : '미장착'}" ${unavailable(a) || lock ? 'disabled' : ''}>${pic(items[id || empty[key]].img)}</button>`
 }
 function skillButton(a, k) {
   const state = a.skills.includes(k) ? 'known' : T.level(a, k) === '×' ? 'locked' : 'learning'
@@ -3431,23 +3323,35 @@ function skillButton(a, k) {
     '<svg viewBox="0 0 14 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 8V5a4 4 0 0 1 8 0v3"/><rect y="7" width="14" height="9" rx="2" fill="currentColor"/></svg>'
   return `<button class="skill ${state}" data-do="show skill ${a.id}:${k}" aria-label="${k} · ${label}">${state === 'locked' ? icon : ''}${k}</button>`
 }
-function member(a) {
-  const slot = (key) => slotButton(a, key)
+function member(a, tab, content) {
+  const tabs = [['gear', '장비'], ...(a.member ? [['activity', '일정']] : []), ['info', '상세 정보']]
+  const gear = tab === 'gear' ? memberGear(a) : content
   return `<div class="member-card">
- <div class="member-head"><button aria-label="이전 화면" data-do="back">${svg('back')}</button><div class="member-title"><h2>${a.name}</h2>${modules.morale.pair(a).map((t,i)=>`<button class="skill known personality-tag" data-do="show personality ${a.id}:${i}" aria-label="${i===0?'주성격':'부성격'} · ${t}">${t}</button>`).join("")}</div>${seal(a.rank)}</div>
- <div class="equipment-stage">
-   <div class="gear-column">${slot('머리')}${slot('무기')}${slot('발')}</div>
-   <div class="gear-center"><div class="member-figure">${pic(a.sd || a.img, a.sd ? 'full' : 'bust', a.name)}</div></div>
-   <div class="gear-column">${slot('몸통')}${slot('장신구')}</div>
- </div>
- <div class="member-status ${a.hurt ? 'minus' : ''}">${status(a)}</div>
- <div class="member-facts"><span>${a.job}</span><strong>전력 <b>${power(a)}</b></strong></div>
- <h3 class="skill-divider">특기</h3>
- <div class="skill-grid">${Object.keys(T.data)
-   .map((k) => skillButton(a, k))
-   .join('')}</div>
- <div class="member-actions">${a.member?b('자동 장착','autoequip '+a.id,'primary',unavailable(a))+go('일정 · 파견','activity '+a.id):''}${go('상세 정보','info '+a.id)}</div>
- </div>`
+    <div class="member-bar">
+      <div class="member-head">
+        <button class="member-back" aria-label="이전 화면" data-do="back">${svg('back')}</button>
+        <div><h2>${a.name}</h2><span class="member-meta">${ranks[a.rank]}등급 · ${a.job} · 전력 ${power(a)}</span></div>
+        <span class="member-status ${a.hurt ? 'minus' : ''}">${status(a)}</span>
+      </div>
+      <div class="member-tabbar" role="group" aria-label="모험가 화면">${tabs.map(([key, label]) =>
+        `<button type="button" data-do="membertab ${key}" aria-pressed="${tab === key}">${label}</button>`
+      ).join('')}</div>
+    </div>
+    <div class="member-pane">${gear}</div>
+  </div>`
+}
+function memberGear(a) {
+  const slot = key => slotButton(a, key)
+  const others = Object.keys(T.data).filter(k => !a.skills.includes(k))
+  return `<div class="equipment-stage">
+    <div class="gear-column">${slot('머리')}${slot('무기')}${slot('발')}</div>
+    <div class="gear-center"><div class="member-figure">${pic(a.sd || a.img, a.sd ? 'full' : 'bust', a.name)}</div></div>
+    <div class="gear-column">${slot('몸통')}${slot('장신구')}</div>
+  </div>
+  ${a.skills.length ? `<p class="member-skill-label">습득 특기</p><div class="skill-grid">${a.skills.map(k => skillButton(a, k)).join('')}</div>` : ''}
+  ${others.length ? `<details><summary>${a.skills.length ? '그 외 특기' : '특기'}</summary><div class="skill-grid">${others.map(k => skillButton(a, k)).join('')}</div></details>` : ''}
+  ${a.member ? `<div class="member-actions member-gear-actions">${b('자동 장착', 'autoequip '+a.id, 'primary', unavailable(a))}
+      <details><summary>장비 관리</summary>${b('전체 장비 해제','unequipall '+a.id,'wide',unavailable(a))}</details></div>` : ''}`
 }
 function skillPanel(a, k) {
   const t = T.data[k],
@@ -3531,16 +3435,15 @@ function memberInfo(s, a) {
   const promise = a.promise
     ? morale.label(a) + ' · ' + Math.max(0, a.promise.due - s.day) + '일 남음'
     : '없음'
-  const overview = `<div class="member-info-hero">
-    ${pic(a.img, '', '')}
-    <div><h3>${a.name}</h3><p>${ranks[a.rank]}등급 · ${a.job} · ${morale.labelPair(a)}</p>
-    <span class="member-info-status">${status(a)}</span></div>
-  </div>` + heading('동향') +
-    `<dl class="member-info-facts">${field('전력', power(a))}${field('관계도', a.bond)}
+  const personalities = morale.pair(a).map((trait, i) =>
+    `<button type="button" class="skill known" data-do="show personality ${a.id}:${i}" aria-label="${i === 0 ? '주성격' : '부성격'} · ${trait}">${trait}</button>`
+  )
+  const overview = `<dl class="member-info-facts">${field('관계도', a.bond)}
     ${field('불만도', a.discontent + ' <small>/ 100</small>')}</dl>` +
+    '<p class="member-skill-label">성격</p><div class="group member-personalities">'+personalities.join('')+'</div>' +
     box(row('불만 사유', reason === '—' ? '없음' : reason) + row('약속', promise)) +
-    (a.personalityEvent?box(row('최근 이야기',stamp(a.personalityEvent.day))+note(a.personalityEvent.line)):'')+
-     (a.member ? go(a.name + '와 대화', 'moraledialog ' + a.id, 'primary wide', unavailable(a)) : '')
+    (a.personalityEvent ? box(row('최근 이야기',stamp(a.personalityEvent.day))+note(a.personalityEvent.line)) : '') +
+    (a.member ? go('대화', 'moraledialog ' + a.id, 'primary wide', unavailable(a)) : '')
   const fold = (title, content) => `<details><summary>${title}</summary>${content}</details>`
   const growth = heading('기본 능력치') +
       box(
@@ -3566,7 +3469,7 @@ function memberInfo(s, a) {
         ? row('주급', modules['economy'].wage(a)+'G') + box(row('파견 설정',a.manualOnly?'직접 파견 전용':'자동 배정 가능')+b(a.manualOnly?'자동 배정 제외 해제':'자동 배정 제외','reserve '+a.id,a.manualOnly?'primary wide':'wide')+note('직원 자동 배정만 제한됩니다. 직접 파견과 훈련·휴양은 그대로 이용할 수 있습니다.')) + go('계약 관리', 'contract ' + a.id, 'wide')
         : row('방문', a.visits + '회')) +
       heading('개인 정보') +
-      row(a.race + ' · ' + a.sex, a.job + ' · ' + modules.morale.labelPair(a)) +
+      row('종족', a.race) + row('성별', a.sex) +
       (a.goal ? note(a.goal) : '') +
       (a.story ? note(a.story) : '')
   return ['상세 정보', '<div class="member-info">' + overview +
@@ -5657,10 +5560,29 @@ function inventory(s,page,id){
  const sales=['equipment','junk'].map(g=>{const v=I.bulkValue(s,g);return b((g==='equipment'?'장비 일괄 판매':'잡동사니 일괄 판매')+'<small>'+v.count+'개 · '+v.gold.toLocaleString()+'G</small>','bulksell '+g,'inventory-sale',!v.count)}).join('')
  return ['길드 창고','<div class="inventory-shell"><div class="inventory-top">'+stock(s)+meter(size(s),capacity(s))+group(...tabs.map(([k,l])=>go(l,dest(k,filter),tab===k?'primary':'')))+group(go('필터 · 정렬','bagfilter '+filter),go('초기화',dest(tab,'all,all,all,all,rank')))+(size(s)>capacity(s)?note('용량 초과 임시 보관 · 신규 구입 및 배송 제한'):'')+'</div><div class="inventory-scroll"><div class="inventory-grid">'+filled+blanks+'</div></div><div class="inventory-bottom">'+detail+'<div class="inventory-sales">'+sales+'</div><small class="muted">잠긴 물품 및 소모품은 일괄 판매 제외</small></div></div>']
 }
-function training(s,a){
- const P=modules['people'],Rr=modules['rules']
- return note('하루 하나의 활동 · 마감 시 실행 · 파견 우선')+group(...plans.map((l,i)=>b(l+(Rr.planCost(a,i)?' '+Rr.planCost(a,i)+'G':''),'plan '+a.id+' '+i,i===a.plan?'primary':'',!P.canPlan(s,a,i))))+
- group(b('지속 훈련','plan '+a.id+' 1:1','',!P.canPlan(s,a,1)),b('회복까지 휴양','plan '+a.id+' 2:1','',!P.canPlan(s,a,2)))+note('일반 훈련 능력치 +2 · 피로 +20 / 집중 훈련 능력치 +4 · 피로 +35 · 훈련 경험치 없음 / 휴양 피로 -'+Rr.restRecovery(s)+' · 치료 가속 '+Rr.medicalBonus(s)+'% / 자유 활동 피로 -15 · 경험치 없음')
+function training(s, a) {
+  const P = modules.people, Rr = modules.rules
+  const effects = [
+    '피로 −15 · 경험치 없음',
+    '기본 능력치 +2 · 피로 +20',
+    '피로 −'+Rr.restRecovery(s)+' · 치료 가속 '+Rr.medicalBonus(s)+'%',
+    '기본 능력치 +4 · 피로 +35 · 훈련 경험치 없음',
+    '휴양실에서 부상 회복에 집중합니다.',
+  ]
+  const options = plans.map((label, i) => {
+    const cost = Rr.planCost(a, i)
+    const selected = i === a.plan
+    return `<button type="button" data-do="plan ${a.id} ${i}" aria-pressed="${selected}" ${P.canPlan(s,a,i) ? '' : 'disabled'}>
+      <span>${selected ? '<span aria-hidden="true">✓ </span>' : ''}${label}</span><small>${cost ? cost+'G' : ''}</small>
+    </button>`
+  })
+  const repeat = (label, plan) =>
+    `<button type="button" data-do="plan ${a.id} ${plan}:1" aria-pressed="${a.repeat === plan}"
+      class="${a.repeat === plan ? 'primary' : ''}" ${P.canPlan(s,a,plan) ? '' : 'disabled'}>${label}</button>`
+  return `<p class="muted member-plan-when">${a.away ? '복귀 후 일정을 변경할 수 있습니다.' : '하루 한 활동 · 마감 시 실행 · 파견 우선'}</p>
+    <div class="member-plan-grid" role="group" aria-label="오늘의 일정">${options.join('')}</div>
+    <p class="member-plan-effect" aria-live="polite">${effects[a.plan]}</p>` +
+    group(repeat('지속 훈련', 1), repeat('회복까지 휴양', 2))
 }
 function management(s, page, id) {
   const v = s.queue[0],
@@ -5814,30 +5736,35 @@ function management(s, page, id) {
       const [raw,dir]=String(id||'name:asc').split(':'),key=cols.some(c=>c[0]===raw)?raw:'name',desc=dir==='desc';
       const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       const list=roster.map(a=>{const jobs=s.jobs.filter(q=>q.end&&modules.missions.actors(q).includes(a.id)&&['완료','실패'].includes(q.status));return {a,name:a.name,rank:a.rank,power:modules.people.power(a),trait:modules.morale.labelPair(a),rate:jobs.length?Math.round(100*jobs.filter(q=>q.status==='완료').length/jobs.length):-1,gold:jobs.reduce((sum,q)=>{if(q.settled===false)return sum;const ids=modules.missions.actors(q),net=Math.max(0,Math.round(q.net??0));return sum+Math.floor(net/ids.length)+Number(ids.indexOf(a.id)<net%ids.length)},0),bond:a.bond,dis:a.discontent,status:status(a)}}).sort((a,b)=>{const x=a[key],y=b[key],d=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko');return (desc?-d:d)||a.name.localeCompare(b.name,'ko')});
-      const pairs=[['rank','power'],['trait','status'],['rate','gold'],['bond','dis']];
-      const head=k=>go(cols.find(c=>c[0]===k)[1]+(key===k?(desc?' ▾':' ▴'):''),'team '+k+':'+(key===k&&!desc?'desc':'asc'));
-      const value=(v,k)=>esc(k==='rank'?ranks[v.rank]:k==='rate'?(v.rate<0?'—':v.rate+'%'):k==='gold'?v.gold.toLocaleString()+'G':k==='status'?(v.a.away?'수행 중':v.a.hurt?'회복 중':v.status.replace(' 예정','')):v[k]);
-      const body=list.map(v=>'<tr><td>'+go(face(v.a)+'<span><b>'+esc(v.name)+'</b><small>'+esc(v.a.job)+'</small></span>','profile '+v.a.id,'roster-person')+'</td>'+pairs.map(pair=>'<td>'+pair.map(k=>'<span class="roster-value'+(k==='dis'&&v.dis>0?' roster-dis':'')+'">'+value(v,k)+'</span>').join('')+'</td>').join('')+'</tr>').join('');
-      return ['소속 모험가 ('+roster.length+'/'+beds(s)+')','<div class="roster-scroll"><table class="roster-table"><colgroup><col style="width:30%"><col style="width:13%"><col style="width:22%"><col style="width:20%"><col style="width:15%"></colgroup><thead><tr><th>'+head('name')+'</th>'+pairs.map(pair=>'<th>'+pair.map(head).join('')+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'+(!roster.length?note('창구에서 모험가를 영입하세요.'):'')+'</div><div class="roster-wage"><span>주급 합계</span><strong>'+roster.reduce((n,a)=>n+modules.economy.wage(a),0).toLocaleString()+'G</strong></div>'];
+      const sort = cols.map(([k,label]) => go(label + (key===k ? (desc?' ▾':' ▴') : ''), 'team '+k+':'+(key===k&&!desc?'desc':'asc'), key===k?'primary':''))
+      const body = list.map(v => `<article class="roster-record">
+        ${go(face(v.a)+`<span><b>${esc(v.name)}</b><small>${ranks[v.rank]}등급 · ${esc(v.a.job)}</small></span>
+          <span class="roster-at-a-glance"><span>${esc(v.status)}</span><small>전력 <b>${v.power}</b></small></span>`,
+          'profile '+v.a.id, 'roster-person')}
+        <details><summary>기록 · 관계</summary><dl>
+          <dt>성격</dt><dd>${esc(v.trait)}</dd><dt>성공률</dt><dd>${v.rate < 0 ? '—' : v.rate+'%'}</dd>
+          <dt>보수</dt><dd>${v.gold.toLocaleString()}G</dd><dt>관계</dt><dd>${v.bond}</dd><dt>불만</dt><dd>${v.dis}</dd>
+        </dl></details>
+      </article>`).join('')
+      return ['소속 모험가 ('+roster.length+'/'+beds(s)+')',
+        '<div class="roster-scroll">'+(list.length ? '<details class="roster-sort"><summary>정렬 · '+cols.find(c=>c[0]===key)[1]+(desc?' ▾':' ▴')+'</summary>'+group(...sort)+'</details>'+body : note('창구에서 모험가를 영입하세요.'))+
+        '</div><div class="roster-wage"><span>주급 합계</span><strong>'+roster.reduce((n,a)=>n+modules.economy.wage(a),0).toLocaleString()+'G</strong></div>']
     }
     case 'activity':
       return [
-        a.name + ' · 활동 관리',
-        row('피로 ' + a.tired + ' / 100', status(a)) +
+        '오늘의 일정',
+        row('<strong>오늘의 일정</strong>', '피로 ' + a.tired + ' / 100') +
           meter(a.tired, 100) +
+          training(s, a) +
           group(
             go('의뢰 파견', 'assign ' + a.id, 'primary', !!a.away || !!a.condition),
-            go('계약', 'contract ' + a.id),
-            b('전체 장비 해제','unequipall '+a.id,'',!!a.away),
-          ) +
-          heading('오늘의 일정') +
-          training(s, a) +
-          heading('회복과 상담') +
-          group(
             go('휴양실','plan 2'),
+          ) + '<details><summary>관리 메뉴</summary>' +
+          group(
+            go('계약', 'contract ' + a.id),
             go('소모품', 'gear ' + a.id, '', !!a.away),
             off(s) ? b('상담 · 관계 +1', 'talk ' + a.id, '', a.talk === s.day || !!a.away) : '',
-          ),
+          ) + '</details>',
       ]
     case 'contract':{
       const E=modules['economy'],fee=Math.round(E.wage(a)/2)
@@ -6432,7 +6359,7 @@ function chrome() {
   $('header').classList.toggle('office', office)
   $('nav').classList.toggle('office', office)
   $('header').innerHTML = header(s, office)
-  $('nav').innerHTML = nav(s, screen, stack[0]?.[0])
+  $('nav').innerHTML = nav(s, screen, stack[0]?.[0] === 'profile' ? 'team' : stack[0]?.[0])
 }
 function preloadNext() {
   if (screen === 'home') {
@@ -6474,18 +6401,30 @@ function draw(keep = false) {
   const profile = [...stack].reverse().find(([name]) => name === 'profile')
   const card = $('#profileSheet')
   if (profile) {
-    const markup = member(s.people[profile[1]])
+    const [, id, previousTab = 'gear'] = profile
+    const person = s.people[id]
+    const tab = previousTab === 'activity' && !person.member ? 'gear' : previousTab
+    const markup = member(person, tab, tab === 'gear' ? '' : panel(s, tab, id)[1])
     if (!card) $('main').insertAdjacentHTML('beforeend', '<div id="profileSheet">' + markup + '</div>')
-    else if (card._content !== markup) card.innerHTML = markup
-    $('#profileSheet')._content = markup
+    else if (card._content !== markup) {
+      const sameTab = card.dataset.tab === tab && card.dataset.person === id
+      const open = keep && sameTab ? Array.from(card.querySelectorAll('details'), d => d.open) : []
+      const command = keep && sameTab && card.contains(document.activeElement) ? document.activeElement.dataset.do : null
+      card.innerHTML = markup
+      open.forEach((value, i) => { const detail = card.querySelectorAll('details')[i]; if (detail) detail.open = value })
+      if (!keep || !sameTab) card.scrollTop = 0
+      if (command) Array.from(card.querySelectorAll('[data-do]')).find(b=>b.dataset.do===command)?.focus({preventScroll:true})
+    }
+    const sheet = $('#profileSheet')
+    sheet._content = markup
+    sheet.dataset.tab = tab
+    sheet.dataset.person = id
+    sheet.inert = stack.at(-1) !== profile
     if (!card) for (const node of $('main').children) if (node.id !== 'profileSheet') node.inert = true
   } else if (card) {
     card.remove()
     for (const node of $('main').children) node.inert = false
   }
-  const activePanel = stack.at(-1)?.[0]
-  shade.classList.toggle('member-info-shade', activePanel === 'info')
-  section.classList.toggle('member-info-section', activePanel === 'info')
   shade.hidden = !stack.length || stack.at(-1) === profile
   if (shade.hidden) {
     if (!stack.length && (section.firstChild || card)) refreshPlanner?.()
@@ -6506,6 +6445,13 @@ function draw(keep = false) {
 function show(page, id) {
   if(s.bankrupt&&!endingPages.includes(page))return
   if (page === 'dev' && !dev) return
+  if (page === 'activity' || page === 'info') {
+    const actor = s.people[id || s.queue[0]?.id]
+    if (!actor) return
+    stack.push(['profile', actor.id, page])
+    chrome();draw()
+    return
+  }
   if(page==='assocpaper')act(s,'assocread')
   if (page === 'news') act(s, 'news')
   const same=stack.at(-1)?.[0]===page
@@ -6531,6 +6477,15 @@ async function action(op, x, y) {
   switch (op) {
     case 'show':
       return show(x, y)
+    case 'membertab': {
+      const profile = stack.at(-1)
+      if (profile?.[0] !== 'profile' || !['gear', 'activity', 'info'].includes(x)) return
+      if (x === 'activity' && !s.people[profile[1]].member) return
+      profile[2] = x
+      draw()
+      $('#profileSheet .member-tabbar [aria-pressed="true"]')?.focus({preventScroll:true})
+      return
+    }
     case 'back':
       return close(false)
     case 'close': {
