@@ -1079,14 +1079,13 @@ nav img.navseal {
 .member-skill-label { font-weight: 700; margin: 8px 0 5px; font-size: 13px; }
 .member-personalities { justify-content: flex-start; }
 .member-personalities button { flex: 0 1 auto; min-height: 36px; padding: 4px 10px; }
-.member-actions .group { margin-bottom: 4px; }
 .equipment-stage {
   display: grid;
   grid-template-columns: 25% 50% 25%;
   position: relative;
   background: radial-gradient(ellipse at 50% 37%, #fffaee, #f9e9c6 50%, #ddba84);
   container-type: size;
-  height: clamp(205px, 49cqh, 390px);
+  height: clamp(240px, 49cqh, 390px);
   border: 1px solid #916030;
   border-radius: 10px;
   box-shadow:
@@ -1107,6 +1106,23 @@ nav img.navseal {
 .gear-center {
   padding: 1cqh 0 2.5cqh;
   gap: 1cqh;
+}
+.gear-accessory {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.member-gear-actions {
+  display: grid;
+  gap: 4px;
+  width: var(--cell);
+}
+.member-gear-actions button {
+  min-height: 44px;
+  padding: 4px;
+  font-size: clamp(10px, 3vw, 12px);
+  line-height: 1.2;
+  white-space: normal;
 }
 .member-figure {
   position: relative;
@@ -1229,8 +1245,6 @@ nav img.navseal {
   width: 10px;
   height: 12px;
 }
-.member-actions { margin-top: 9px; }
-.member-gear-actions > button { width: 100%; }
 .member-plan-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 61px;
   gap: 6px; margin-top: 6px;
@@ -3343,15 +3357,17 @@ function member(a, tab, content) {
 function memberGear(a) {
   const slot = key => slotButton(a, key)
   const others = Object.keys(T.data).filter(k => !a.skills.includes(k))
+  const actions = a.member ? `<div class="member-gear-actions" role="group" aria-label="장비 일괄 관리">
+    ${b('자동 장착', 'autoequip '+a.id, 'primary', unavailable(a))}
+    ${b('전체 장비 해제', 'unequipall '+a.id, '', unavailable(a))}
+  </div>` : ''
   return `<div class="equipment-stage">
     <div class="gear-column">${slot('머리')}${slot('무기')}${slot('발')}</div>
     <div class="gear-center"><div class="member-figure">${pic(a.sd || a.img, a.sd ? 'full' : 'bust', a.name)}</div></div>
-    <div class="gear-column">${slot('몸통')}${slot('장신구')}</div>
+    <div class="gear-column">${slot('몸통')}<div class="gear-accessory">${slot('장신구')}${actions}</div></div>
   </div>
   ${a.skills.length ? `<p class="member-skill-label">습득 특기</p><div class="skill-grid">${a.skills.map(k => skillButton(a, k)).join('')}</div>` : ''}
-  ${others.length ? `<details><summary>${a.skills.length ? '그 외 특기' : '특기'}</summary><div class="skill-grid">${others.map(k => skillButton(a, k)).join('')}</div></details>` : ''}
-  ${a.member ? `<div class="member-actions member-gear-actions">${b('자동 장착', 'autoequip '+a.id, 'primary', unavailable(a))}
-      <details><summary>장비 관리</summary>${b('전체 장비 해제','unequipall '+a.id,'wide',unavailable(a))}</details></div>` : ''}`
+  ${others.length ? `<details><summary>${a.skills.length ? '그 외 특기' : '특기'}</summary><div class="skill-grid">${others.map(k => skillButton(a, k)).join('')}</div></details>` : ''}`
 }
 function skillPanel(a, k) {
   const t = T.data[k],
