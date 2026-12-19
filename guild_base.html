@@ -1321,6 +1321,55 @@ section.inventory-section{height:100%;min-height:0}
 .roster-record dl { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; margin: 0 0 8px; }
 .roster-record dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .roster-wage { flex-shrink: 0; display: flex; justify-content: space-between; padding: 10px 12px; border-top: 1px solid #d5c5a1; background: #f6eed9; }
+/* Compact quest board and dispatch panels */
+.quest-section > .body { padding: 9px 10px 10px; }
+.quest-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+.quest-nav button { min-height: 42px; min-width: 0; padding: 5px 2px; font-size: 12px; }
+.quest-nav button[aria-pressed=true] { background: #28523f; color: #fff5de; border-color: #204433; }
+.quest-nav button b { margin-left: 3px; font-variant-numeric: tabular-nums; }
+.quest-list { display: grid; gap: 6px; }
+.quest-entry, .quest-recruit {
+  min-width: 0; border: 1px solid #cfb589; border-radius: 8px; background: #fff8e8;
+}
+button.quest-entry {
+  display: grid; grid-template-columns: 31px minmax(0, 1fr) auto; gap: 6px;
+  align-items: center; width: 100%; min-height: 59px; padding: 5px 7px; text-align: left;
+  color: #422e20; box-shadow: none;
+}
+.quest-entry .seal, .quest-intro .seal { width: 30px; height: 32px; }
+.quest-entry .quest-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.quest-entry small { display: block; color: #6c5437; font-size: 11px; }
+.quest-entry .quest-pay { color: #734f20; text-align: right; font-size: 12px; white-space: nowrap; }
+.quest-entry .quest-date { display: block; }
+.quest-empty { padding: 14px 8px; text-align: center; background: #f4e8cc; border-radius: 8px; }
+.quest-paging { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 8px; }
+.quest-paging button { min-height: 39px; min-width: 0; padding: 4px 8px; font-size: 12px; }
+.quest-paging span { color: #614a30; font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; }
+.quest-intro { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center; margin: 0 0 7px; }
+.quest-intro h3 { margin: 0; font-size: 16px; }
+.quest-intro small { display: block; color: #6c5437; }
+.quest-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 7px 0; }
+.quest-facts > div { background: #eee2c7; border-radius: 6px; padding: 5px 8px; }
+.quest-facts dt { color: #675137; font-size: 11px; }
+.quest-facts dd { margin: 0; font-weight: 700; font-size: 13px; }
+.quest-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.quest-buttons button { min-width: 0; padding: 5px 3px; font-size: 13px; }
+.quest-people { display: flex; flex-wrap: wrap; gap: 5px; }
+.quest-people button { min-height: 35px; padding: 4px 8px; font-size: 12px; }
+.quest-summary-people { margin: 8px 0; }
+.quest-summary-people > strong { display: block; margin-bottom: 4px; font-size: 12px; }
+.quest-secondary { margin-top: 7px; }
+.quest-secondary button { min-height: 36px; padding: 4px 8px; font-size: 12px; }
+.quest-recruit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; padding: 3px 5px; min-height: 62px; }
+.quest-recruit .quest-person { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 5px; min-width: 0; padding: 2px; text-align: left; border: 0; box-shadow: none; background: transparent; color: #422e20; }
+.quest-person .face { width: 32px; height: 36px; }
+.quest-person > span { overflow: hidden; }
+.quest-person strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.quest-person small { display: block; color: #6c5437; font-size: 10px; }
+.quest-person > b { color: #2d553f; font-size: 13px; }
+.quest-recruit > button { min-width: 0; padding: 4px 6px; font-size: 11px; }
+.quest-party-heading { margin: 6px 0 3px; font-size: 13px; }
+
 /* Office. The scene and desk navigation stay still while the planner moves. */
 header.office .top {padding-inline:15px 9px;gap:9px}
 header.office .brand {gap:9px}
@@ -5440,7 +5489,7 @@ modules['management']=(()=>{
 const { skillPanel, slotPanel, memberInfo, learning, status } = modules['member'];
 const { Specialties:T } = modules['specialties'];
 const { rules:R, stats, spec, plans, ranks, facilities } = modules['rules'];
-const { stamp, off } = modules['calendar'];
+const { date, stamp, off } = modules['calendar'];
 const { pic, rooms } = modules['art'];
 const { b, go, group, row, note, box, big, heading, signed, tag, face, meter, seal } = modules['ui'];
 const { members, beds, violation, power, hireFee } = modules['people'];
@@ -5458,8 +5507,52 @@ const brief = (q) =>
     : q.status === '배정 대기'
       ? q.duration + '일 · ' + stamp(q.deadline) + '까지'
       : q.status
-const jobLink = (q, page = 'job') =>
-  go(seal(q.rank) + big(q.title, brief(q)) + '<b>' + q.price + 'G</b>', page + ' ' + q.id, 'list')
+const questDate = day => {
+  const d = date(day)
+  return d.year + '.' + d.month + '.' + d.date
+}
+const questTiming = q => q.end ? ['종료', q.end] : q.status === '수행 중' ? ['귀환', q.due] : ['기한', q.deadline]
+const questReward = q => q.end && q.actor
+  ? q.settled === false ? '정산 대기' : signed(q.net)
+  : q.price.toLocaleString() + 'G'
+function questLink(q, showResult = false) {
+  const [label, day] = questTiming(q)
+  return go(seal(q.rank) + `<span><strong class="quest-name">${q.title}</strong>
+    <small class="quest-date"><time aria-label="${stamp(day)}">${questDate(day)}</time> ${label}${showResult ? ' · ' + (q.outcome || q.status) : ''}</small></span>
+    <strong class="quest-pay">${questReward(q)}</strong>`, 'job ' + q.id, 'quest-entry')
+}
+function questPage(list, offset, size, key, render, empty) {
+  const pages = Math.max(1, Math.ceil(list.length / size))
+  const index = Math.min(pages - 1, Math.max(0, Math.floor((Number(offset) || 0) / size)))
+  const command = delta => 'questpage ' + key + ((index + delta) * size)
+  return (list.length ? '<div class="quest-list">'+list.slice(index*size, (index+1)*size).map(render).join('')+'</div>'
+    : '<div class="quest-empty">'+note(empty)+'</div>') +
+    (pages > 1 ? `<div class="quest-paging" role="group" aria-label="목록 페이지">
+      ${b('이전', command(-1), '', index===0)}<span role="status">${index+1} / ${pages}</span>
+      ${b('다음', command(1), '', index===pages-1)}</div>` : '')
+}
+function questBoard(s, page, id, size) {
+  const waiting = open(s).sort((a,b)=>a.deadline-b.deadline)
+  const dispatched = active(s).sort((a,b)=>a.due-b.due)
+  const tabs = [
+    ['wait', '배정 대기', waiting, '창구에서 의뢰를 접수하세요.'],
+    ['sent', '파견 중', dispatched, '파견 중인 의뢰가 없습니다.'],
+    ['past', '지난 기록', s.jobs.filter(q=>q.end).sort((a,b)=>b.end-a.end||b.id-a.id), '지난 의뢰가 없습니다.'],
+  ]
+  const [requested, offset] = String(id ?? '').split(':')
+  const initial = page === 'history' ? 'past' : !waiting.length && dispatched.length ? 'sent' : 'wait'
+  const key = s.bankrupt ? 'past' : tabs.some(t=>t[0]===requested) ? requested : initial
+  const [, , list, empty] = tabs.find(t=>t[0]===key)
+  const navigation = s.bankrupt ? '' : '<div class="quest-nav" role="group" aria-label="의뢰 상태">'+tabs.map(([value,label,jobs])=>
+    `<button type="button" data-do="questpage ${value}:0" aria-pressed="${value===key}">${label}<b>${jobs.length}</b></button>`).join('')+'</div>'
+  return [s.bankrupt ? '지난 의뢰' : '의뢰 게시판', navigation +
+    questPage(list,offset ?? (page==='history'? id : 0),size,key+':',q=>questLink(q,key==='past'),empty)]
+}
+function questIntro(q, detail) {
+  return `<div class="quest-intro">${seal(q.rank)}<div><h3>${q.title}</h3><small>${detail}</small></div></div>`
+}
+const questFacts = pairs => '<dl class="quest-facts">'+pairs.map(([label,value])=>
+  `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')+'</dl>'
 const summary = (a) => ranks[a.rank] + '등급 ' + a.job + ' · 전력 ' + power(a) + ' · ' + status(a)
 const personLink = (a) => go(face(a) + big(a.name, summary(a)), 'profile ' + a.id, 'list')
 function details(s, q) {
@@ -5491,10 +5584,54 @@ function relevant(q, a) {
     '</small>'
   )
 }
-function partnerPanel(s,q,a,selected=[]){
- const team=[a,...selected],allies=members(s).filter(m=>!team.includes(m)&&[...team,m].every(x=>canSend(s,q,x,[...team,m]))).sort((a,b)=>H.priority(s,q,a,b,team.length+1))
- const ids=team.map(m=>m.id).join(',')
- return ['파티 구성',heading(q.title)+note('권장 '+q.recommended+'명 · 최대 3명 · 같은 특기는 한 번만 적용')+team.map(m=>row(face(m),big(m.name,summary(m)),relevant(q,m))).join('')+box(row('파티 적합도',chance(q,team)+'%')+row('예상 기간',modules['missions'].missionDuration(q,team)+'일')+b('파견','dispatch '+q.id+' '+ids,'primary wide',!team.every(m=>canSend(s,q,m,team))))+(team.length<3?heading('동행자 추가')+allies.map(m=>box(row(face(m),big(m.name,summary(m)),chance(q,[...team,m])+'%')+relevant(q,m)+(H.match(s,q,m,team.length+1)?promiseMark(m):'')+go('동행 추가','partner '+q.id+':'+ids+','+m.id,'wide'))).join(''):'')]
+function canAddPartner(s, q, team, candidate) {
+  return !team.includes(candidate) && [...team,candidate].every(a=>canSend(s,q,a,[...team,candidate]))
+}
+function questRecruit(s,q,a,team=[]) {
+  const eligible = !team.length ? canSend(s,q,a) : canAddPartner(s,q,team,a)
+  const party = [...team,a]
+  const ids = party.map(m=>m.id).join(',')
+  const detail = team.length ? 'profile '+a.id : 'jobcandidate '+q.id+':'+a.id
+  const more = go(face(a)+`<span><strong>${a.name}</strong><small>${a.job} · ${eligible ? '전력 '+power(a) : status(a)}</small></span>
+    <b>${eligible ? chance(q,party)+'%' : '—'}${team.length ? '' : '<small>상세 ›</small>'}</b>`,detail,'quest-person')
+  return '<div class="quest-recruit">'+more+(team.length
+    ? go('추가', 'partner '+q.id+':'+ids)
+    : b(eligible?'파견':'배정 불가','dispatch '+q.id+' '+a.id,'primary',!eligible))+'</div>'
+}
+function partnerPanel(s,q,team,offset,size) {
+  if (!q || !team.length || team.some(a=>!a)) return ['파티 구성', note('의뢰나 모험가를 찾을 수 없습니다.')]
+  const ids=team.map(m=>m.id).join(',')
+  const allies=team.length<3 ? members(s).filter(a=>canAddPartner(s,q,team,a)).sort((a,b)=>H.priority(s,q,a,b,team.length+1)) : []
+  const party = '<div class="quest-people" aria-label="파견 파티">'+team.map(a=>go(a.name,'profile '+a.id)).join('')+'</div>'
+  return ['파티 구성', questIntro(q,'권장 '+q.recommended+'명 · 최대 3명')+party+
+    questFacts([['파티 적합도',chance(q,team)+'%'],['예상 기간',modules.missions.missionDuration(q,team)+'일']])+
+    b('파견','dispatch '+q.id+' '+ids,'primary wide',!team.every(a=>canSend(s,q,a,team)))+
+    (team.length<3 ? '<h3 class="quest-party-heading">동행자 추가</h3>'+
+      questPage(allies,offset,size,q.id+':'+ids+':',a=>questRecruit(s,q,a,team),'추가할 수 있는 동행자가 없습니다.') : '')]
+}
+function questOverview(s,q) {
+  if (!q) return ['의뢰', note('의뢰를 찾을 수 없습니다.')]
+  const [label, day] = questTiming(q)
+  const waiting = q.status === '배정 대기'
+  const sent = actors(q).map(id=>s.people[id]).filter(Boolean)
+  const crew = sent.length ? '<div class="quest-summary-people"><strong>파견 모험가</strong><div class="quest-people">'+
+    sent.map(a=>go(a.name,'profile '+a.id)).join('')+'</div></div>' : ''
+  const facts = [[label,stamp(day)],[q.end && q.actor ? '길드 수입':'보수',questReward(q)]]
+  if (waiting) facts.push(['예상 기간',q.duration+'일 · 권장 '+(q.recommended||1)+'명'],['요구 전력',q.need])
+  else if (q.actor) facts.push(['파견 당시 성공률',q.chance+'%'],[q.end?'명성':'권장 인원',q.end?signed(q.fame,''):(q.recommended||1)+'명'])
+  const brief = go('의뢰서 상세','jobbrief '+q.id,waiting?'':'wide')
+  return [(q.outcome||q.status)+' · 제'+q.id+'호', questIntro(q,modules.world.questDef(q).type+' · '+q.area)+
+    questFacts(facts)+crew+(waiting ? '<div class="quest-buttons">'+go('모험가 배정','jobcrew '+q.id,'primary')+brief+'</div>'+
+    '<div class="quest-secondary">'+b('의뢰 취소 (명성 −1)','cancel '+q.id,'danger')+'</div>' : brief)]
+}
+function questRecord(s,q) {
+  if (!q) return ['의뢰서 상세', note('의뢰를 찾을 수 없습니다.')]
+  const outcome = q.actor ?
+      (q.lootItems?.length ? note('전리품 · '+Object.entries(q.lootItems.reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>items[id].name+' ('+items[id].quality+') ×'+n).join(' · ')) : '') +
+      (q.illegalAudit==='caught' ? note('감찰 적발 · 벌금 '+q.auditFine+'G · 명성 -'+q.auditFame) : q.illegalAudit==='erased' ? note('기록 처리 완료') : q.illegalAudit==='pending' ? note('감찰 결과 대기') : '') +
+      (q.extraLoot ? note('추가 전리품 · '+items[q.extraLoot].name+(q.extraSold?' 자동 판매':'')) : '') +
+      (q.loot ? note('전리품 · '+items[q.loot].name+(q.sold?' 자동 판매':'')) : '') : ''
+  return ['의뢰서 상세',details(s,q)+learning(q)+(outcome ? box(outcome) : '')]
 }
 function candidate(s, q, a, free = false) {
   const legal = !free || !violation(a) || s.rank < R.firstAudit
@@ -5600,7 +5737,7 @@ function training(s, a) {
     <p class="member-plan-effect" aria-live="polite">${effects[a.plan]}</p>` +
     group(repeat('지속 훈련', 1), repeat('회복까지 휴양', 2))
 }
-function management(s, page, id) {
+function management(s, page, id, pageSize) {
   const v = s.queue[0],
     a = s.people[id || v?.id],
     q = id ? s.jobs.find((j) => j.id === +id) : v?.q
@@ -5617,12 +5754,22 @@ function management(s, page, id) {
       return skillPanel(s.people[owner], key)
     case 'info':
       return memberInfo(s, a)
-    case 'partner':
-      return partnerPanel(
-        s,
-        s.jobs.find((j) => j.id === +owner),
-        s.people[key.split(',')[0]],key.split(',').slice(1).map(id=>s.people[id]),
-      )
+    case 'partner': {
+      const [qid, ids = '', offset] = String(id).split(':')
+      return partnerPanel(s, s.jobs.find(q=>q.id===+qid), ids.split(',').map(a=>s.people[a]), offset, pageSize)
+    }
+    case 'jobcandidate': {
+      const quest = s.jobs.find(q=>q.id===+owner)
+      const member = s.people[key]
+      return ['파견 상세', quest && member ? candidate(s,quest,member) : note('의뢰나 모험가를 찾을 수 없습니다.')]
+    }
+    case 'jobcrew': {
+      const quest = s.jobs.find(q=>q.id===+owner)
+      if (!quest) return ['모험가 배정',note('의뢰를 찾을 수 없습니다.')]
+      const list = roster.slice().sort((a,b)=>Number(canSend(s,quest,b))-Number(canSend(s,quest,a))||H.priority(s,quest,a,b))
+      return ['모험가 배정', questIntro(quest,'예상 성공률 · 권장 '+(quest.recommended||1)+'명')+
+        questPage(list,key,pageSize,quest.id+':',a=>questRecruit(s,quest,a),'창구에서 자유 모험가에게 중개할 수 있습니다.')]
+    }
 
     case 'request':
       return [
@@ -5705,48 +5852,12 @@ function management(s, page, id) {
             .join('') || note('접수한 의뢰가 없습니다.')),
       ]
     case 'jobs':
-      return [
-        '의뢰 게시판',
-        heading('배정 대기 ' + open(s).length) +
-          (open(s)
-            .map((j) => jobLink(j))
-            .join('') || note('창구에서 의뢰를 접수하세요.')) +
-          heading('파견 중 ' + active(s).length) +
-          active(s)
-            .map((j) => jobLink(j))
-            .join('') +
-          go('지난 의뢰 기록', 'history', 'wide'),
-      ]
+    case 'history':
+      return questBoard(s, page, id, pageSize)
     case 'job':
-      return [
-        (q.outcome||q.status) + ' · 제' + q.id + '호',
-        details(s, q) +
-          (q.status === '배정 대기'
-            ? heading('소속 모험가 · 예상 성공률') +
-              (roster.slice().sort((a,b)=>H.priority(s,q,a,b)).map((m) => candidate(s, q, m)).join('') ||
-                note('창구에서 자유 모험가에게 중개할 수 있습니다.')) +
-              note('한 등급 아래까지 배정 가능 · 피로 ' + R.maxFatigue + ' 미만') +
-              b('의뢰 취소 (명성 -1)', 'cancel ' + q.id, 'wide danger')
-            : q.actor
-              ? box(
-                  actors(q)
-                    .map((id) => personLink(s.people[id]))
-                    .join('') +
-                    (q.lootItems?.length?note('전리품 · '+Object.entries(q.lootItems.reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>items[id].name+' ('+items[id].quality+') ×'+n).join(' · ')):'') +
-                    row('수행 결과',q.outcome||q.status)+row('파견 당시 성공률', q.chance + '%') +
-                    row(brief(q), q.end ? signed(q.net) + ' / 명성 ' + signed(q.fame, '') : '진행 중') +
-                    (q.illegalAudit==='caught'?note('감찰 적발 · 벌금 '+q.auditFine+'G · 명성 -'+q.auditFame):q.illegalAudit==='erased'?note('기록 처리 완료'):q.illegalAudit==='pending'?note('감찰 결과 대기'):'') +
-                    (q.extraLoot
-                      ? note(
-                          '추가 전리품 · ' + items[q.extraLoot].name + (q.extraSold ? ' 자동 판매' : ''),
-                        )
-                      : '') +
-                    (q.loot
-                      ? note('전리품 · ' + items[q.loot].name + (q.sold ? ' 자동 판매' : ''))
-                      : ''),
-                )
-              : ''),
-      ]
+      return questOverview(s,q)
+    case 'jobbrief':
+      return questRecord(s,q)
     case 'team': {
       const cols=[['name','모험가'],['rank','등급'],['power','전력'],['trait','성격'],['rate','성공률'],['gold','보수'],['bond','관계'],['dis','불만'],['status','상태']];
       const [raw,dir]=String(id||'name:asc').split(':'),key=cols.some(c=>c[0]===raw)?raw:'name',desc=dir==='desc';
@@ -5787,12 +5898,7 @@ function management(s, page, id) {
       return ['계약 관리',box(row(a.name,'무기한 계약')+row('주급',E.wage(a)+'G')+row('다음 지급일',stamp(Math.ceil(s.day/5)*5))+row('누적 주급',Math.round(a.wageUnits/5)+'G')+row('미지급 주급',E.unpaid(s,a.id)+'G')+row('관계',modules['rules'].bondName(a.bond))+row('불만도',a.discontent+'/100')+meter(a.discontent,100)+note(a.discontent>=80?'높은 불만 · 대화 권장':a.discontent>=40?'불만 표출':'정상 계약'))+group(b('격려금 '+signed(-fee),'bonus '+a.id,'',!!a.away||s.gold<fee),b('계약 종료','release '+a.id,'danger',!!a.away))+note('해고 후 60일 동안 재영입 제한 · 미지급 주급 완납 필요 · 성장 기록 유지')]
     }
     case 'assign':
-      return [
-        '의뢰 선택',
-        open(s)
-          .map((j) => jobLink(j))
-          .join('') || note('먼저 의뢰를 접수하세요.'),
-      ]
+      return ['의뢰 선택', questPage(open(s).slice().sort((a,b)=>a.deadline-b.deadline),key,pageSize,owner+':',q=>questLink(q),'먼저 의뢰를 접수하세요.')]
     case 'gear':
       return [
         a.name + ' · 소모품',
@@ -5995,7 +6101,7 @@ function devMenu(s) {
     group(b('강등 테스트','debug demote','danger'),b('이벤트', 'debug event'), b('초기화', 'reset', 'danger'))
   )
 }
-function panel(s, page, id) {
+function panel(s, page, id, pageSize = 3) {
   const E=modules['economy']
   const r = s.rank + 1,
     d = date(s.day),
@@ -6184,16 +6290,6 @@ function panel(s, page, id) {
           .join('') || note('지출이 없습니다.'),
       ]
     }
-    case 'history': {
-      const list = s.jobs.filter((q) => q.end).reverse()
-      return [
-        '지난 의뢰',
-        list
-          .slice(n * 30, n * 30 + 30)
-          .map((q) => link(s, q.id))
-          .join('') + pagination(page, n, list.length),
-      ]
-    }
     case 'news': {
       const w = d.week
       return [
@@ -6325,7 +6421,7 @@ function panel(s, page, id) {
     case 'dev':
       return ['개발 전용 · 별도 저장', devMenu(s)]
     default:
-      return management(s, page, id)
+      return management(s, page, id, pageSize)
   }
 }
 
@@ -6385,7 +6481,7 @@ function preloadNext() {
   const next = s.queue[screen === 'desk' ? 1 : 0]
   if (next) preload(person(s, next.id).img)
 }
-const endingPages=['bankruptcy','history','job','ledger','expenses','debts','settings','records','summary','tax','chronicle','victory']
+const endingPages=['bankruptcy','history','job','jobbrief','ledger','expenses','debts','settings','records','summary','tax','chronicle','victory']
 function showScreen(next) {
   if(s.bankrupt)next='home'
   stack = []
@@ -6406,6 +6502,14 @@ function showScreen(next) {
   if (dev) main.insertAdjacentHTML('beforeend', '<button class="dev" data-do="show dev">DEV</button>')
   draw()
   setTimeout(preloadNext, 400)
+}
+const questPagedPages = ['jobs', 'history', 'jobcrew', 'assign', 'partner']
+function questPageSize(shade, page) {
+  const style = getComputedStyle(shade)
+  const height = shade.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+  // Reserve the header and controls before counting complete rows.
+  const overhead = page === 'partner' ? 360 : page === 'assign' ? 123 : 170
+  return Math.max(1, Math.min(6, Math.floor((height-overhead)/69)))
 }
 function draw(keep = false) {
   const shade = $('#shade')
@@ -6448,7 +6552,10 @@ function draw(keep = false) {
     return
   }
   const [page, id] = stack.at(-1)
-  const [title, body] = panel(s, page, id)
+  const paged = questPagedPages.includes(page)
+  const pageSize = paged ? questPageSize(shade, page) : undefined
+  const [title, body] = panel(s, page, id, pageSize)
+  section.classList.toggle('quest-section', paged || page === 'job' || page === 'jobcandidate')
   const back = stack.length > 1 && !s.pending && stack.at(-2)?.[0] !== 'profile'
   const inv=['bag','sell'].includes(page)
   section.classList.toggle('inventory-section',inv)
@@ -6489,10 +6596,19 @@ const crest = () => Object.fromEntries(['shape', 'field', 'symbol', 'ink'].map((
 async function action(op, x, y) {
   if (op !== 'respond') $('#toast').classList.remove('on')
   if (s.pending && op !== 'decide') return
-  if(s.bankrupt&&!['show','back','close','reset','save','load','backup','export','import'].includes(op))return
+  if(s.bankrupt&&!['show','back','close','reset','save','load','backup','export','import','questpage'].includes(op))return
   switch (op) {
     case 'show':
       return show(x, y)
+    case 'questpage': {
+      const frame = stack.at(-1)
+      if (!questPagedPages.includes(frame?.[0])) return
+      frame[1] = x
+      draw()
+      const action = Array.from(document.querySelectorAll('#shade .quest-nav button')).find(button=>button.dataset.do==='questpage '+x)
+      ;(action || $('#shade .quest-paging button:not(:disabled)') || $('#shade .panelhead button'))?.focus({preventScroll:true})
+      return
+    }
     case 'membertab': {
       const profile = stack.at(-1)
       if (profile?.[0] !== 'profile' || !['gear', 'activity', 'info'].includes(x)) return
@@ -6710,6 +6826,7 @@ document.addEventListener('keydown', (e) => {
 })
 window.addEventListener('resize', () => {
   if (screen === 'home') install(s)
+  if (questPagedPages.includes(stack.at(-1)?.[0])) draw()
 })
 try {
   s = load() || start()
