@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "count": 494,
-  "totalBytes": 48665260,
+  "count": 501,
+  "totalBytes": 51134006,
   "assets": [
     {
       "id": "backgrounds/guild/main/guild_main_a",
@@ -5930,6 +5930,90 @@
       "bytes": 344814,
       "sha256": "aaa746fa466afa664fc50e53d34211a9bc568194349943a9d0edbbafc0e6d257",
       "originalId": "characters/npc/merchants/hooded_merchant_shadow"
+    },
+    {
+      "id": "backgrounds/guild/guild_main_e_clean_daylight",
+      "name": "E등급 배경 · 정오",
+      "category": "backgrounds",
+      "path": "./assets_base/backgrounds/guild/guild_main_e_clean_daylight.webp",
+      "format": "webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 372630,
+      "sha256": "6277124883093e3f06f9118e804758f15ae6d77be132dd8d4e7510217a319b20",
+      "originalId": "backgrounds/guild/guild_main_e_clean_daylight"
+    },
+    {
+      "id": "backgrounds/guild/guild_main_d_daylight",
+      "name": "D등급 배경 · 정오",
+      "category": "backgrounds",
+      "path": "./assets_base/backgrounds/guild/guild_main_d_daylight.webp",
+      "format": "webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 415314,
+      "sha256": "75897e4983bf94f1ca72e01f0c1b07caf2a9b1acc99ddfe06b8d941543145383",
+      "originalId": "backgrounds/guild/guild_main_d_daylight"
+    },
+    {
+      "id": "backgrounds/guild/guild_main_c_daylight",
+      "name": "C등급 배경 · 정오",
+      "category": "backgrounds",
+      "path": "./assets_base/backgrounds/guild/guild_main_c_daylight.webp",
+      "format": "webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 329638,
+      "sha256": "1d7a6653f89a8b1dd4f092e4262408604f5bd0d6b423dcc4f2b328cad34e1012",
+      "originalId": "backgrounds/guild/guild_main_c_daylight"
+    },
+    {
+      "id": "backgrounds/guild/guild_main_b_daylight",
+      "name": "B등급 배경 · 정오",
+      "category": "backgrounds",
+      "path": "./assets_base/backgrounds/guild/guild_main_b_daylight.webp",
+      "format": "webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 344342,
+      "sha256": "ac31e9ab0d2ad7c2709672ffe4d2ceb5490645cfb71d49b325744975a25cbc9f",
+      "originalId": "backgrounds/guild/guild_main_b_daylight"
+    },
+    {
+      "id": "backgrounds/guild/guild_main_a_daylight",
+      "name": "A등급 배경 · 정오",
+      "category": "backgrounds",
+      "path": "./assets_base/backgrounds/guild/guild_main_a_daylight.webp",
+      "format": "webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 387502,
+      "sha256": "0919690e4dc2f2aabd8303a282025083041bce6731c1951b180336f8fbb7ed7a",
+      "originalId": "backgrounds/guild/guild_main_a_daylight"
+    },
+    {
+      "id": "backgrounds/guild/guild_main_s_daylight",
+      "name": "S등급 배경 · 정오",
+      "category": "backgrounds",
+      "path": "./assets_base/backgrounds/guild/guild_main_s_daylight.webp",
+      "format": "webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 395048,
+      "sha256": "0722f2890d40592541c47815bb6066c157e19e825be134e8abb5db254897b9c9",
+      "originalId": "backgrounds/guild/guild_main_s_daylight"
+    },
+    {
+      "id": "backgrounds/reception/guild_reception_daylight",
+      "name": "창구 배경 · 정오",
+      "category": "backgrounds",
+      "path": "./assets_base/backgrounds/reception/guild_reception_daylight.webp",
+      "format": "webp",
+      "width": 900,
+      "height": 1600,
+      "bytes": 224272,
+      "sha256": "af38bf61480cbd0c7ef80048044cc8ee2ee3b79dbcffd3d78e56f9f9e633de55",
+      "originalId": "backgrounds/reception/guild_reception_daylight"
     }
   ]
 }
