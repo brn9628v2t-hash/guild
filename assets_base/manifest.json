@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "count": 493,
-  "totalBytes": 48320446,
+  "count": 494,
+  "totalBytes": 48665260,
   "assets": [
     {
       "id": "backgrounds/guild/main/guild_main_a",
@@ -5918,6 +5918,18 @@
       "bytes": 73978,
       "sha256": "27c1636ae1ad2cbf928d95af08ca173991168761b7e53309004b132e1fb20949",
       "originalId": "characters/adventurers/sd/taevan_v2"
+    },
+    {
+      "id": "characters/npc/merchants/hooded_merchant_shadow",
+      "name": "상단주 · 후드 그림자",
+      "category": "characters/npc",
+      "path": "./assets_base/characters/npc/merchants/hooded_merchant_shadow.webp",
+      "format": "webp",
+      "width": 600,
+      "height": 840,
+      "bytes": 344814,
+      "sha256": "aaa746fa466afa664fc50e53d34211a9bc568194349943a9d0edbbafc0e6d257",
+      "originalId": "characters/npc/merchants/hooded_merchant_shadow"
     }
   ]
 }
