@@ -1606,6 +1606,13 @@ main.home .scene{width:100%;left:auto;top:auto;bottom:auto;transform:none;aspect
 #shade.fullPage>section>.body{flex:1;min-height:0}
 #game:has(#shade.fullPage) nav{position:relative;z-index:10}
 @media(max-height:650px){.guildMenus svg{width:26px;height:26px}}
+/* Keep the cropped guild illustration and heraldry coordinates in the same frame. */
+main.home .scene .wall{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+/* Match the quieter daylight palette of the guild hall without changing the assets. */
+main.desk .backdrop{filter:saturate(.79) brightness(1.075) contrast(.95)}
+main.desk .counter>.wood{filter:saturate(.55) brightness(.89) contrast(.88)}
+main.desk .counter>.tray{filter:saturate(.65) brightness(.96) contrast(.91)}
+main.desk .counter>.deskbell{filter:saturate(.83) contrast(.96)}
 </style>
   </head>
   <body>
@@ -2085,10 +2092,23 @@ function install(s) {
     pic(t.overlay)
   el.firstChild.style.transform =
     'translate(' + t.shadowOffset.map((v, i) => (100 * v) / t.extent[i] + '%').join(',') + ')'
-  const w0 = el.parentElement.offsetWidth,
-    h0 = el.parentElement.offsetHeight
-  el.style.transform =
-    'matrix3d(' + project(t.quad.map(([u, v]) => [(u * w0) / 560, (v * h0) / 560])) + ')'
+  const wall = el.parentElement.querySelector('.wall')
+  const fit = () => {
+    if (!el.isConnected || !wall.naturalWidth || !wall.naturalHeight) return
+    const w0 = wall.clientWidth, h0 = wall.clientHeight
+    if (!w0 || !h0) return
+    // Match object-fit: cover and object-position: center 34%.
+    // The heraldry points refer to the full illustration, not its cropped viewport.
+    const scale = Math.max(w0 / wall.naturalWidth, h0 / wall.naturalHeight)
+    const width = wall.naturalWidth * scale, height = wall.naturalHeight * scale
+    const left = (w0 - width) * 0.5, top = (h0 - height) * 0.34
+    el.style.transform =
+      'matrix3d(' + project(t.quad.map(([u, v]) => [(left + u * width) / 560, (top + v * height) / 560])) + ')'
+    el.style.visibility = 'visible'
+  }
+  el.style.visibility = 'hidden'
+  if (wall.naturalWidth) fit()
+  else wall.addEventListener('load', fit, {once:true})
 }
 if (typeof document !== 'undefined')
   document.addEventListener(
