@@ -687,19 +687,44 @@ article .row {
   width: 16%;
   transform: translateY(-64%);
 }
-.document {
-  top: 12%;
-  left: 31%;
-  width: 38%;
-  transform: translateY(-47%) rotate(-5deg);
+.counter button.document {
+  top:0;
+  left:31%;
+  width:38%;
+  aspect-ratio:2;
+  min-height:44px;
+  transform:translateY(-15%);
+  overflow:visible;
 }
-.document > img:first-child {
-  width: 100%;
+.paperLabel {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
 }
-.document .seal {
-  position: absolute;
-  width: 26%;
-  height: auto;
+/* Keep the touch target flat. Only project the folded sheet and its seal. */
+.deskPaper {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  transform:perspective(260px) rotateX(66deg) rotateZ(-4deg);
+  transform-style:preserve-3d;
+}
+.deskPaper > img:first-child {
+  display:block;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 2px 0 #a27246) drop-shadow(1px 5px 3px #32180699);
+}
+.deskPaper .seal {
+  position:absolute;
+  left:36%;
+  top:54%;
+  width:28%;
+  height:auto;
+  transform:translateY(-50%) translateZ(2px) rotateX(-12deg);
+  filter:drop-shadow(0 2px 0 #642412) drop-shadow(1px 3px 2px #3e1b0c77);
 }
 #speech {
   position: absolute;
@@ -1608,8 +1633,6 @@ main.home .scene{width:100%;left:auto;top:auto;bottom:auto;transform:none;aspect
 @media(max-height:650px){.guildMenus svg{width:26px;height:26px}}
 /* Keep the cropped guild illustration and heraldry coordinates in the same frame. */
 main.home .scene .wall{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
-/* Match the quieter daylight palette of the guild hall without changing the assets. */
-main.desk .backdrop{filter:saturate(.79) brightness(1.075) contrast(.95)}
 main.desk .counter>.wood{filter:saturate(.55) brightness(.89) contrast(.88)}
 main.desk .counter>.tray{filter:saturate(.65) brightness(.96) contrast(.91)}
 main.desk .counter>.deskbell{filter:saturate(.83) contrast(.96)}
@@ -2022,7 +2045,6 @@ const icons = {
   book: 'documents/ledgers/ledger_closed',
   paper: 'documents/quests/quest_open_matched',
   fold: 'documents/quests/quest_folded_matched',
-  greeting: 'backgrounds/reception/guild_reception_daylight',
   map: 'story/korpen/korpen_village_map',
   view: 'story/korpen/korpen_village_overview',
   ...Object.fromEntries(ranks.map((r) => [r, 'ui/seals/seal_' + r.toLowerCase()])),
@@ -5506,7 +5528,7 @@ function home(s) {
   </div>`
 }
 function desk(s) {
-  return `${pic('greeting', 'backdrop')}<div id="visitor"></div>
+  return `${pic(modules.art.tier(s).background, 'backdrop')}<div id="visitor"></div>
     <div class="counter">${pic('desk', 'wood')}${pic('tray', 'tray')}${pic('bell', 'deskbell')}<div id="doc"></div></div>
     <div id="speech"></div><div id="choices"></div>`
 }
@@ -5542,7 +5564,7 @@ function reception(s, enter = true) {
   }
   $('doc').innerHTML = !v
     ? ''
-    : go(pic('fold') + (q ? seal(q.rank) : ''), q ? 'request' : a.job ? 'license' : 'news', 'document')
+    : go('<span class="deskPaper">'+pic('fold')+(q ? seal(q.rank) : '')+'</span><span class="paperLabel">'+(q?'의뢰서':a.job?'등록증':'소식')+' 열기</span>', q ? 'request' : a.job ? 'license' : 'news', 'document')
   $('speech').innerHTML = a
     ? `<div class="bubble"><b>${a.name}</b><div>${dialogue(s, v)}</div></div>`
     : ''
@@ -6573,7 +6595,7 @@ function chrome() {
 function preloadNext() {
   if (screen === 'home') {
     if (off(s)) preload('map')
-    else for (const layer of ['greeting', 'desk', 'tray', 'bell']) preload(layer)
+    else for (const layer of ['desk', 'tray', 'bell']) preload(layer)
   }
   const next = s.queue[screen === 'desk' ? 1 : 0]
   if (next) preload(person(s, next.id).img)
