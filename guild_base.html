@@ -1569,6 +1569,23 @@ main.home {container-type:size;--week-height:clamp(354px,62cqh,432px)}
   .planner .entry {padding-left:12px;gap:5px}
   .planner .entry span+span {font-size:14px}
 }
+header{flex:none}
+.guildBar{height:80px;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-rows:42px 38px;padding:0 6px 0 14px;align-items:stretch}
+.guildBar button,header .endLink{display:flex;align-items:center;justify-content:center;gap:6px;color:#fff4db;min-width:0;min-height:0;white-space:nowrap;font-size:14px}
+.guildBar .identity,.guildBar .todayLink{justify-content:flex-start}
+.identity strong{font-size:18px;overflow:hidden;text-overflow:ellipsis}
+.guildBar .seal{width:29px;height:29px}
+.guildBar .balance{font-size:17px;color:#ffda8a}
+.balance img{width:21px;height:21px}
+.guildBar .due{color:#ffb671}
+.guildBar .urgent{color:#ff9188}
+.guildBar .repLink{grid-column:2/4;flex-direction:column;align-items:stretch;margin:0 10px 3px 4px;font-size:12px;text-align:right;gap:4px}
+.repLink .meter{background:#102e28;width:100%;height:4px}
+header .endLink{position:absolute;right:8px;top:calc(100% + 7px);background:#173e36;border:1px solid #ba985e;border-radius:18px;padding:6px 11px;font-size:12px}
+header .endLink svg{width:15px;height:15px}
+#shade.withBar{top:calc(80px + env(safe-area-inset-top));padding-top:8px}
+#game:has(main.desk) .endLink,#game:has(#shade.withBar) .endLink{display:none}
+@media(max-width:359px){.guildBar{padding-left:8px;padding-right:1px}.identity strong,.guildBar .balance{font-size:15px}.guildBar .todayLink{font-size:12px}.guildBar button{gap:3px}}
 </style>
   </head>
   <body>
@@ -5404,16 +5421,16 @@ const { person, dialogue } = modules['visitors'];
 const { quests, places } = modules['world'];
 
 function header(s, office) {
-  const d = date(s.day)
   const goal = R.fame[s.rank + 1]
-  const fame = '명성 ' + s.rep + (office && goal ? ' / ' + goal : '')
-  const top = `<div class="top">
-   ${go(badge(s.crest) + '<div><h1>' + s.name + '</h1><div class="fame">' + fame + meter(s.rep, goal || Math.max(1, s.rep)) + '</div></div>' + seal(s.rank), 'guild', 'brand')}
-   ${go(pic('gold') + s.gold.toLocaleString() + ' G', 'ledger', 'gold')}
-   <button class="clear" aria-label="설정" data-do="show settings">${svg('settings')}</button></div>`
-  if (office) return top
-  return top + `<div class="date">${go(svg('sun') + stamp(s.day) + '<span>' + (off(s) ? '휴무일' : '근무 ' + (d.weekday + 1) + '일차') + '</span>', 'calendar', 'clear')}
-   ${go(svg('moon') + '하루 마감', 'end', 'clear')}</div>`
+  const debt = modules.economy.debtTotal(s)
+  const tone = debt > s.gold ? ' urgent' : debt || (s.day+1)%5===0 ? ' due' : ''
+  return `<div class="guildBar">
+    ${go(seal(s.rank)+'<strong>'+s.name+'</strong>', 'guild','identity')}
+    ${go(pic('gold')+s.gold.toLocaleString()+' G','ledger','balance'+tone)}
+    <button class="options" aria-label="설정" data-do="show settings">${svg('settings')}</button>
+    ${go(svg('calendar')+stamp(s.day)+(off(s)?' · 휴무':''),'calendar','todayLink')}
+    ${go('명성 '+s.rep+(goal?' / '+goal:'')+meter(s.rep,goal||Math.max(1,s.rep)),'reputation','repLink')}
+  </div>` + (office ? '' : go(svg('moon')+'하루 마감','end','endLink'))
 }
 function nav(s, screen, page) {
   const tabs = [
@@ -6149,6 +6166,10 @@ function panel(s, page, id, pageSize = 3) {
     case 'guildtitles':{const Z=modules.ending,z=Z.init(s),list=Z.titleDefs.filter(([id])=>Object.hasOwn(z.earnedTitles,id));return ['길드 칭호',box(row('대표 칭호',Z.representative(s)||'없음')+note('칭호는 영구 기록되며 능력치·명성·골드 보너스는 없습니다.'))+(list.map(([id,name])=>box(row('✦ '+name,stamp(z.earnedTitles[id]))+b(z.representativeTitle===id?'선택 중':'대표 칭호로 설정','representativetitle '+id,z.representativeTitle===id?'primary wide':'wide',!!s.bankrupt||z.representativeTitle===id))).join('')||note('아직 획득한 칭호가 없습니다.'))+b('대표 칭호 해제','representativetitle none','wide',!!s.bankrupt||!z.representativeTitle)+go('길드 연대기','chronicle','wide')]}
     case 'bankruptcy':{const z=s.bankrupt;if(!z)return ['길드',note('운영 중입니다.')];return ['파산 엔딩',heading('닫힌 길드의 문')+note((s.recoveryAid?'협회의 재기 지원을 받았음에도 경영난을 극복하지 못했습니다. ':'')+'쌓여가는 채무와 계속되는 경영난 끝에 길드 연합은 귀 길드의 운영 허가를 취소했습니다. 당신은 길드의 간판을 내리고 마지막으로 문을 닫았습니다.')+box(row('운영 종료일',stamp(z.day))+row('운영 기간',z.day+'일')+row('최종 등급',ranks[z.rank]+'등급')+row('성공 · 실패 의뢰',z.wins+'건 · '+z.losses+'건')+row('영입한 모험가',z.hired+'명')+row('최종 보유 골드',z.gold+'G')+row('현금 및 물품 처분가',z.assets+'G')+row('최종 부채',z.debt+'G')+row('미납 운영비',z.operatingDebt+'G'))+group(go('운영 기록','history'),go('길드 장부','ledger'))+go('길드 연대기','chronicle','wide')+group(b('기록 내보내기','export'),go('저장 관리','settings'))+b('새로운 시작','reset','primary wide')]}
     case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('협회 재기 지원',s.recoveryAid?stamp(s.recoveryAid.day)+' · '+s.recoveryAid.amount+'G 수령':'최초 강제 폐쇄 시 1회')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt)+(!s.bankrupt&&Math.min(n,s.gold)>1?group('<input id="debt_'+E.debtKeys[i]+'" type="number" min="1" max="'+Math.min(n,s.gold)+'" step="1" placeholder="부분 납부액" aria-label="'+label+' 부분 납부액">',b('부분 납부','paydebt '+E.debtKeys[i]+' custom')):''):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 모험가 주급 → 직원 주급 → 운영비 → 세금 → 벌금.')]}
+    case 'reputation': {
+      const recent=s.jobs.filter(j=>j.settled && Number.isFinite(j.fame)).sort((a,b)=>b.end-a.end).slice(0,10)
+      return ['길드 명성',box(row('현재 명성',s.rep)+(r<6?row('다음 등급까지',Math.max(0,R.fame[r]-s.rep)):note('최고 등급')))+go('길드 정보 · 승급 조건','guild','wide')+heading('최근 정산한 의뢰')+(recent.map(j=>row(stamp(j.end)+' · '+j.title,signed(j.fame,''))).join('')||note('정산된 의뢰가 없습니다.'))]
+    }
     case 'guild':
       return [
         '길드 관리',
@@ -6550,6 +6571,10 @@ function draw(keep = false) {
   const scroll = keep ? scrollContainer()?.scrollTop ?? 0 : 0
   if(s.bankrupt&&(!stack.length||!endingPages.includes(stack.at(-1)?.[0])))stack=[['bankruptcy']]
   if (s.pending && stack.at(-1)?.[0] !== 'event') stack.push(['event'])
+  const current = stack.at(-1)?.[0]
+  const conversation = screen==='desk' && !!$('#visitor .guest') && (!current || ['request','license','haggle','news'].includes(current))
+  $('header').hidden = !!conversation || ['event','moraledialog','victory','bankruptcy','chronicle'].includes(current)
+  shade.classList.toggle('withBar', ['jobs','team','ledger','history'].includes(current))
   const profile = [...stack].reverse().find(([name]) => name === 'profile')
   const card = $('#profileSheet')
   if (profile) {
