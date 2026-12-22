@@ -1303,23 +1303,20 @@ section.inventory-section{height:100%;min-height:0}
 @media(max-height:600px){.inventory-shell{gap:3px}.inventory-top .row{min-height:28px}.inventory-detail .icon{height:28px;width:28px}.inventory-grid{gap:3px}.inventory-top .group{margin:2px 0}.inventory-sale{min-height:36px}}
 .roster-section { max-height: min(78vh,100%); min-height: 0; }
 .roster-section > .body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; overflow: hidden; }
-.roster-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 10px 12px; }
-.roster-scroll .roster-sort { margin: 2px 0 6px; font-size: 12px; }
-.roster-sort summary, .roster-record summary { padding: 8px 3px; color: #664c33; cursor: pointer; }
-.roster-sort .group button { flex-basis: 28%; min-height: 34px; font-size: 12px; padding: 4px; }
-.roster-record { margin: 6px 0; border: 1px solid #cfb487; border-radius: 7px; background: #fff7e3; }
-.roster-record .roster-person {
-  width: 100%; display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(0, 45%);
-  align-items: center; gap: 8px; min-height: 57px; text-align: left; padding: 6px 9px;
-  color: #493923; border: 0; box-shadow: none; background: transparent;
-}
-.roster-person .face { width: 38px; height: 40px; border-radius: 5px; }
-.roster-person small { display: block; color: #715637; font-size: 11px; }
-.roster-person .roster-at-a-glance { text-align: right; }
-.roster-at-a-glance > span { color: #265240; font-size: 12px; }
-.roster-record details { border-top: 1px solid #e2cda7; padding: 0 9px; font-size: 12px; }
-.roster-record dl { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; margin: 0 0 8px; }
-.roster-record dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.roster-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 5px 6px; container-type:inline-size }
+.roster-scroll .team-line { display:grid; grid-template-columns:clamp(32px,11cqw,40px) minmax(0,1fr) 12% 18% 14% 17%; align-items:center; gap:0; width:100%; padding:0; margin:0; text-align:center; white-space:nowrap; color:#392b20; font-size:clamp(12px,3.65cqw,14px); font-variant-numeric:tabular-nums }
+.roster-scroll .team-head {position:sticky;top:0;z-index:2;background:#f2e4c8;border-bottom:1px solid #caae80}
+.team-head button,.roster-scroll button.team-line {border:0;border-radius:0;box-shadow:none;background:transparent;text-shadow:none;min-width:0}
+.team-head button {padding:0;min-height:40px;color:#655039;font-size:clamp(11px,3.35cqw,13px);white-space:nowrap}
+.team-head button:first-child {grid-column:span 2;justify-content:flex-start;text-align:left;padding-left:clamp(36px,12cqw,45px)}
+.team-head button.active {color:#175742;font-weight:800}
+.roster-scroll button.team-line {height:50px;background:#fff9eb;border-bottom:1px solid #e4d3b4;font-weight:500}
+.roster-scroll button.team-line:is(:hover,:focus-visible,:active){background:#f4e6c9}
+.team-line .face {width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:6px;background:#ecdfca}
+.team-name {text-align:left;padding-left:4px;overflow:hidden;text-overflow:ellipsis}
+.team-grade {justify-self:center;border-radius:5px;width:1.65em;line-height:1.65;background:#efe5cc}
+.team-power {text-align:right;padding-right:5px}
+.team-state {font-size:clamp(11px,3.4cqw,13px);font-weight:700}
 .roster-wage { flex-shrink: 0; display: flex; justify-content: space-between; padding: 10px 12px; border-top: 1px solid #d5c5a1; background: #f6eed9; }
 /* Compact quest board and dispatch panels */
 .quest-section > .body { padding: 9px 10px 10px; }
@@ -3530,7 +3527,13 @@ function memberInfo(s, a) {
       heading('성장') +
       row(ranks[a.rank] + '등급', a.rank === 5 ? '최고 등급 도달' : capped?'등급 성장 제한':'일반 경험치 ' + a.xp + ' / ' + xp) +
       (a.rank === 5 ? '' : capped?note('길드 등급에 따른 성장 상한 '+ranks[modules['rules'].growthCap(s)]+' · 승급용 경험치 획득 중단 · 길드 승급 후 재개'+(a.xp?' · 기존 경험치 '+a.xp+' 보존':'')):meter(a.xp, xp) + note('다음 등급까지 ' + Math.max(0,xp - a.xp) + ' 경험치 · 의뢰 성공으로 획득'))
+  const earnings=completed.reduce((sum,q)=>{
+    if(q.settled===false)return sum
+    const ids=actors(q),net=Math.max(0,Math.round(q.net??0))
+    return sum+Math.floor(net/ids.length)+Number(ids.indexOf(a.id)<net%ids.length)
+  },0)
   const activity =
+      row('누적 보수',earnings.toLocaleString()+'G')+
       row('총 수행 의뢰', total + '건') +
       row('성공 ' + a.wins + '건', '실패 ' + failed + '건') +
       row('성공률', total ? (((total - failed) * 100) / total).toFixed(1) + '%' : '—') +
@@ -5883,22 +5886,27 @@ function management(s, page, id, pageSize) {
     case 'jobbrief':
       return questRecord(s,q)
     case 'team': {
-      const cols=[['name','모험가'],['rank','등급'],['power','전력'],['trait','성격'],['rate','성공률'],['gold','보수'],['bond','관계'],['dis','불만'],['status','상태']];
-      const [raw,dir]=String(id||'name:asc').split(':'),key=cols.some(c=>c[0]===raw)?raw:'name',desc=dir==='desc';
-      const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-      const list=roster.map(a=>{const jobs=s.jobs.filter(q=>q.end&&modules.missions.actors(q).includes(a.id)&&['완료','실패'].includes(q.status));return {a,name:a.name,rank:a.rank,power:modules.people.power(a),trait:modules.morale.labelPair(a),rate:jobs.length?Math.round(100*jobs.filter(q=>q.status==='완료').length/jobs.length):-1,gold:jobs.reduce((sum,q)=>{if(q.settled===false)return sum;const ids=modules.missions.actors(q),net=Math.max(0,Math.round(q.net??0));return sum+Math.floor(net/ids.length)+Number(ids.indexOf(a.id)<net%ids.length)},0),bond:a.bond,dis:a.discontent,status:status(a)}}).sort((a,b)=>{const x=a[key],y=b[key],d=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko');return (desc?-d:d)||a.name.localeCompare(b.name,'ko')});
-      const sort = cols.map(([k,label]) => go(label + (key===k ? (desc?' ▾':' ▴') : ''), 'team '+k+':'+(key===k&&!desc?'desc':'asc'), key===k?'primary':''))
-      const body = list.map(v => `<article class="roster-record">
-        ${go(face(v.a)+`<span><b>${esc(v.name)}</b><small>${ranks[v.rank]}등급 · ${esc(v.a.job)}</small></span>
-          <span class="roster-at-a-glance"><span>${esc(v.status)}</span><small>전력 <b>${v.power}</b></small></span>`,
-          'profile '+v.a.id, 'roster-person')}
-        <details><summary>기록 · 관계</summary><dl>
-          <dt>성격</dt><dd>${esc(v.trait)}</dd><dt>성공률</dt><dd>${v.rate < 0 ? '—' : v.rate+'%'}</dd>
-          <dt>보수</dt><dd>${v.gold.toLocaleString()}G</dd><dt>관계</dt><dd>${v.bond}</dd><dt>불만</dt><dd>${v.dis}</dd>
-        </dl></details>
-      </article>`).join('')
+      const cols=[['name','이름'],['rank','등급'],['job','직업'],['power','전력'],['status','상태']]
+      const [raw,dir]=String(id||'name:asc').split(':'),key=cols.some(c=>c[0]===raw)?raw:'name',desc=dir==='desc'
+      const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+      const states=['대기','훈련','휴양','집중훈련','치료','파견','부상','실종','사망']
+      const colors=['#236446','#89500c','#236461','#89500c','#236461','#315993','#a3382b','#a3382b','#655449']
+      const grades=['#326348','#275c91','#71438a','#93491e','#982f32','#805900']
+      const list=roster.map(a=>({a,name:a.name,job:a.job,rank:a.rank,power:modules.people.power(a),
+        status:a.condition==='dead'?8:a.condition==='lost'?7:a.away?5:a.hurt?6:a.plan||0
+      })).sort((a,b)=>{
+        const x=a[key],y=b[key],d=typeof x==='number'?x-y:x.localeCompare(y,'ko')
+        return (desc?-d:d)||a.name.localeCompare(b.name,'ko')
+      })
+      const head=cols.map(([k,label])=>{
+        const active=k===key,reverse=active?!desc:['rank','power'].includes(k)
+        return go(label+(active?(desc?'↓':'↑'):''),'team '+k+':'+(reverse?'desc':'asc'),active?'active':'')
+      }).join('')
+      const body='<div class="team-line team-head">'+head+'</div>'+list.map(v=>go(
+        face(v.a)+'<b class="team-name">'+esc(v.name)+'</b><b class="team-grade" style="color:'+grades[v.rank]+'">'+ranks[v.rank]+'</b><span>'+esc(v.job)+'</span><b class="team-power">'+v.power+'</b><span class="team-state" title="'+esc(status(v.a))+'" style="color:'+colors[v.status]+'">'+states[v.status]+'</span>',
+        'profile '+v.a.id,'team-line team-person')).join('')
       return ['소속 모험가 ('+roster.length+'/'+beds(s)+')',
-        '<div class="roster-scroll">'+(list.length ? '<details class="roster-sort"><summary>정렬 · '+cols.find(c=>c[0]===key)[1]+(desc?' ▾':' ▴')+'</summary>'+group(...sort)+'</details>'+body : note('창구에서 모험가를 영입하세요.'))+
+        '<div class="roster-scroll">'+(list.length?body:note('창구에서 모험가를 영입하세요.'))+
         '</div><div class="roster-wage"><span>주급 합계</span><strong>'+roster.reduce((n,a)=>n+modules.economy.wage(a),0).toLocaleString()+'G</strong></div>']
     }
     case 'activity':
