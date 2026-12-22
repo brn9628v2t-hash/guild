@@ -1599,6 +1599,13 @@ main.home .scene .wall{object-fit:cover;object-position:center 34%}
 .guildFinish{flex:none;min-height:48px;background:#184940!important;color:#fff4db!important;border:1px solid #b99759!important;display:flex;align-items:center;justify-content:center;gap:8px}
 .repLink .meter{background:#40675c;min-width:90px}
 @media(max-height:650px){main.home .scene{height:30%}.workTotals button{margin:8px 0}.workTotals strong{font-size:22px}.guildMenus img{width:26px;height:26px}.guildMenus button{gap:3px}}
+main.home .scene{width:100%;left:auto;top:auto;bottom:auto;transform:none;aspect-ratio:auto;z-index:0}
+.guildMenus svg{width:34px;height:34px;stroke:#476d5c;fill:#ecd6a5;stroke-width:1.7;filter:drop-shadow(0 1px 0 #9b8557)}
+#shade.fullPage{top:var(--header-height,80px);bottom:var(--nav-height,78px);padding:0;background:#f7f0e1;align-items:stretch}
+#shade.fullPage>section{height:100%;max-height:100%;min-height:0;border-radius:0;border:0;box-shadow:none}
+#shade.fullPage>section>.body{flex:1;min-height:0}
+#game:has(#shade.fullPage) nav{position:relative;z-index:10}
+@media(max-height:650px){.guildMenus svg{width:26px;height:26px}}
 </style>
   </head>
   <body>
@@ -5474,7 +5481,7 @@ function home(s) {
   const menus=[['adventurer_backpack','창고','bag'],['war_hammer','시설','facilities'],['gold','재정','ledger'],['knight_helmet','직원','staff'],['calendar','일정','calendar'],['hall','순위','rankings'],['book','거래처','regionalshops'],['settings','설정','settings']]
   return hall(s)+`<div class="guildHome">
     <div class="workTotals">${b('<span>방문객</span><strong>'+s.queue.length+'</strong>','desk')}${go('<span>배정 대기</span><strong>'+open(s).length+'</strong>','jobs')}${go('<span>귀환 보고</span><strong>'+reports+'</strong>',s.summary?'summary':'history')}</div>
-    <div class="guildMenus">${menus.map(([icon,label,page])=>go(pic(icon)+'<span>'+label+'</span>',page)).join('')}</div>
+    <div class="guildMenus">${menus.map(([icon,label,page])=>go((['calendar','settings'].includes(icon)?svg(icon):pic(icon))+'<span>'+label+'</span>',page)).join('')}</div>
     ${go(svg('moon')+'하루 마감','end','primary guildFinish')}
   </div>`
 }
@@ -6589,8 +6596,12 @@ function draw(keep = false) {
   if (s.pending && stack.at(-1)?.[0] !== 'event') stack.push(['event'])
   const current = stack.at(-1)?.[0]
   const conversation = screen==='desk' && !!$('#visitor .guest') && (!current || ['request','license','haggle','news'].includes(current))
-  $('header').hidden = !!conversation || ['event','moraledialog','victory','bankruptcy','chronicle'].includes(current)
+  $('header').hidden = ['event','moraledialog','victory','bankruptcy','chronicle'].includes(current)
   shade.classList.toggle('withBar', ['jobs','team','ledger','history'].includes(current))
+  const fullPage = ['jobs','team'].includes(current)
+  shade.classList.toggle('fullPage', fullPage)
+  shade.style.setProperty('--header-height', $('header').getBoundingClientRect().height+'px')
+  shade.style.setProperty('--nav-height', $('nav').getBoundingClientRect().height+'px')
   const profile = [...stack].reverse().find(([name]) => name === 'profile')
   const card = $('#profileSheet')
   if (profile) {
