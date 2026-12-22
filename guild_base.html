@@ -731,14 +731,10 @@ article .row {
   filter:drop-shadow(0 2px 0 #642412) drop-shadow(1px 3px 2px #3e1b0c77);
 }
 /* Only the visitor's request opens as a sheet. Keep its actions outside the scroll area. */
-#shade.request-view section,
-.request-back::before {
-  /* Trim the transparent margins of quest_open_matched.webp on both faces. */
-  background: url('./assets_base/documents/quests/quest_open_matched.webp') center / 119% 106.67% no-repeat,
-    linear-gradient(#f9dfae, #f5d59e) center / 95% 96% no-repeat;
-}
 #shade.request-view section {
   position: relative;
+  isolation: isolate;
+  background: none;
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -811,26 +807,34 @@ article .row {
   .request-view .panelhead h2 { font-size: 19px; gap: 8px; }
   .request-view .panelhead h2::before, .request-view .panelhead h2::after { width: 9%; }
 }
-/* Two sides of a single flap, hinged at the horizontal crease. */
+/* Both halves stay behind the text for the entire lifetime of the dialog.
+   The lower half overlaps the crease by 1px to cover fractional pixel rounding. */
+.request-base, .request-back {
+  position: absolute;
+  inset: 0 0 50%;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.request-back { transform-origin: center bottom; }
+.request-base { inset: calc(50% - 1px) 0 0; }
+.request-base::before, .request-back::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -100%;
+  background: url('./assets_base/documents/quests/quest_open_matched.webp') center / 119% 106.67% no-repeat,
+    linear-gradient(#f9dfae, #f5d59e) center / 95% 96% no-repeat;
+}
+.request-base::before { inset: calc(-100% + 2px) 0 0; }
+/* Only the sealed outside of the flap is temporary. */
 .request-fold {
   position: absolute;
   pointer-events: none;
   z-index: 1;
+  transform-origin: center top;
 }
-.request-front, .request-back {
-  position: absolute;
-  width: 100%;
-  height: 50%;
-}
-.request-front { top: 50%; transform-origin: center top; }
-.request-front .deskPaper { inset: -3.33% -9.5%; transform: none; }
-.request-front .deskPaper > img:first-child { object-fit: fill; }
-.request-back { top: 0; transform-origin: center bottom; overflow: hidden; opacity: 0; }
-.request-back::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 -100%;
-}
+.request-fold .deskPaper { inset: -3.33% -9.5%; transform: none; }
+.request-fold .deskPaper > img:first-child { object-fit: fill; }
 #speech {
   position: absolute;
   left: 50%;
@@ -6750,12 +6754,10 @@ function unfoldRequest() {
   fold.className = 'request-fold'
   fold.setAttribute('aria-hidden', 'true')
   Object.assign(fold.style, {
-    left: frame.left - bounds.left + 'px', top: frame.top - bounds.top + 'px',
-    width: frame.width + 'px', height: frame.height + 'px',
+    left: frame.left - bounds.left + 'px', top: frame.top - bounds.top + frame.height/2 + 'px',
+    width: frame.width + 'px', height: frame.height/2 + 'px',
   })
-  fold.innerHTML = '<div class="request-front"></div><div class="request-back"></div>'
-  const front = fold.firstElementChild
-  const cover = front.appendChild(source.cloneNode(true))
+  const cover = fold.appendChild(source.cloneNode(true))
   shade.appendChild(fold)
 
   // Lift the original, flat seal-and-paper composite from the exact desk position.
@@ -6763,7 +6765,7 @@ function unfoldRequest() {
   const dx = origin.left + origin.width/2 - target.left - target.width/2
   const dy = origin.top + origin.height/2 - target.top - target.height/2
   const scale = origin.width / target.width
-  const lift = 210, turn = 135, settle = 175
+  const lift = 210, turn = 160, settle = 185
   const duration = lift + turn + settle
   const animations = []
   function play(el, frames, options) {
@@ -6785,21 +6787,21 @@ function unfoldRequest() {
   play(cover, [{transform: start}, {transform: 'translate(0,0) rotateX(0deg) scale(1)'}], ease)
   play(cover.firstElementChild, [{transform: 'scaleY(' + origin.height/(scale*target.height) + ')'}, {transform: 'none'}], ease)
   play(shade, [{backgroundColor: 'transparent'}, {backgroundColor: getComputedStyle(shade).backgroundColor}], ease)
-  // Reveal the lower half below the cover. Swap faces only when edge-on.
-  play(section, [{opacity: 0}, {opacity: 0, offset: .95}, {opacity: 1}], lift)
-  play(section, [{clipPath: 'inset(50% 0 0)'}, {clipPath: 'inset(50% 0 0)'}], duration - 30)
-  play(front, [
+  // Expose the fixed base under the seal, then rotate the actual upper half.
+  // It stays opaque at rest, even if the browser presents the final frames late.
+  play(section.querySelector('.request-base'), [{opacity: 0}, {opacity: 1}],
+    {delay: lift - 30, duration: 30, fill: 'backwards'})
+  play(fold, [
     {transform: 'perspective(6200px) rotateX(0deg)', filter: 'brightness(1)'},
     {transform: 'perspective(6200px) rotateX(90deg)', filter: 'brightness(.8)'},
-  ], {delay: lift, duration: turn, easing: 'ease-in', fill: 'forwards'})
-  play(fold.lastElementChild, [
-    {transform: 'perspective(6200px) rotateX(-90deg)', filter: 'brightness(.8)', opacity: 1},
-    {opacity: 1, offset: .98},
-    {transform: 'perspective(6200px) rotateX(0deg)', filter: 'brightness(1)', opacity: 0},
-  ], {delay: lift + turn, duration: settle, easing: 'ease-out', fill: 'backwards'})
+  ], {delay: lift, duration: turn, easing: 'cubic-bezier(.36,.10,.66,.58)', fill: 'forwards'})
+  play(section.querySelector('.request-back'), [
+    {transform: 'perspective(6200px) rotateX(-90deg)', filter: 'brightness(.8)'},
+    {transform: 'perspective(6200px) rotateX(0deg)', filter: 'brightness(1)'},
+  ], {delay: lift + turn, duration: settle, easing: 'cubic-bezier(.32,.46,.68,1)', fill: 'both'})
   // Keep the real text flat and interactive only once the paper has opened.
-  for (const node of section.children) {
-    play(node, [{opacity: 0}, {opacity: 1}], {delay: duration - 30, duration: 110, fill: 'backwards'})
+  for (const node of [section.querySelector('.panelhead'), body]) {
+    play(node, [{opacity: 0}, {opacity: 1}], {delay: duration, duration: 100, fill: 'backwards'})
   }
   animations.at(-1).onfinish = finishRequestFold
   animations.at(-1).oncancel = finishRequestFold
@@ -6865,6 +6867,9 @@ function draw(keep = false) {
   section.classList.toggle('roster-section',page==='team')
   section.innerHTML =
     `<div class="panelhead">${back ? '<button aria-label="뒤로" data-do="back">' + svg('back') + '</button>' : ''}<h2 id="title">${title}</h2>${s.pending||page==='bankruptcy' ? '' : '<button aria-label="닫기" data-do="close">' + svg('close') + '</button>'}</div><div class="body ${inv?'inventory-body':''}">${body}</div>`
+  if (page === 'request') {
+    section.insertAdjacentHTML('afterbegin', '<div class="request-base" aria-hidden="true"></div><div class="request-back" aria-hidden="true"></div>')
+  }
   const renderedScrollContainer = scrollContainer()
   if (renderedScrollContainer) renderedScrollContainer.scrollTop = scroll
 }
