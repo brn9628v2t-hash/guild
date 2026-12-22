@@ -1586,6 +1586,19 @@ header .endLink svg{width:15px;height:15px}
 #shade.withBar{top:calc(80px + env(safe-area-inset-top));padding-top:8px}
 #game:has(main.desk) .endLink,#game:has(#shade.withBar) .endLink{display:none}
 @media(max-width:359px){.guildBar{padding-left:8px;padding-right:1px}.identity strong,.guildBar .balance{font-size:15px}.guildBar .todayLink{font-size:12px}.guildBar button{gap:3px}}
+main.home{display:flex;flex-direction:column;background:#f7f0e1}
+main.home .scene{position:relative;inset:auto;height:38%;min-height:95px;flex:none;overflow:hidden}
+main.home .scene .wall{object-fit:cover;object-position:center 34%}
+.guildHome{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px 14px;color:#344b41}
+.workTotals{display:grid;grid-template-columns:repeat(3,1fr);margin-top:-22px;z-index:1;border-radius:14px;background:#fffaf0;box-shadow:0 2px 0 #d7ccb4;flex:none}
+.workTotals button{background:none;border:0;box-shadow:none;color:#344b41;display:flex;flex-direction:column;gap:5px;align-items:center;margin:13px 0;padding:0 3px;border-radius:0;font-size:13px}
+.workTotals button+button{border-left:1px solid #e1d8c4}.workTotals strong{font-size:26px}
+.guildMenus{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);align-items:center;gap:4px;margin:9px 0}
+.guildMenus button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;box-shadow:none;color:#344b41;padding:5px;font-size:14px}
+.guildMenus img{width:34px;height:34px;object-fit:contain}
+.guildFinish{flex:none;min-height:48px;background:#184940!important;color:#fff4db!important;border:1px solid #b99759!important;display:flex;align-items:center;justify-content:center;gap:8px}
+.repLink .meter{background:#40675c;min-width:90px}
+@media(max-height:650px){main.home .scene{height:30%}.workTotals button{margin:8px 0}.workTotals strong{font-size:22px}.guildMenus img{width:26px;height:26px}.guildMenus button{gap:3px}}
 </style>
   </head>
   <body>
@@ -5434,13 +5447,13 @@ function header(s, office) {
 }
 function nav(s, screen, page) {
   const tabs = [
-    ['hall', '집무실', 'home'],
-    ['bell', '창구', off(s) ? 'town' : 'desk'],
+    ['hall', '길드', 'home'],
+    ['bell', '창구', 'desk'],
     ['paper', '의뢰', 'show jobs'],
     ['knight_helmet', '모험가', 'show team'],
-    ['book', '장부', 'show ledger'],
+    ['map', '지도', 'town'],
   ]
-  if (off(s)) tabs[1] = ['map', '마을', 'town']
+
   return tabs
     .map(([img, name, cmd], i) =>
       b(
@@ -5457,11 +5470,13 @@ function nav(s, screen, page) {
     .join('')
 }
 function home(s) {
-  return hall(s) + `<div class="location"><span>${region(s)}</span></div>
-    <div class="planner" data-mode="week" role="region" aria-label="업무 수첩">
-      <button class="grip" aria-label="업무 수첩 접기 또는 펼치기"><i></i></button>
-      <div class="planner-body"></div>
-    </div>`
+  const reports=s.summary?.returns?.length||0
+  const menus=[['adventurer_backpack','창고','bag'],['war_hammer','시설','facilities'],['gold','재정','ledger'],['knight_helmet','직원','staff'],['calendar','일정','calendar'],['hall','순위','rankings'],['book','거래처','regionalshops'],['settings','설정','settings']]
+  return hall(s)+`<div class="guildHome">
+    <div class="workTotals">${b('<span>방문객</span><strong>'+s.queue.length+'</strong>','desk')}${go('<span>배정 대기</span><strong>'+open(s).length+'</strong>','jobs')}${go('<span>귀환 보고</span><strong>'+reports+'</strong>',s.summary?'summary':'history')}</div>
+    <div class="guildMenus">${menus.map(([icon,label,page])=>go(pic(icon)+'<span>'+label+'</span>',page)).join('')}</div>
+    ${go(svg('moon')+'하루 마감','end','primary guildFinish')}
+  </div>`
 }
 function desk(s) {
   return `${pic('greeting', 'backdrop')}<div id="visitor"></div>
@@ -5511,8 +5526,8 @@ function reception(s, enter = true) {
 }
 function town(s) {
   return `<div class="townscroll">${pic('view', 'panorama')}<h2>✦ ${region(s)} ✦</h2>
-    <div class="map">${pic('map')}${places.map((p, i) => `<button data-do="visit ${p.id}" style="left:${p.x}%;top:${p.y}%">${i + 1}</button>`).join('')}</div>
-    <div class="places">${places.map((p, i) => b('<span>' + (i + 1) + '</span>' + p.name, 'visit ' + p.id)).join('')}</div>${b('지역 상점 전체 · 투자 및 영입','show regionalshops','wide')}</div>`
+    <div class="map">${pic('map')}${places.map((p, i) => `<button ${!off(s)&&p.id!=='association'?'disabled':''} data-do="visit ${p.id}" style="left:${p.x}%;top:${p.y}%">${i + 1}</button>`).join('')}</div>
+    <div class="places">${places.map((p, i) => b('<span>' + (i + 1) + '</span>' + p.name, 'visit ' + p.id,'',!off(s)&&p.id!=='association')).join('')}</div>${b('지역 상점 전체 · 투자 및 영입','show regionalshops','wide')}</div>`
 }
 
 return {header,nav,home,desk,reception,town}})();
@@ -6166,6 +6181,8 @@ function panel(s, page, id, pageSize = 3) {
     case 'guildtitles':{const Z=modules.ending,z=Z.init(s),list=Z.titleDefs.filter(([id])=>Object.hasOwn(z.earnedTitles,id));return ['길드 칭호',box(row('대표 칭호',Z.representative(s)||'없음')+note('칭호는 영구 기록되며 능력치·명성·골드 보너스는 없습니다.'))+(list.map(([id,name])=>box(row('✦ '+name,stamp(z.earnedTitles[id]))+b(z.representativeTitle===id?'선택 중':'대표 칭호로 설정','representativetitle '+id,z.representativeTitle===id?'primary wide':'wide',!!s.bankrupt||z.representativeTitle===id))).join('')||note('아직 획득한 칭호가 없습니다.'))+b('대표 칭호 해제','representativetitle none','wide',!!s.bankrupt||!z.representativeTitle)+go('길드 연대기','chronicle','wide')]}
     case 'bankruptcy':{const z=s.bankrupt;if(!z)return ['길드',note('운영 중입니다.')];return ['파산 엔딩',heading('닫힌 길드의 문')+note((s.recoveryAid?'협회의 재기 지원을 받았음에도 경영난을 극복하지 못했습니다. ':'')+'쌓여가는 채무와 계속되는 경영난 끝에 길드 연합은 귀 길드의 운영 허가를 취소했습니다. 당신은 길드의 간판을 내리고 마지막으로 문을 닫았습니다.')+box(row('운영 종료일',stamp(z.day))+row('운영 기간',z.day+'일')+row('최종 등급',ranks[z.rank]+'등급')+row('성공 · 실패 의뢰',z.wins+'건 · '+z.losses+'건')+row('영입한 모험가',z.hired+'명')+row('최종 보유 골드',z.gold+'G')+row('현금 및 물품 처분가',z.assets+'G')+row('최종 부채',z.debt+'G')+row('미납 운영비',z.operatingDebt+'G'))+group(go('운영 기록','history'),go('길드 장부','ledger'))+go('길드 연대기','chronicle','wide')+group(b('기록 내보내기','export'),go('저장 관리','settings'))+b('새로운 시작','reset','primary wide')]}
     case 'debts':{return ['길드 채무 현황',box(row('경영 상태',E.financialStatus(s))+row('보유 골드',s.gold+'G')+row('총 미납금',E.debtTotal(s)+'G')+row('협회 재기 지원',s.recoveryAid?stamp(s.recoveryAid.day)+' · '+s.recoveryAid.amount+'G 수령':'최초 강제 폐쇄 시 1회')+row('예상 월 운영비',E.operatingCost(s)+'G')+(s.closure.deadline?row('최종 납부 기한',stamp(s.closure.deadline)):''))+E.debtLabels.map((label,i)=>{const list=s.debts.filter(b=>b.label===label),n=E.debtTotal(s,label),oldest=Math.max(0,...list.map(b=>s.day-b.day));return box(row(label,n+'G')+(n?note('최장 '+oldest+'일 연체')+list.slice().sort((a,b)=>a.day-b.day).map(b=>row(stamp(b.day)+(b.actor?' · '+s.people[b.actor].name:''),b.amount+'G')).join('')+b('납부 '+Math.min(n,s.gold)+'G','paydebt '+E.debtKeys[i]+' all','primary wide',!s.gold||!!s.bankrupt)+(!s.bankrupt&&Math.min(n,s.gold)>1?group('<input id="debt_'+E.debtKeys[i]+'" type="number" min="1" max="'+Math.min(n,s.gold)+'" step="1" placeholder="부분 납부액" aria-label="'+label+' 부분 납부액">',b('부분 납부','paydebt '+E.debtKeys[i]+' custom')):''):note('미납금 없음')))}).join('')+note('오래된 채무부터 차감 · 휴무일 자동 납부: 모험가 주급 → 직원 주급 → 운영비 → 세금 → 벌금.')]}
+    case 'staff':
+      return ['접수 직원',note(s.staff?'접수 직원을 고용 중입니다.':'D등급부터 접수 직원을 고용할 수 있습니다.')+go('직원 고용 · 급여 · 자동 배정 설정','guild','wide')+go('자동 배정 관리','reserves','wide')]
     case 'reputation': {
       const recent=s.jobs.filter(j=>j.settled && Number.isFinite(j.fame)).sort((a,b)=>b.end-a.end).slice(0,10)
       return ['길드 명성',box(row('현재 명성',s.rep)+(r<6?row('다음 등급까지',Math.max(0,R.fame[r]-s.rep)):note('최고 등급')))+go('길드 정보 · 승급 조건','guild','wide')+heading('최근 정산한 의뢰')+(recent.map(j=>row(stamp(j.end)+' · '+j.title,signed(j.fame,''))).join('')||note('정산된 의뢰가 없습니다.'))]
@@ -6548,8 +6565,7 @@ function showScreen(next) {
   refreshPlanner = null
   if (screen === 'home') {
     install(s)
-    refreshPlanner = modules.planner.mount($('.planner'), () => s, () => !busy && !stack.length && !s.pending)
-    refreshPlanner()
+    refreshPlanner = null
   }
   if (screen === 'desk') reception(s)
   if (dev) main.insertAdjacentHTML('beforeend', '<button class="dev" data-do="show dev">DEV</button>')
