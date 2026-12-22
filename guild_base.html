@@ -730,6 +730,107 @@ article .row {
   transform:translateY(-50%);
   filter:drop-shadow(0 2px 0 #642412) drop-shadow(1px 3px 2px #3e1b0c77);
 }
+/* Only the visitor's request opens as a sheet. Keep its actions outside the scroll area. */
+#shade.request-view section,
+.request-back::before {
+  /* Trim the transparent margins of quest_open_matched.webp on both faces. */
+  background: url('./assets_base/documents/quests/quest_open_matched.webp') center / 119% 106.67% no-repeat,
+    linear-gradient(#f9dfae, #f5d59e) center / 95% 96% no-repeat;
+}
+#shade.request-view section {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  max-height: min(100%, 730px);
+  padding: clamp(24px, 6.2vh, 48px) 9% clamp(26px, 7vh, 54px);
+  color: #422813;
+  filter: drop-shadow(0 9px 10px #1d0c0673);
+}
+.request-view .panelhead {
+  background: none;
+  color: #603614;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+}
+.request-view .panelhead h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+  font-size: 21px;
+  letter-spacing: .12em;
+}
+.request-view .panelhead h2::before,
+.request-view .panelhead h2::after {
+  content: '';
+  width: 12%;
+  height: 1px;
+  background: #b58043;
+}
+.request-view .panelhead button {
+  position: absolute;
+  right: 8%;
+  color: #70431e;
+}
+.request-view .body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.request-view .parchment {
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+}
+.request-view .parchment > .row { margin: 0; padding: 6px 0; }
+.request-view .parchment > .row:first-child { border-bottom: 1px solid #b780445e; }
+.request-view .parchment .grow b { font-size: 17px; }
+.request-view .parchment .grow small { color: #6d4625; }
+.request-view .parchment > .row > span:first-child { color: #6b431e; }
+.request-view .parchment > .row > span:last-child { text-align: right; font-weight: 500; }
+.request-view .parchment p { line-height: 1.6; margin: 10px 0; }
+.request-view .body > .group { flex: none; margin: 0; padding: 12px 8% 7px; }
+.request-view .body > .group button { font-size: 15px; }
+@media (max-width: 370px), (max-height: 620px) {
+  .request-view .parchment { font-size: 13px; }
+  .request-view .parchment > .row { padding: 3px 0; }
+  .request-view .parchment p { margin: 6px 0; }
+  .request-view .parchment .icon { width: 40px; height: 42px; }
+  .request-view .body > .group { padding-top: 8px; }
+  .request-view .panelhead h2 { font-size: 19px; gap: 8px; }
+  .request-view .panelhead h2::before, .request-view .panelhead h2::after { width: 9%; }
+}
+/* Two sides of a single flap, hinged at the horizontal crease. */
+.request-fold {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.request-front, .request-back {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+}
+.request-front { top: 50%; transform-origin: center top; }
+.request-front .deskPaper { inset: -3.33% -9.5%; transform: none; }
+.request-front .deskPaper > img:first-child { object-fit: fill; }
+.request-back { top: 0; transform-origin: center bottom; overflow: hidden; opacity: 0; }
+.request-back::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -100%;
+}
 #speech {
   position: absolute;
   left: 50%;
@@ -6633,7 +6734,78 @@ function questPageSize(shade, page) {
   const overhead = page === 'partner' ? 360 : page === 'assign' ? 123 : 170
   return Math.max(1, Math.min(6, Math.floor((height-overhead)/69)))
 }
+let finishRequestFold
+function unfoldRequest() {
+  const shade = $('#shade')
+  const source = $('#doc .deskPaper')
+  if (!source || !shade.classList.contains('request-view') || !s.motion ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches || !source.animate) return
+
+  const section = shade.querySelector('section')
+  const body = section.querySelector('.body')
+  const frame = section.getBoundingClientRect()
+  const bounds = shade.getBoundingClientRect()
+  const origin = source.parentElement.getBoundingClientRect()
+  const fold = document.createElement('div')
+  fold.className = 'request-fold'
+  fold.setAttribute('aria-hidden', 'true')
+  Object.assign(fold.style, {
+    left: frame.left - bounds.left + 'px', top: frame.top - bounds.top + 'px',
+    width: frame.width + 'px', height: frame.height + 'px',
+  })
+  fold.innerHTML = '<div class="request-front"></div><div class="request-back"></div>'
+  const front = fold.firstElementChild
+  const cover = front.appendChild(source.cloneNode(true))
+  shade.appendChild(fold)
+
+  // Lift the original, flat seal-and-paper composite from the exact desk position.
+  const target = cover.getBoundingClientRect()
+  const dx = origin.left + origin.width/2 - target.left - target.width/2
+  const dy = origin.top + origin.height/2 - target.top - target.height/2
+  const scale = origin.width / target.width
+  const lift = 210, turn = 135, settle = 175
+  const duration = lift + turn + settle
+  const animations = []
+  function play(el, frames, options) {
+    const animation = el.animate(frames, options)
+    animations.push(animation)
+  }
+  finishRequestFold = () => {
+    if (!fold.isConnected) return
+    finishRequestFold = null
+    for (const animation of animations) animation.cancel()
+    fold.remove()
+    source.style.removeProperty('visibility')
+    body.inert = false
+  }
+  source.style.visibility = 'hidden'
+  body.inert = true
+  const ease = {duration: lift, easing: 'cubic-bezier(.27,.30,.32,1)'}
+  const start = `translate(${dx}px,${dy}px) ${getComputedStyle(source).transform} scale(${scale})`
+  play(cover, [{transform: start}, {transform: 'translate(0,0) rotateX(0deg) scale(1)'}], ease)
+  play(cover.firstElementChild, [{transform: 'scaleY(' + origin.height/(scale*target.height) + ')'}, {transform: 'none'}], ease)
+  play(shade, [{backgroundColor: 'transparent'}, {backgroundColor: getComputedStyle(shade).backgroundColor}], ease)
+  // Reveal the lower half below the cover. Swap faces only when edge-on.
+  play(section, [{opacity: 0}, {opacity: 0, offset: .95}, {opacity: 1}], lift)
+  play(section, [{clipPath: 'inset(50% 0 0)'}, {clipPath: 'inset(50% 0 0)'}], duration - 30)
+  play(front, [
+    {transform: 'perspective(6200px) rotateX(0deg)', filter: 'brightness(1)'},
+    {transform: 'perspective(6200px) rotateX(90deg)', filter: 'brightness(.8)'},
+  ], {delay: lift, duration: turn, easing: 'ease-in', fill: 'forwards'})
+  play(fold.lastElementChild, [
+    {transform: 'perspective(6200px) rotateX(-90deg)', filter: 'brightness(.8)', opacity: 1},
+    {opacity: 1, offset: .98},
+    {transform: 'perspective(6200px) rotateX(0deg)', filter: 'brightness(1)', opacity: 0},
+  ], {delay: lift + turn, duration: settle, easing: 'ease-out', fill: 'backwards'})
+  // Keep the real text flat and interactive only once the paper has opened.
+  for (const node of section.children) {
+    play(node, [{opacity: 0}, {opacity: 1}], {delay: duration - 30, duration: 110, fill: 'backwards'})
+  }
+  animations.at(-1).onfinish = finishRequestFold
+  animations.at(-1).oncancel = finishRequestFold
+}
 function draw(keep = false) {
+  finishRequestFold?.()
   const shade = $('#shade')
   const section = shade.querySelector('section')
   const scrollContainer = () => section.querySelector('.inventory-scroll') || section.querySelector('.body')
@@ -6643,6 +6815,7 @@ function draw(keep = false) {
   const current = stack.at(-1)?.[0]
   const conversation = screen==='desk' && !!$('#visitor .guest') && (!current || ['request','license','haggle','news'].includes(current))
   $('header').hidden = ['event','moraledialog','victory','bankruptcy','chronicle'].includes(current)
+  shade.classList.toggle('request-view', current === 'request')
   shade.classList.toggle('withBar', ['jobs','team','ledger','history'].includes(current))
   const fullPage = ['jobs','team'].includes(current)
   shade.classList.toggle('fullPage', fullPage)
@@ -6710,9 +6883,11 @@ function show(page, id) {
   if(page==='assocpaper')act(s,'assocread')
   if (page === 'news') act(s, 'news')
   const same=stack.at(-1)?.[0]===page
+  if (same && page === 'request') return
   if (['history','ledger','bag','sell','bagfilter','team'].includes(page)&&same)stack.pop()
   if(page==='bag'&&stack.at(-1)?.[0]==='bagfilter'){stack.pop();if(['bag','sell'].includes(stack.at(-1)?.[0]))stack.pop()}
   stack.push([page,id]);chrome();draw(same&&['bag','sell'].includes(page))
+  if (page === 'request' && screen === 'desk') unfoldRequest()
 }
 function close(all = true) {
   if (s.pending) return
@@ -6961,6 +7136,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !busy) close(false)
 })
 window.addEventListener('resize', () => {
+  finishRequestFold?.()
   if (screen === 'home') install(s)
   if (questPagedPages.includes(stack.at(-1)?.[0])) draw()
 })
