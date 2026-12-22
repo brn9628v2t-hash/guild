@@ -703,13 +703,16 @@ article .row {
   overflow:hidden;
   clip-path:inset(50%);
 }
-/* Keep the touch target flat. Only project the folded sheet and its seal. */
+/* Paint the full seal over the sheet before projecting the composite.
+   A separate 3D tilt intersects the paper plane and hides part of the wax. */
 .deskPaper {
   position:absolute;
   inset:0;
   pointer-events:none;
   transform:perspective(260px) rotateX(66deg) rotateZ(-4deg);
-  transform-style:preserve-3d;
+  transform-style:flat;
+  isolation:isolate;
+  overflow:visible;
 }
 .deskPaper > img:first-child {
   display:block;
@@ -719,11 +722,12 @@ article .row {
 }
 .deskPaper .seal {
   position:absolute;
+  z-index:1;
   left:36%;
   top:54%;
   width:28%;
   height:auto;
-  transform:translateY(-50%) translateZ(2px) rotateX(-12deg);
+  transform:translateY(-50%);
   filter:drop-shadow(0 2px 0 #642412) drop-shadow(1px 3px 2px #3e1b0c77);
 }
 #speech {
