@@ -488,14 +488,15 @@ section {
 .row {
   padding: 5px 0;
 }
-#bgmVolume {
+label[for="bgmVolume"], label[for="sfxVolume"] { flex: 0 0 4em; }
+#bgmVolume, #sfxVolume {
   min-width: 0;
   width: 100%;
   padding: 0;
   accent-color: #285c4b;
   cursor: pointer;
 }
-#bgmLevel { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+#bgmLevel, #sfxLevel { min-width: 4.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 .row + .row {
   border-top: 1px solid #a68c592e;
 }
@@ -6321,7 +6322,7 @@ function sync() {
     .finally(() => { if (pending.get(key) === controller) pending.delete(key) })
 }
 function wake() {
-  if (!volume || document.hidden) return
+  if ((!volume && !modules.effects.volume) || document.hidden) return
   try {
     if (!context) {
       const Audio = window.AudioContext || window.webkitAudioContext
@@ -6333,6 +6334,8 @@ function wake() {
     }
     if (context.state !== 'running') context.resume().catch(() => {})
     sync()
+    modules.effects.prepare(context)
+    return context
   } catch (err) { console.warn('BGM', err) }
 }
 function setVolume(value, save = false) {
@@ -6367,6 +6370,105 @@ document.addEventListener('visibilitychange', visibility)
 window.addEventListener('pagehide', () => context?.suspend().catch(() => {}))
 window.addEventListener('pageshow', () => { if (context) wake() })
 return {select, wake, setVolume, get volume() { return saved }}
+})();
+modules['effects']=(()=>{
+// [start, length] in seconds in a single sound sprite with quiet gaps.
+const cues = {
+  tap: [.085,.14], knock: [.275,.56], bell: [.885,.79],
+  paper: [1.725,.62], stamp: [2.395,.36], coins: [2.805,.67],
+  steps: [3.525,.97], door: [4.545,.83], gear: [5.425,.57],
+  success: [6.045,1.15], failure: [7.245,1.10], notice: [8.395,.67],
+  promotion: [9.115,1.71], relocate: [10.875,2.14],
+}
+const storageKey = 'guild_base.sfx'
+let saved = 45
+try {
+  const value = localStorage.getItem(storageKey)
+  if (value !== null && /^\d+$/.test(value) && +value <= 100) saved = +value
+} catch {}
+let volume = saved, bytes, bank, bus, retryAt = 0, generation = 0
+const voices = new Map()
+function preload() {
+  if (!bytes && Date.now() >= retryAt) {
+    bytes = fetch('./assets_base/audio/sfx/guild_sfx.mp3')
+      .then(r => { if (!r.ok) throw Error('SFX ' + r.status); return r.arrayBuffer() })
+      .catch(err => {
+        retryAt = Date.now() + 30000
+        bytes = null
+        console.warn('SFX', err)
+      })
+  }
+  return bytes
+}
+function level() { return (volume / 100) ** 1.35 }
+function prepare(context) {
+  if (!volume || bank) return
+  if (!bus) {
+    bus = context.createGain()
+    bus.gain.value = level()
+    bus.connect(context.destination)
+  }
+  const data = preload()
+  if (data) bank = data.then(b => b && context.decodeAudioData(b))
+    .catch(err => { console.warn('SFX', err); retryAt = Date.now() + 30000 })
+    .then(buffer => { bytes = null; if (!buffer) bank = null; return buffer })
+}
+function cancel(all = false) {
+  generation++
+  for (const [name, {node, when}] of voices) {
+    if (all || when > node.context.currentTime) {
+      node.stop()
+      voices.delete(name)
+    }
+  }
+}
+function setVolume(value, save = false) {
+  volume = value
+  if (save) {
+    saved = value
+    try { localStorage.setItem(storageKey, String(value)) } catch {}
+  }
+  if (bus) bus.gain.setTargetAtTime(level(), bus.context.currentTime, .012)
+  if (!volume) cancel(true)
+}
+async function play(name, strength = 1, delay = 0, pitch = 1) {
+  if (!volume || document.hidden) return
+  try {
+    const context = modules.music.wake()
+    if (!context || !bank) return
+    const token = generation, due = performance.now() + delay * 1000
+    const buffer = await bank
+    const remaining = (due - performance.now()) / 1000
+    if (!buffer || !volume || token !== generation || document.hidden || remaining < -.25) return
+    const now = context.currentTime, when = now + Math.max(0, remaining)
+    const previous = voices.get(name)
+    if (previous) {
+      if (when >= previous.when && when - previous.when < .055) return
+      if (previous.when > now) previous.node.stop()
+      else {
+        previous.gain.gain.setTargetAtTime(0, now, .004)
+        previous.node.stop(now + .018)
+      }
+    }
+    const node = context.createBufferSource(), gain = context.createGain()
+    const [start, length] = cues[name]
+    node.buffer = buffer
+    node.playbackRate.value = pitch
+    gain.gain.value = strength
+    node.connect(gain)
+    gain.connect(bus)
+    node.onended = () => {
+      if (voices.get(name)?.node === node) voices.delete(name)
+      node.disconnect()
+      gain.disconnect()
+    }
+    node.start(when, start, length)
+    voices.set(name, {node, gain, when})
+  } catch (err) { console.warn('SFX', name, err) }
+}
+if (volume) preload()
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(true) })
+return {prepare, play, cancel, setVolume, get volume() { return volume }, get saved() { return saved }}
 })();
 modules['panels']=(()=>{
 const { learning } = modules['member'];
@@ -6783,6 +6885,11 @@ function panel(s, page, id, pageSize = 3) {
             `<input type="range" id="bgmVolume" min="0" max="100" step="5" value="${modules.music.volume}">`,
             `<output for="bgmVolume" id="bgmLevel">${modules.music.volume ? modules.music.volume + '%' : '끔'}</output>`,
           ) +
+          row(
+            '<label for="sfxVolume">효과음</label>',
+            `<input type="range" id="sfxVolume" min="0" max="100" step="5" value="${modules.effects.saved}">`,
+            `<output for="sfxVolume" id="sfxLevel">${modules.effects.saved ? modules.effects.saved + '%' : '끔'}</output>`,
+          ) +
           b('설정 적용', 'apply', 'wide primary') +
           heading('이 기기의 저장 데이터') +
           note('조작 시 자동 저장됩니다. 수동 슬롯은 따로 유지됩니다.') +
@@ -6811,6 +6918,26 @@ const { svg } = modules['ui'];
 const { person } = modules['visitors'];
 const { off } = modules['calendar'];
 const { ranks, region, check } = modules['rules'];
+const { play: sound } = modules.effects
+let freshReport
+function soundReport() {
+  // A story may cover the new report. Only sound it on its first visible draw.
+  if (!freshReport || freshReport !== s.summary) return
+  freshReport = null
+  const jobs = s.summary.returns.map(id => s.jobs.find(q => q.id === id)).filter(Boolean)
+  if (jobs.length) {
+    const result = jobs.every(q => q.status === '완료') ? 'success'
+      : jobs.every(q => q.outcome === '실패') ? 'failure' : 'notice'
+    sound('stamp', .54)
+    sound(result, .68, .20)
+    if (jobs.some(q => !q.auto && q.net > 0)) sound('coins', .54, .87)
+    return
+  }
+  const due = modules.economy.bills(s).length || s.closure?.deadline === s.day ||
+    modules.missions.open(s).some(q => modules.missions.lastDispatch(q) === s.day)
+  if (due) sound('notice', .62)
+  else sound('paper', .43, 0, 1.12)
+}
 
 const $ = (sel) => document.querySelector(sel)
 const dev = new URLSearchParams(location.search).has('dev')
@@ -6861,6 +6988,7 @@ function showScreen(next) {
   stack = []
   screen = next
   if (!s.bankrupt&&screen !== 'town' && s.place !== 'guild') act(s, 'leave')
+  const newVisitor = screen === 'desk' && s.queue.length && !s.queue[0].met
   if (screen === 'desk' && s.queue.length) act(s, 'arrive')
   chrome()
   const main = $('main')
@@ -6874,6 +7002,7 @@ function showScreen(next) {
   if (screen === 'desk') reception(s)
   if (dev) main.insertAdjacentHTML('beforeend', '<button class="dev" data-do="show dev">DEV</button>')
   draw()
+  if (newVisitor) sound('knock', .58, .11)
   setTimeout(preloadNext, 400)
 }
 const questPagedPages = ['jobs', 'history', 'jobcrew', 'assign', 'partner']
@@ -6963,6 +7092,7 @@ function draw(keep = false) {
   const current = stack.at(-1)?.[0]
   const conversation = screen==='desk' && !!$('#visitor .guest') && (!current || ['request','license','haggle','news'].includes(current))
   const musicKey = screen === 'town' ? ['village', 'city', 'capital'][modules.economy.regionIndex(s)] : 'guild'
+  if (modules.effects.volume !== modules.effects.saved) modules.effects.setVolume(modules.effects.saved)
   modules.music.select(musicKey, conversation || ['event','moraledialog','chronicle','victory'].includes(current))
   $('header').hidden = ['event','moraledialog','victory','bankruptcy','chronicle'].includes(current)
   shade.classList.toggle('request-view', current === 'request')
@@ -7018,6 +7148,7 @@ function draw(keep = false) {
   if (page === 'request') {
     section.insertAdjacentHTML('afterbegin', '<div class="request-base" aria-hidden="true"></div><div class="request-back" aria-hidden="true"></div>')
   }
+  if (page === 'summary') soundReport()
   const renderedScrollContainer = scrollContainer()
   if (renderedScrollContainer) renderedScrollContainer.scrollTop = scroll
 }
@@ -7041,6 +7172,10 @@ function show(page, id) {
   if(page==='bag'&&stack.at(-1)?.[0]==='bagfilter'){stack.pop();if(['bag','sell'].includes(stack.at(-1)?.[0]))stack.pop()}
   stack.push([page,id]);chrome();draw(same&&['bag','sell'].includes(page))
   if (page === 'request' && screen === 'desk') unfoldRequest()
+  if (!same && stack.at(-1)?.[0] === page) {
+    if (page === 'request') sound('paper', .75)
+    if (['ledger','news','license','assocpaper'].includes(page)) sound('paper', .45, 0, 1.12)
+  }
 }
 function close(all = true) {
   if (s.pending) return
@@ -7106,6 +7241,10 @@ async function action(op, x, y) {
         draw(true)
         return
       }
+      modules.effects.cancel()
+      if (x === 'accept' || x === 'hire') sound('stamp', .72)
+      else if (x === 'broker') sound('steps', .59)
+      else sound('steps', .32, 0, 1.1)
       close()
       persist()
       $('main').classList.add('leaving')
@@ -7117,6 +7256,9 @@ async function action(op, x, y) {
       preloadNext()
       chrome()
       draw()
+      const wait = s.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches ? .1 : .4
+      if (s.queue.length) sound('bell', .5, wait)
+      else sound('door', .47, wait + .15)
       toast(
         {
           accept: '의뢰 접수 완료',
@@ -7128,24 +7270,38 @@ async function action(op, x, y) {
     }
     case 'next':
       act(s, op, x)
+      freshReport = s.bankrupt ? null : s.summary
       showScreen('home')
       if(s.bankrupt)return
       if(s.pending){stack=[['summary']];draw()}else show('summary')
       return
-    case 'settleauto':
-      act(s,op);showScreen('home');toast('자동 의뢰 일괄 정산 완료');return
-    case 'promote':
+    case 'settleauto': {
+      const gold = s.gold
       act(s, op)
       showScreen('home')
+      if (s.gold > gold) sound('coins', .75)
+      else sound('stamp', .55)
+      toast('자동 의뢰 일괄 정산 완료')
+      return
+    }
+    case 'promote': {
+      const previous = modules.economy.regionIndex(s)
+      act(s, op)
+      showScreen('home')
+      sound(previous === modules.economy.regionIndex(s) ? 'promotion' : 'relocate', .74)
       toast(ranks[s.rank] + '등급 승급 · ' + region(s))
       return
+    }
     case 'visit':
       act(s, op, x)
       show(x==='association'?'association':'venue')
+      sound('door', .47)
       return
     case 'decide':
+      const previousGold = s.gold
       const royal=s.pending==='royal_ending';stack.pop()
       act(s, op, x)
+      if (s.gold !== previousGold && !freshReport) sound('coins', .64)
       if(royal&&s.ending.phase==='complete'){showScreen('home');show('victory');return}
       chrome()
       draw()
@@ -7157,6 +7313,7 @@ async function action(op, x, y) {
       s.crest = crest()
       s.motion = val('motion') === '1'
       modules.music.setVolume(+val('bgmVolume'), true)
+      modules.effects.setVolume(+val('sfxVolume'), true)
       showScreen('home')
       toast('설정 적용')
       return
@@ -7216,7 +7373,14 @@ async function action(op, x, y) {
     if(q&&team.every(Boolean)&&team.some(a=>modules.morale.warning(q,a,team.length))){show('dispatchwarning',x+':'+y);return}
   }
   if(op==='dispatchconfirmed')op='dispatch';
+  const gold = s.gold
+  const gear = ['wear','remove','autoequip','unequipall'].includes(op) ? s.people[x] : null
+  const equipment = gear && JSON.stringify(gear.eq)
   act(s, op, x, y)
+  if (op === 'dispatch') sound('steps', .64)
+  else if (gear && equipment !== JSON.stringify(gear.eq)) sound('gear', .79)
+  else if (s.gold !== gold) sound('coins', .7, 0, s.gold > gold ? 1 : .92)
+  else if (op === 'plan') sound('notice', .46)
   if (['wear', 'remove'].includes(op) && stack.at(-1)?.[0] === 'slot') stack.pop()
   if (['dispatch', 'release', 'cancel'].includes(op)) {
     if (screen === 'home') showScreen('home')
@@ -7251,14 +7415,19 @@ function restore(state) {
   showScreen(s.place === 'guild' ? 'home' : 'town')
   toast('불러오기 완료')
 }
+const currentTab = () => stack.at(-1)?.[0] || screen
 document.addEventListener('click', async (e) => {
   const cmd = e.target.closest('[data-do]')?.dataset.do || (e.target === $('#shade') ? 'close' : '')
   if (!cmd || busy || (e.target.closest('main.waiting') && cmd.startsWith('respond '))) return
   busy = true
   const before = JSON.stringify(s)
+  const nav = e.target.closest('nav')
+  const previousTab = nav && currentTab()
   try {
-    if (e.target.closest('nav') && cmd.startsWith('show ') && !s.pending) stack = []
+    if (nav && !s.pending && previousTab !== cmd.replace(/^show /, '')) modules.effects.cancel()
+    if (nav && cmd.startsWith('show ') && !s.pending) stack = []
     await action(...cmd.split(' '))
+    if (nav && previousTab !== currentTab()) sound('tap', .56)
     if (before !== JSON.stringify(s)) persist()
   } catch (err) {
     s = JSON.parse(before)
@@ -7276,13 +7445,19 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('click', modules.music.wake)
 document.addEventListener('keydown', modules.music.wake)
 document.addEventListener('input', e => {
-  if (e.target.id !== 'bgmVolume') return
+  const music = e.target.id === 'bgmVolume'
+  if (!music && e.target.id !== 'sfxVolume') return
   const value = e.target.valueAsNumber
-  $('#bgmLevel').value = value ? value + '%' : '끔'
-  modules.music.setVolume(value)
+  $(music ? '#bgmLevel' : '#sfxLevel').value = value ? value + '%' : '끔'
+  const audio = music ? modules.music : modules.effects
+  audio.setVolume(value)
   modules.music.wake()
 })
 document.addEventListener('change', async (e) => {
+  if (e.target.id === 'sfxVolume') {
+    modules.effects.play('bell', .5)
+    return
+  }
   if (e.target.id === 'file' && e.target.files.length) {
     try {
       const state = decode(await e.target.files[0].text())
