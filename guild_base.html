@@ -488,6 +488,14 @@ section {
 .row {
   padding: 5px 0;
 }
+#bgmVolume {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  accent-color: #285c4b;
+  cursor: pointer;
+}
+#bgmLevel { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
 .row + .row {
   border-top: 1px solid #a68c592e;
 }
@@ -6227,6 +6235,139 @@ function management(s, page, id, pageSize) {
 }
 
 return {personLink,management}})();
+modules['music']=(()=>{
+// Playback preferences belong to this device, independently of the guild save.
+const storageKey = 'guild_base.bgm'
+let saved = 35
+try {
+  const value = localStorage.getItem(storageKey)
+  if (value !== null && /^\d+$/.test(value) && +value <= 100) saved = +value
+} catch {}
+let volume = saved, quiet = false, scene = 'guild', context, master
+const channels = new Map(), pending = new Map(), positions = new Map()
+const retryAfter = new Map()
+const fadeSeconds = 1.4
+
+function level() {
+  return (volume / 100) ** 1.35 * (quiet ? .58 : 1)
+}
+function ramp(param, to, seconds) {
+  const now = context.currentTime
+  const from = param.value
+  param.cancelScheduledValues(now)
+  param.setValueAtTime(from, now)
+  param.linearRampToValueAtTime(to, now + seconds)
+}
+function fadeOut(key, track) {
+  if (track.timer) return
+  ramp(track.gain.gain, 0, fadeSeconds)
+  track.timer = setTimeout(() => {
+    positions.set(key, (context.currentTime - track.start) % track.node.buffer.duration)
+    track.node.stop()
+    track.node.disconnect()
+    track.gain.disconnect()
+    channels.delete(key)
+  }, fadeSeconds * 1000 + 50)
+}
+function play(key, buffer) {
+  if (scene !== key || !volume || document.hidden) return
+  let track = channels.get(key)
+  if (!track) {
+    const node = context.createBufferSource(), gain = context.createGain()
+    node.buffer = buffer
+    node.loop = true
+    node.connect(gain)
+    gain.connect(master)
+    gain.gain.value = 0
+    const offset = (positions.get(key) || 0) % buffer.duration
+    const now = context.currentTime
+    node.start(now, offset)
+    track = {node, gain, start: now - offset}
+    channels.set(key, track)
+  }
+  clearTimeout(track.timer)
+  track.timer = null
+  ramp(track.gain.gain, 1, channels.size > 1 ? fadeSeconds : .55)
+  for (const [other, old] of channels) if (other !== key) fadeOut(other, old)
+}
+function sync() {
+  if (!context || document.hidden) return
+  if (!volume) {
+    for (const [key, track] of channels) fadeOut(key, track)
+    return
+  }
+  const key = scene
+  if (channels.has(key)) {
+    if (channels.get(key).timer) play(key)
+    return
+  }
+  if (pending.has(key) || Date.now() < retryAfter.get(key)) return
+  // Keep the old track audible until the new one is decoded. Ignore stale loads.
+  const controller = new AbortController()
+  pending.set(key, controller)
+  fetch('./assets_base/audio/bgm/' + key + '.mp3', {signal: controller.signal})
+    .then(response => {
+      if (!response.ok) throw Error('BGM ' + response.status)
+      return response.arrayBuffer()
+    })
+    .then(bytes => context.decodeAudioData(bytes))
+    .then(buffer => play(key, buffer))
+    .catch(err => {
+      if (err.name !== 'AbortError') {
+        retryAfter.set(key, Date.now() + 30000)
+        console.warn('BGM', key, err)
+      }
+    })
+    .finally(() => { if (pending.get(key) === controller) pending.delete(key) })
+}
+function wake() {
+  if (!volume || document.hidden) return
+  try {
+    if (!context) {
+      const Audio = window.AudioContext || window.webkitAudioContext
+      if (!Audio) return
+      context = new Audio()
+      master = context.createGain()
+      master.gain.value = level()
+      master.connect(context.destination)
+    }
+    if (context.state !== 'running') context.resume().catch(() => {})
+    sync()
+  } catch (err) { console.warn('BGM', err) }
+}
+function setVolume(value, save = false) {
+  volume = value
+  if (save) {
+    saved = value
+    try { localStorage.setItem(storageKey, String(value)) } catch {}
+  }
+  if (master) ramp(master.gain, level(), .08)
+  if (!volume) sync()
+}
+function select(key, lower) {
+  if (scene === key && quiet === lower && volume === saved) return
+  scene = key
+  quiet = lower
+  volume = saved
+  if (master) ramp(master.gain, level(), .28)
+  for (const [loading, controller] of pending) {
+    if (loading !== scene || !volume) {
+      controller.abort()
+      pending.delete(loading)
+    }
+  }
+  sync()
+}
+function visibility() {
+  if (!context) return
+  if (document.hidden) context.suspend().catch(() => {})
+  else wake()
+}
+document.addEventListener('visibilitychange', visibility)
+window.addEventListener('pagehide', () => context?.suspend().catch(() => {}))
+window.addEventListener('pageshow', () => { if (context) wake() })
+return {select, wake, setVolume, get volume() { return saved }}
+})();
 modules['panels']=(()=>{
 const { learning } = modules['member'];
 const { rules:R, ranks, regions, region, plans, facilities } = modules['rules'];
@@ -6637,6 +6778,11 @@ function panel(s, page, id, pageSize = 3) {
               +s.motion,
             ),
           ) +
+          row(
+            '<label for="bgmVolume">배경음악</label>',
+            `<input type="range" id="bgmVolume" min="0" max="100" step="5" value="${modules.music.volume}">`,
+            `<output for="bgmVolume" id="bgmLevel">${modules.music.volume ? modules.music.volume + '%' : '끔'}</output>`,
+          ) +
           b('설정 적용', 'apply', 'wide primary') +
           heading('이 기기의 저장 데이터') +
           note('조작 시 자동 저장됩니다. 수동 슬롯은 따로 유지됩니다.') +
@@ -6816,6 +6962,8 @@ function draw(keep = false) {
   if (s.pending && stack.at(-1)?.[0] !== 'event') stack.push(['event'])
   const current = stack.at(-1)?.[0]
   const conversation = screen==='desk' && !!$('#visitor .guest') && (!current || ['request','license','haggle','news'].includes(current))
+  const musicKey = screen === 'town' ? ['village', 'city', 'capital'][modules.economy.regionIndex(s)] : 'guild'
+  modules.music.select(musicKey, conversation || ['event','moraledialog','chronicle','victory'].includes(current))
   $('header').hidden = ['event','moraledialog','victory','bankruptcy','chronicle'].includes(current)
   shade.classList.toggle('request-view', current === 'request')
   shade.classList.toggle('withBar', ['jobs','team','ledger','history'].includes(current))
@@ -7008,6 +7156,7 @@ async function action(op, x, y) {
       s.name = val('name').trim()
       s.crest = crest()
       s.motion = val('motion') === '1'
+      modules.music.setVolume(+val('bgmVolume'), true)
       showScreen('home')
       toast('설정 적용')
       return
@@ -7122,6 +7271,16 @@ document.addEventListener('click', async (e) => {
   } finally {
     busy = false
   }
+})
+// A trusted tap or key unlocks audio on mobile. Sliders preview until Apply.
+document.addEventListener('click', modules.music.wake)
+document.addEventListener('keydown', modules.music.wake)
+document.addEventListener('input', e => {
+  if (e.target.id !== 'bgmVolume') return
+  const value = e.target.valueAsNumber
+  $('#bgmLevel').value = value ? value + '%' : '끔'
+  modules.music.setVolume(value)
+  modules.music.wake()
 })
 document.addEventListener('change', async (e) => {
   if (e.target.id === 'file' && e.target.files.length) {
